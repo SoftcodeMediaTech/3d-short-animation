@@ -134,7 +134,7 @@ export function raceAct(t,{tess,max,owner},centers){
  max(t,-2.137+6.429*path,-3.899,t<45.72?'smirk':t<47.87?'grin':t<50.128?'doubt':t<53.347?'shock':t<59.89?'panic':t<62.344?'doubt':'shock',{
   run:.66*run,yaw:.426*run,turn:-.409+.742*path-.489*run+.113*shock.head,look:-.75+1.26*path+.36*late.eyes,
   lookY:.33+.55*late.eyes+.345*win.eyes-.966*shock.eyes,nod:.159+.16*taking+.24*late.head+.111*win.head-.269*shock.head,
-  lean:.214*size.body-.175*mass.body+.223*go.body+.286*late.body+.23*win.body-.336*shock.body,
+  lean:.214*size.body-.175*mass.body+.223*go.body+.286*late.body+.23*win.body-.236*shock.body,
   pitch:.213*run+.178*late.body+.185*win.body-.216*last,tilt:-.143*late.head+.111*last,jump:.231*hit,
   hatOffset:[-.32*hat,.8*up-.037*hat,.024,.593*up-.329*hat],hop:.19*bump(t,50.676,.464),L:flail(-1),R:flail(1)})
 }
