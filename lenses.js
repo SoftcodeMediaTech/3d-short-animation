@@ -12,7 +12,7 @@ const takes=[
  [2.38,-2.214,2.148,.36,3.218,.293,.407,.018],
  [3.119,-2.208,2.105,.348,3.175,.173,.162,0],
  [3.34,-2.23,2.37,.119,3.52,.077,.331,-.034],
- [3.76,-2.355,3.051,-.82,3.591,-.28,1.191,-.028],
+ [3.76,-2.594,3.051,-.82,3.956,-.28,1.191,-.028],
  [3.961,-2.149,3.068,-.886,3.391,-.413,1.062,0],
  [4.33,.114,3.058,-1.114,3.653,-.38,.37,.019]]],
  ['sales',5,'The owner needed a wheel for his racing set','The tyre falls and the owner lifts the toy','His pointing hand reveals the delivery trolley','Pick up the pan, tilt down with the tyre, follow the lifted model and sweep across the cartons',[
@@ -30,9 +30,9 @@ const takes=[
  [8.59,.97,1.378,1.24,6.659,.166,1.363,.05],
  [9.243,.814,1.155,1.62,5.842,.33,1.175,.007],
  [9.919,.94,.942,1.84,3.735,.122,.53,0],
- [10.28,.865,.864,1.861,2.682,-.052,.211,-.014],
- [10.65,.862,.847,1.894,1.961,-.139,.111,-.02]]],
- ['bench',6,'Max locked his weights right out at the rim','The red wheel replaces the Rally emblem','Max leans over the rim and challenges Tess','Reveal the hand, keep the last click centred, then swing out past the rim to the face',[
+ [10.28,.809,1.23,1.837,2.59,-.052,.211,-.014],
+ [10.65,.808,1.221,1.814,1.484,-.139,.111,-.02]]],
+ ['bench',6,'Max locked his weights right out at the rim','The red wheel replaces the toy axle','Max leans over the rim and challenges Tess','Reveal the hand, keep the last click centred, then swing out past the rim to the face',[
  [10.386,2.227,2.115,.351,2.65,-.13,.241,-.019],
  [10.837,2.227,2.142,.338,3.623,-.24,.277,-.009],
  [11.481,2.295,2.455,.121,4.38,-.374,.635,.035],
@@ -42,8 +42,8 @@ const takes=[
  [13.322,2.095,3.108,-.866,3.288,.097,.895,-.025],
  [13.88,1.658,2.965,-.774,3.92,-.233,.592,0],
  [14.174,1.527,2.889,-.686,4.438,-.304,.525,.014],
- [14.556,.532,2.634,-.361,6.297,-.241,.681,.028]]],
- ['bench',5,'The shopkeeper mounted both wheels','The hands lift both prototypes','The shopkeeper winds them up together','Travel down the line of the bench to a centred pair, steady the camera as their stripes turn together',[
+ [14.323,1.384,2.704,-.265,4.891,-.277,.539,.014]]],
+ ['bench',0,'The shopkeeper mounted both wheels','The hands lift both prototypes','The shopkeeper winds them up together','Travel down the line of the bench to a centred pair, steady the camera as their stripes turn together',[
  [14.323,1.384,2.704,-.265,4.891,-.277,.539,.014],
  [14.716,-.27,2.488,-.039,7.877,-.454,.832,.024],
  [15.36,-.072,2.4,.003,10.753,-.389,2.615,0],
@@ -69,9 +69,10 @@ const takes=[
  [27.836,-1.29,2.587,-.033,4.37,-.173,.537,-.017],
  [28.194,-2.028,2.959,-.719,3.848,.202,.927,-.021],
  [28.386,-1.933,2.962,-.611,4.126,.267,.703,0],
- [28.8,.57,2.562,.158,5.331,.164,.345,.05]]],
- ['bench',4,'Max’s stripe went around again','The red wheel replaces the stopped one, Max reaches for a carton','The raised lid gives way to his startled face','Pick up the lateral sweep, frame the turning stripe then climb to Max and follow his reach back down',[
- [28.527,-.712,2.653,.033,5.526,.206,.603,.046],
+ [28.527,-1.316,2.725,-.097,5.014,.221,.584,.031]]],
+ ['bench',0,'Max’s stripe went around again','The red wheel replaces the stopped one, Max reaches for a carton','The raised lid gives way to his startled face','Pick up the lateral sweep, frame the turning stripe then climb to Max and follow his reach back down',[
+ [28.527,-1.316,2.725,-.097,5.014,.221,.584,.031],
+ [28.721,.142,2.512,.058,5.394,.183,.457,.051],
  [28.945,1.001,2.422,.14,4.224,.31,.374,.012],
  [29.595,1.112,2.383,.166,4.047,.256,.213,0],
  [30.198,1.303,2.509,.124,4.719,.056,.32,0],
@@ -87,8 +88,8 @@ const takes=[
  [34.984,-.026,2.474,.134,8.564,-.296,.711,.031],
  [35.844,0,2.898,.109,8.207,-.157,.26,0],
  [36.417,-.096,3.19,-.377,5.412,.109,-.216,-.022],
- [37.151,.071,3.309,-.758,3.694,.237,-.119,.015],
- [37.677,.163,3.302,-.687,3.664,.188,-.026,.011],
+ [37.151,.093,3.324,-.758,3.827,-.113,-.105,.015],
+ [37.677,.154,3.302,-.687,3.798,-.062,-.023,.011],
  [37.993,.901,3.006,.438,3.597,.345,.219,-.038],
  [38.34,1.147,2.956,.573,2.889,.519,.373,-.041]]],
  ['race',6,'He set them side by side','Wheels come down together','Starter checks the lanes','Match the red rim, pull back and swing around the pair before diving towards the gate',[
@@ -101,9 +102,9 @@ const takes=[
  [43.442,.021,-.01,.077,5.796,.397,4.029,-.012],
  [45.216,.037,-.035,.136,5.73,.382,4.093,0],
  [45.61,.087,-.024,.208,5.29,.476,3.608,.022],
- [46.11,.283,-.027,.581,4.574,.974,1.48,.039]]],
- ['race',6,'The gate lifted','The bar rises overhead and the wheels start rolling','White stripes tell which turns first','Ride low just beyond the bar, climb to compare the two orientations then descend along the red spokes',[
- [45.891,.384,-.069,.74,4.696,1.132,1.193,.03],
+ [45.891,.213,.025,.437,5.017,.822,2.336,.03]]],
+ ['race',0,'The gate lifted','The bar rises overhead and the wheels start rolling','White stripes tell which turns first','Ride low just beyond the bar, climb to compare the two orientations then descend along the red spokes',[
+ [45.891,.213,.025,.437,5.017,.822,2.336,.03],
  [46.28,.233,.36,.391,5.816,1.212,.978,.016],
  [46.769,.081,.261,.219,6.583,.968,1.971,.009],
  [47.523,.18,.021,.227,5.76,.548,3.717,0],
@@ -116,7 +117,7 @@ const takes=[
  [52.276,-.276,.101,-1.048,3.527,-.457,1.596,-.023],
  [52.768,-.307,.078,-1.077,3.168,-.583,.901,-.027],
  [53.293,-.369,.036,-1.077,2.273,-.343,.457,.009]]],
- ['office',6,'Those brass weights near the rim','Max holds his cases out while Tess keeps hers close','Max is still spinning after Tess stops','Pull from the brass clasp to the rotating chair and crane up to reveal the other desk chair',[
+ ['office',6,'Those brass weights near the rim','Max holds his cases out while Tess keeps hers close','Max is still spinning after Tess stops','Pull from the red upholstery to the rotating chair and crane up to reveal the other desk chair',[
  [53.073,.306,1.521,.873,3.072,-.529,.468,.016],
  [53.379,.354,1.617,1.012,4.997,-.319,.663,.02],
  [53.762,.365,1.548,1.06,6.531,.035,.833,.008],
@@ -124,12 +125,11 @@ const takes=[
  [54.597,.133,1.313,-.392,5.781,.259,5.678,-.027],
  [55.146,-.038,1.275,-.563,4.674,.311,7.497,-.022],
  [55.78,-.021,1.302,-.562,4.716,.217,7.146,0],
- [56.156,.108,1.472,.131,5.195,.1,4.251,.022],
- [56.484,.358,1.747,.991,4.776,-.14,1.237,.025],
- [56.783,.346,1.816,1.065,4.368,-.19,.919,0]]],
- ['office',6,'Harder to get spinning','Both chairs start from rest','Tess spins away while Max strains','Repeat the two-chair view and follow the faster chair into the blue wheel',[
- [56.509,.282,1.647,.817,5.94,-.151,2.566,.027],
- [56.839,.121,1.28,-.239,5.918,.087,5.918,.024],
+ [56.156,.123,1.483,.173,5.86,.1,4.531,.022],
+ [56.509,.353,1.755,.979,5.771,-.171,1.571,.025]]],
+ ['office',0,'Harder to get spinning','Both chairs start from rest','Tess spins away while Max strains','Repeat the two-chair view and follow the faster chair into the blue wheel',[
+ [56.509,.353,1.755,.979,5.771,-.171,1.571,.025],
+ [56.941,.121,1.28,-.239,5.918,.087,5.718,.024],
  [57.153,0,1.235,-.542,4.922,.217,7.349,0],
  [57.89,-.016,1.301,-.519,4.987,.293,7.078,-.022],
  [58.317,-.238,1.366,-1.419,4.617,.106,5.47,-.019],

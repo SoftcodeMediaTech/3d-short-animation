@@ -63,7 +63,7 @@ export function officeAngle(t,redSide){
  const dt=redSide?2.18:.946,brake=54.045
  const u=Math.min(dt,Math.max(0,t-brake))
  const v=Math.max(0,t-56.82)
- return .02+4.55*(Math.min(0,t-brake)+u-.5*u*u/dt-.5*dt)+(redSide?1.48:1.48*2.18/.946)*v*v
+ return .02+3.69*(Math.min(0,t-brake)+u-.5*u*u/dt-.5*dt)+(redSide?1.18:1.18*2.18/.946)*v*v
 }
 function briefcase(parent){
  const g=group(parent)

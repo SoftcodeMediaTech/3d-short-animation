@@ -1,5 +1,5 @@
 import {execFileSync} from 'node:child_process'
-import {binary,bounds,frames} from './config.mjs'
+import {binary,bounds,frames,shots,fps} from './config.mjs'
 import assert from 'node:assert/strict'
 const movie='renders/9x16.mp4'
 const raw=execFileSync(binary('ffprobe'),['-v','error','-select_streams','v','-show_entries','frame=best_effort_timestamp_time','-of','json',movie])
@@ -13,3 +13,16 @@ for(let part=2;part<=8;part++){
 }
 execFileSync(binary('ffmpeg'),['-v','error','-i',movie,'-an','-vf','select='+checks.join('+')+',scale=216:384,tile=4x7','-frames:v','1','-q:v','2','-y','renders/cuts.jpg'],{stdio:'inherit'})
 console.log('Validated all frame timestamps and extracted the seven joins')
+// The editorial transitions are independent from the eight render jobs.
+// Show the moving exit, blend and landing of each shot in sequence.
+const transitions=shots.slice(1)
+const sample=transitions.flatMap(({at,blendFrames:n=1})=>{
+ const first=Math.ceil(at*fps)
+ return [-8,-1,Math.floor(n/2),n,n+8].map(delta=>first+delta)
+})
+assert(sample.every((n,i)=>n>=0&&n<frames&&(!i||n>sample[i-1])))
+const select=sample.map(n=>'eq(n\\,'+n+')').join('+')
+execFileSync(binary('ffmpeg'),['-v','error','-i',movie,'-an','-vf',
+ 'select='+select+',scale=180:320,tile=5x'+transitions.length,
+ '-frames:v','1','-q:v','2','-y','renders/camera.jpg'],{stdio:'inherit'})
+console.log('Camera transitions sampled at frames',sample)
