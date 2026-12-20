@@ -54,7 +54,7 @@ export const captions=phrases.flatMap(([a,str,accent],i)=>{
  })
  return parts
 })
-export const accentTimes=[3.27,13.164,27.684,30.48,33.755,36.548,46.031,60.01,62.47],flashTimes=[53.38,58.69]
+export const accentTimes=[3.27,13.164,27.684,30.48,33.755,36.548,46.031,60.01,62.47],flashTimes=[]
 export const sfx=[]
 function cue(at,type,level=.5,pan=0,pitch=1,duration){
  sfx.push({at:Math.round(at*30)/30,type,level,pan,pitch,...(duration?{duration}:{})})
@@ -74,9 +74,11 @@ cue(27.782,'puff',.51,-.41,1.45)
 cue(30.594,'whoosh',.37,.374,1.29)
 cue(33.953,'whoosh',.57,.25,1.65,.495)
 cue(34.68,'tick',.49,.211,1.47)
-cue(54.28,'clack',.45);cue(54.29,'scrape',.31,.273,1.22,1.84)
-cue(55.20,'tick',.3,-.27);cue(56.34,'tick',.3,.27)
-cue(56.82,'clack',.48);cue(58.66,'whoosh',.33)
+cue(53.52,'clack',.38,.17,1.51);cue(54.057,'scrape',.24,.273,1.55,1.83)
+cue(54.99,'tick',.32,-.27);cue(56.23,'tick',.39,.27,.87)
+cue(56.82,'clack',.37);cue(57.59,'whoosh',.28,-.26,1.42,.4);cue(58.75,'whoosh',.33)
+cue(3.84,'whoosh',.22,.2,1.6,.37);cue(14.19,'whoosh',.23,-.23,1.37,.46)
+cue(24.31,'whoosh',.18,-.32,1.5,.42);cue(28.46,'whoosh',.21,.32,1.33,.42)
 cue(62.54,'whoosh',.52,-.181,1.611,.45)
 cue(63.656,'clack',.41,-.19,1.547)
 cue(6.1,'rattle',.26,0,1.5,1.1)

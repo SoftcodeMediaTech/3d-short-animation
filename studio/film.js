@@ -8,7 +8,7 @@ const renderer=new T.WebGLRenderer({alpha:true,antialias:true,preserveDrawingBuf
 renderer.setSize(W,H)
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap
 renderer.debug.onShaderError=(gl,p,v,f)=>{throw Error([gl.getProgramInfoLog(p),gl.getShaderInfoLog(v),gl.getShaderInfoLog(f)].join('\n'))}
-const {room,cast,camera,pose,panels}=build(wide)
+const {room,cast,camera,pose}=build(wide)
 const canvas=document.createElement('canvas')
 document.body.appendChild(canvas)
 canvas.width=W;canvas.height=H
@@ -21,40 +21,19 @@ function glow(x,y,r,c){
  const v=ctx.createRadialGradient(x,y,0,x,y,r)
  v.addColorStop(0,c);v.addColorStop(1,'#ffaf3c00');ctx.fillStyle=v;ctx.fillRect(x-r,y-r,r*2,r*2)
 }
-function drawLayer(layer,split){
- if(!split){renderer.render(layer,camera);return}
- renderer.setScissorTest(true)
- for(let j=0;j<2;j++){
-  const y=j?0:H/2
-  renderer.setViewport(0,y,W,H/2);renderer.setScissor(0,y,W,H/2)
-  renderer.render(layer,panels[j])
- }
- renderer.setScissorTest(false);renderer.setViewport(0,0,W,H)
-}
 function scene(t,index){
- const split=shots[index].set==='play'
  const {dark}=shots[index],blur=focusBlur(shots,t,index)
  setInkLighting(cast,room,!!dark)
  pose(t,index)
  renderer.setViewport(0,0,W,H)
- drawLayer(room,split)
+ renderer.render(room,camera)
  ctx.save()
  ctx.fillStyle='#19152b';ctx.fillRect(0,0,W,H);ctx.filter='blur('+blur+'px)';ctx.drawImage(renderer.domElement,0,0,W,H,0,0,W,H);ctx.restore()
  ctx.fillStyle=dark?'#120933ae':'#15143809';ctx.fillRect(0,0,W,H)
  if(!dark&&!room.userData.exterior)glow(.23*W,.31*H,625,'#ffdb8610')
  renderer.setViewport(0,0,W,H)
- drawLayer(cast,split)
+ renderer.render(cast,camera)
  ctx.drawImage(renderer.domElement,0,0)
- if(split){
-  ctx.save();ctx.fillStyle='#ffedb5';ctx.fillRect(0,H/2-5,W,10)
-  ctx.font='900 44px "DejaVu Sans",Arial,sans-serif'
-  for(let j=0;j<2;j++){
-   const y=H/2*j+(j?91:58)
-   ctx.fillStyle=j?'#aa2826':'#006c88';ctx.fillRect(0,y,213,72)
-   ctx.fillStyle='white';ctx.fillText(j?'MAX':'TESS',37,y+51)
-  }
-  ctx.restore()
- }
  if(dark){
   const f=.46
   ctx.save();ctx.globalCompositeOperation='screen';ctx.globalAlpha=f
@@ -86,7 +65,7 @@ function titles(t){
  const [start,str,accent]=captions.findLast(c=>t>=c[0])??[0,""]
  if(!str)return
  const sc=1+.081*bump(t,start,.148)
- ctx.save();ctx.translate(W/2,wide?947:t>=53.47&&t<58.79?960:1358);ctx.scale(wide?sc*.78:sc,wide?sc*.78:sc)
+ ctx.save();ctx.translate(W/2,wide?947:t>=53.05&&t<58.91?1492:1358);ctx.scale(wide?sc*.78:sc,wide?sc*.78:sc)
  ctx.textBaseline='middle';ctx.textAlign='center';ctx.lineJoin='round'
  const font=' "DejaVu Sans",Arial,sans-serif'
  ctx.font='900 96px'+font

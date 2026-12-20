@@ -1,7 +1,7 @@
 import {solid,actorProbes,checkClearance} from './studio/clearance.js'
 import {Vector3} from 'three'
 import {height,finish} from './shop.js'
-export function makeAudit({play,desk,ramp,wheels,sale,actors,shots}){
+export function makeAudit({chairs,desk,ramp,wheels,sale,actors,shots}){
  const people=Object.entries(actors).map(([name,a])=>actorProbes(name,a))
  const bench=[
   solid('counter',desk.a,[9,.23,1.43],[0,1.31,.26]),
@@ -24,7 +24,7 @@ export function makeAudit({play,desk,ramp,wheels,sale,actors,shots}){
  const discs=wheels.map(({root},j)=>solid('wheel'+j,root,[1.34,1.34,.25],[0,0,0],'disc'))
  return (report,t,i)=>{
   const set=shots[i].set
-  if(set==='play')return play.contacts(report)
+  if(set==='office')return chairs.contacts(report)
   if(set==='sales'){
    checkClearance(report,people,[...show,solid('loose tyre',sale.loose,[.33,.33,.154],[0,0,0],'disc'),solid('car',sale.sample,[1,.24,.41],[0,.16,0])])
    report('loose tyre','ground',sale.loose.position.y-.165)
