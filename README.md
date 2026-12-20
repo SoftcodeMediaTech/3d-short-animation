@@ -11,6 +11,13 @@ The public artifact contains the picture with music and sound effects, stems and
 ## Direction
 
 - Camera paths and match transitions are in `lenses.js`. Acting and hand contact use absolute performance time in `acting.js`.
-- `story.js` handles stage changes, the spin test, the race and a short recall of the braking test.
+- `story.js` handles stage changes, the spin test, the race and the transition to the playground.
+- At 5 seconds the toy loses a tyre. A trolley of racing kits shows what is at stake. At 53.47–58.79 seconds, `playground.js` compares two roundabouts with riders near the hub or near the rim. Both begin at the same speed, brake together and pause before restarting. The timing illustrates the effect of mass distribution.
 - Shop props are in `shop.js`. The product display and outdoor race are in `fair.js`.
 - English phrases and synchronized effects are in `timing.js`. Music is arranged in `music.js`. See the [sample credits](studio/samples/CREDITS.md).
+
+## Clearance checks
+
+Run `npm run contacts` for a numerical check without drawing frames. It evaluates each frame and both views of every transition. The job fails on negative clearance beyond the numerical tolerance. See `renders/contacts.json` in the Actions artifact for the tested pairs and any flagged frames.
+
+The tests use sampled limbs and simplified solids for props. The ramp, lifting gate, pads, carton lid, roundabouts and finish ribbon have additional checks in `audit.js` and `playground.js`. Review frames around each contact to check visibility, hand placement and perspective.
