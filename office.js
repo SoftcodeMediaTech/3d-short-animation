@@ -114,11 +114,11 @@ function station(root,j){
  function pose(t){
   spin.rotation.y=officeAngle(t,j)
   const heave=bump(t,56.79,.49),dizzy=bump(t,55.61,.995),pull=ease(53.08,53.63,t)
-  const reach=j?1.13+.315*pull:.883-.24*pull
+  const reach=j?1.13+.315*pull:.899-.186*pull
   const face=t<54.24?'smirk':j?(t<56.22?'panic':t<56.86?'shock':t<57.91?'rage':'doubt'):(t<55.06?'doubt':t<56.8?'grin':'laugh')
   const targets=luggage.map(({g},k)=>{
    const side=k*2-1
-   g.position.set(side*reach*scale,1.769+.046*Math.cos(t*6+side)+.074*heave,j?.19:.631)
+   g.position.set(side*reach*scale,1.822+.046*Math.cos(t*6+side)+.074*heave,j?.19:.631)
    g.rotation.z=-side*(.038+.095*heave)
    return ({body})=>body.worldToLocal(g.localToWorld(V(0,.038,0))).toArray()
   })
