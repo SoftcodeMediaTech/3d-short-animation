@@ -65,15 +65,15 @@ function titles(t){
  const [start,str,accent]=captions.findLast(c=>t>=c[0])??[0,""]
  if(!str)return
  const sc=1+.081*bump(t,start,.148)
- ctx.save();ctx.translate(W/2,wide?947:1372);ctx.scale(wide?sc*.78:sc,wide?sc*.78:sc)
+ ctx.save();ctx.translate(W/2,wide?947:1358);ctx.scale(wide?sc*.78:sc,wide?sc*.78:sc)
  ctx.textBaseline='middle';ctx.textAlign='center';ctx.lineJoin='round'
  const font=' "DejaVu Sans",Arial,sans-serif'
  ctx.font='900 96px'+font
- ctx.font='900 '+Math.min(96,Math.floor(96*855/ctx.measureText(str).width))+'px'+font
+ ctx.font='900 '+Math.min(86,Math.floor(96*794/ctx.measureText(str).width))+'px'+font
  ctx.shadowColor='#170820bd';ctx.shadowBlur=15;ctx.shadowOffsetY=11
  ctx.lineWidth=17;ctx.strokeStyle='#1d1229';ctx.strokeText(str,0,0)
  ctx.shadowColor='transparent'
- ctx.fillStyle=accent?'#ffe453':'#fffef6';ctx.fillText(str,0,0)
+ ctx.fillStyle=accent?'#fff1aa':'#fffef6';ctx.fillText(str,0,0)
  ctx.restore()
 }
 window.paint=frame=>{

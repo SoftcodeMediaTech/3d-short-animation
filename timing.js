@@ -1,6 +1,6 @@
 // Phrase boundaries aligned by ear and waveform. Camera coordinates on the ramp are relative to the pair.
 export const duration=1923/30
-export const captions=[
+const phrases=[
  [0,'Tess slid'],[.76,'every brass weight',1],[1.54,'on her wheel'],[2.15,'as close to the center',1],[3.26,'as it would go.'],[4,''],
  [4.23,'The owner of the toy shop'],[5.56,'needed a wheel'],[6.21,'for his new racing set.'],[7.52,'Whichever wheel'],[8.21,'won the race',1],[8.86,'would go in'],[9.47,'every box.',1],[10.27,''],
  [10.6,'Max locked his weights'],[11.76,'right out at the rim.',1],[13.1,'“Let’s see yours spin.”'],[14.2,''],
@@ -14,7 +14,22 @@ export const captions=[
  [45.72,'The gate lifted.'],[46.81,''],[47.03,'A quarter turn later,'],[48.37,'Tess’s stripe'],[49.1,'pointed forward.',1],[50.31,'Max’s was still'],[51.29,'tilted toward the ceiling.'],
  [52.98,'Those brass weights'],[54,'near the rim'],[54.79,'made his wheel'],[55.44,'harder to slow down.',1],
  [56.72,'They also made it'],[57.54,'harder to get spinning.',1],[59.09,'Tess’s wheel'],[59.88,'tore through'],[60.52,'the paper finish line',1],[61.57,'while Max’s'],[62.32,'was still rolling'],[63.14,'down the hill!'],[64,'']]
-export const accentTimes=[36.62,60.03],flashTimes=[]
+// Small groups keep text clear of hands and end on stressed words.
+export const captions=phrases.flatMap(([a,str,accent],i)=>{
+ const b=phrases[i+1]?.[0]??duration
+ if(str.length<13)return [[a,str,accent]]
+ const words=str.split(' '),parts=[]
+ let onset=0
+ for(let j=0;j<words.length;){
+  const word=words[j++]
+  const pair=j<words.length&&word.length+words[j].length<12&&words.length-j!==2
+  const text=pair?word+' '+words[j++]:word
+  parts.push([a+(b-a)*onset/(str.length+1),text,accent])
+  onset+=text.length+1
+ }
+ return parts
+})
+export const accentTimes=[3.27,13.164,27.684,30.48,33.755,36.548,46.031,60.01,62.062],flashTimes=[54.587,56.49]
 export const sfx=[]
 function cue(at,type,level=.5,pan=0,pitch=1,duration){
  sfx.push({at:Math.round(at*30)/30,type,level,pan,pitch,...(duration?{duration}:{})})
@@ -23,6 +38,19 @@ for(let j=0;j<6;j++){
  cue(.77+j*.483,'tick',.51,-.34,1+j*.112)
  cue(11.02+j*.303,'clack',.35,.35,1.16+j*.142)
 }
+cue(3.395,'tick',.46,-.34,1.88)
+cue(5.767,'whoosh',.3,0,1.53,.39)
+cue(7.88,'clack',.57,.37,.83)
+cue(8.05,'rattle',.42,.4,1.26,1.16)
+for(const a of [9.19,9.35,9.51])cue(a,'thump',.43,.19,1.38)
+cue(13.143,'whoosh',.42,.29,1.65,.271)
+cue(27.782,'puff',.51,-.41,1.45)
+cue(30.594,'whoosh',.37,.374,1.29)
+cue(33.953,'whoosh',.57,.25,1.65,.495)
+cue(34.68,'tick',.49,.211,1.47)
+cue(54.78,'scrape',.41,.273,1.22,.902)
+cue(62.118,'whoosh',.52,-.181,1.611,.45)
+cue(63.198,'clack',.41,-.19,1.547)
 cue(6.1,'rattle',.26,0,1.5,1.1)
 cue(15.82,'clack',.52,-.21);cue(16.59,'clack',.52,.21)
 cue(17.51,'whoosh',.41,0,1.17,1)

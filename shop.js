@@ -14,13 +14,13 @@ function timber(color){
  return new T.MeshStandardMaterial({color,map,roughness:.61,...relief('oak',2,1)})
 }
 export const wood=timber(0xb86736),honey=timber(0xf7b965)
-function sign(p,str,x,y,z,w,h,bg,fg='#fff2bc',font='Georgia'){
+export function sign(p,str,x,y,z,w,h,bg,fg='#fff2bc',font='Georgia'){
  const map=art(1024,256,(g,W,H)=>{
  g.fillStyle=bg;g.fillRect(0,0,W,H);g.fillStyle=fg;g.strokeStyle=fg;g.lineWidth=6;g.strokeRect(16,16,992,224)
  g.font='bold 165px '+font;g.textBaseline='middle';g.textAlign='center';g.fillText(str,512,137,915)})
  return flat(p,new T.MeshStandardMaterial({map,roughness:.52}),x,y,z,w,h)
 }
-function checks(p,x,y,z,w,h){
+export function checks(p,x,y,z,w,h){
  const map=art(512,128,g=>{for(let a=0;a<16;a++)for(let b=0;b<4;b++){g.fillStyle=(a+b)%2?'#19243b':'#fff3d2';g.fillRect(a*32,b*32,32,32)}})
  return flat(p,new T.MeshStandardMaterial({map,side:T.DoubleSide}),x,y,z,w,h)
 }
@@ -58,7 +58,7 @@ export function wheel(p,color){
  root.traverse(o=>{if(o.isMesh)o.castShadow=true})
  return {root,weights}
 }
-function car(p,x,y,z,c){
+export function car(p,x,y,z,c){
  const a=group(p,x,y,z)
  box(a,c,0,.16,0,1,.24,.41,.076);ball(a,c,-.065,.26,0,.32,.21,.187)
  ball(a,0x95d8e5,-.04,.32,.038,.207,.11,.16)
@@ -69,7 +69,7 @@ function car(p,x,y,z,c){
  disc(a,cream,0,.184,.212,.087,.015,24)
  return a
 }
-function kit(p,x,y,z){
+export function kit(p,x,y,z){
  const b=group(p,x,y,z)
  box(b,0xe29a3e,0,.345,0,1.07,.69,.7,.022)
  checks(b,0,.599,.353,1.04,.14)
