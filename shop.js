@@ -78,8 +78,19 @@ function kit(p,x,y,z){
  return b
 }
 export function shop(room){
+ for(const d of [-1,1]){
+  const wall=group(room,11*d,0,0)
+  wall.rotation.y=-d*pi/2
+  box(wall,0x24757a,0,3.1,0,24,10,.15)
+  for(let i=-5;i<=5;i++){
+   box(wall,wood,1.81*i,3,.14,.131,7,.25)
+   box(wall,honey,1.81*i+.908,1.12,.18,1.6,2.21,.071)
+   box(wall,wood,1.81*i+.908,2.23,.21,1.81,.14,.135)
+   box(wall,brass,1.81*i+.908,2.37,.21,1.81,.044,.091)
+  }
+ }
  box(room,0x226069,2,4,-5.6,44,12,.2)
- for(let i=-6;i<=6;i++){
+ for(let i=-3;i<=3;i++){
   const x=i*3.1
   box(room,wood,x-1.54,3.24,-5.1,.17,7,.74)
   if(i%3===0){
@@ -184,7 +195,7 @@ export function track(p){
  for(let k=-6;k<=6;k++)box(arm,cream,.043,0,.3*k,.01,.146,.15)
  const paper=[]
  for(let d of [-1,1]){
-  const z=d*2.061
+  const z=d*2.185
   cyl(root,brass,finish,height(finish)+.915,z,.042,1.83)
   ball(root,red,finish,height(finish)+1.86,z,.098)
   const half=group(root,finish,height(finish)+.736,z)

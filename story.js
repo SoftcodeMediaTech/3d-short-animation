@@ -1,4 +1,4 @@
-import {T,V,group,ball,box,pi,tau,ease,clip,bump,shadow,line} from './king/studio.js'
+import {T,V,group,ball,rod,box,pi,tau,ease,clip,bump,shadow,line} from './king/studio.js'
 import {person} from './studio/actors.js'
 import {lighting} from './studio/hall.js'
 import {gesture,cameraPath} from './studio/direction.js'
@@ -8,11 +8,11 @@ import {duration} from './timing.js'
 export * from './timing.js'
 // Each camera knot belongs to both adjacent beats. The ramp has its own moving origin.
 const script=[
- [0,'Tess slid','Tess grips the wheel','Eyes follow the brass','Push down to hub',-2.15,2.675,0,2.84,-.22,.5],
+ [0,'Tess slid','Tess grips the wheel','Eyes follow the brass','Push down to hub',-2.19,2.595,0,3.34,-.22,.5],
  [1.46,'every brass weight','Move slugs inward in sequence','Six outer slots empty','Macro',-2.22,2.05,.3,2.28,-.14,.19],
  [3.42,'close to the center','Hand leaves hub','Tess smiles','Arc toward center',-2.22,2.11,.3,2.29,.108,.07],
  [4.7,'The owner','Owner presents kit','Tess looks up','Rise to owner',-.3,2.94,-.44,3.74,.096,.26],
- [6.52,'new racing set','Car rolls forward','Owner points to kit','Follow the car',0,1.95,.122,2.32,-.16,.57],
+ [6.52,'new racing set','Car rolls forward','Owner points to kit','Follow the car',0,1.81,.122,2.57,-.16,.57],
  [8.09,'won the race','Owner raises both arms','Max and Tess turn','Open to trio',0,2.49,0,4.92,-.044,.9],
  [9.87,'every box','Max reaches for his kit','Owner gestures right','Slide right',2.52,2.37,.12,3.5,.2,.61],
  [11.26,'Max locked','Weights slide outward','Rim glints','Detail',2.22,2.065,.28,2.25,.06,.14],
@@ -33,20 +33,21 @@ const script=[
  [35.96,'off the stand','Wheels rise together','Owner looks right','Crane up',0,3.014,-.12,3.99,-.09,.24],
  [37.41,'race starts here','Owner calls out','Wheels held aloft','Close on face',0,3.19,-.479,3.08,-.1,.18],
  [38.2,'side by side','Reveal sloping track','Wheels descend','Match to ramp',0,3.14,-.31,3.46,0,.39],
- [40.58,'top of a ramp','Wheels settle on track','Owner steps back','See both lanes',0,.24,-.24,4.91,1.032,2.08],
- [42.82,'Same weight','Both await release','Markers align','High three quarter',0,-.09,0,3.99,.964,1.86],
- [45.43,'straight up','White stripes aligned','Gate holds','Hold geometry',0,-.08,0,3.47,.849,1.44],
+ [40.58,'top of a ramp','Wheels settle on track','Owner steps back','See both lanes',0,.24,-.24,5.48,.799,2.17],
+ [42.82,'Same weight','Both await release','Markers align','High three quarter',0,-.09,0,4.27,.775,1.94],
+ [45.43,'straight up','White stripes aligned','Gate holds','Hold geometry',0,-.08,0,3.94,.74,1.71],
  [46.76,'gate lifted','Crossbar rises','Tires roll','Clear gate',.09,-.009,0,4.3,.89,1.92],
  [48.89,'quarter turn','Front stripe turns ninety degrees','Rear wheel lags','Follow pair',.25,-.081,.097,3.91,.875,1.45],
  [50.1,'pointed forward','Hold quarter turn','Rear mark points up','Float',.23,-.087,.082,3.82,.845,1.32],
- [52.65,'toward the ceiling','Compare marks','Max falls behind','Rise',.16,-.043,0,4.112,.77,2.07],
- [54.32,'brass weights','Track alongside Max','Light on brass','Rear wheel insert',-.28,-.018,-1.08,2.37,.21,.249],
- [56.31,'harder to slow down','Watch red hub','Front wheel pulls away','Track red rim',-.55,.04,-1.08,2.43,.039,.19],
- [58.34,'harder to get spinning','Gap grows','Finish comes into view','Lead pair',.35,.046,0,5.07,-.34,2.27],
+ [52.65,'toward the ceiling','Compare marks','Max falls behind','Rise',.16,-.043,0,4.29,.71,2.34],
+ [53.51,'Those brass weights','Crane above blue wheel','Red wheel fills frame','Clear foreground',-.31,.017,-.77,3.33,-.44,1.87],
+ [54.32,'brass weights','Track alongside Max','Light on brass','Rear wheel insert',-.28,-.018,-1.08,2.55,-.477,.374],
+ [56.31,'harder to slow down','Watch red hub','Front wheel pulls away','Track red rim',-.55,.04,-1.08,2.48,-.334,.37],
+ [58.34,'harder to get spinning','Gap grows','Finish comes into view','Lead pair',.35,.046,0,5.54,-.41,2.23],
  [59.82,'Tess’s wheel','Blue tire nears paper','Red far behind','Approach tape',.69,-.069,.28,5.19,-.45,1.75],
  [60.62,'tore through','Paper rips','Confetti flies','Stay on burst',.61,-.029,.17,5.38,-.35,1.37],
  [62.22,'while Max’s','Reveal full lead','Tess cheers','Retreat',.14,.48,-.34,6.24,-.325,1.86],
- [duration,'down the hill','Max rolls toward broken tape','Tess celebrates','Hold finish',0,.58,-.31,6.47,-.1,1.42]]
+ [duration,'down the hill','Max rolls toward broken tape','Tess celebrates','Hold finish',0,.58,-.31,6.68,-.32,1.39]]
 const key=([at,l,a,r,c,...v])=>[at,...v,0]
 export const shots=script.slice(0,-1).map(([at,line,action,reaction,camera],i)=>({
  at,line,action,reaction,camera,wide:[key(script[i]),key(script[i+1])],blur:at<38?3.3:2.38,...(at===38.2?{blendFrames:5}:{})
@@ -86,6 +87,8 @@ export function build(wide){
  ball(badge,lacquer(red),0,0,0,.087,.08,.032)
  ball(badge,brass,0,0,.029,.037,.037,.011)
  const shadows=[shadow(desk.a,-2.22,.24,1.2,.42),shadow(desk.a,2.22,.24,1.2,.42)]
+ const fingertips=[0,1].map(()=>ball(cast,0x211923,0,0,0,.066))
+ const forearms=[0,1].map(()=>rod(cast,0x211923,V(0,0,0),V(0,1,0),.03))
  const follow=cameraPath(shots,wide)
  function pose(t,i){
   const race=i>=cut
@@ -101,10 +104,12 @@ export function build(wide){
    const arc=dist*(j?.641:1)
    const x=x0+cs*arc
    const y=height(x)+.67/cs
-   const pos=race?[x-.34*(1-fall),y+.89*(1-fall),-d*1.08]:[d*(2.22-1.299*m+.218*lift),2.1+.185*m+.36*Math.sin(pi*m)+.668*lift,.234+.277*Math.sin(pi*m)+.204*lift]
+   const pos=race?[x-.18*(1-fall),y+.55*(1-fall),-d*1.08]:[d*(2.22-1.299*m+.218*lift),2.1+.185*m+.36*Math.sin(pi*m)+.668*lift,.234+.277*Math.sin(pi*m)+.204*lift]
    centers.push(pos);w.position.set(...pos)
-   w.rotation.z=race?-arc/.67:spin(t,j)
-   stand.b.visible=t>14.24
+   const atRest=spin(34,j)
+   const align=Math.round(atRest/tau)*tau-atRest
+   w.rotation.z=race?-arc/.67-align*(1-fall):spin(t,j)
+   stand.b.visible=t>13.51
    stand.b.position.y=1.43-.201*(1-ease(14.24,14.82,t))
    stand.brake.position.x=d*(.971-.248*cycle(t,21.35,22.2,33.42,34.02))
    shadows[j].position.y=1.431;shadows[j].visible=m<.28
@@ -115,17 +120,25 @@ export function build(wide){
     const q=ease(end-(j?.29:.422),end,t)
     o.position.y=j?.253+.207*q:.461-.221*q
    })
-   const k=Math.min(5,Math.max(0,Math.round((t-(j?10.83:.55))/(j?.303:.483))))
+   const k=Math.min(5,Math.max(0,Math.floor((t-(j?10.83:.55))/(j?.303:.483)+.34)))
    const next=Math.min(5,k+1),v=ease((j?11.02:.77)+k*(j?.303:.483),(j?11.02:.77)+k*(j?.303:.483)+(j?.064:.096),t)
    const ang=tau*(k+.5+v*(next-k))/6,r=wh.weights[k].position.y
-   weights.push([pos[0]-r*Math.sin(ang),pos[1]+r*Math.cos(ang),pos[2]+.303])
+   const hand=V(pos[0]-r*Math.sin(ang),pos[1]+r*Math.cos(ang),pos[2]+.303)
+   const elbow=V(pos[0]-.73*d,pos[1]+.18*Math.cos(ang),pos[2]+.312)
+   const arm=forearms[j]
+   arm.visible=!race&&(j?(t>10.46&&t<12.84):t<3.65)
+   fingertips[j].visible=arm.visible;fingertips[j].position.copy(hand)
+   arm.position.copy(hand).lerp(elbow,.5)
+   arm.scale.y=hand.distanceTo(elbow)
+   arm.quaternion.setFromUnitVectors(V(0,1,0),hand.clone().sub(elbow).normalize())
+   weights.push(arm.visible?elbow.toArray():hand.toArray())
   }
-  desk.display.visible=t<14.2
+  desk.display.visible=t<12.94
   desk.toy.position.x=-.37+.87*ease(6,7.26,t)
   desk.lid.rotation.x=-1.58*ease(32.41,33.24,t)
   desk.prize.visible=t>30.8
-  ramp.arm.position.y=.67+1.417*ease(46.06,46.53,t)
-  ramp.paper.forEach((o,j)=>{const d=j*2-1,q=ease(60.14,60.6,t);o.rotation.y=-d*q*1.32;o.rotation.x=-d*q*(.41+.18*Math.sin((t-60.15)*6))})
+  ramp.arm.position.y=.67+2.427*ease(46.06,46.53,t)
+  ramp.paper.forEach((o,j)=>{const d=j*2-1,q=ease(60.14,60.6,t);o.rotation.y=-d*q*1.48;o.rotation.x=-d*q*(.82+.18*Math.sin((t-60.15)*6))})
   for(const [a,u,v,h,k] of ramp.confetti){
    const dt=t-60.15-k*.18
    a.visible=dt>=0&&dt<2.6
@@ -159,13 +172,16 @@ export function build(wide){
     scale:1.073,turn:-.31+.63*s.head+.37*test+.22*c.head,look:-.65+1.42*s.eyes+.59*test+.75*c.eyes,lookY:.68-.59*c.eyes,nod:.29-.21*g.head-.28*c.head+.093*grab,lean:-.06*s.body+.06*c.body,hop:c.hat,L:hands[0],R:hands[1]})
    follow(camera,t,i)
   }else{
-   const j=jump(t),end=t>=56.39
-   const rx=end?5.89:-4.95
-   tess(t,rx,-2.56,end?'laugh':t<46?'doubt':'grin',{look:.8-1.2*j.eyes,turn:.51-.68*j.head,nod:.32-.28*j.head,lean:-.123+.12*j.body,jump:.32*bump(t,60.31,.58)+.21*bump(t,61.34,.42),L:[-.61-.27*j.hand,1.91+1.21*j.hand,.4],R:[.73+.16*j.hand,2.12+1.23*j.hand,.32]})
-   max(t,end?3.72:-2.13,-2.69,t<47?'grin':t<52?'doubt':'shock',{turn:end?.33:-.27,look:end?.62:-.71,lookY:.68,nod:.37,lean:.143*j.body,L:[-.59,1.98+.46*j.hand,.35],R:[.58,1.96+.61*j.hand,.38]})
-   owner(t,-3.55,-2.58,'grin',{scale:1.17,nod:.21,lookY:.61,turn:.29,
-    L:[-.51-.38*release,2.72-.63*release,.843],R:[.52+.32*release,2.74-.51*release,.87]})
-   owner.root.visible=!end
+   const j=jump(t)
+   const move=ease(47.3,59.1,t),chase=cycle(t,47.3,48.6,57.8,59.1)
+   const rx=-4.18+10.07*move
+   tess(t,rx,-2.61,t>60.1?'laugh':t<46?'doubt':'grin',{run:chase*.78,yaw:.73*chase,look:.66-1.2*j.eyes,turn:.34-.69*j.head-.77*chase,nod:.32-.28*j.head,lean:-.123+.12*j.body,jump:.32*bump(t,60.31,.58)+.21*bump(t,61.34,.42),L:[-.61-.27*j.hand,1.91+1.21*j.hand,.4],R:[.73+.16*j.hand,2.12+1.23*j.hand,.32]})
+   max(t,-2.17+5.89*move,-3.97,t<47?'grin':t<52?'doubt':'shock',{run:.57*chase,yaw:.57*chase,turn:-.27+.53*move-.65*chase,look:-.71+1.33*move,lookY:.68,nod:.37,lean:.143*j.body,L:[-.59,1.98+.46*j.hand,.35],R:[.58,1.96+.61*j.hand,.38]})
+   const grip=centers.map(([x,y,z],n)=>({body})=>{
+     const d=2*n-1
+     return body.worldToLocal(V(x-.566,y+.196,z+.071)).lerp(V(.53*d,1.9,.33),release).toArray()
+   })
+   owner(t,-4.83-.31*release,0,'grin',{y:.034,scale:1.17,yaw:1.23,nod:.23,lookY:.61,turn:-.38+.18*release,L:grip[0],R:grip[1]})
    follow(camera,t,i)
    camera.position.add(V(x0+cs*dist*.8205,height(x0+cs*dist*.8205)+.67/cs,0))
    camera.updateMatrixWorld(true)
