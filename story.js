@@ -27,10 +27,13 @@ export function travelDistance(t){
  return quarter*(a*a*.966+.034*ease(48.1,49.414,t)+.061*ease(49.414,52.4,t)*(1-b))+((Math.sqrt(quarter)+(Math.sqrt(end)-Math.sqrt(quarter))*b)**2-quarter)+2.58*(1-Math.exp(-after*.65))
 }
 
+import {playground} from './playground.js'
+import {makeAudit} from './audit.js'
 export function build(wide){
  const cast=new T.Scene(),room=new T.Scene(),camera=new T.PerspectiveCamera(46,9/16,.035,65)
  const store=group(room)
  shop(store);lighting(room,cast)
+ const play=playground(cast)
  const outside=fairground(room,cast),sale=showroom(cast)
  const sun=cast.getObjectByName('Sunlight')
  Object.assign(sun.shadow.camera,{left:-6,right:6,top:6,bottom:-6,near:.35,far:25})
@@ -46,13 +49,14 @@ export function build(wide){
  const shadows=[shadow(desk.a,-2.22,.24,1.2,.42),shadow(desk.a,2.22,.24,1.2,.42)]
  const follow=cameraPath(shots,wide),actors={tess,max,owner}
  function pose(time,i){
-  const set=shots[i].set,race=set==='race',sales=set==='sales',memory=set==='memory'
-  const t=memory?22.286+(time-54.68)*1.14:time
-  store.visible=!race;room.userData.exterior=race
+  const set=shots[i].set,race=set==='race',sales=set==='sales',isPlay=set==='play'
+  const t=time
+  play.root.visible=isPlay
+  store.visible=!race&&!isPlay;room.userData.exterior=race||isPlay
   room.fog.density=race?.017:.016
   room.getObjectByName('Sunlight').intensity=race?2.79:1.24
   room.children.find(o=>o.isHemisphereLight).intensity=race?1.36:.64
-  desk.a.visible=!race&&!sales;ramp.root.visible=race;sale.root.visible=sales
+  desk.a.visible=!race&&!sales&&!isPlay;ramp.root.visible=race;sale.root.visible=sales
   sun.position.set(-5.4+(race?Math.min(6,Math.max(-3,(t-51)*.71)):0),7.03,3.26)
   sun.target.position.x=sun.position.x+5.4
   sun.intensity=race?3.12:2.57
@@ -68,14 +72,16 @@ export function build(wide){
    const arc=dist*(j?.641:1)
    const x=x0+cs*arc
    const y=height(x)+.67/cs
-   const pos=race?[x-.18*(1-fall),y+.55*(1-fall),-d*1.08]:[d*(2.22-1.299*m+.218*lift),2.1+.185*m+.36*Math.sin(pi*m)+.668*lift,.234+.277*Math.sin(pi*m)+.204*lift]
-   centers.push(pos);w.visible=!sales;w.position.set(...pos)
+   const pos=race?[x-.18*(1-fall),y+.55*(1-fall),-d*1.08]:[d*(2.22-1.299*m+.218*lift),2.1+.185*m+.36*Math.sin(pi*m)+.668*lift,.234+.277*Math.sin(pi*m)+.362*ease(34.19,34.652,t)]
+   centers.push(pos);w.visible=!sales&&!isPlay;w.position.set(...pos)
    const atRest=spin(34,j)
    const align=Math.round(atRest/tau)*tau-atRest
    w.rotation.z=race?-arc/.67-align*(1-fall):spin(t,j)
    stand.b.visible=t>13.51
-   stand.b.position.y=1.43-.201*(1-ease(14.24,14.82,t))
+   stand.b.position.y=1.43
    stand.brake.position.x=d*(.971-.248*cycle(t,21.35,22.2,33.42,34.02))
+   stand.brake.visible=t>16.65
+   stand.brake.position.y=.855+.209*(1-ease(16.65,17.12,t))
    shadows[j].position.y=1.431;shadows[j].visible=m<.28
    ramp.sh[j].position.x=arc-.67*Math.tan(tilt)
    ramp.sh[j].scale.setScalar(.5+.5*fall)
@@ -110,7 +116,11 @@ export function build(wide){
    if(a.position.y<height(a.position.x))a.visible=false
   }
   outside.animate(t,wheels,centers,race)
-  if(sales)salesAct(t,actors,sale)
+  if(isPlay){
+   outside.p.visible=true
+   for(const a of Object.values(actors))a.root.visible=false
+   play.pose(t)
+  }else if(sales)salesAct(t,actors,sale)
   else if(race)raceAct(t,actors,centers)
   else benchAct(t,actors,centers,weights,desk.lid)
   follow(camera,time,i)
@@ -119,5 +129,5 @@ export function build(wide){
    camera.updateMatrixWorld(true)
   }
  }
- return {cast,room,camera,pose}
+ return {cast,room,camera,pose,panels:play.cameras,contacts:makeAudit({play,desk,ramp,wheels,sale,actors,shots})}
 }

@@ -19,14 +19,19 @@ export function showroom(parent){
  for(let j=0;j<3;j++){
   const b=kit(cart,(j-1)*.84,.536,0);b.scale.setScalar(.755);packs.push(b)
  }
- const sample=car(root,0,0,0,red)
+ const sample=car(root,0,0,0,red,true)
+ const loose=group(root)
+ disc(loose,navy,0,0,0,.165,.154)
+ disc(loose,cream,0,0,.082,.091,.016)
+ disc(loose,brass,0,0,.096,.043,.022,6)
+ box(loose,cream,0,.119,.08,.026,.074,.013)
  sample.scale.setScalar(1.24)
  const base=group(root,-.45,.01,0)
  for(const d of [-1,1]){
   box(base,d<0?blue:red,d*.42,.006,0,.82,.018,6)
   for(let k=0;k<10;k++)box(base,cream,d*.73,.018,k*.56-2.7,.032,.01,.22)
  }
- return {root,cart,packs,sample}
+ return {root,cart,packs,sample,loose}
 }
 function bunting(p,a,b,count){
  const cols=[red,0xffce38,blue,0xfff2cf]
@@ -65,7 +70,7 @@ export function fairground(room,cast){
    box(house,cream,s*.434,h-.556,.903,.038,.705,.027)
    box(house,cream,s*.434,h-.54,.905,.476,.044,.027)
   }
-  const tree=group(p,x+.41,0,-6.22-rng()*2.3)
+  const tree=group(p,x+.41,0,-8.2-rng()*1.45)
   cyl(tree,wood,0,.906,0,.123,1.9)
   for(let j=0;j<3;j++)ball(tree,[0x247667,0x53a564,0x9ebc42][j],.26*(j-1),1.46+.57*j,0,.73,.883,.71)
  }
@@ -79,8 +84,8 @@ export function fairground(room,cast){
   }
  }
  for(let x=-9;x<=9;x+=6){
-  cyl(p,wood,x,3,-5.14,.06,6)
-  if(x<9)bunting(p,V(x,5.8,-5.14),V(x+6,5.8,-5.14),13)
+  cyl(p,wood,x,3,-6.94,.06,6)
+  if(x<9)bunting(p,V(x,5.8,-6.94),V(x+6,5.8,-6.94),13)
  }
  const ferris=group(p,-6.8,3.85,-9.13)
  for(const d of [-1,1])rod(p,navy,V(-6.8+d*1.791,0,-9.13),V(-6.8,3.85,-9.13),.14)
@@ -95,7 +100,7 @@ export function fairground(room,cast){
   box(basket,cream,0,-.135,0,.874,.055,.61)
   cars.push(basket)
  }
- const rails=group(p)
+ const rails=group(p,0,0,-1.73)
  for(let j=-10;j<=10;j++){
   box(rails,cream,j,.66,-4.5,.11,1.32,.1)
   ball(rails,brass,j,1.34,-4.5,.093)

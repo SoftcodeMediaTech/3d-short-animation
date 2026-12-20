@@ -58,11 +58,16 @@ export function wheel(p,color){
  root.traverse(o=>{if(o.isMesh)o.castShadow=true})
  return {root,weights}
 }
-export function car(p,x,y,z,c){
+export function car(p,x,y,z,c,model=false){
  const a=group(p,x,y,z)
  box(a,c,0,.16,0,1,.24,.41,.076);ball(a,c,-.065,.26,0,.32,.21,.187)
  ball(a,0x95d8e5,-.04,.32,.038,.207,.11,.16)
  for(const d of [-1,1]){
+ if(model&&d===1){
+  disc(a,navy,.306,.116,.212,.108,.019)
+  disc(a,brass,.306,.116,.237,.042,.051,6)
+  continue
+ }
  disc(a,navy,d*.306,.116,.166,.133,.166,24)
  disc(a,cream,d*.306,.116,.254,.07,.018,24)
  }
@@ -129,12 +134,12 @@ export function shop(room){
 }
 export function counter(p){
  const a=group(p)
- box(a,wood,0,1.31,0,9,.23,1.95,.04).receiveShadow=true
+ box(a,wood,0,1.31,.26,9,.23,1.43,.04).receiveShadow=true
  box(a,honey,0,1.37,.984,8.98,.058,.019)
- box(a,navy,0,.601,0,8.6,1.2,1.71)
+ box(a,navy,0,.601,.261,8.6,1.2,1.188)
  for(const d of [-1,1]){
   for(const x of [1,3])box(a,wood,x*d,.61,.868,1.95,1.033,.077,.026)
-  kit(a,d*3.66,1.427,-.14)
+  kit(a,d*3.66,1.427,-.085)
  }
  const display=group(a,0,1.43,.17)
  kit(display,-.27,0,-.36)
@@ -147,7 +152,7 @@ export function counter(p){
  const stands=[]
  for(const d of [-1,1]){
   const x=d*.921,b=group(a,x,1.43,-.11)
-  box(b,navy,0,.057,0,1.49,.114,.767,.04)
+  box(b,navy,0,.057,.054,1.49,.114,.68,.04)
   box(b,brass,0,.113,0,1.355,.046,.66,.016)
   box(b,0x19656f,0,.49,-.162,.261,.765,.195,.034)
   disc(b,brass,0,.855,.011,.118,.471)
@@ -155,7 +160,7 @@ export function counter(p){
   const brake=group(b,d*.95,.855,.23)
   box(brake,satin(0xf6dbac),0,0,0,.106,.319,.259,.026)
   box(brake,brass,d*.084,0,0,.079,.382,.28,.021)
-  box(brake,navy,d*.162,-.381,-.16,.136,1.01,.181,.023)
+  box(brake,navy,d*.162,-.36,-.16,.136,.79,.181,.023)
   box(brake,brass,d*.136,0,-.053,.176,.129,.36,.012)
   stands.push({b,brake})
  }
@@ -167,18 +172,18 @@ export const height=x=>2.42-(x-x0)*Math.tan(tilt)
 export function track(p){
  const root=group(p),lane=group(root,x0,2.42,0)
  lane.rotation.z=-tilt
- box(lane,wood,5,-.149,0,14,.296,4.46,.025).receiveShadow=true
+ box(lane,wood,5.735,-.149,0,12.53,.296,4.46,.025).receiveShadow=true
  const sh=[]
  for(const s of [-1,1]){
   const z=-s*1.08
-  box(lane,honey,5,-.025,z,14,.05,2.03).receiveShadow=true
-  for(const side of [-1,1])box(lane,s<0?blue:red,5,.006,z+side*.875,14,.01,.093)
-  for(let j=0;j<16;j++){
+  box(lane,honey,5.735,-.025,z,12.53,.05,2.03).receiveShadow=true
+  for(const side of [-1,1])box(lane,s<0?blue:red,5.735,.006,z+side*.875,12.53,.01,.093)
+  for(let j=1;j<16;j++){
    const x=-1+j*.78
    box(lane,cream,x,.007,z-.683,.36,.014,.056)
   }
   for(let i=0;i<5;i++){
-   const x=-4.6+3.05*i
+   const x=-3.76+2.91*i
    box(root,wood,x,height(x)*.5-.14,s*1.89,.2,height(x)-.28,.234)
   }
   sh.push(shadow(lane,0,z,1.48,.704))
@@ -208,5 +213,5 @@ export function track(p){
   const a=box(root,[red,cream,blue,brass,0xffbc2d][i%5],0,0,0,.058,.132,.012)
   confetti.push([a,rnd(),rnd(),rnd(),rnd()])
  }
- return {root,gate,arm,sh,paper,confetti}
+ return {root,lane,gate,arm,sh,paper,confetti}
 }

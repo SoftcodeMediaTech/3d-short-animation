@@ -164,11 +164,11 @@ function limb(body,name,radius){
  const count=10,segments=[]
  for(let i=0;i<count;i++)segments.push(cyl(lineGroup,pen,0,0,0,radius,1,radius,8))
  const up=V(0,1,0)
- return (a,knee,b)=>{
+ return (a,knee,b,route)=>{
   let p=a
   segments.forEach((part,i)=>{
    const u=(i+1)/count
-   const q=a.clone().multiplyScalar((1-u)**2).addScaledVector(knee,2*u*(1-u)).addScaledVector(b,u*u)
+   const q=route?.[i]??a.clone().multiplyScalar((1-u)**2).addScaledVector(knee,2*u*(1-u)).addScaledVector(b,u*u)
    part.position.lerpVectors(p,q,.5);part.scale.y=q.distanceTo(p)+.009
    part.quaternion.setFromUnitVectors(up,q.clone().sub(p).normalize())
    p=q
@@ -187,13 +187,13 @@ function arm(body,d,fit){
  line(ball(palette,0xaf6237,0,0,.061,.246,.165,.025))
  for(const [i,c] of [0xd82c45,0xffbf29,0x39bc8e,0x4163ce].entries())
   ball(palette,c,-.132+.088*i,.07,.089,.034,.031,.01)
- return ([x,y,z,kind='relax',angle=0,tilt=0,twist=0,guide=null,weight=0])=>{
+ return ([x,y,z,kind='relax',angle=0,tilt=0,twist=0,guide=null,weight=0,route=null])=>{
   const a=V(d*.354*fit.width,fit.shoulder,.096*fit.depth),b=V(x,y,z)
   const bend=clip(1-a.distanceTo(b)/1.16)
   const elbow=a.clone().lerp(b,.48).add(V(d*(.12+.47*bend),-.05-.34*bend,.13*bend))
   if(y>fit.chin+.13)elbow.x=d*Math.max(.91,d*elbow.x)
   if(guide)elbow.lerp(guide,weight)
-  set(a,elbow,b)
+  set(a,elbow,b,route)
   hand.position.copy(b);hand.rotation.set(tilt,twist,angle-d*pi/2,'ZXY')
   pointer.visible=kind==='point';brush.visible=kind==='brush';palette.visible=kind==='palette'
   brush.rotation.z=d*pi

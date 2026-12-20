@@ -9,10 +9,10 @@ const takes=[
  [3.11,-2.216,2.22,.273,3.38,.078,.08,0],
  [3.57,-2.216,2.405,.17,3.95,-.027,.19,0],
  [4.17,-2.387,2.93,-.65,3.79,-.33,.17,.027]]],
- ['sales','The owner needed a wheel for his racing set','The owner hoists his model car then swings an arm at the cartons','Kits roll into the foreground','Follow the toy from chin to the moving stack',[
+ ['sales','The owner needed a wheel for his racing set','A tyre drops off the toy as the owner lifts it and gestures to the cartons','Kits roll into the foreground','Follow the toy from chin to the moving stack',[
  [4.17,-.52,3.04,.35,3.47,-.34,.12,.028],
  [4.81,-.54,2.42,.28,4.76,-.23,.43,.014],
- [5.47,-.41,1.95,.21,5.44,-.18,.21,0],
+ [5.47,-.263,1.74,.61,4.96,-.18,.21,0],
  [6.36,-.39,2.677,.923,3.96,.05,.29,-.039],
  [7.13,-.401,2.73,1.09,3.44,.31,.385,-.035],
  [7.74,-.418,2.29,.72,5.46,.394,.46,0],
@@ -79,16 +79,12 @@ const takes=[
  [50.98,-.102,.079,-.258,4.61,.094,3.908,0],
  [51.868,-.22,.076,-.937,3.577,-.19,2.959,.021],
  [52.85,-.257,.116,-1.041,3.551,-.551,1.492,.042],
- [53.894,-.357,.034,-1.079,3.392,-.618,.745,.047],
- [54.68,-.465,.01,-1.029,3.441,-.536,.356,.021]]],
- ['memory','Harder to slow down','Recall the same red wheel in the brake pads','Stripe keeps turning','Match the red rim in the test stand',[
- [54.68,.927,2.299,.227,3.435,-.536,.356,.021],
- [55.58,.968,2.292,.21,4.111,-.254,.445,0],
- [56.58,.942,2.323,.233,3.797,-.156,.615,-.021]]],
- ['race','Harder to get spinning','Red wheel turns sluggishly before blue pulls past the finish','Tess celebrates and Max drops his jaw','Pull clear over the lanes and follow the paper burst up to both racers',[
- [56.58,-.792,.071,-1.035,3.732,-.43,.823,-.021],
- [57.451,-.615,.154,-.808,4.335,-.521,2.069,-.057],
- [58.32,.137,-.04,.241,6.774,-.318,5.916,-.029],
+ [53.47,-.357,.034,-1.079,3.392,-.618,.745,.047]]],
+ ['play','Harder to stop and start','Two playground operators pull matching brakes then accelerate the rides','The outside riders keep circling but lag on restart','Stack two matched views of the same movement, aligned on the hub',[
+ [53.47,0,.841,0,4.23,-.119,2.51,0],
+ [58.79,0,.841,0,4.25,.143,2.28,0]]],
+ ['race','Finish line','Blue wheel tears the paper as red trails behind','Tess celebrates and Max drops his jaw','Pull clear over the lanes and follow the paper burst up to both racers',[
+ [58.79,.695,-.14,.61,5.914,-.40,4.335,.01],
  [59.065,.992,-.238,.812,5.318,-.478,3.442,.037],
  [59.916,1.496,-.239,1.008,4.334,-.324,1.351,.035],
  [60.348,1.584,-.21,.959,4.991,-.393,1.156,.02],
