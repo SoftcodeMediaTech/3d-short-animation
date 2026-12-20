@@ -1,0 +1,15 @@
+import {execFileSync} from 'node:child_process'
+import {binary,bounds,frames} from './config.mjs'
+import assert from 'node:assert/strict'
+const movie='renders/16x9.mp4'
+const raw=execFileSync(binary('ffprobe'),['-v','error','-select_streams','v','-show_entries','frame=best_effort_timestamp_time','-of','json',movie])
+const stamps=JSON.parse(raw).frames.map(f=>+f.best_effort_timestamp_time)
+assert.equal(stamps.length,frames)
+assert(stamps.every((pts,i)=>Math.abs(pts-i/30)<.0001),'Discontinuous frame times')
+const checks=[]
+for(let part=2;part<=8;part++){
+ const at=bounds(part)[0]
+ for(const offset of [-3,-1,0,2])checks.push('eq(n\\,'+(at+offset)+')')
+}
+execFileSync(binary('ffmpeg'),['-v','error','-i',movie,'-an','-vf','select='+checks.join('+')+',scale=384:216,tile=4x7','-frames:v','1','-q:v','2','-y','renders/cuts.jpg'],{stdio:'inherit'})
+console.log('Validated all frame timestamps and extracted the seven joins')

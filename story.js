@@ -95,7 +95,7 @@ export function build(wide){
   desk.a.visible=!race;ramp.root.visible=race
   const dist=travelDistance(t),centers=[]
   const release=ease(40.39,40.85,t)
-  const mount=ease(14.52,16.62,t),lift=ease(34.46,35.57,t)
+  const lift=ease(34.46,35.57,t)
   const weights=[]
   for(let j=0;j<2;j++){
    const d=j*2-1,wh=wheels[j],w=wh.root,stand=desk.stands[j]
@@ -120,9 +120,10 @@ export function build(wide){
     const q=ease(end-(j?.29:.422),end,t)
     o.position.y=j?.253+.207*q:.461-.221*q
    })
-   const k=Math.min(5,Math.max(0,Math.floor((t-(j?10.83:.55))/(j?.303:.483)+.34)))
-   const next=Math.min(5,k+1),v=ease((j?11.02:.77)+k*(j?.303:.483),(j?11.02:.77)+k*(j?.303:.483)+(j?.064:.096),t)
-   const ang=tau*(k+.5+v*(next-k))/6,r=wh.weights[k].position.y
+   const step=j?.303:.483, origin=j?11.02:.77
+   const k=Math.min(5,Math.max(0,Math.floor((t-origin-.116)/step)+1))
+   const next=Math.min(5,k+1),v=ease(origin+k*step-.024,origin+k*step+.116,t)
+   const ang=tau*(k+.5+v*(next-k))/6,r=wh.weights[k].position.y*(1-v)+wh.weights[next].position.y*v
    const hand=V(pos[0]-r*Math.sin(ang),pos[1]+r*Math.cos(ang),pos[2]+.303)
    const elbow=V(pos[0]-.73*d,pos[1]+.18*Math.cos(ang),pos[2]+.312)
    const arm=forearms[j]
@@ -138,7 +139,11 @@ export function build(wide){
   desk.lid.rotation.x=-1.58*ease(32.41,33.24,t)
   desk.prize.visible=t>30.8
   ramp.arm.position.y=.67+2.427*ease(46.06,46.53,t)
-  ramp.paper.forEach((o,j)=>{const d=j*2-1,q=ease(60.14,60.6,t);o.rotation.y=-d*q*1.48;o.rotation.x=-d*q*(.82+.18*Math.sin((t-60.15)*6))})
+  ramp.gate.position.x=.81
+  ramp.gate.children.slice(0,4).forEach(o=>{o.scale.y=1-ease(49.7,51.4,t);o.visible=t<51.4})
+  ramp.gate.children.forEach((o,k)=>{if(k<4)o.position.y=(k%2?2.367:1.11)*(1-ease(49.7,51.4,t))})
+  ramp.arm.position.y+=ease(49.48,50.29,t)*3
+  ramp.paper.forEach((o,j)=>{const d=j*2-1,q=ease(60.14,60.6,t);o.rotation.y=-d*q*1.48;o.rotation.x=-d*q*(1.07+.18*Math.sin((t-60.15)*6));o.position.y=height(finish)+.736-.49*ease(60.51,61.57,t)})
   for(const [a,u,v,h,k] of ramp.confetti){
    const dt=t-60.15-k*.18
    a.visible=dt>=0&&dt<2.6
@@ -175,7 +180,7 @@ export function build(wide){
    const j=jump(t)
    const move=ease(47.3,59.1,t),chase=cycle(t,47.3,48.6,57.8,59.1)
    const rx=-4.18+10.07*move
-   tess(t,rx,-2.61,t>60.1?'laugh':t<46?'doubt':'grin',{run:chase*.78,yaw:.73*chase,look:.66-1.2*j.eyes,turn:.34-.69*j.head-.77*chase,nod:.32-.28*j.head,lean:-.123+.12*j.body,jump:.32*bump(t,60.31,.58)+.21*bump(t,61.34,.42),L:[-.61-.27*j.hand,1.91+1.21*j.hand,.4],R:[.73+.16*j.hand,2.12+1.23*j.hand,.32]})
+   tess(t,rx,-2.61,t>60.1?'laugh':t<46?'doubt':'grin',{run:chase*.78,yaw:.46*chase,look:.66-1.2*j.eyes,turn:.26-.69*j.head-.89*chase,nod:.32-.28*j.head,lean:-.123+.12*j.body,jump:.32*bump(t,60.31,.58)+.21*bump(t,61.34,.42),L:[-.61-.27*j.hand,1.91+1.21*j.hand,.4],R:[.73+.16*j.hand,2.12+1.23*j.hand,.32]})
    max(t,-2.17+5.89*move,-3.97,t<47?'grin':t<52?'doubt':'shock',{run:.57*chase,yaw:.57*chase,turn:-.27+.53*move-.65*chase,look:-.71+1.33*move,lookY:.68,nod:.37,lean:.143*j.body,L:[-.59,1.98+.46*j.hand,.35],R:[.58,1.96+.61*j.hand,.38]})
    const grip=centers.map(([x,y,z],n)=>({body})=>{
      const d=2*n-1

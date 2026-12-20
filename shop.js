@@ -187,15 +187,15 @@ export function track(p){
  }
  const gate=group(lane,.81,0,0)
  for(let s of [-1,1]){
-  cyl(gate,brass,0,1.11,s*2.064,.054,2.4)
-  ball(gate,brass,0,2.367,s*2.064,.104)
+  cyl(gate,brass,0,1.11,s*2.32,.054,2.4)
+  ball(gate,brass,0,2.367,s*2.32,.104)
  }
  const arm=group(gate,0,.67,0)
- box(arm,navy,0,0,0,.082,.146,4.21,.018)
- for(let k=-6;k<=6;k++)box(arm,cream,.043,0,.3*k,.01,.146,.15)
+ box(arm,navy,0,0,0,.082,.146,4.68,.018)
+ for(let k=-7;k<=7;k++)box(arm,cream,.043,0,.3*k,.01,.146,.15)
  const paper=[]
  for(let d of [-1,1]){
-  const z=d*2.185
+  const z=d*2.061
   cyl(root,brass,finish,height(finish)+.915,z,.042,1.83)
   ball(root,red,finish,height(finish)+1.86,z,.098)
   const half=group(root,finish,height(finish)+.736,z)
@@ -208,5 +208,5 @@ export function track(p){
   const a=box(root,[red,cream,blue,brass,0xffbc2d][i%5],0,0,0,.058,.132,.012)
   confetti.push([a,rnd(),rnd(),rnd(),rnd()])
  }
- return {root,arm,sh,paper,confetti}
+ return {root,gate,arm,sh,paper,confetti}
 }

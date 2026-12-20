@@ -47,7 +47,7 @@ jobs:
           pattern: chunk-*
           path: out
           merge-multiple: true
-      - run: npm run join
+      - run: npm run join && node studio/inspect.mjs
       - uses: actions/upload-artifact@v4
         with:
           name: rickclips-video
