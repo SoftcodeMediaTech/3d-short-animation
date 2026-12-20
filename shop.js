@@ -139,7 +139,7 @@ export function counter(p){
  box(a,navy,0,.601,.261,8.6,1.2,1.188)
  for(const d of [-1,1]){
   for(const x of [1,3])box(a,wood,x*d,.61,.868,1.95,1.033,.077,.026)
-  kit(a,d*3.66,1.427,-.085)
+  kit(a,d*3.953,1.427,-.085)
  }
  const display=group(a,0,1.43,.17)
  kit(display,-.27,0,-.36)
@@ -161,6 +161,7 @@ export function counter(p){
   box(brake,satin(0xf6dbac),0,0,0,.106,.319,.259,.026)
   box(brake,brass,d*.084,0,0,.079,.382,.28,.021)
   box(brake,navy,d*.162,-.36,-.16,.136,.79,.181,.023)
+  box(brake,brass,d*.162,-.803,-.16,.185,.104,.217,.019)
   box(brake,brass,d*.136,0,-.053,.176,.129,.36,.012)
   stands.push({b,brake})
  }

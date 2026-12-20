@@ -99,15 +99,15 @@ export function build(wide){
   }
   desk.display.visible=false
   desk.toy.position.x=-.37+.87*ease(6,7.26,t)
-  desk.prize.position.x=3.04-.1*ease(31.45,32.455,t)
+  desk.prize.position.x=2.933-.1*ease(31.45,32.455,t)
   desk.lid.rotation.x=-1.58*ease(32.41,33.24,t)+.201*bump(t,33.227,.321)
-  desk.prize.visible=t>=14.66
+  desk.prize.visible=t>=16.5
   ramp.arm.position.y=.67+2.427*ease(46.06,46.53,t)
   ramp.gate.position.x=.81
   ramp.gate.children.slice(0,4).forEach(o=>{o.scale.y=1-ease(49.7,51.4,t);o.visible=t<51.4&&o.position.z<0})
   ramp.gate.children.forEach((o,k)=>{if(k<4)o.position.y=(k%2?2.367:1.11)*(1-ease(49.7,51.4,t))})
   ramp.arm.position.y+=ease(49.48,50.29,t)*3
-  ramp.paper.forEach((o,j)=>{const d=j*2-1,q=ease(60.14,60.6,t);o.rotation.y=-d*q*1.48;o.rotation.x=-d*q*(1.07+.18*Math.sin((t-60.15)*6));o.position.y=height(finish)+.736-.49*ease(60.51,61.57,t)})
+  ramp.paper.forEach((o,j)=>{const d=j*2-1,q=ease(60.116,60.56,t);o.rotation.y=-d*q*1.48;o.rotation.x=-d*q*(1.07+.18*Math.sin((t-60.15)*6));o.position.y=height(finish)+.736-.49*ease(60.51,61.57,t)})
   for(const [a,u,v,h,k] of ramp.confetti){
    const dt=t-60.15-k*.18
    a.visible=dt>=0&&dt<2.6

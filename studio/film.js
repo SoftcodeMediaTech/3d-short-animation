@@ -49,7 +49,7 @@ function scene(t,index){
   ctx.save();ctx.fillStyle='#ffedb5';ctx.fillRect(0,H/2-5,W,10)
   ctx.font='900 44px "DejaVu Sans",Arial,sans-serif'
   for(let j=0;j<2;j++){
-   const y=H/2*j+62
+   const y=H/2*j+(j?91:58)
    ctx.fillStyle=j?'#aa2826':'#006c88';ctx.fillRect(0,y,213,72)
    ctx.fillStyle='white';ctx.fillText(j?'MAX':'TESS',37,y+51)
   }
@@ -86,7 +86,7 @@ function titles(t){
  const [start,str,accent]=captions.findLast(c=>t>=c[0])??[0,""]
  if(!str)return
  const sc=1+.081*bump(t,start,.148)
- ctx.save();ctx.translate(W/2,wide?947:t>=53.47&&t<58.79?1660:1358);ctx.scale(wide?sc*.78:sc,wide?sc*.78:sc)
+ ctx.save();ctx.translate(W/2,wide?947:t>=53.47&&t<58.79?960:1358);ctx.scale(wide?sc*.78:sc,wide?sc*.78:sc)
  ctx.textBaseline='middle';ctx.textAlign='center';ctx.lineJoin='round'
  const font=' "DejaVu Sans",Arial,sans-serif'
  ctx.font='900 96px'+font

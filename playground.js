@@ -21,10 +21,10 @@ export function playground(cast){
   const anchor=group(root,j?3:-3,0,0)
   const rotor=group(anchor,.367,0,0)
   const mat=lacquer(color)
-  const base=cyl(anchor,navy,.367,.089,0,.308,.178)
+  cyl(anchor,navy,.367,.089,0,.308,.178)
   cyl(rotor,mat,0,.246,0,radius,.184,radius,80).castShadow=true
   cyl(rotor,honey,0,.333,0,1.292,.018,1.292,80).receiveShadow=true
-  for(const r of [.48,1.026,1.24])ring(rotor,mat,0,deckY+.002,0,r,.014)
+  for(const r of [.48,1.026,1.24])ring(rotor,mat,0,deckY-.009,0,r,.01)
   cyl(rotor,brass,0,.806,0,.056,.935)
   ball(rotor,brass,0,1.28,0,.098)
   for(let k=0;k<12;k++){
@@ -42,11 +42,11 @@ export function playground(cast){
    poles.push(solid('grip '+side,post,[.05,.786,.05]))
   }
   const staff=person(anchor,'worker',7,{color})
-  const lever=group(anchor,-1.234,.083,.424)
+  const lever=group(anchor,-1.284,.083,.424)
   cyl(lever,navy,0,.412,0,.041,.824)
   ball(lever,mat,0,.842,0,.103)
-  cyl(anchor,brass,-1.234,.06,.424,.146,.12)
-  const shade=shadow(anchor,.367,0,3.67,3.54)
+  cyl(anchor,brass,-1.284,.06,.424,.146,.12)
+  shadow(anchor,.367,0,3.67,3.54)
   const probes=[actorProbes('operator '+j,staff),...kids.map((k,i)=>actorProbes('passenger '+j+'-'+i,k))]
   const deck=solid('roundabout '+j,rotor,[2*radius,.19,2*radius],[0,.247,0])
   // For the operator the square is conservative. Riders use a ground plane under their feet.
@@ -60,7 +60,7 @@ export function playground(cast){
   const drive=ease(56.765,57.302,t)
   const strain=bump(t,54.38,1.826)+bump(t,56.912,1.73)
   for(const [j,{anchor,rotor,staff,lever,kids,cam}] of rides.entries()){
-   rotor.rotation.y=turn(t,j)
+   rotor.rotation.y=turn(t,j)+.724
    lever.rotation.z=.369*squeeze-.257*drive
    const grip=lever.localToWorld(V(0,.844,.154))
    const tug=(1+j*.34)*strain
@@ -75,16 +75,20 @@ export function playground(cast){
      L:[-.655,2.493+.726*strain,.29],
      R:({body})=>body.worldToLocal(kid.root.parent.localToWorld(V(.241,.756,.151))).toArray()})
    })
-   const dist=4.23-.214*ease(53.27,54.318,t)+.24*ease(56.45,58.825,t)
+   const dist=4.44-.214*ease(53.27,54.318,t)+.24*ease(56.45,58.825,t)
    const az=-.119+.262*ease(53.17,58.84,t)
    cam.position.set(anchor.position.x+dist*Math.sin(az),3.35-.232*ease(55.13,56.522,t),dist*Math.cos(az))
-   cam.lookAt(anchor.position.x-.117,.841,0)
+   cam.lookAt(anchor.position.x-.326,.841,0)
    cam.updateMatrixWorld()
   }
  }
  function contacts(report){
-  for(const [j,{rotor,probes,deck,pole,poles,span}] of rides.entries()){
-   checkClearance(report,[probes[0]],[deck,pole])
+  for(const [j,{rotor,probes,deck,pole,poles,lever,span}] of rides.entries()){
+   const handle=solid('handle '+j,lever,[.082,.824,.082],[0,.412,0])
+   checkClearance(report,[probes[0]],[deck,pole,handle])
+   checkClearance(report,probes.slice(1),[handle])
+   const control=lever.localToWorld(V(0,.842,0)).sub(rotor.getWorldPosition(V(0,0,0)))
+   report('lever '+j,'edge',Math.hypot(control.x,control.z)-radius-.103)
    checkClearance(report,probes.slice(1),[pole,...poles])
    for(const kid of probes.slice(1)){
     const bottom=kid.root.getWorldPosition(V(0,0,0)).y

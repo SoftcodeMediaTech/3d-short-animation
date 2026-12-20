@@ -1,17 +1,19 @@
 import {solid,actorProbes,checkClearance} from './studio/clearance.js'
+import {Vector3} from 'three'
 import {height,finish} from './shop.js'
 export function makeAudit({play,desk,ramp,wheels,sale,actors,shots}){
  const people=Object.entries(actors).map(([name,a])=>actorProbes(name,a))
  const bench=[
   solid('counter',desk.a,[9,.23,1.43],[0,1.31,.26]),
   solid('cabinet',desk.a,[8.6,1.2,1.188],[0,.601,.261]),
-  ...[-1,1].map(d=>solid('stack'+d,desk.a,[1.07,.69,.7],[3.66*d,1.776,-.085]))
+  ...[-1,1].map(d=>solid('stack'+d,desk.a,[1.07,.69,.7],[3.953*d,1.776,-.085]))
  ]
  const lid=solid('lid',desk.lid,[1.11,.07,.75],[0,.034,.34])
  const prize=solid('box',desk.prize,[1.07,.69,.7],[0,.345,0])
  const stands=desk.stands.flatMap(({b,brake},j)=>[
   solid('post'+j,b,[.261,.765,.195],[0,.49,-.162]),
   solid('pad'+j,brake,[.106,.319,.259]),
+  solid('brake arm'+j,brake,[.14,.85,.19],[(j?1:-1)*.162,-.414,-.16]),
   solid('base'+j,b,[1.49,.16,.68],[0,.08,.054])])
  const road=[solid('ramp',ramp.lane,[12.53,.297,4.46],[5.735,-.148,0]),
  solid('gate',ramp.arm,[.108,.146,4.68]),solid('rail',ramp.root,[20,1.38,.15],[0,.69,-6.23]),
@@ -36,11 +38,29 @@ export function makeAudit({play,desk,ramp,wheels,sale,actors,shots}){
   if(set==='race'){
    for(const [j,q] of [a,b].entries()){
     report('wheel'+j,'surface',(q.y-height(q.x))*Math.cos(.166)-.67)
+    if(q.x>finish-1){
+     // Sample the full ribbon height and width in wheel space during the tear.
+     const pt=new Vector3()
+     for(const [n,half] of ramp.paper.entries()){
+      let gap=Infinity
+      half.updateWorldMatrix(true,false)
+      discs[j].refresh()
+      for(let u=0;u<=80;u++)for(let v=0;v<=15;v++){
+       pt.set(0,-.18+.024*v,(1-n*2)*2.064*u/80).applyMatrix4(half.matrixWorld)
+       gap=Math.min(gap,discs[j].gap(pt))
+      }
+      report('wheel'+j,'ribbon'+n,gap)
+     }
+    }
     const v=ramp.arm.worldToLocal(q.clone())
     report('wheel'+j,'gate',Math.hypot(Math.max(0,Math.abs(v.x)-.054),Math.max(0,Math.abs(v.y)-.073))-.67)
    }
   }else{
    report('wheel0','wheel1',a.distanceTo(b)-1.34)
+   if(desk.prize.visible){
+    report('lid','stack',3.953-.535-desk.prize.position.x-.555*desk.prize.scale.x)
+    report('box','stack',3.953-.535-desk.prize.position.x-.535*desk.prize.scale.x)
+   }
    for(const [j,q] of [a,b].entries()){
     report('wheel'+j,'counter',q.y-.67-1.425)
     const {b:stand,brake}=desk.stands[j]

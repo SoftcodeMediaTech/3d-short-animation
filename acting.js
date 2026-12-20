@@ -99,7 +99,7 @@ export function benchAct(t,{tess,max,owner},centers,weights,lid){
   pitch:.143*r+.277*box-.224*freak.body,hop:.183*jump+.136*check.hat,
   hatOffset:[.158*pop,.571*pop,0,.46*pop-.13*freak.trail],jump:.183*jump+.114*startle,
   L:r>.024?reachBolt(weights[1],handL,r,-1):cir>.01?contact(spinPt,handL,cir):[...handL,dare.hand>.17?'point':'relax',-.161],
-  R:contact([2.963,2.18+.627*Math.sin(-lid.rotation.x)+.413*Math.sin(box*pi),.193+.571*Math.cos(lid.rotation.x)-.127*Math.sin(-lid.rotation.x)],[.514+.212*check.hand+.231*cheer.hand+.187*freak.hand,1.89+.643*check.hand+1.526*cheer.hand+1.322*freak.hand+.477*match.hand,.367],box)})
+  R:contact([3.131,2.137+.547*Math.sin(-lid.rotation.x)+.413*Math.sin(box*pi),.193+.52*Math.cos(lid.rotation.x)-.13*Math.sin(-lid.rotation.x)],[.514+.212*check.hand+.231*cheer.hand+.187*freak.hand,1.89+.643*check.hand+1.526*cheer.hand+1.322*freak.hand+.477*match.hand,.367],box)})
  const pullback=pulse(t,16.651,17.26,17.461,17.989)
  const closing=pulse(t,21.027,21.651,22.447,22.888)
  const press=ease(21.365,22.191,t)
