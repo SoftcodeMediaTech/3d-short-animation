@@ -139,7 +139,7 @@ export function raceAct(t,{tess,max,owner},centers){
  const last=ease(62.32,63.033,t)
  const stop=pat(t,59.217,2,.305)
  const arms=d=>[d*(.54+.147*run+.166*win.hand+.19*first.hand),1.713+.459*run+.313*d*sprint+.693*ready.hand+.991*first.hand+.46*hurry.hand+1.492*win.hand+.177*d*bump(t,61.5,.59),.336-.431*d*sprint]
- tess(t,-3.57+9.921*path,-3.49,t<42.356?'doubt':t<46.384?'smirk':t<47.841?'shock':t<52.363?'grin':t<57.41?'doubt':t<60.15?'panic':'laugh',{
+ tess(t,-3.57+9.921*path,-3.71+.16*pulse(t,49.54,50.57,52.8,53.48),t<42.356?'doubt':t<46.384?'smirk':t<47.841?'shock':t<52.363?'grin':t<57.41?'doubt':t<60.15?'panic':'laugh',{
   run:.624*run,yaw:.486*run,turn:.449-.822*run-.28*ready.head-.673*win.head,look:.626-.621*first.eyes-1.12*win.eyes,
   lookY:.226+.579*first.eyes+.56*hurry.eyes-.405*win.eyes,nod:.18+.241*first.head+.282*hurry.head-.256*win.head+.155*stop,
   lean:-.173*ready.body-.34*go.body+.244*first.body-.201*hurry.body+.116*win.body,
