@@ -47,7 +47,7 @@ export function fairground(room,cast){
   for(const [y,c] of [[0,'#15358f'],[.25,'#247cdb'],[.42,'#69b8fb'],[.5,'#ffebbe'],[1,'#ffc887']])v.addColorStop(y,c)
   g.fillStyle=v;g.fillRect(0,0,8,512)
  })
- mesh(p,new T.SphereGeometry(54,52,36),basic(0xffffff,{side:T.BackSide,map:skyTex}))
+ mesh(p,new T.SphereGeometry(54,52,36),basic(0xffffff,{side:T.BackSide,map:skyTex,fog:false}))
  for(let j=0;j<17;j++){
   const a=j*tau/17,c=group(p,26*Math.sin(a),4+rng()*5,26*Math.cos(a))
   for(let k=-2;k<=2;k++)ball(c,0xfff9f1,k*1.1,.2*rng(),0,1.5,.55+(2-Math.abs(k))*.42,1.11)

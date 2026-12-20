@@ -18,18 +18,43 @@ const phrases=[
 export const captions=phrases.flatMap(([a,str,accent],i)=>{
  const b=phrases[i+1]?.[0]??duration
  if(str.length<13)return [[a,str,accent]]
- const words=str.split(' '),parts=[]
- let onset=0
- for(let j=0;j<words.length;){
-  const word=words[j++]
-  const pair=j<words.length&&word.length+words[j].length<12&&words.length-j!==2
-  const text=pair?word+' '+words[j++]:word
-  parts.push([a+(b-a)*onset/(str.length+1),text,accent])
-  onset+=text.length+1
+ const groups={
+  'as close to the center':['as close','to the center'],
+  'right out at the rim.':['right out','at the rim.'],
+  'the white stripe':['the white','stripe'],
+  'He was already':['He was','already'],
+  'was still rolling':['was still','rolling'],
+  'The shopkeeper mounted':['The shopkeeper','mounted'],
+  'when the shopkeeper':['when the','shopkeeper'],
+  'The gate lifted.':['The gate','lifted.'],
+  'Both white stripes':['Both white','stripes'],
+  'Those brass weights':['Those brass','weights'],
+  'harder to get spinning.':['harder to','get spinning.'],
+  'went around again.':['went around','again.'],
+  'for his new racing set.':['for his new','racing set.'],
+  'He set them side by side':['He set them','side by side'],
+  'the same speed.':['the same','speed.'],
+  'off the stand.':['off the','stand.'],
+  'tilted toward the ceiling.':['tilted','toward the','ceiling.']
  }
+ const words=str.split(' '),segments=[]
+ while(words.length){
+  let part=words.shift()
+  while(words.length&&part.length+words[0].length<12)part+=' '+words.shift()
+  segments.push(part)
+ }
+ const chosen=groups[str]??segments
+ let onset=0
+ const weight=txt=>Math.max(6,txt.length+1)
+ const total=chosen.reduce((a,x)=>a+weight(x),0)
+ const parts=chosen.map(text=>{
+  const at=a+(b-a)*onset/total
+  onset+=weight(text)
+  return [at,text,accent]
+ })
  return parts
 })
-export const accentTimes=[3.27,13.164,27.684,30.48,33.755,36.548,46.031,60.01,62.062],flashTimes=[54.587,56.49]
+export const accentTimes=[3.27,13.164,27.684,30.48,33.755,36.548,46.031,60.01,62.47],flashTimes=[54.587,56.49]
 export const sfx=[]
 function cue(at,type,level=.5,pan=0,pitch=1,duration){
  sfx.push({at:Math.round(at*30)/30,type,level,pan,pitch,...(duration?{duration}:{})})
@@ -49,8 +74,8 @@ cue(30.594,'whoosh',.37,.374,1.29)
 cue(33.953,'whoosh',.57,.25,1.65,.495)
 cue(34.68,'tick',.49,.211,1.47)
 cue(54.78,'scrape',.41,.273,1.22,.902)
-cue(62.118,'whoosh',.52,-.181,1.611,.45)
-cue(63.198,'clack',.41,-.19,1.547)
+cue(62.54,'whoosh',.52,-.181,1.611,.45)
+cue(63.656,'clack',.41,-.19,1.547)
 cue(6.1,'rattle',.26,0,1.5,1.1)
 cue(15.82,'clack',.52,-.21);cue(16.59,'clack',.52,.21)
 cue(17.51,'whoosh',.41,0,1.17,1)

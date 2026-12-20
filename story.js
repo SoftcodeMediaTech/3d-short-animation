@@ -1,10 +1,9 @@
-import {T,V,group,ball,rod,box,pi,tau,ease,clip,bump,shadow,line} from './king/studio.js'
+import {T,V,group,ball,pi,tau,ease,clip,bump,shadow,line} from './king/studio.js'
 import {person} from './studio/actors.js'
 import {lighting} from './studio/hall.js'
-import {gesture,cameraPath} from './studio/direction.js'
+import {cameraPath} from './studio/direction.js'
 import {brass,lacquer,satin} from './studio/surfaces.js'
 import {blue,red,navy,cream,wheel,shop,counter,track,x0,height,tilt,finish} from './shop.js'
-import {duration} from './timing.js'
 export * from './timing.js'
 import {fairground,showroom} from './fair.js'
 import {benchAct,salesAct,raceAct} from './acting.js'
@@ -45,14 +44,14 @@ export function build(wide){
  ball(badge,lacquer(red),0,0,0,.087,.08,.032)
  ball(badge,brass,0,0,.029,.037,.037,.011)
  const shadows=[shadow(desk.a,-2.22,.24,1.2,.42),shadow(desk.a,2.22,.24,1.2,.42)]
- const fingertips=[0,1].map(()=>ball(cast,0x211923,0,0,0,.066))
- const forearms=[0,1].map(()=>rod(cast,0x211923,V(0,0,0),V(0,1,0),.03))
  const follow=cameraPath(shots,wide),actors={tess,max,owner}
  function pose(time,i){
   const set=shots[i].set,race=set==='race',sales=set==='sales',memory=set==='memory'
   const t=memory?22.286+(time-54.68)*1.14:time
   store.visible=!race;room.userData.exterior=race
-  room.fog.density=race?.021:.016
+  room.fog.density=race?.017:.016
+  room.getObjectByName('Sunlight').intensity=race?2.79:1.24
+  room.children.find(o=>o.isHemisphereLight).intensity=race?1.36:.64
   desk.a.visible=!race&&!sales;ramp.root.visible=race;sale.root.visible=sales
   sun.position.set(-5.4+(race?Math.min(6,Math.max(-3,(t-51)*.71)):0),7.03,3.26)
   sun.target.position.x=sun.position.x+5.4
@@ -90,22 +89,16 @@ export function build(wide){
    const next=Math.min(5,k+1),v=ease(origin+k*step-.024,origin+k*step+.116,t)
    const ang=tau*(k+.5+v*(next-k))/6,r=wh.weights[k].position.y*(1-v)+wh.weights[next].position.y*v
    const hand=V(pos[0]-r*Math.sin(ang),pos[1]+r*Math.cos(ang),pos[2]+.303)
-   const elbow=V(pos[0]-.73*d,pos[1]+.18*Math.cos(ang),pos[2]+.312)
-   const arm=forearms[j]
-   arm.visible=!race&&!sales&&(j?(t>10.46&&t<12.84):t<3.65)
-   fingertips[j].visible=arm.visible;fingertips[j].position.copy(hand)
-   arm.position.copy(hand).lerp(elbow,.5)
-   arm.scale.y=hand.distanceTo(elbow)
-   arm.quaternion.setFromUnitVectors(V(0,1,0),hand.clone().sub(elbow).normalize())
-   weights.push(arm.visible?elbow.toArray():hand.toArray())
+   weights.push(hand.toArray())
   }
   desk.display.visible=false
   desk.toy.position.x=-.37+.87*ease(6,7.26,t)
+  desk.prize.position.x=3.04-.1*ease(31.45,32.455,t)
   desk.lid.rotation.x=-1.58*ease(32.41,33.24,t)+.201*bump(t,33.227,.321)
-  desk.prize.visible=true
+  desk.prize.visible=t>=14.66
   ramp.arm.position.y=.67+2.427*ease(46.06,46.53,t)
   ramp.gate.position.x=.81
-  ramp.gate.children.slice(0,4).forEach(o=>{o.scale.y=1-ease(49.7,51.4,t);o.visible=t<51.4})
+  ramp.gate.children.slice(0,4).forEach(o=>{o.scale.y=1-ease(49.7,51.4,t);o.visible=t<51.4&&o.position.z<0})
   ramp.gate.children.forEach((o,k)=>{if(k<4)o.position.y=(k%2?2.367:1.11)*(1-ease(49.7,51.4,t))})
   ramp.arm.position.y+=ease(49.48,50.29,t)*3
   ramp.paper.forEach((o,j)=>{const d=j*2-1,q=ease(60.14,60.6,t);o.rotation.y=-d*q*1.48;o.rotation.x=-d*q*(1.07+.18*Math.sin((t-60.15)*6));o.position.y=height(finish)+.736-.49*ease(60.51,61.57,t)})

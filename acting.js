@@ -6,22 +6,32 @@ const beat=[hold(3.075,24),hold(4.39,21),hold(5.56,44),hold(7.45,37),hold(8.334,
  hold(21.839,25),hold(24.401,63),hold(27.48,41),hold(28.646,36),hold(30.32,21),hold(31.477,41),
  hold(33.468,36),hold(34.223,37),hold(36.366,33),hold(40.896,22),hold(42.069,25),
  hold(43.335,37),hold(45.68,19),hold(47.722,35),hold(50.362,53),hold(53.02,31),
- hold(57.257,35),hold(59.89,105),hold(61.771,46)]
+ hold(57.257,35),hold(59.89,105),hold(62.363,46)]
 const pulse=(t,a,b,c,d)=>ease(a,b,t)-ease(c,d,t)
 const pat=(t,a,n,step)=>Array.from({length:n},(_,i)=>bump(t,a+i*step,step*.74)).reduce((x,y)=>x+y,0)
 function contact(world,local,w=1){
  return ({body})=>V(...local).lerp(body.worldToLocal(V(...world)),w).toArray()
 }
+function reachBolt(pos,rest,w,d){
+ return ({body})=>{
+  const target=body.worldToLocal(V(...pos))
+  const guide=body.worldToLocal(V(d<0?1.24:-1.24,pos[1]+.18,.97))
+  return [...V(...rest).lerp(target,w).toArray(),'relax',0,0,0,guide,w]
+ }
+}
 export function salesAct(t,{tess,max,owner},stage){
  const [notice,show,point,sweep]=beat.slice(1,5).map(f=>f(t))
  const rise=ease(5.526,6.28,t),down=ease(7.23,7.833,t),wind=pulse(t,4.55,5.34,5.6,6.03)
  const throwCar=ease(7.71,8.44,t)
- const x=-.54+.23*rise+throwCar*1.01,y=1.51+rise*.883-.49*down+.161*bump(t,5.919,.563)-throwCar*.62,z=1.018+.372*rise+.177*down+.14*throwCar
+ const land=ease(8.19,8.763,t)
+ const x=-.54+.23*rise+throwCar*1.01-.29*land
+ const y=1.51+rise*.883-.49*down+.161*bump(t,5.919,.563)-throwCar*.375-.449*land
+ const z=1.018+.372*rise+.177*down-.071*throwCar
  stage.sample.position.set(x,y,z)
- stage.sample.rotation.set(.06-.23*show.body,.14-.41*show.head,.16*rise-.23*down+.083*show.settle)
- stage.cart.position.x=3.08-2.22*ease(7.634,9.17,t)+.092*bump(t,9.15,.31)
+ stage.sample.rotation.set(.06-.23*show.body,.14-.41*show.head,.16*rise-.23*down+.083*show.settle+.07*land)
+ stage.cart.position.x=3.08-2.22*ease(7.42,8.742,t)+.057*bump(t,8.72,.29)
  stage.cart.position.z=1.23+.27*ease(8.1,9.67,t)
- stage.packs.forEach((o,j)=>{o.position.y=.536+.198*bump(t,9.014+.162*j,.43);o.rotation.z=.059*(j-1)*bump(t,9.014+.162*j,.43)})
+ stage.packs.forEach((o,j)=>{o.position.y=.536+(j===2?.156:0)*bump(t,9.014+.162*j,.43);o.rotation.z=(j===2?.046:0)*bump(t,9.014+.162*j,.43)})
  const hand=contact([x-.526,y+.132,z+.18],[-.556,1.74,.31])
  const hand2=contact([x+.484,y+.138,z+.203],[.54+.57*point.hand,1.933+.88*point.hand-.63*sweep.hand,.56],1-ease(7.53,7.78,t))
  owner(t,-.593,.278,t<4.71?'shy':t<5.59?'doubt':t<6.29?'shock':t<7.62?'grin':t<8.48?'talk':'laugh',{
@@ -39,41 +49,41 @@ export function benchAct(t,{tess,max,owner},centers,weights,lid){
  const byTest=ease(14.41,16.69,t),bend=pulse(t,24.394,24.974,27.63,27.963)
  const blink=pat(t,25.214,3,.592),react=ease(27.53,27.918,t)
  const eye=t<3.47?.73*Math.sin(t*2.19+1.045):.77
- const pull=pulse(t,0,.21,3.427,3.752)
+ const pull=1-ease(3.426,3.672,t)
  const tl=[-.499-.23*proud.hand-.54*loss.hand,1.63+.82*proud.hand+1.42*loss.hand+.68*mount.hand,.32]
  const tr=[.495+.307*proud.hand+.369*look.hand,1.781+1.001*proud.hand+.741*look.hand+1.122*loss.hand,.41]
  const study=lean.hand
  const e=clip((t-25.22)/2.54)
  const a=2.94+e*4.64
- tess(t,-2.358+.207*byTest+.244*bend,-.781,
+ tess(t,-2.358+.207*byTest-.187*bend,-.781,
   t<.281?'smirk':t<3.194?shove>.6?'rage':'doubt':t<4.346?'grin':t<13.008?'shy':t<15.5?'doubt':t<17.24?'grin':t<20.41?'smirk':t<22.22?'doubt':t<24.58?'shock':t<26.44?'doubt':t<27.56?'panic':t<29.61?'shock':t<36.57?'cry':'shock',{
   turn:.161+.136*shove+.485*saw+.271*byTest-.179*bend+.287*react,
   look:eye+.181*loss.eyes-.412*blink,lookY:.697-.73*proud.eyes-.57*saw-.423*byTest+.62*lean.eyes-.44*loss.eyes,
-  nod:.34+.148*shove-.377*proud.head-.201*saw-.143*byTest+.161*bend-.239*loss.head,
+  nod:.34+.148*shove-.377*proud.head-.201*saw-.143*byTest-.083*bend-.239*loss.head,
   tilt:.071-.094*shove+.142*proud.head+.216*bend-.159*loss.head,
-  lean:-.075-.169*shove+.19*proud.body-.114*mount.body-.137*match.body+.119*brake.body-.367*bend+.269*loss.body-.23*speak.body,
-  pitch:.132*shove+.22*bend-.147*loss.body,hop:proud.hat+.204*bump(t,27.813,.52),
+  lean:-.075-.169*shove+.19*proud.body-.114*mount.body-.137*match.body+.119*brake.body-.307*bend+.213*loss.body-.23*speak.body,
+  pitch:.132*shove+.047*bend-.147*loss.body,hop:proud.hat+.204*bump(t,27.813,.52),
   hatOffset:[.065*loss.trail,0,0,.126*proud.trail-.18*loss.trail],jump:.091*bump(t,3.335,.38)+.175*bump(t,27.72,.45),
-  L:contact([-2.853,2.197,.342],tl,t<.2?1:pull),
-  R:t<4.18?contact(weights[0],tr,t<.2?1:pull):contact([-.921+.666*Math.sin(a),2.285+.666*Math.cos(a),.574],tr,study*(1-react))})
+  L:contact([-2.853,2.197,.342],tl,pull),
+  R:t<4.18?reachBolt(weights[0],tr,pull,1):contact([-.921+.666*Math.sin(a),2.285+.666*Math.cos(a),.574],tr,study*(1-react))})
  const box=pulse(t,31.475,32.21,33.656,34.16)
  const r=pulse(t,10.331,10.625,12.574,12.9)
  const cir=pulse(t,28.535,28.934,29.971,30.368),ang=tau*clip((t-28.742)/1.342)
  const startle=bump(t,33.811,.52),jump=bump(t,30.609,.521)
  const pop=bump(t,34.07,.646)
  const brag=pat(t,13.14,2,.461)
- const handL=[-.548-.519*dare.hand-.382*cheer.hand,1.771+.856*dare.hand+1.527*cheer.hand+.731*freak.hand,.462]
+ const handL=[-.548-.519*dare.hand-.382*cheer.hand,1.771+1.093*dare.hand+1.527*cheer.hand+.731*freak.hand,.462]
  const spinPt=[.921+.662*Math.sin(ang),2.285+.662*Math.cos(ang),.59]
- max(t,2.353-.179*byTest+.52*box-.205*count.body,-.752,
+ max(t,2.353-.179*byTest+.52*box+.064*count.body,-.752,
  t<10.42?'shy':t<12.589?lock>.65?'rage':'smirk':t<13.03?'smirk':t<14.133?'talk':t<16.6?'doubt':t<20.412?'grin':t<23.108?'doubt':t<27.73?'smirk':t<28.938?'shock':t<30.455?'grin':t<31.56?'laugh':t<33.491?'smirk':t<34.984?'shock':'doubt',{
   turn:-.414+.36*r-.307*dare.head+.431*count.head+.564*box-.267*freak.head,look:-.761+.693*r+1.32*open.eyes-.23*freak.eyes,
   lookY:.226+.662*r+.431*wind.eyes+.623*count.eyes+.703*open.eyes-.531*freak.eyes,
-  nod:.186+.206*r+.156*lock-.28*dare.head+.156*brag+.207*count.head-.226*cheer.head+.267*box-.228*freak.head,
+  nod:.186+.206*r+.156*lock-.28*dare.head+.156*brag+.084*count.head-.226*cheer.head+.267*box-.228*freak.head,
   tilt:-.159*check.head+.141*dare.head-.255*count.head+.19*cheer.head-.14*freak.head,
-  lean:.093+.202*lock+.251*dare.body-.108*check.anticipate-.199*mount.body+.172*wind.body-.134*brake.body+.286*count.body-.202*cheer.body-.153*box-.219*freak.body,
+  lean:.093+.202*lock+.287*dare.body-.108*check.anticipate-.199*mount.body+.172*wind.body-.134*brake.body+.128*count.body-.202*cheer.body-.153*box-.219*freak.body,
   pitch:.143*r+.277*box-.224*freak.body,hop:.183*jump+.136*check.hat,
   hatOffset:[.158*pop,.571*pop,0,.46*pop-.13*freak.trail],jump:.183*jump+.114*startle,
-  L:r>.024?contact(weights[1],handL,r):cir>.01?contact(spinPt,handL,cir):[...handL,dare.hand>.17?'point':'relax',-.161],
+  L:r>.024?reachBolt(weights[1],handL,r,-1):cir>.01?contact(spinPt,handL,cir):[...handL,dare.hand>.17?'point':'relax',-.161],
   R:contact([2.94,2.075+.54*Math.sin(-lid.rotation.x),.195+.556*Math.cos(lid.rotation.x)],[.514+.212*check.hand+.231*cheer.hand+.187*freak.hand,1.659+.643*check.hand+1.526*cheer.hand+1.322*freak.hand+.477*match.hand,.367],box)})
  const pullback=pulse(t,16.651,17.26,17.461,17.989)
  const closing=pulse(t,21.027,21.651,22.447,22.888)
@@ -110,18 +120,18 @@ export function raceAct(t,{tess,max,owner},centers){
  const path=ease(46.516,59.988,t),run=pulse(t,46.56,47.641,58.96,60.186)
  const sprint=Math.sin(14*t+1.93)*run
  const jump=.424*bump(t,60.205,.666)+.249*bump(t,61.144,.52)+.291*bump(t,63.121,.585)
- const hit=bump(t,62.062,.52),hat=ease(62.137,62.96,t),up=bump(t,62.157,1.092)
- const last=ease(61.86,62.717,t)
+ const hit=bump(t,62.433,.52),hat=ease(62.543,63.31,t),up=bump(t,62.58,1.092)
+ const last=ease(62.32,63.033,t)
  const stop=pat(t,59.217,2,.305)
  const arms=d=>[d*(.54+.147*run+.166*win.hand+.19*first.hand),1.713+.418*run+.313*d*sprint+.693*ready.hand+.991*first.hand+.46*hurry.hand+1.492*win.hand+.177*d*bump(t,61.5,.59),.336-.431*d*sprint]
- tess(t,-4.1+10.451*path,-2.781,t<42.356?'doubt':t<46.384?'smirk':t<47.841?'shock':t<52.363?'grin':t<57.41?'doubt':t<60.15?'panic':'laugh',{
+ tess(t,-3.57+9.921*path,-2.781,t<42.356?'doubt':t<46.384?'smirk':t<47.841?'shock':t<52.363?'grin':t<57.41?'doubt':t<60.15?'panic':'laugh',{
   run:.624*run,yaw:.486*run,turn:.449-.822*run-.28*ready.head-.673*win.head,look:.626-.621*first.eyes-1.12*win.eyes,
   lookY:.226+.579*first.eyes+.56*hurry.eyes-.405*win.eyes,nod:.18+.241*first.head+.282*hurry.head-.256*win.head+.155*stop,
   lean:-.173*ready.body-.34*go.body+.244*first.body-.201*hurry.body+.116*win.body,
   pitch:.181*run-.129*win.body,hop:.124*bump(t,60.414,.577)+.144*bump(t,63.334,.444),jump,L:arms(-1),R:arms(1)})
  const taking=pat(t,48.99,2,.455)
  const flail=d=>[d*(.527+.411*late.hand+.091*run+.376*last),1.782-.262*sprint*d+.58*go.hand+.822*late.hand+.54*gold.hand+1.49*last+.207*d*Math.sin(t*16)*last,.31+d*.361*sprint]
- max(t,-2.407+6.699*path,-3.899,t<45.72?'smirk':t<47.87?'grin':t<50.128?'doubt':t<53.347?'shock':t<59.89?'panic':t<61.821?'doubt':'shock',{
+ max(t,-2.137+6.429*path,-3.899,t<45.72?'smirk':t<47.87?'grin':t<50.128?'doubt':t<53.347?'shock':t<59.89?'panic':t<62.344?'doubt':'shock',{
   run:.66*run,yaw:.426*run,turn:-.409+.742*path-.489*run+.113*shock.head,look:-.75+1.26*path+.36*late.eyes,
   lookY:.33+.55*late.eyes+.345*win.eyes-.966*shock.eyes,nod:.159+.16*taking+.24*late.head+.111*win.head-.269*shock.head,
   lean:.214*size.body-.175*mass.body+.223*go.body+.286*late.body+.23*win.body-.336*shock.body,
