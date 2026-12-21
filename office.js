@@ -2,12 +2,32 @@
 import {V,group,box,ball,rod,ring,cyl,pi,tau,ease,bump,shadow,basic,line} from './king/studio.js'
 import {person} from './studio/actors.js'
 import {satin,brass,lacquer} from './studio/surfaces.js'
-import {blue,red,cream,honey,wood,navy,disc} from './shop.js'
+import {blue,red,cream,honey,wood,navy,disc,sign,checks} from './shop.js'
 import {actorProbes,solid,checkClearance} from './studio/clearance.js'
 function workplace(room){
  const g=group(room)
+ // Open picture window, no glass across the dolly path.
+ const front=group(g,0,0,7.612)
+ box(front,0x137181,0,-1.223,0,8.8,3.12,.33)
+ box(front,0x0e4257,0,.351,0,8.86,.21,.55)
+ box(front,honey,0,.48,0,8.92,.108,.62)
+ for(const d of [-1,1]){
+  box(front,0x13828d,d*3.584,3.258,0,1.624,5.914,.32)
+  box(front,cream,d*2.73,2.839,0,.202,4.917,.464)
+  box(g,0x2a7380,d*4.368,2.985,.851,.17,6,13.32)
+  for(let k=0;k<3;k++)box(front,brass,d*3.55,1.27+k*1.443,.184,.926,.14,.057)
+ }
+ box(front,navy,0,5.515,0,9.03,1.57,.52)
+ sign(front,'RALLY   •   OFFICE',0,5.544,.297,5.813,1.014,'#a52f2f')
+ for(let d of [-1,1])checks(front,d*3.638,5.521,.294,1.06,.64)
+ for(let j=-8;j<=8;j++)box(front,j%2?cream:red,j*.523,4.759,.283,.52,.353,.644,.062)
+ for(let j=-4;j<=4;j++){
+  box(front,wood,j*.942,-1.496,.236,.20,2.265,.223)
+  box(front,0x225069,j*.942,-1.513,.189,.726,1.937,.127)
+ }
+
  box(g,0x367887,0,3.48,-6.03,24,7,.15)
- for(let i=-14;i<15;i++)box(g,i%2?wood:honey,0,-.07,i*.51,25,.14,.505)
+ for(let i=-14;i<15;i++)box(g,i%2?wood:honey,0,-.07,i*.51,8.72,.14,.505)
  for(let i=-2;i<=2;i++){
   const bay=group(g,i*3.48,3.35,-5.89)
   box(bay,navy,0,0,0,3.17,3.95,.106)
@@ -23,7 +43,7 @@ function workplace(room){
   box(bay,wood,0,-1.907,.154,3.29,.115,.29)
  }
  const desk=group(g,0,0,-4.68)
- box(desk,wood,0,1.28,0,10,.14,1.286,.05)
+ box(desk,wood,0,1.28,0,8.54,.14,1.286,.05)
  for(const x of [-3.86,0,3.86]){
   box(desk,0x196170,x,.608,0,1.03,1.21,1.162)
   for(let j=0;j<3;j++){
@@ -60,10 +80,11 @@ function workplace(room){
 }
 export function officeAngle(t,redSide){
  // Equal initial angular velocities and brake torque. Same torque ratio on restart.
- const dt=redSide?2.18:.946,brake=54.045
- const u=Math.min(dt,Math.max(0,t-brake))
- const v=Math.max(0,t-56.82)
- return .02+3.69*(Math.min(0,t-brake)+u-.5*u*u/dt-.5*dt)+(redSide?1.18:1.18*2.18/.946)*v*v
+ const dt=redSide?2.18:.946,brake=54.22,start=53.38,rise=.36
+ const a=Math.min(rise,Math.max(0,t-start)),u=Math.min(dt,Math.max(0,t-brake))
+ const pre=a*a/(2*rise)+Math.max(0,Math.min(t,brake)-start-rise)
+ const v=Math.max(0,t-56.91)
+ return (tau/(brake-start-rise/2+2.18/2))*(pre+u-.5*u*u/dt)+(redSide?1.32:1.32*2.18/.946)*v*v
 }
 function briefcase(parent){
  const g=group(parent)
@@ -102,30 +123,40 @@ function station(root,j){
  const back=box(spin,seatMat,0,1.528,-.524,1.105,.875,.196,.092)
  for(let i=-1;i<2;i++)box(spin,cream,i*.184,1.51,-.621,.044,.609,.013,.006)
  box(spin,navy,0,1.039,.077,.61,.14,.528,.068)
- const actor=person(spin,j?'worker':'painter',j,{color:c})
+ const actor=person(spin,j?'painter':'worker',j+5,{color:c})
+ for(const side of [-1,1]){
+  const lens=ring(actor.head,navy,.172*side,.05,.548,.143,.016)
+  lens.rotation.x=0
+  lens.rotation.y=side*.249
+ }
+ box(actor.head,navy,0,.068,.582,.076,.032,.023)
  actor.ground.visible=false
- if(!j)for(const side of [-1,1])ball(actor.hat,red,-.27+.093*side,.535,.411,.11,.084,.062)
+
  const luggage=[briefcase(spin),briefcase(spin)]
- const name=j?'Max (office)':'Tess (office)'
+ const name=j?'red clerk':'blue clerk'
  const probes=actorProbes(name,actor)
  const obstacles=[solid(name+' seat',seat,[1.109,.182,1.02]),solid(name+' back',back,[1.105,.875,.196]),
   ...luggage.map(({body},k)=>solid(name+' case '+k,body,[.59,.487,.26]))]
  const scale=.807
  function pose(t){
   spin.rotation.y=officeAngle(t,j)
-  const heave=bump(t,56.79,.49),dizzy=bump(t,55.61,.995),pull=ease(53.08,53.63,t)
-  const reach=j?1.13+.315*pull:.899-.186*pull
-  const face=t<54.24?'smirk':j?(t<56.22?'panic':t<56.86?'shock':t<57.91?'rage':'doubt'):(t<55.06?'doubt':t<56.8?'grin':'laugh')
+  const heave=bump(t,56.83,.49),dizzy=bump(t,55.83,.995),pull=ease(53.019,53.54,t)
+  const reach=j?1.039+.352*pull:.924-.21*pull
+  const sit=ease(52.82,53.264,t),flinch=bump(t,53.19,.448)
+  const push=bump(t,53.353,.514)+heave
+  const kick=bump(t,54.174,.474)+dizzy
+  const face=t<53.29?'doubt':t<54.24?'smirk':j?(t<56.361?'panic':t<56.962?'shock':t<57.91?'rage':'doubt'):(t<55.06?'doubt':t<56.8?'grin':'laugh')
   const targets=luggage.map(({g},k)=>{
    const side=k*2-1
-   g.position.set(side*reach*scale,1.822+.046*Math.cos(t*6+side)+.074*heave,j?.19:.631)
+   g.position.set(side*reach*scale,1.791+.073*pull+.056*Math.cos(t*6+side)+.102*push+.095*kick+.154*(1-sit),j?.283+.42*(1-sit):.631+.203*(1-sit))
    g.rotation.z=-side*(.038+.095*heave)
-   return ({body})=>body.worldToLocal(g.localToWorld(V(0,.038,0))).toArray()
+   return ({body})=>[...body.worldToLocal(g.localToWorld(V(0,.052,0))).toArray(),"relax",0,0,0,V(side*.804,2.703,.205),.85]
   })
-  actor(t,0,0,face,{seated:true,scale,y:1.09-1.47*scale,
-   tilt:.104*dizzy-.11*heave,turn:-d*.23+.37*Math.sin(4*t),look:-d*.72,lookY:.52*heave,
-   pitch:.042+.109*heave,lean:.04*Math.sin(7*t)+.049*dizzy,hop:j?.21*dizzy+.11*heave:0,
-   hatOffset:[0,0,0,j?-.22*dizzy:0],L:targets[0],R:targets[1]})
+  actor(t,0,.844*(1-sit),face,{seated:true,seatMix:sit,kick:push+.66*kick,scale,y:(1.104-actor.fit.hem*scale)*sit+.063*flinch,
+   nod:.28*(1-sit)-.169*kick+.19*push,
+   tilt:.178*dizzy-.16*push,turn:-d*.23+.37*Math.sin(4*t)+.26*flinch,look:-d*.72,lookY:.52*heave,
+   pitch:.068+.15*push+.102*flinch,lean:.026*Math.sin(7*t)+.046*dizzy,hop:.136*flinch+(j?.558*dizzy+.11*heave:0),
+   hatOffset:[j?.143*dizzy:0,0,0,j?-.547*dizzy:0],L:targets[0],R:targets[1]})
  }
  function contacts(report){
   checkClearance(report,[probes],obstacles)
@@ -141,6 +172,7 @@ function station(root,j){
 }
 export function office(room,cast){
  const root=group(cast),bg=workplace(room)
+ root.position.set(0,2.72,-16.8);bg.position.copy(root.position)
  const seats=[station(root,0),station(root,1)]
  return {root,bg,pose(t){for(const s of seats)s.pose(t)},contacts(report){for(const s of seats)s.contacts(report)}}
 }

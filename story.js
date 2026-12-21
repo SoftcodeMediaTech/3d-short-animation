@@ -1,6 +1,7 @@
 import {T,V,group,ball,pi,tau,ease,clip,bump,shadow,line} from './king/studio.js'
 import {person} from './studio/actors.js'
 import {lighting} from './studio/hall.js'
+import {travelPath} from './studio/travel.js'
 import {cameraPath} from './studio/direction.js'
 import {brass,lacquer,satin} from './studio/surfaces.js'
 import {blue,red,navy,cream,wheel,shop,counter,track,x0,height,tilt,finish} from './shop.js'
@@ -47,17 +48,34 @@ export function build(wide){
  ball(badge,lacquer(red),0,0,0,.087,.08,.032)
  ball(badge,brass,0,0,.029,.037,.037,.011)
  const shadows=[shadow(desk.a,-2.22,.24,1.2,.42),shadow(desk.a,2.22,.24,1.2,.42)]
+ // Continuous world-space flight. The camera crosses the opening at z=-9.188.
+ const flight=travelPath([
+  [51.76,-3.57,5.23,2.52,-2.697,2.942,-1.084,-.02],
+  [52.079,-3.514,4.482,2.317,-2.69,2.967,-1.097,-.014],
+  [52.357,-3.232,4.26,1.672,-2.29,3.001,-1.83,.007],
+  [52.652,-1.734,4.872,-.573,-.056,4.202,-7.585,.052],
+  [52.929,-.206,5.113,-5.08,.203,4.879,-12.014,.028],
+  [53.166,.344,4.87,-9.32,.35,4.514,-15.547,0],
+  [53.417,.003,4.68,-10.668,.352,4.471,-15.779,-.019],
+  [53.791,-.105,5.117,-9.77,.33,4.385,-15.822,0],
+  [54.081,1.112,5.973,-9.96,.294,4.305,-15.908,.01]
+ ])
  const follow=cameraPath(shots,wide),actors={tess,max,owner}
  function pose(time,i){
   const set=shots[i].set,race=set==='race',sales=set==='sales',inOffice=set==='office'
   const t=time
-  chairs.root.visible=chairs.bg.visible=inOffice
-  store.visible=!race&&!inOffice;room.userData.exterior=race
+  const fly=t>=51.76&&t<54.08&&(race||inOffice)&&t<58
+  chairs.bg.visible=race||inOffice
+  chairs.root.visible=inOffice||(race&&t>51.62&&t<54.1)
+  if(chairs.root.visible)chairs.pose(t)
+  store.visible=!race&&!inOffice;room.userData.exterior=race||inOffice
   room.fog.density=race?.017:.016
   room.getObjectByName('Sunlight').intensity=race?2.79:1.24
   room.children.find(o=>o.isHemisphereLight).intensity=race?1.36:.64
-  desk.a.visible=!race&&!sales&&!inOffice;ramp.root.visible=race;sale.root.visible=sales
-  sun.position.set(-5.4+(race?Math.min(6,Math.max(-3,(t-51)*.71)):0),7.03,3.26)
+  desk.a.visible=!race&&!inOffice;ramp.root.visible=race;sale.root.visible=desk.a.visible&&t<13.46
+  const enter=(race||inOffice)&&t<58.884?ease(52.279,53.184,t):inOffice?1:0
+  sun.position.set(-5.4+(race?Math.min(6,Math.max(-3,(t-51)*.71))*(1-enter):0),7.03+enter*2.72,3.26-16.8*enter)
+  sun.target.position.set(0,2.72*enter,-16.8*enter)
   sun.target.position.x=sun.position.x+5.4
   sun.intensity=race?3.12:2.57
   sun.color.set(race?0xfff2db:0xffe4b8)
@@ -73,7 +91,7 @@ export function build(wide){
    const x=x0+cs*arc
    const y=height(x)+.67/cs
    const pos=race?[x-.18*(1-fall),y+.55*(1-fall),-d*1.08]:[d*(2.22-1.299*m+.218*lift),2.1+.185*m+.36*Math.sin(pi*m)+.668*lift,.234+.277*Math.sin(pi*m)+.362*ease(34.19,34.652,t)]
-   centers.push(pos);w.visible=!sales&&!inOffice;w.position.set(...pos)
+   centers.push(pos);w.visible=!inOffice;w.position.set(...pos)
    const atRest=spin(34,j)
    const align=Math.round(atRest/tau)*tau-atRest
    w.rotation.z=race?-arc/.67-align*(1-fall):spin(t,j)
@@ -118,15 +136,20 @@ export function build(wide){
   outside.animate(t,wheels,centers,race)
   if(inOffice){
    for(const a of Object.values(actors))a.root.visible=false
-   chairs.pose(t)
-  }else if(sales)salesAct(t,actors,sale)
-  else if(race)raceAct(t,actors,centers)
-  else benchAct(t,actors,centers,weights,desk.lid)
+   outside.p.visible=false
+  }else if(race)raceAct(t,actors,centers)
+  else{
+   benchAct(t,actors,centers,weights,desk.lid)
+   if(sale.root.visible)salesAct(t,actors,sale)
+  }
   follow(camera,time,i)
   if(race){
    camera.position.add(V(x0+cs*dist*.8205,height(x0+cs*dist*.8205)+.67/cs,0))
    camera.updateMatrixWorld(true)
+  }else if(inOffice){
+   camera.position.add(chairs.root.position);camera.updateMatrixWorld(true)
   }
+  if(fly)flight(camera,t,ease(51.76,52.081,t)-ease(53.819,54.08,t))
  }
  return {cast,room,camera,pose,contacts:makeAudit({chairs,desk,ramp,wheels,sale,actors,shots})}
 }

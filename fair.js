@@ -2,14 +2,11 @@ import {T,V,group,box,ball,cyl,mesh,flat,art,random,shadow,pi,tau,rod,basic,ring
 import {brass,satin,lacquer} from './studio/surfaces.js'
 import {blue,red,navy,cream,wood,honey,kit,car,sign,disc,checks,finish,height} from './shop.js'
 
-// The sales floor is separate from the test bench. The cart holds all the winning kits.
+import {person} from './studio/actors.js'
+// A porter crosses the shop in front of the workbench.
 export function showroom(parent){
  const root=group(parent)
- const deck=group(root,0,0,-1.35)
- box(deck,navy,0,.55,0,9,1.1,.9)
- box(deck,honey,0,1.15,0,9.1,.13,1.03)
- for(let x=-3;x<=3;x++)for(let j=0;j<3-Math.floor(Math.abs(x)/2);j++)
-  kit(deck,x*1.094,1.22+j*.704,0)
+ const porter=person(root,'worker',8,{color:0x358659})
  const cart=group(root,1.2,0,1.08)
  box(cart,red,0,.43,0,2.61,.19,1.05,.054)
  for(const x of [-.94,.94]){
@@ -26,12 +23,11 @@ export function showroom(parent){
  disc(loose,brass,0,0,.096,.043,.022,6)
  box(loose,cream,0,.119,.08,.026,.074,.013)
  sample.scale.setScalar(1.24)
- const base=group(root,-.45,.01,0)
- for(const d of [-1,1]){
-  box(base,d<0?blue:red,d*.42,.006,0,.82,.018,6)
-  for(let k=0;k<10;k++)box(base,cream,d*.73,.018,k*.56-2.7,.032,.01,.22)
- }
- return {root,cart,packs,sample,loose}
+ for(let d of [-1,1])rod(cart,navy,V(-1.24,.51,d*.358),V(-1.529,1.472,d*.358),.036)
+ rod(cart,brass,V(-1.529,1.472,-.402),V(-1.529,1.472,.402),.045)
+ const shade=shadow(root,0,0,.46,.256)
+ shadow(cart,0,0,3.32,1.04)
+ return {root,cart,packs,sample,loose,porter,shade}
 }
 function bunting(p,a,b,count){
  const cols=[red,0xffce38,blue,0xfff2cf]
@@ -62,6 +58,7 @@ export function fairground(room,cast){
  for(let i=-9;i<=9;i++)box(p,i%2?wood:honey,.1,-.079,i*.613,23,.16,.603)
  for(let i=-8;i<=8;i++){
   const x=i*1.85,z=-10-rng()*3.6,h=1.3+rng()*3
+  if(Math.abs(x)<6)continue
   const house=group(p,x,0,z)
   box(house,[cream,0xe9916f,0xffbf53,0x5cb7c6][(i+8)%4],0,h/2,0,1.73,h,1.71)
   cyl(house,i%2?0xbe3544:0x304e7f,0,h+.58,0,.035,1.28,1.4,4).rotation.y=pi*.25
@@ -85,7 +82,7 @@ export function fairground(room,cast){
  }
  for(let x=-9;x<=9;x+=6){
   cyl(p,wood,x,3,-6.94,.06,6)
-  if(x<9)bunting(p,V(x,5.8,-6.94),V(x+6,5.8,-6.94),13)
+  if(x<9&&x!==-3)bunting(p,V(x,5.8,-6.94),V(x+6,5.8,-6.94),13)
  }
  const ferris=group(p,-6.8,3.85,-9.13)
  for(const d of [-1,1])rod(p,navy,V(-6.8+d*1.791,0,-9.13),V(-6.8,3.85,-9.13),.14)

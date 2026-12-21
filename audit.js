@@ -20,15 +20,20 @@ export function makeAudit({chairs,desk,ramp,wheels,sale,actors,shots}){
  solid('starter post',ramp.gate,[.11,2.44,.11],[0,1.18,-2.32]),
  ...[-1,1].flatMap(d=>[solid('finish'+d,ramp.root,[.12,1.9,.12],[finish,height(finish)+.915,d*2.061]),
  ...Array.from({length:5},(_,i)=>solid('support'+i+d,ramp.root,[.2,height(-3.76+2.91*i)-.28,.234],[-3.76+2.91*i,height(-3.76+2.91*i)*.5-.14,d*1.89]))])]
- const show=[solid('cart',sale.cart,[2.61,1.14,1.05],[0,.58,0]),solid('display',sale.root,[9.1,3.34,1.04],[0,1.67,-1.35])]
+ const show=[solid('cart',sale.cart,[2.61,1.14,1.05],[0,.58,0]),solid('push bar',sale.cart,[.09,.09,.804],[-1.529,1.472,0])]
+ const porter=actorProbes('porter',sale.porter)
  const discs=wheels.map(({root},j)=>solid('wheel'+j,root,[1.34,1.34,.25],[0,0,0],'disc'))
  return (report,t,i)=>{
   const set=shots[i].set
-  if(set==='office')return chairs.contacts(report)
-  if(set==='sales'){
+  if(chairs.root.visible)chairs.contacts(report)
+  if(set==='office')return
+  if(sale.root.visible){
    checkClearance(report,people,[...show,solid('loose tyre',sale.loose,[.33,.33,.154],[0,0,0],'disc'),solid('car',sale.sample,[1,.24,.41],[0,.16,0])])
    report('loose tyre','ground',sale.loose.position.y-.165)
-   return
+   checkClearance(report,[porter],[...show,...bench,solid('tyre',sale.loose,[.33,.33,.188],[0,0,0],'disc')])
+   report('car','table',sale.sample.position.y-.0211-1.425)
+   report('tyre','cabinet',Math.max(sale.loose.position.z-.105-.989,sale.loose.position.y-.165-1.425))
+   report('tyre','trolley',sale.cart.position.z-.525-sale.loose.position.z-.105)
   }
   const heads=Object.values(actors).map(a=>a.head.getWorldPosition(a.head.position.clone()))
   for(let j=0;j<3;j++)for(let k=j+1;k<3;k++)report(people[j].name+'.head',people[k].name+'.head',heads[j].distanceTo(heads[k])-.637*(people[j].root.scale.x+people[k].root.scale.x))

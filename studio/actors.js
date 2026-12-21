@@ -247,7 +247,10 @@ export function person(scene,who='guest',index=0,style={}){
    const d=2*j-1
    const ankle=V(d*.122,0,d*.46*wave).applyAxisAngle(V(0,1,0),opt.yaw||0)
    ankle.y=.035+(opt.jump||0)+.225*Math.max(0,d*wave)
-   if(opt.seated)ankle.set(d*.193,.479,.91)
+   if(opt.seated){
+    const s=opt.seatMix??1,impulse=opt.kick??0
+    ankle.set(d*(.193+.113*impulse),.041+.438*s+.235*impulse,.91*s+impulse*(.141+.119*d))
+   }
    ankle.sub(body.position).applyQuaternion(inverse)
    feet[j].position.copy(ankle)
    const direction=(opt.yaw||0)+d*.93
@@ -257,7 +260,7 @@ export function person(scene,who='guest',index=0,style={}){
    knee.x+=d*.025
    knee.z+=.067+.49*Math.max(0,d*wave)
    if(opt.seated){
-    const joint=V(d*.191,fit.hem+.09,.825).sub(body.position).applyQuaternion(inverse)
+    const joint=V(d*.191,fit.hem+.09,.825*(opt.seatMix??1)).sub(body.position).applyQuaternion(inverse)
     const route=Array.from({length:10},(_,i)=>i<5?hip.clone().lerp(joint,(i+1)/5):joint.clone().lerp(ankle,(i-4)/5))
     legs[j](hip,joint,ankle,route)
    }else legs[j](hip,knee,ankle)
