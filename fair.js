@@ -127,6 +127,13 @@ export function fairground(room,cast){
    }
   }
  }
+ for(const s of [-1,1])for(let j=0;j<4;j++){
+  const tree=group(p,s*(3+j*2.97),0,16.86+1.88*(j%2))
+  if(s>0&&j>0)continue
+  cyl(tree,wood,0,1.48,0,.187,2.96)
+  ball(tree,0x267669,0,3.41,0,1.77,2.55,1.69)
+  ball(tree,0x75b857,0,4.76,.011,1.34,1.81,1.31)
+ }
  const boulevard=group(p,7.22,0,14.28)
  boulevard.rotation.y=.52
  box(boulevard,0xe7ae65,0,-.053,0,9.18,.112,22)

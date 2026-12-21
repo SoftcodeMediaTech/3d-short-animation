@@ -1,5 +1,5 @@
 import {execFileSync} from 'node:child_process'
-import {binary,bounds,frames,shots,fps} from './config.mjs'
+import {binary,bounds,outputFrames as frames,firstFrame,shots,fps} from './config.mjs'
 import assert from 'node:assert/strict'
 const movie='renders/9x16.mp4'
 const raw=execFileSync(binary('ffprobe'),['-v','error','-select_streams','v','-show_entries','frame=best_effort_timestamp_time','-of','json',movie])
@@ -8,16 +8,16 @@ assert.equal(stamps.length,frames)
 assert(stamps.every((pts,i)=>Math.abs(pts-i/30)<.0001),'Discontinuous frame times')
 const checks=[]
 for(let part=2;part<=8;part++){
- const at=bounds(part)[0]
+ const at=bounds(part)[0]-firstFrame
  for(const offset of [-3,-1,0,2])checks.push('eq(n\\,'+(at+offset)+')')
 }
 execFileSync(binary('ffmpeg'),['-v','error','-i',movie,'-an','-vf','select='+checks.join('+')+',scale=216:384,tile=4x7','-frames:v','1','-q:v','2','-y','renders/cuts.jpg'],{stdio:'inherit'})
 console.log('Validated all frame timestamps and extracted the seven joins')
 // The editorial transitions are independent from the eight render jobs.
 // Show the moving exit, blend and landing of each shot in sequence.
-const transitions=shots.slice(1)
+const transitions=shots.slice(1).filter(s=>s.at*fps>=firstFrame+8)
 const sample=transitions.flatMap(({at,blendFrames:n=1})=>{
- const first=Math.ceil(at*fps)
+ const first=Math.ceil(at*fps)-firstFrame
  return [-8,-1,Math.floor(n/2),n,n+8].map(delta=>first+delta)
 })
 assert(sample.every((n,i)=>n>=0&&n<frames&&(!i||n>sample[i-1])))

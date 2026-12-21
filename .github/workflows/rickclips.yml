@@ -2,7 +2,9 @@ name: Rickclips Studio
 on:
   workflow_dispatch:
   push:
-    branches: ['render/**']
+    branches: ['render/**', 'excerpt/**']
+env:
+  TESS_FLIGHT_ONLY: ${{ startsWith(github.ref, 'refs/heads/excerpt/') }}
 permissions:
   contents: read
 jobs:

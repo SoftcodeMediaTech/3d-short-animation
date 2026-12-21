@@ -28,7 +28,7 @@ function workplace(room){
  }
 
  // Clock, cornice, entrance and two window bays establish the entire building.
- box(front,0x1e5661,0,-1.079,-5.43,8.71,3.24,10.77)
+ box(front,0x1e5661,0,-1.45,-6.81,8.71,2.54,13.4)
  for(const d of [-1,1]){
   box(front,cream,4.215*d,1.85,.17,.334,8.96,.39)
   box(front,honey,4.215*d,1.19,.378,.112,7.377,.086)
@@ -58,10 +58,16 @@ function workplace(room){
  disc(front,red,0,7.199,.41,.09,.055)
  box(front,0x165263,0,5.544,-.304,8.84,1.517,.091)
  sign(front,'RALLY   •   OFFICE',0,5.544,-.37,5.812,1.01,'#a52f2f').rotation.y=pi
- box(g,0x367887,0,3.48,-6.03,8.79,7,.15)
- for(let i=-14;i<15;i++)box(g,i%2?wood:honey,0,-.07,i*.51,8.72,.14,.505)
- for(let i=-2;i<=2;i++){
-  const bay=group(g,i*3.48,3.35,-5.89)
+ box(g,0x367887,0,4.61,-6.03,8.79,9.22,.15)
+ box(g,honey,0,5.76,-5.91,8.79,.172,.177)
+ box(front,honey,0,8.971,-.564,8.98,.178,.341)
+ for(const d of [-1,1]){
+  box(front,cream,d*3.52,7.657,-.539,.22,2.073,.244)
+  for(let k=0;k<4;k++)box(front,brass,d*2.496,7.12+.281*k,-.532,1.23,.085,.147)
+ }
+ for(let i=-11;i<15;i++)box(g,i%2?wood:honey,0,-.07,i*.51,8.72,.14,.505)
+ for(let i=-1;i<=1;i++){
+  const bay=group(g,i*2.78,3.35,-5.89);bay.scale.x=.797
   box(bay,navy,0,0,0,3.17,3.95,.106)
   box(bay,basic(0xb6e8ff),0,0,.065,2.96,3.7,.04)
   for(let j=-3;j<=3;j++){

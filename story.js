@@ -50,7 +50,7 @@ export function build(wide){
  const shadows=[shadow(desk.a,-2.22,.24,1.2,.42),shadow(desk.a,2.22,.24,1.2,.42)]
  const follow=cameraPath(shots,wide),actors={tess,max,owner}
  function pose(time,i){
-  const t=time,race=t>=37.756,inOffice=shots[i].set==='office'
+  const t=time,race=t>=37.982,inOffice=shots[i].set==='office'
   const enter=ease(53.13,53.65,t)-ease(58.44,58.99,t),leave=ease(37.68,38.51,t)
   const daylight=leave-enter
   const layer=t<53.19||t>58.73?room:cast
@@ -63,7 +63,7 @@ export function build(wide){
   room.children.find(o=>o.isHemisphereLight).intensity=.64+.72*daylight
   // Pose the actors in stage coordinates first so hand IK remains local.
   bench.position.set(0,0,0);riders.position.set(0,0,0)
-  desk.a.visible=!race;ramp.root.visible=race;sale.root.visible=!race&&t<13.46
+  desk.a.visible=t<38.5;ramp.root.visible=race;sale.root.visible=!race&&t<13.46
   const sx=6*(1-leave)+Math.min(6,Math.max(-3,(t-51)*.71))*daylight
   const sz=29*(1-leave)+officeOrigin[2]*enter
   sun.target.position.set(sx,officeOrigin[1]*enter,sz)

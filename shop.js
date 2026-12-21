@@ -37,9 +37,14 @@ export function wheel(p,color){
   rim(root,paint,.614,.021,s*.122)
  }
  disc(root,navy,0,0,.128,.528,.012)
+ disc(root,navy,0,0,-.128,.528,.012)
+ disc(root,brass,0,0,-.149,.118,.036)
+ disc(root,dark,0,0,-.172,.064,.018,6)
  for(let j=0;j<6;j++){
   const ray=group(root);ray.rotation.z=tau*(j+.5)/6
   box(ray,paint,0,.313,.14,.154,.456,.033,.015)
+  box(ray,paint,0,.313,-.14,.131,.446,.023,.01)
+  box(ray,dark,0,.31,-.154,.038,.404,.007)
   box(ray,dark,0,.31,.158,.056,.414,.011,.005)
   const w=group(ray);weights.push(w)
   disc(w,0x6a3016,0,0,.18,.095,.049,32)
@@ -47,6 +52,8 @@ export function wheel(p,color){
   disc(w,0xffc451,0,0,.252,.074,.008,32)
   disc(w,brass,0,0,.262,.045,.014,6)
   box(w,0x6e4024,0,0,.27,.037,.009,.004)
+  disc(w,brass,0,0,-.168,.078,.024,12)
+  disc(w,honey,0,0,-.187,.043,.015,6)
  }
  disc(root,brass,0,0,.18,.121,.11)
  disc(root,navy,0,0,.24,.086,.042,6)
@@ -96,6 +103,23 @@ export function shop(room){
  }
  // An open bay through the rear wall leads straight to the midway.
  for(const [x,w] of [[-7.67,24.66],[15.87,16.26]])box(room,0x226069,x,4,-5.6,w,12,.2)
+ // Shop facade visible from the far side of the race.
+ const front=group(room,0,0,-5.762);front.rotation.y=pi
+ box(front,red,0,9.84,0,40.55,.36,.43)
+ box(front,honey,0,9.51,.074,40.55,.29,.335)
+ box(front,navy,0,6.697,.092,40.51,.18,.305)
+ sign(front,'TOY WORKS',0,8.047,.276,11.31,2.048,'#992638')
+ for(const s of [-1,1])checks(front,s*6.86,8.043,.27,2.12,1.96)
+ for(let j=-6;j<=6;j++){
+  const x=j*3.1
+  box(front,cream,x-1.54,3.33,.134,.158,6.44,.341)
+  if(j===-2)continue
+  box(front,wood,x,.82,.18,2.75,1.61,.224)
+  box(front,0x81cfe5,x,3.81,.15,2.62,4.01,.217)
+  for(const d of [-1,0,1])box(front,cream,x,3.81+d*1.27,.31,2.61,.097,.081)
+  box(front,cream,x,3.81,.31,.121,4.004,.083)
+  for(let k=-3;k<=3;k++)box(front,k%2?cream:red,x+.409*k,5.954,.38,.413,.634,.693,.06)
+ }
  box(room,0x226069,6.2,8,-5.6,3.08,3.75,.2)
  for(const d of [-1,1]){
   box(room,honey,6.2+1.534*d,3.01,-5.33,.2,6.15,.62)
