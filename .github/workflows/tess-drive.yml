@@ -1,0 +1,36 @@
+name: Tess Drive delivery
+on:
+  push:
+    branches: [delivery/tess-drive]
+permissions:
+  actions: read
+  contents: read
+jobs:
+  delivery:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 50875723667
+          name: rickclips-video
+          path: film
+      - name: Prepare a 1080p copy for the Drive connector
+        run: |
+          if ! command -v ffmpeg >/dev/null; then
+            sudo apt-get update -qq
+            sudo apt-get install -y --no-install-recommends ffmpeg
+          fi
+          flags=(-v error -i film/9x16.mp4 -map 0:v:0 -an -c:v libx264 -b:v 11500k -preset medium -pix_fmt yuv420p -colorspace bt709 -color_primaries bt709 -color_trc bt709)
+          ffmpeg "${flags[@]}" -pass 1 -f null /dev/null
+          ffmpeg "${flags[@]}" -pass 2 -video_track_timescale 30000 -movflags +faststart video.mp4
+          test "$(stat -c%s video.mp4)" -lt 99000000
+          test "$(ffprobe -v error -select_streams v:0 -show_entries stream=nb_frames -of csv=p=0 video.mp4)" = 1923
+          ffmpeg -hide_banner -nostats -i film/9x16.mp4 -i video.mp4 -lavfi '[0:v][1:v]ssim' -an -f null - 2>&1 | tail -3
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tess-drive-picture
+          path: video.mp4
+          retention-days: 3
+          compression-level: 0
