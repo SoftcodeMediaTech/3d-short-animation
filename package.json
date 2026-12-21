@@ -5,7 +5,7 @@
   "scripts": {
     "music": "node studio/soundtrack.mjs",
     "mix": "node studio/mix.mjs",
-    "test": "node studio/travel.test.mjs && node studio/clearance.test.mjs && node studio/direction.test.mjs && node studio/check.mjs && node studio/standards.mjs && node studio/contacts.mjs",
+    "test": "node studio/travel.test.mjs && node studio/clearance.test.mjs && node studio/direction.test.mjs && node studio/check.mjs && node studio/flight-check.mjs && node studio/standards.mjs && node studio/contacts.mjs",
     "preview": "node studio/run.mjs preview",
     "chunk": "node studio/run.mjs chunk",
     "join": "node studio/join.mjs",

@@ -26,3 +26,11 @@ execFileSync(binary('ffmpeg'),['-v','error','-i',movie,'-an','-vf',
  'select='+select+',scale=180:320,tile=5x'+transitions.length,
  '-frames:v','1','-q:v','2','-y','renders/camera.jpg'],{stdio:'inherit'})
 console.log('Camera transitions sampled at frames',sample)
+
+// Trace all three flights independently of the mechanical chunk boundaries.
+const legs=[[37.25,40.15],[51.63,53.8],[57.24,58.57],[58.6,60.28]]
+const trail=legs.flatMap(([a,b])=>Array.from({length:12},(_,k)=>Math.round((a+(b-a)*k/11)*fps)-firstFrame))
+assert(trail.every((n,i)=>n>=0&&n<frames&&(!i||n>trail[i-1])))
+execFileSync(binary('ffmpeg'),['-v','error','-i',movie,'-an','-vf',
+ 'select='+trail.map(n=>'eq(n\\,'+n+')').join('+')+',scale=216:384,tile=6x8',
+ '-frames:v','1','-q:v','2','-y','renders/flight.jpg'],{stdio:'inherit'})

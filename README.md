@@ -4,7 +4,7 @@ A vertical animated short about two inventors, a toy-shop contract and a surpris
 
 ## Production
 
-Run **Rickclips Studio** in GitHub Actions via manual dispatch or push a render branch. Each of eight workers renders an independent frame interval. The assembly job checks every frame timestamp and extracts views around the seven joins. The camera review sheet samples five frames across each of the ten changes of focus. **Review frames** is available for sampling without exporting the entire short. Browser rendering is restricted to Actions.
+Run **Rickclips Studio** in GitHub Actions via manual dispatch or push a render branch. Each of eight workers renders an independent frame interval. The assembly job checks every frame timestamp and extracts views around the seven joins. Branches under `excerpt/` render only 33.50–64.10 seconds, keeping original frame numbers for animation. The camera review sheet samples changes of focus in the selected interval. The flight sheet follows all three camera trips. **Review frames** is available for sampling without exporting the entire short. Browser rendering is restricted to Actions.
 
 The public artifact contains the picture with music and sound effects, stems and English caption timings. Original narration stays on the editing machine and is added by copying the picture stream unchanged.
 
@@ -16,11 +16,13 @@ The public artifact contains the picture with music and sound effects, stems and
 - Shop props are in `shop.js`. The product display and outdoor race are in `fair.js`.
 - English phrases and synchronized effects are in `timing.js`. Music is arranged in `music.js`. See the [sample credits](studio/samples/CREDITS.md).
 
-The camera follows 11 sections in three continuous takes. Eight boundaries preserve camera motion, including the flight through the window. Two short blends connect the lifted wheel to the ramp and the blue chair to the final sprint. The office comparison stays in one full-screen shot. Both accelerations are illustrative. Once braking begins, each rider keeps a fixed load radius until the end of the comparison.
+The camera follows one continuous path across eleven sections. Each displayed frame comes from a single perspective camera. The shopkeeper looks to the right, the camera passes the shop doorway and the fairground arch, then descends to the ramp. The red stripe leads up past Max and over a promenade toward the clock building. The camera enters the office, orbits the clerks, exits through the same window and catches up with the blue wheel. The characters at the store are restaged at the track while off camera.
 
 ## Clearance checks
 
-The flight in `story.js` uses `studio/travel.js` for independent camera and target paths. The preflight in `studio/check.mjs` measures lens clearance across the entire window slab and records it in `renders/window.json`.
+The rail in `flights.js` uses `studio/travel.js` for independent camera and target paths. The preflight in `studio/check.mjs` measures lens clearance across both openings in all three passages and records it in `renders/window.json`.
+
+`studio/flight-check.mjs` tests the camera path against visible geometry and records the maximum position and rotation changes per frame.
 
 Run `npm run contacts` for a numerical check without drawing frames. It evaluates each frame and both views of every transition. The job fails on negative clearance beyond the numerical tolerance. See `renders/contacts.json` in the Actions artifact for the tested pairs and any flagged frames.
 
