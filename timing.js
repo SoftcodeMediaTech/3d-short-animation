@@ -11,8 +11,8 @@ const phrases=[
  [31.73,'He was already'],[32.5,'opening a box'],[33.48,'when the shopkeeper'],[34.44,'lifted both wheels'],[35.57,'off the stand.'],
  [36.61,'“The race starts here!”',1],[37.93,''],[38.22,'He set them side by side'],[39.55,'at the top of a ramp.'],
  [41.11,'Same size,'],[42.15,'same weight.'],[43.2,'Both white stripes'],[44.32,'pointed straight up.',1],[45.4,''],
- [45.72,'The gate lifted.'],[46.81,''],[47.03,'A quarter turn later,'],[48.37,'Tess’s stripe'],[49.1,'pointed forward.',1],[50.31,'Max’s was still'],[51.29,'tilted toward the ceiling.'],
- [52.98,'Those brass weights'],[54,'near the rim'],[54.79,'made his wheel'],[55.44,'harder to slow down.',1],
+ [45.72,'The gate lifted.'],[46.81,''],[47.03,'A quarter turn later,'],[48.37,'Tess’s stripe'],[49.1,'pointed forward.',1],[50.3,'Max’s was still'],[51.29,'tilted toward the ceiling.'],
+ [52.98,'Those brass weights'],[54,'near the rim'],[54.8,'made his wheel'],[55.44,'harder to slow down.',1],
  [56.72,'They also made it'],[57.54,'harder to get spinning.',1],[59.09,'Tess’s wheel'],[59.88,'tore through'],[60.52,'the paper finish line',1],[61.57,'while Max’s'],[62.32,'was still rolling'],[63.14,'down the hill!'],[64,'']]
 // Small groups keep text clear of hands and end on stressed words.
 export const captions=phrases.flatMap(([a,str,accent],i)=>{

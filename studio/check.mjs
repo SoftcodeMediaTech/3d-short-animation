@@ -7,7 +7,7 @@ import {planFx} from './sfx.mjs'
 import {cameraPath,views} from './direction.js'
 import {plan} from './score.mjs'
 import * as music from '../music.js'
-import {effects,fxGain,config,duration,frames,firstFrame,formats,build,indexAt,starts,shots,captions,bounds,fps,potato,story,audio} from './config.mjs'
+import {effects,fxGain,config,duration,frames,firstFrame,endFrame,formats,build,indexAt,starts,shots,captions,bounds,fps,potato,story,audio} from './config.mjs'
 function ordered(times){
  assert(times.length&&times.every((t,i)=>Number.isFinite(t)&&t>=0&&(!i||t>times[i-1])),'Urutan waktu')
 }
@@ -106,9 +106,9 @@ for(const f of formats){
 mkdirSync('renders',{recursive:true})
 const stamp=t=>{const ms=Math.round(t*1000);return String(Math.floor(ms/3600000)).padStart(2,'0')+new Date(ms).toISOString().slice(13,23).replace('.',',')}
 const subs=[]
-for(const [i,[a,s]] of captions.entries())if(s&&(captions[i+1]?.[0]??duration)>firstFrame/fps){
+for(const [i,[a,s]] of captions.entries())if(s&&a<endFrame/fps&&(captions[i+1]?.[0]??duration)>firstFrame/fps){
  const start=firstFrame/fps
- subs.push([subs.length+1,stamp(Math.max(0,a-start))+' --> '+stamp((captions[i+1]?.[0]??duration)-start),s].join('\n'))
+ subs.push([subs.length+1,stamp(Math.max(0,a-start))+' --> '+stamp(Math.min(captions[i+1]?.[0]??duration,endFrame/fps)-start),s].join('\n'))
 }
 writeFileSync('renders/captions.srt',subs.join('\n\n')+'\n')
 if(!potato)writeFileSync('renders/adegan.json',JSON.stringify(shots,null,2))

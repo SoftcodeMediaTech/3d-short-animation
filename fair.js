@@ -45,10 +45,20 @@ function bunting(p,a,b,count){
 export function fairground(room,cast){
  const p=group(room),rng=random(420)
  city(p)
- const skyTex=art(8,512,g=>{
+ const skyTex=art(2048,512,g=>{
   const v=g.createLinearGradient(0,0,0,512)
   for(const [y,c] of [[0,'#15358f'],[.25,'#247cdb'],[.42,'#69b8fb'],[.5,'#ffebbe'],[1,'#ffc887']])v.addColorStop(y,c)
-  g.fillStyle=v;g.fillRect(0,0,8,512)
+  g.fillStyle=v;g.fillRect(0,0,2048,512)
+  const rnd=random(991)
+  for(let j=0;j<61;j++){
+   const x=rnd()*2048,y=122+115*rnd()
+   for(let k=0;k<22;k++){
+    const u=x+87*rnd(),v=y+5*rnd(),r=2+13*rnd()
+    const tint=g.createRadialGradient(u,v,0,u,v,r)
+    tint.addColorStop(0,'#fff7e750');tint.addColorStop(1,'#fff3db00')
+    g.fillStyle=tint;g.fillRect(u-r,v-r,2*r,2*r)
+   }
+  }
  })
  mesh(p,new T.SphereGeometry(362,52,36),basic(0xffffff,{side:T.BackSide,map:skyTex,fog:false}))
  for(let j=0;j<17;j++){

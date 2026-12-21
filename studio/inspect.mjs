@@ -1,5 +1,5 @@
 import {execFileSync} from 'node:child_process'
-import {binary,bounds,outputFrames as frames,firstFrame,shots,fps} from './config.mjs'
+import {binary,bounds,outputFrames as frames,firstFrame,endFrame,towerOnly,shots,fps} from './config.mjs'
 import assert from 'node:assert/strict'
 const movie='renders/9x16.mp4'
 const raw=execFileSync(binary('ffprobe'),['-v','error','-select_streams','v','-show_entries','frame=best_effort_timestamp_time','-of','json',movie])
@@ -15,7 +15,7 @@ execFileSync(binary('ffmpeg'),['-v','error','-i',movie,'-an','-vf','select='+che
 console.log('Validated all frame timestamps and extracted the seven joins')
 // The editorial transitions are independent from the eight render jobs.
 // Show the moving exit, blend and landing of each shot in sequence.
-const transitions=shots.slice(1).filter(s=>s.at*fps>=firstFrame+8)
+const transitions=shots.slice(1).filter(s=>s.at*fps>=firstFrame+8&&s.at*fps<endFrame-9)
 const sample=transitions.flatMap(({at,blendFrames:n=1})=>{
  const first=Math.ceil(at*fps)-firstFrame
  return [-8,-1,Math.floor(n/2),n,n+8].map(delta=>first+delta)
@@ -28,7 +28,7 @@ execFileSync(binary('ffmpeg'),['-v','error','-i',movie,'-an','-vf',
 console.log('Camera transitions sampled at frames',sample)
 
 // Trace all three flights independently of the mechanical chunk boundaries.
-const legs=[[37.25,40.15],[51.63,53.8],[57.24,58.57],[58.6,60.28]]
+const legs=towerOnly?[[50.34,51.82],[51.91,52.68],[52.77,53.5],[53.57,54.76]]:[[37.25,40.15],[51.63,53.8],[57.24,58.57],[58.6,60.28]]
 const trail=legs.flatMap(([a,b])=>Array.from({length:12},(_,k)=>Math.round((a+(b-a)*k/11)*fps)-firstFrame))
 assert(trail.every((n,i)=>n>=0&&n<frames&&(!i||n>trail[i-1])))
 execFileSync(binary('ffmpeg'),['-v','error','-i',movie,'-an','-vf',

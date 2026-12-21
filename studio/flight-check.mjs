@@ -2,11 +2,20 @@
 // distant scenery, outside of the more conservative doorway and window tests.
 import {build,indexAt,fps,shots} from './config.mjs'
 import {views} from './direction.js'
-import {Raycaster} from 'three'
+import {Vector3,Raycaster} from 'three'
 import assert from 'node:assert/strict'
 import {writeFileSync} from 'node:fs'
 const stage=build(false),ray=new Raycaster(),reports=[]
 const {camera,pose,cast,room}=stage
+const widths=[52.2,52.8,53.1,53.3,53.5].map(t=>{
+ pose(t,indexAt(t))
+ const [a,b]=[14.26,17.74].map(x=>new Vector3(x,62.55,-106).project(camera))
+ assert(Math.abs(a.y)<.65&&Math.abs((a.x+b.x)*.5)<.15,'Window should remain framed')
+ return (b.x-a.x)/2
+})
+assert(widths[0]>.02&&widths[0]<.06&&widths.at(-1)>.68)
+assert(widths.every((v,i)=>!i||v>widths[i-1]))
+console.log('Projected window widths',widths)
 for(const [start,end] of [[37,40.7],[51,54.75],[56.7,60.8]]){
  let last=null,rotation=null,angle=0,step=0
  for(let frame=Math.floor(start*fps);frame<=end*fps;frame++){
@@ -30,7 +39,7 @@ for(const [start,end] of [[37,40.7],[51,54.75],[56.7,60.8]]){
   last=camera.position.clone()
   rotation=camera.quaternion.clone()
  }
- // Limit the per-frame travel to 4% of the new path length (7% on the faster descent).
+ // Per-frame limits in world units differ with the distance covered by each route.
  const budget=start<50?1.7:start<55?4.96:8.7
  assert(step<budget&&angle<11,'Camera jump on flight at '+start)
  reports.push({start,end,maxDegreesPerFrame:angle,maxDistancePerFrame:step})

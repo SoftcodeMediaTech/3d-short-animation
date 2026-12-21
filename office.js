@@ -28,6 +28,15 @@ function workplace(room){
   for(let k=0;k<5;k++)box(bay,0xf0b464,0,1.79-.131*k,.232,3,.072,.176).rotation.x=.27
   box(bay,wood,0,-1.907,.154,3.29,.115,.29)
  }
+ // Interior lighting and ceiling reveal the occupied bay during the climb.
+ for(const d of [-1,1]){
+  for(const z of [-3.21,.32,3.81]){
+   box(g,navy,d*2.37,5.992,z,2.61,.088,.86)
+   box(g,basic(0xfff1d9),d*2.37,5.937,z,2.52,.04,.757)
+  }
+  for(let k=0;k<7;k++)box(g,honey,4.24*d,3.26,4.485+.222*k,.141,5.94,.126)
+  box(g,wood,d*4.208,.178,.942,.154,.365,13.24)
+ }
  const desk=group(g,0,0,-4.68)
  box(desk,wood,0,1.28,0,8.54,.14,1.286,.05)
  for(const x of [-3.86,0,3.86]){
