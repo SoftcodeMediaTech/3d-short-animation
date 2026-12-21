@@ -44,21 +44,23 @@ function bunting(p,a,b,count){
 }
 export function fairground(room,cast){
  const p=group(room),rng=random(420)
- city(p)
+ const traffic=city(p)
  const skyTex=art(2048,512,g=>{
   const v=g.createLinearGradient(0,0,0,512)
   for(const [y,c] of [[0,'#15358f'],[.25,'#247cdb'],[.42,'#69b8fb'],[.5,'#ffebbe'],[1,'#ffc887']])v.addColorStop(y,c)
   g.fillStyle=v;g.fillRect(0,0,2048,512)
   const rnd=random(991)
+  g.save();g.scale(1,.26)
   for(let j=0;j<61;j++){
-   const x=rnd()*2048,y=122+115*rnd()
+   const x=rnd()*2048,y=(122+115*rnd())/.26
    for(let k=0;k<22;k++){
-    const u=x+87*rnd(),v=y+5*rnd(),r=2+13*rnd()
+    const u=x+136*rnd(),v=y+14*rnd(),r=2+13*rnd()
     const tint=g.createRadialGradient(u,v,0,u,v,r)
-    tint.addColorStop(0,'#fff7e750');tint.addColorStop(1,'#fff3db00')
+    tint.addColorStop(0,'#fff7e739');tint.addColorStop(1,'#fff3db00')
     g.fillStyle=tint;g.fillRect(u-r,v-r,2*r,2*r)
    }
   }
+  g.restore()
  })
  mesh(p,new T.SphereGeometry(362,52,36),basic(0xffffff,{side:T.BackSide,map:skyTex,fog:false}))
  for(let j=0;j<17;j++){
@@ -178,7 +180,7 @@ export function fairground(room,cast){
  const speed=Array.from({length:22},(_,i)=>box(cast,i%2?cream:0xffcd36,0,0,0,.21+(i%4)*.12,.012,.012))
  const burst=Array.from({length:18},(_,i)=>ball(cast,0xfff5de,0,0,0,.09))
  return {p,animate(t,wheels,centers,race){
-   p.visible=race;ferris.rotation.z=t*.11
+   traffic(t);p.visible=race;ferris.rotation.z=t*.11
    cars.forEach((o,i)=>o.rotation.z=-t*.11-tau*i/14)
    glints.forEach((o,k)=>{
     const start=race?53.55+.244*k:t<8?.77+.483*k:11.02+.303*k

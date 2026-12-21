@@ -4,7 +4,7 @@ import {highRise} from './tower.js'
 import {officeOrigin} from './flights.js'
 import {person} from './studio/actors.js'
 import {satin,brass,lacquer} from './studio/surfaces.js'
-import {blue,red,cream,honey,wood,navy,disc,sign,checks} from './shop.js'
+import {blue,red,cream,honey,wood,navy,disc} from './shop.js'
 import {actorProbes,solid,checkClearance} from './studio/clearance.js'
 function workplace(room){
  const g=group(room)
@@ -31,8 +31,8 @@ function workplace(room){
  // Interior lighting and ceiling reveal the occupied bay during the climb.
  for(const d of [-1,1]){
   for(const z of [-3.21,.32,3.81]){
-   box(g,navy,d*2.37,5.992,z,2.61,.088,.86)
-   box(g,basic(0xfff1d9),d*2.37,5.937,z,2.52,.04,.757)
+   box(g,navy,d*2.37,9.072,z,2.61,.088,.86)
+   box(g,basic(0xfff1d9),d*2.37,9.017,z,2.52,.04,.757)
   }
   for(let k=0;k<7;k++)box(g,honey,4.24*d,3.26,4.485+.222*k,.141,5.94,.126)
   box(g,wood,d*4.208,.178,.942,.154,.365,13.24)

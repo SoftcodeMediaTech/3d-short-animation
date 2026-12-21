@@ -131,7 +131,7 @@ export function city(parent){
   cyl(p,frame,x+4,h+7,z,.127,11)
  }
  compact(p)
- street(parent,rnd)
+ return street(parent,rnd)
 }
 export function highRise(g){
  const facade=group(g,0,0,7.612),glass=reflectiveGlass()
@@ -244,7 +244,7 @@ export function highRise(g){
 const metalEdge=metal(0xe2b978)
 
 function street(p,rnd){
- const plots=group(p)
+ const plots=group(p),cars=[]
  // Set the podium well back from the crossing, with a kerb and service lane.
  box(plots,0xb6b0a6,36,.045,-123.2,76,.265,53.2)
  box(plots,0xc9c3b4,36,.13,-96.68,76,.27,.43)
@@ -278,7 +278,8 @@ function street(p,rnd){
  }
  for(let i=0;i<10;i++){
   const x=(i%2?1:-1)*(i%3===0?3.17:8.3),z=-32-i*5.32
-  const car=group(plots,x,.08,z)
+  const car=group(p,x,.08,z)
+  cars.push([car,z,i%2?-1:1])
   if(i%2)car.rotation.y=pi
   const paint=[0x9f3430,0x244555,0xbabec1,0xe1a423,0xedeee9][i%5]
   box(car,paint,0,.636,0,1.92,.736,4.42,.141)
@@ -296,6 +297,10 @@ function street(p,rnd){
   box(plots,0xf1c26a,x,.054,-93.33+i*.226,5.51,.046,.089)
  }
  compact(plots)
+ return t=>{
+  const dt=Math.max(-1,Math.min(t-52.17,1))
+  for(const [car,z,d] of cars)car.position.z=z+d*4.25*dt
+ }
 }
 const leaf=new T.IcosahedronGeometry(1,1)
 const leafPaint=[0x315f47,0x51784d,0x2d6251,0x75904a]
