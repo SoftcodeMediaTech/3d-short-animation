@@ -93,9 +93,8 @@ const takes=[
  [36.417,-.096,3.19,-.377,5.412,.109,-.216,-.022],
  [37.151,.093,3.324,-.758,3.827,-.113,-.105,.015],
  [37.677,.154,3.302,-.687,3.798,-.062,-.023,.011],
- [37.993,.901,3.006,.438,3.597,.345,.219,-.038],
- [38.34,1.147,2.956,.573,2.889,.519,.373,-.041]]],
- ['race',6,'He set them side by side','Wheels come down together','Starter checks the lanes','Match the red rim, pull back and swing around the pair before diving towards the gate',[
+ [38.054,-.179,.551,-1.08,3.435,.41,.241,-.039]]],
+ ['race',0,'He set them side by side','Wheels come down together','Starter checks the lanes','Follow the shopkeeper’s gaze out the door, fly over the midway and settle on the pair',[
  [38.054,-.179,.551,-1.08,3.435,.41,.241,-.039],
  [38.417,-.179,.54,-1.077,3.17,.563,.446,-.04],
  [39.196,-.365,.304,-.834,6.781,.65,1.912,-.021],
@@ -130,15 +129,15 @@ const takes=[
  [55.78,-.021,1.302,-.562,4.716,.217,7.146,0],
  [56.156,.123,1.483,.173,5.86,.1,4.531,.022],
  [56.509,.353,1.755,.979,5.771,-.171,1.571,.025]]],
- ['office',0,'Harder to get spinning','Both chairs start from rest','The blue clerk spins faster as the red clerk strains','Repeat the two-chair view and follow the faster chair into the blue wheel',[
+ ['office',0,'Harder to get spinning','Both chairs start from rest','The blue clerk spins faster as the red clerk strains','Orbit the clerks and sight the racetrack through the window',[
  [56.509,.353,1.755,.979,5.771,-.171,1.571,.025],
  [56.941,.121,1.28,-.239,5.918,.087,5.718,.024],
  [57.153,0,1.235,-.542,4.922,.217,7.349,0],
  [57.89,-.016,1.301,-.519,4.987,.293,7.078,-.022],
  [58.317,-.238,1.366,-1.419,4.617,.106,5.47,-.019],
  [58.669,-.363,1.525,-2.013,4.15,-.282,3.37,.019],
- [59.144,-.365,1.854,-2.056,3.648,-.477,1.622,.033]]],
- ['race',5,'Finish line','Blue wheel tears the paper as red trails behind','Tess celebrates, Max drops his jaw','Enter on the blue wheel, run with it through the paper, then peel off to the losing racer and the two reactions',[
+ [58.884,.886,-.193,.778,5.39,-.467,3.707,.033]]],
+ ['race',0,'Finish line','Blue wheel tears the paper as red trails behind','Tess celebrates, Max drops his jaw','Fly through the window, across the square and around the blue wheel, run with it through the paper, then peel off to the losing racer and the two reactions',[
  [58.884,.886,-.193,.778,5.39,-.467,3.707,.033],
  [59.218,1.112,-.223,.966,4.925,-.527,2.457,.018],
  [59.932,1.462,-.197,1.068,4.167,-.278,.885,0],

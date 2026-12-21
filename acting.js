@@ -119,8 +119,8 @@ export function benchAct(t,{tess,max,owner},centers,weights,lid){
  })
  const heave=pat(t,14.462,2,.69)
  owner(t,0,-1.242,t<14.44?'shy':t<16.63?'doubt':t<17.76?'rage':t<19.961?'grin':t<22.218?'doubt':t<23.358?'shock':t<31.75?'shy':t<34.671?'smirk':t<36.557?'doubt':t<37.89?'talk':'grin',{
-  scale:1.073,turn:-.249+.492*byTest-.562*look.head+.29*brake.head+.286*open.head-.401*lift.head+.261*speak.head,
-  look:-.47+.944*byTest-.934*look.eyes+.46*brake.eyes+.413*open.eyes-.895*lift.eyes+.783*speak.eyes,lookY:.643-.541*look.eyes-.429*open.eyes-.863*speak.eyes,
+  scale:1.073,turn:-.249+.492*byTest-.562*look.head+.29*brake.head+.286*open.head-.401*lift.head+.261*speak.head+.53*ease(37.11,37.5,t),
+  look:-.47+.944*byTest-.934*look.eyes+.46*brake.eyes+.413*open.eyes-.895*lift.eyes+.783*speak.eyes+.57*ease(36.99,37.36,t),lookY:.643-.541*look.eyes-.429*open.eyes-.863*speak.eyes,
   nod:.258+.121*heave-.19*match.head-.251*look.head+.14*brake.head-.135*open.head-.312*speak.head+.202*pat(t,36.596,3,.393),
   lean:.175*mount.body-.315*heave+.104*wind.body+.228*look.body-.192*open.body+.159*lift.body-.156*speak.body,
   pitch:.246*heave-.221*pullback+.294*bump(t,17.495,.363)+.198*closing+.21*bump(t,34.389,.46)+.191*speak.body,
@@ -153,13 +153,13 @@ export function raceAct(t,{tess,max,owner},centers){
   pitch:.181*run-.129*win.body,hop:.124*bump(t,60.414,.577)+.144*bump(t,63.334,.444),jump,L:arms(-1),R:arms(1)})
  const taking=pat(t,48.99,2,.455)
  // Max loses his stride, looks up and throws a hand after the rising stripe.
- const trip=pulse(t,50.31,52.31,52.98,57.02),reachUp=pulse(t,51.879,52.416,52.72,53.21)
- const catchUp=bump(t,52.344,.53)
+ const trip=pulse(t,50.31,52.31,52.98,57.02),reachUp=pulse(t,51.56,52.027,52.42,53.02)
+ const catchUp=bump(t,52.06,.51)
  const flail=d=>[d*(.527+.411*late.hand+.091*run+.376*last),1.782+(d<0?1.61:.53)*reachUp-.262*sprint*d+.58*go.hand+.822*late.hand+.54*gold.hand+1.49*last+.207*d*Math.sin(t*16)*last,.31+d*.361*sprint]
  max(t,-2.137+6.429*path-1.164*trip,-5.38,t<45.72?'smirk':t<47.87?'grin':t<50.128?'doubt':t<53.347?'shock':t<59.89?'panic':t<62.344?'doubt':'shock',{
   run:.66*run,yaw:.426*run,turn:-.409+.742*path-.489*run+.113*shock.head,look:-.75+1.26*path+.36*late.eyes,
   lookY:.33-1.27*reachUp+.55*late.eyes+.345*win.eyes-.966*shock.eyes,nod:.159-.562*reachUp+.16*taking+.24*late.head+.111*win.head-.269*shock.head,
   lean:.214*size.body-.175*mass.body+.223*go.body+.286*late.body+.23*win.body-.236*shock.body,
   pitch:.213*run+.178*late.body+.185*win.body-.216*last,tilt:-.143*late.head+.111*last,jump:.231*hit+.229*catchUp,
-  hatOffset:[-.32*hat,.8*up-.037*hat,.024,.593*up-.329*hat],hop:.19*bump(t,50.676,.464)+.289*bump(t,52.438,.461),L:flail(-1),R:flail(1)})
+  hatOffset:[-.32*hat,.8*up-.037*hat,.024,.593*up-.329*hat],hop:.19*bump(t,50.676,.464)+.289*bump(t,52.159,.461),L:flail(-1),R:flail(1)})
 }

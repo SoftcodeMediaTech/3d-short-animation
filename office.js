@@ -1,5 +1,6 @@
 // The floor and the five casters stay fixed. Only the seat, occupant and cases turn.
 import {V,group,box,ball,rod,ring,cyl,pi,tau,ease,bump,shadow,basic,line} from './king/studio.js'
+import {officeOrigin} from './flights.js'
 import {person} from './studio/actors.js'
 import {satin,brass,lacquer} from './studio/surfaces.js'
 import {blue,red,cream,honey,wood,navy,disc,sign,checks} from './shop.js'
@@ -26,7 +27,38 @@ function workplace(room){
   box(front,0x225069,j*.942,-1.513,.189,.726,1.937,.127)
  }
 
- box(g,0x367887,0,3.48,-6.03,24,7,.15)
+ // Clock, cornice, entrance and two window bays establish the entire building.
+ box(front,0x1e5661,0,-1.079,-5.43,8.71,3.24,10.77)
+ for(const d of [-1,1]){
+  box(front,cream,4.215*d,1.85,.17,.334,8.96,.39)
+  box(front,honey,4.215*d,1.19,.378,.112,7.377,.086)
+  box(front,navy,d*.558,-1.431,.59,1.087,2.57,.096)
+  box(front,0x559494,d*.558,-1.126,.657,.91,1.63,.056)
+  box(front,brass,d*.192,-1.661,.723,.055,.472,.081)
+  for(let k=0;k<2;k++){
+   const x=d*(1.863+1.283*k)
+   box(front,cream,x,-1.292,.337,1.071,1.81,.129)
+   box(front,navy,x,-1.292,.42,.918,1.628,.051)
+   box(front,cream,x,-1.292,.464,.058,1.628,.05)
+   box(front,cream,x,-1.292,.468,.918,.053,.051)
+  }
+ }
+ box(front,cream,0,6.355,.016,9.48,.285,1.21)
+ box(front,red,0,6.676,.016,9.29,.365,1.22)
+ box(front,0x175465,0,7.555,-.71,8.75,3.17,.17)
+ box(front,cream,0,9.23,-6.71,8.8,.21,12.39)
+ for(const d of [-1,1])box(g,0x2a7380,d*4.368,7.536,.851,.17,3.151,13.32)
+ box(front,navy,0,7.16,-.76,3.34,1.426,1.411)
+ box(front,cream,0,7.94,-.76,3.51,.194,1.55)
+ disc(front,brass,0,7.199,.153,.989,.214,40)
+ disc(front,cream,0,7.199,.271,.857,.078,40)
+ for(let k=0;k<12;k++)box(front,navy,.741*Math.sin(k*pi/6),7.199+.741*Math.cos(k*pi/6),.327,.068,.124,.04).rotation.z=-k*pi/6
+ box(front,navy,0,7.494,.361,.073,.591,.044)
+ box(front,navy,.175,7.082,.363,.47,.082,.041).rotation.z=-.59
+ disc(front,red,0,7.199,.41,.09,.055)
+ box(front,0x165263,0,5.544,-.304,8.84,1.517,.091)
+ sign(front,'RALLY   •   OFFICE',0,5.544,-.37,5.812,1.01,'#a52f2f').rotation.y=pi
+ box(g,0x367887,0,3.48,-6.03,8.79,7,.15)
  for(let i=-14;i<15;i++)box(g,i%2?wood:honey,0,-.07,i*.51,8.72,.14,.505)
  for(let i=-2;i<=2;i++){
   const bay=group(g,i*3.48,3.35,-5.89)
@@ -80,12 +112,12 @@ function workplace(room){
 }
 export function officeAngle(t,redSide){
  // Equal initial angular velocities and brake torque. Same torque ratio on restart.
- const dt=redSide?2.18:.946,brake=54.22,start=53.38,rise=.36
+ const dt=redSide?2.18:.946,brake=54.22,start=53.64,rise=.26
  const a=Math.min(rise,Math.max(0,t-start)),u=Math.min(dt,Math.max(0,t-brake))
  const pre=a*a/(2*rise)+Math.max(0,Math.min(t,brake)-start-rise)
  const v=Math.max(0,t-56.91)
  // Orient the blue seat towards the lens at rest without changing the torque.
- const heading=redSide?0:2.03
+ const heading=redSide?0:2.34
  return heading+(tau/(brake-start-rise/2+2.18/2))*(pre+u-.5*u*u/dt)+(redSide?1.32:1.32*2.18/.946)*v*v
 }
 function briefcase(parent){
@@ -142,12 +174,12 @@ function station(root,j){
  const scale=.807
  function pose(t){
   spin.rotation.y=officeAngle(t,j)
-  const heave=bump(t,56.83,.49),dizzy=bump(t,55.83,.995),pull=ease(53.019,53.54,t)
+  const heave=bump(t,56.83,.49),dizzy=bump(t,55.83,.995),pull=ease(53.209,53.71,t)
   const reach=j?1.039+.352*pull:.924-.21*pull
-  const sit=ease(52.82,53.264,t),flinch=bump(t,53.19,.448)
-  const push=bump(t,53.353,.514)+heave
+  const sit=ease(53.15,53.587,t),flinch=bump(t,53.569,.413)
+  const push=bump(t,53.64,.411)+heave
   const kick=bump(t,54.174,.474)+dizzy
-  const face=t<53.29?'doubt':t<54.24?'smirk':j?(t<56.361?'panic':t<56.962?'shock':t<57.91?'rage':'doubt'):(t<55.06?'doubt':t<56.8?'grin':'laugh')
+  const face=t<53.64?'doubt':t<54.24?'smirk':j?(t<56.361?'panic':t<56.962?'shock':t<57.91?'rage':'doubt'):(t<55.06?'doubt':t<56.8?'grin':'laugh')
   const targets=luggage.map(({g},k)=>{
    const side=k*2-1
    g.position.set(side*reach*scale,1.791+.073*pull+.056*Math.cos(t*6+side)+.102*push+.095*kick+.154*(1-sit),j?.283+.42*(1-sit):.631+.203*(1-sit))
@@ -174,7 +206,7 @@ function station(root,j){
 }
 export function office(room,cast){
  const root=group(cast),bg=workplace(room)
- root.position.set(0,2.72,-16.8);bg.position.copy(root.position)
+ root.position.set(...officeOrigin);bg.position.copy(root.position)
  const seats=[station(root,0),station(root,1)]
  return {root,bg,pose(t){for(const s of seats)s.pose(t)},contacts(report){for(const s of seats)s.contacts(report)}}
 }

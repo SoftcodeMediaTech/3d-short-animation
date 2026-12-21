@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import {mkdirSync,writeFileSync} from 'node:fs'
 import {Vector3} from 'three'
+const {crossings}=await import('../flights.js')
 import {passageGap} from './travel.js'
 import {planFx} from './sfx.mjs'
 import {cameraPath,views} from './direction.js'
@@ -48,23 +49,27 @@ for(const f of formats){
  if(!potato)cameraPath(shots,f==='wide')
  const {cast,pose,camera,room}=build(f==='wide')
  if(!potato){
-  // Test every segment through the thickness of the open window, including its trim.
-  const centre=new Vector3(0,5.27,-9.188)
-  let previous=null,crossings=0,minimum=Infinity
-  for(let frame=52*fps;frame<=53.78*fps;frame++){
-   const t=frame/fps
-   pose(t,indexAt(t))
-   const current=camera.position.clone().sub(centre)
-   if(previous){
-    const gap=passageGap(previous,current,2.62,2.01,.61,.14)
-    if(gap!=null)minimum=Math.min(minimum,gap)
-    if(previous.z>0&&current.z<=0)crossings++
+  assert(shots.every(s=>!s.blendFrames),'Flight must use one view at every frame')
+  const checks=[]
+  for(const [name,from,to,origin,bounds,sign] of crossings){
+   const centre=new Vector3(...origin)
+   let previous=null,through=0,minimum=Infinity
+   for(let frame=Math.floor(from*fps);frame<=Math.ceil(to*fps);frame++){
+    const t=frame/fps
+    pose(t,indexAt(t))
+    const current=camera.position.clone().sub(centre)
+    if(previous){
+     const gap=passageGap(previous,current,...bounds,.14)
+     if(gap!=null)minimum=Math.min(minimum,gap)
+     if(previous.z*sign<0&&current.z*sign>=0)through++
+    }
+    previous=current
    }
-   previous=current
+   assert(through===1&&minimum>0&&Number.isFinite(minimum),name+' clearance '+minimum)
+   checks.push({name,through,minimum,lensRadius:.14})
   }
-  assert(crossings===1&&minimum>0&&Number.isFinite(minimum),'Office window clearance')
   mkdirSync('renders',{recursive:true})
-  writeFileSync('renders/window.json',JSON.stringify({format:f,crossings,minimum,lensRadius:.14}))
+  writeFileSync('renders/window.json',JSON.stringify(checks))
  }
  // Compare actual view and lens on both sides, including custom camera code.
  if(!potato)for(let i=1;i<shots.length;i++){

@@ -1,7 +1,7 @@
 import {T,V,group,ball,pi,tau,ease,clip,bump,shadow,line} from './king/studio.js'
 import {person} from './studio/actors.js'
 import {lighting} from './studio/hall.js'
-import {travelPath} from './studio/travel.js'
+import {fly,shopOrigin,officeOrigin} from './flights.js'
 import {cameraPath} from './studio/direction.js'
 import {brass,lacquer,satin} from './studio/surfaces.js'
 import {blue,red,navy,cream,wheel,shop,counter,track,x0,height,tilt,finish} from './shop.js'
@@ -31,16 +31,16 @@ export function travelDistance(t){
 import {office} from './office.js'
 import {makeAudit} from './audit.js'
 export function build(wide){
- const cast=new T.Scene(),room=new T.Scene(),camera=new T.PerspectiveCamera(46,9/16,.035,65)
- const store=group(room)
+ const cast=new T.Scene(),room=new T.Scene(),camera=new T.PerspectiveCamera(46,9/16,.035,196)
+ const store=group(room,...shopOrigin),bench=group(cast),riders=group(cast)
  shop(store);lighting(room,cast)
  const chairs=office(room,cast)
- const outside=fairground(room,cast),sale=showroom(cast)
+ const outside=fairground(room,cast),sale=showroom(bench)
  const sun=cast.getObjectByName('Sunlight')
  Object.assign(sun.shadow.camera,{left:-6,right:6,top:6,bottom:-6,near:.35,far:25})
  sun.shadow.camera.updateProjectionMatrix()
- const desk=counter(cast),ramp=track(cast),wheels=[wheel(cast,blue),wheel(cast,red)]
- const tess=person(cast,'painter',0,{color:blue}),max=person(cast,'worker',1,{color:red}),owner=person(cast,'foreman',2)
+ const desk=counter(bench),ramp=track(cast),wheels=[wheel(riders,blue),wheel(riders,red)]
+ const tess=person(riders,'painter',0,{color:blue}),max=person(riders,'worker',1,{color:red}),owner=person(riders,'foreman',2)
  const bow=group(tess.hat,-.344,.57,.378)
  for(const s of [-1,1])line(ball(bow,satin(0xf44552),.097*s,0,0,.116,.081,.063)).rotation.z=.39*s
  ball(bow,brass,0,0,.066,.058)
@@ -48,37 +48,26 @@ export function build(wide){
  ball(badge,lacquer(red),0,0,0,.087,.08,.032)
  ball(badge,brass,0,0,.029,.037,.037,.011)
  const shadows=[shadow(desk.a,-2.22,.24,1.2,.42),shadow(desk.a,2.22,.24,1.2,.42)]
- // Continuous world-space flight. The camera crosses the opening at z=-9.188.
- const flight=travelPath([
-  [51.76,-3.57,5.23,2.52,-2.697,2.942,-1.084,-.02],
-  [52.079,-3.514,4.482,2.317,-2.69,2.967,-1.097,-.014],
-  [52.357,-3.232,4.26,1.672,-2.29,3.001,-1.83,.007],
-  [52.652,-1.734,4.872,-.573,-.056,4.202,-7.585,.052],
-  [52.929,-.206,5.113,-5.08,.203,4.879,-12.014,.028],
-  [53.166,.344,4.87,-9.32,.35,4.514,-15.547,0],
-  [53.417,.003,4.68,-10.668,.352,4.471,-15.779,-.019],
-  [53.791,-.105,5.117,-9.77,.33,4.385,-15.822,0],
-  [54.081,1.112,5.973,-9.96,.294,4.305,-15.908,.01]
- ])
  const follow=cameraPath(shots,wide),actors={tess,max,owner}
  function pose(time,i){
-  const set=shots[i].set,race=set==='race',sales=set==='sales',inOffice=set==='office'
-  const t=time
-  const fly=t>=51.76&&t<54.08&&(race||inOffice)&&t<58
-  const enter=inOffice||race&&t<58.884?ease(52.279,53.184,t):0
-  const daylight=race?1-enter:0
-  // Distant workers share depth with the facade. Bring them forward once framed.
-  const layer=race&&(t<52.51||t>=58.884)?room:cast
+  const t=time,race=t>=37.756,inOffice=shots[i].set==='office'
+  const enter=ease(53.13,53.65,t)-ease(58.44,58.99,t),leave=ease(37.68,38.51,t)
+  const daylight=leave-enter
+  const layer=t<53.19||t>58.73?room:cast
   if(chairs.root.parent!==layer)layer.add(chairs.root)
-  chairs.bg.visible=chairs.root.visible=race||inOffice
-  store.visible=!race&&!inOffice;room.userData.exterior=race||inOffice
-  room.fog.density=.016+.001*daylight
+  chairs.bg.visible=chairs.root.visible=t>=37.28
+  store.visible=t<38.6||t>57.41&&t<59.75
+  room.userData.exterior=t>=38.3
+  room.fog.density=.016-.005*daylight
   room.getObjectByName('Sunlight').intensity=1.24+1.55*daylight
   room.children.find(o=>o.isHemisphereLight).intensity=.64+.72*daylight
-  desk.a.visible=!race&&!inOffice;ramp.root.visible=race;sale.root.visible=desk.a.visible&&t<13.46
-  sun.position.set(-5.4+(race?Math.min(6,Math.max(-3,(t-51)*.71))*(1-enter):0),7.03+enter*2.72,3.26-16.8*enter)
-  sun.target.position.set(0,2.72*enter,-16.8*enter)
-  sun.target.position.x=sun.position.x+5.4
+  // Pose the actors in stage coordinates first so hand IK remains local.
+  bench.position.set(0,0,0);riders.position.set(0,0,0)
+  desk.a.visible=!race;ramp.root.visible=race;sale.root.visible=!race&&t<13.46
+  const sx=6*(1-leave)+Math.min(6,Math.max(-3,(t-51)*.71))*daylight
+  const sz=29*(1-leave)+officeOrigin[2]*enter
+  sun.target.position.set(sx,officeOrigin[1]*enter,sz)
+  sun.position.copy(sun.target.position).add(V(-5.4,7.03,3.26))
   sun.intensity=2.57+.55*daylight
   sun.color.set(0xffe4b8).lerp(new T.Color(0xfff2db),daylight)
   if(chairs.root.visible)chairs.pose(Math.min(59.02,t))
@@ -94,7 +83,7 @@ export function build(wide){
    const x=x0+cs*arc
    const y=height(x)+.67/cs
    const pos=race?[x-.18*(1-fall),y+.55*(1-fall),-d*1.08]:[d*(2.22-1.299*m+.218*lift),2.1+.185*m+.36*Math.sin(pi*m)+.668*lift,.234+.277*Math.sin(pi*m)+.362*ease(34.19,34.652,t)]
-   centers.push(pos);w.visible=!inOffice;w.position.set(...pos)
+   centers.push(pos);w.visible=true;w.position.set(...pos)
    const atRest=spin(34,j)
    const align=Math.round(atRest/tau)*tau-atRest
    w.rotation.z=race?-arc/.67-align*(1-fall):spin(t,j)
@@ -136,23 +125,28 @@ export function build(wide){
    a.rotation.set(dt*11,u*32+dt*5,dt*9)
    if(a.position.y<height(a.position.x))a.visible=false
   }
-  outside.animate(t,wheels,centers,race)
-  if(inOffice){
-   for(const a of Object.values(actors))a.root.visible=false
-   outside.p.visible=false
-  }else if(race)raceAct(t,actors,centers)
+  if(race)raceAct(t,actors,centers)
   else{
    benchAct(t,actors,centers,weights,desk.lid)
    if(sale.root.visible)salesAct(t,actors,sale)
+   riders.position.copy(store.position)
   }
+  bench.position.copy(store.position)
+  outside.animate(t,wheels,centers,race)
+  // Stop drawing the distant fair only while looking into the back of the office.
+  const far=t>53.54&&t<57.34
+  riders.visible=!far
+  ramp.root.visible=race&&!far
+  outside.p.visible=t>=37.28&&!far
   follow(camera,time,i)
-  if(race){
-   camera.position.add(V(x0+cs*dist*.8205,height(x0+cs*dist*.8205)+.67/cs,0))
-   camera.updateMatrixWorld(true)
-  }else if(inOffice){
-   camera.position.add(chairs.root.position);camera.updateMatrixWorld(true)
-  }
-  if(fly)flight(camera,t,ease(51.76,52.081,t)-ease(53.819,54.08,t))
+  if(inOffice)camera.position.add(chairs.root.position)
+  else if(race)camera.position.add(V(x0+cs*dist*.8205,height(x0+cs*dist*.8205)+.67/cs,0))
+  else camera.position.add(store.position)
+  camera.updateMatrixWorld(true)
+  fly(camera,t)
+  const open=(a,b,c,d)=>ease(a,b,t)-ease(c,d,t)
+  camera.fov=46+13*open(37.29,38.31,39.11,39.99)+14*open(51.81,52.41,52.92,53.63)+14*open(57.19,58.15,59.39,60.08)
+  camera.updateProjectionMatrix()
  }
  return {cast,room,camera,pose,contacts:makeAudit({camera,chairs,desk,ramp,wheels,sale,actors,shots})}
 }

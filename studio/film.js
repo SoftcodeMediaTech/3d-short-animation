@@ -65,7 +65,7 @@ function titles(t){
  const [start,str,accent]=captions.findLast(c=>t>=c[0])??[0,""]
  if(!str)return
  const sc=1+.081*bump(t,start,.148)
- ctx.save();ctx.translate(W/2,wide?947:t>=53.05&&t<58.91?1624:1358);ctx.scale(wide?sc*.78:sc,wide?sc*.78:sc)
+ ctx.save();ctx.translate(W/2,wide?947:1358+266*(ease(51.78,52.32,t)-ease(59.31,59.83,t)));ctx.scale(wide?sc*.78:sc,wide?sc*.78:sc)
  ctx.textBaseline='middle';ctx.textAlign='center';ctx.lineJoin='round'
  const font=' "DejaVu Sans",Arial,sans-serif'
  ctx.font='900 96px'+font

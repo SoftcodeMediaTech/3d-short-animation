@@ -48,13 +48,13 @@ export function fairground(room,cast){
   for(const [y,c] of [[0,'#15358f'],[.25,'#247cdb'],[.42,'#69b8fb'],[.5,'#ffebbe'],[1,'#ffc887']])v.addColorStop(y,c)
   g.fillStyle=v;g.fillRect(0,0,8,512)
  })
- mesh(p,new T.SphereGeometry(54,52,36),basic(0xffffff,{side:T.BackSide,map:skyTex,fog:false}))
+ mesh(p,new T.SphereGeometry(115,52,36),basic(0xffffff,{side:T.BackSide,map:skyTex,fog:false}))
  for(let j=0;j<17;j++){
-  const a=j*tau/17,c=group(p,26*Math.sin(a),4+rng()*5,26*Math.cos(a))
+  const a=j*tau/17,c=group(p,63*Math.sin(a),6+rng()*6,63*Math.cos(a))
   for(let k=-2;k<=2;k++)ball(c,0xfff9f1,k*1.1,.2*rng(),0,1.5,.55+(2-Math.abs(k))*.42,1.11)
-  ball(p,j%2?0x5c9784:0x537995,21*Math.sin(a),-3,21*Math.cos(a),7,4+rng()*3,7)
+  ball(p,j%2?0x5c9784:0x537995,52*Math.sin(a),-3,52*Math.cos(a),7,4+rng()*3,7)
  }
- box(p,0x80b148,0,-.126,0,50,.24,50)
+ box(p,0x80b148,0,-.136,0,140,.24,140)
  for(let i=-9;i<=9;i++)box(p,i%2?wood:honey,.1,-.079,i*.613,23,.16,.603)
  for(let i=-8;i<=8;i++){
   const x=i*1.85,z=-10-rng()*3.6,h=1.3+rng()*3
@@ -74,7 +74,7 @@ export function fairground(room,cast){
  for(let i=-2;i<=2;i++){
   const z=4*i
   for(const d of [-1,1]){
-   const roof=group(p,10.93*d,0,z)
+   const roof=group(p,(d>0?14.37:10.93)*d,0,z)
    cyl(roof,cream,0,1.084,0,1.95,2.2,1.95,16)
    for(let k=0;k<16;k++)mesh(roof,new T.CylinderGeometry(.04,2.36,1.89,1,1,true,k*tau/16,tau/16),k%2?cream:(i%2?blue:red),0,3.11,0)
    ball(roof,brass,0,4.17,0,.146)
@@ -97,6 +97,52 @@ export function fairground(room,cast){
   box(basket,cream,0,-.135,0,.874,.055,.61)
   cars.push(basket)
  }
+ // A tiled pedestrian path, lamp posts and trees give the long flights parallax.
+ const plaza=group(p,0,0,-17.7)
+ box(plaza,0xe9b169,0,-.029,0,10,.065,23.22)
+ for(let i=-10;i<=10;i++)box(plaza,i%2?0xd5915f:0xe4ad6f,0,.007,1.1*i,8.8,.014,1.076)
+ for(let d of [-1,1]){
+  box(plaza,cream,4.49*d,.04,0,.18,.087,23.32)
+  box(plaza,red,d*3.98,.019,0,.081,.022,23)
+  for(let k=0;k<5;k++){
+   const z=-9+k*4.5,x=d*4.713
+   cyl(plaza,navy,x,1.525,z,.072,3.05)
+   cyl(plaza,brass,x,.33,z,.15,.62)
+   ball(plaza,basic(0xffefb8),x,3.28,z,.32)
+   cyl(plaza,navy,x,3.627,z,.06,.37,.2,8)
+   const tree=group(plaza,6.98*d,0,z+1.62)
+   cyl(tree,wood,0,1.04,0,.15,2.08)
+   ball(tree,0x267669,0,2.82,0,1.32,1.92,1.33)
+   ball(tree,0x60ac5c,0,3.69,.23,.959,1.49,.94)
+   if(k<3){
+    const house=group(plaza,d*(10.1+.5*(k%2)),0,z)
+    const h=4.76+k*.902
+    box(house,[0xd98251,0xe2ab49,0x478b9e][k],0,h/2,0,4.41,h,4.18)
+    box(house,cream,0,h,0,4.68,.29,4.43)
+    for(const a of [-1,1])for(const y of [1.14,3.12]){
+     box(house,navy,a, y,2.113,.93,1.46,.09)
+     box(house,cream,a,y,2.167,.067,1.44,.067)
+     box(house,navy,-d*2.23,y,a,.1,1.46,.96)
+    }
+   }
+  }
+ }
+ const boulevard=group(p,7.22,0,14.28)
+ boulevard.rotation.y=.52
+ box(boulevard,0xe7ae65,0,-.053,0,9.18,.112,22)
+ for(const d of [-1,1]){
+  for(let i=-3;i<=3;i++){
+   const x=d*3.59
+   cyl(boulevard,wood,x,2.44,i*2.66,.093,4.88)
+   ball(boulevard,brass,x,4.95,i*2.66,.168)
+   if(i<3)bunting(boulevard,V(x,4.86,i*2.66),V(x,4.86,(i+1)*2.66),6)
+  }
+  cyl(boulevard,red,d*3.46,3.86,0,.186,7.72)
+  for(let k=0;k<9;k++)cyl(boulevard,cream,d*3.46,.52+k*.784,0,.191,.32)
+ }
+ box(boulevard,navy,0,7.43,0,7.54,1.09,.38)
+ sign(boulevard,'RACE PARK',0,7.455,.215,4.79,.963,'#af2331')
+ for(const d of [-1,1])checks(boulevard,d*2.991,7.46,.21,1.105,.83)
  const rails=group(p,0,0,-1.73)
  for(let j=-10;j<=10;j++){
   box(rails,cream,j,.66,-4.5,.11,1.32,.1)

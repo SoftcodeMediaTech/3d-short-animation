@@ -94,10 +94,20 @@ export function shop(room){
    box(wall,brass,1.81*i+.908,2.37,.21,1.81,.044,.091)
   }
  }
- box(room,0x226069,2,4,-5.6,44,12,.2)
+ // An open bay through the rear wall leads straight to the midway.
+ for(const [x,w] of [[-7.67,24.66],[15.87,16.26]])box(room,0x226069,x,4,-5.6,w,12,.2)
+ box(room,0x226069,6.2,8,-5.6,3.08,3.75,.2)
+ for(const d of [-1,1]){
+  box(room,honey,6.2+1.534*d,3.01,-5.33,.2,6.15,.62)
+  box(room,brass,6.2+1.448*d,3.01,-4.973,.052,6.15,.12)
+ }
+ box(room,wood,6.2,6.32,-5.23,3.34,.51,.51)
+ sign(room,'RACE PARK',6.2,6.34,-4.91,2.59,.46,'#94252b')
+ checks(room,6.2,6.016,-4.94,3,.15)
  for(let i=-3;i<=3;i++){
   const x=i*3.1
   box(room,wood,x-1.54,3.24,-5.1,.17,7,.74)
+  if(i===2)continue
   if(i%3===0){
    const sky=art(128,256,g=>{const a=g.createLinearGradient(0,0,0,256);a.addColorStop(0,'#69b3da');a.addColorStop(1,'#ffefb1');g.fillStyle=a;g.fillRect(0,0,128,256)})
    flat(room,basic(0xffffff,{map:sky}),x,3.5,-5.2,2.86,4.54)
@@ -125,7 +135,7 @@ export function shop(room){
    }
   }
  }
- for(let i=-10;i<20;i++)box(room,i%2?honey:wood,1,-.065,i*.63-1,44,.13,.622)
+ for(let i=-7;i<20;i++)box(room,i%2?honey:wood,1,-.065,i*.63-1,44,.13,.622)
  for(let i=-4;i<=4;i++){
  const b=group(room,i*3.6,4.72,-2.98)
  cyl(b,dark,0,1.53,0,.024,3);cyl(b,brass,0,0,0,.117,.33,.433);ball(b,basic(0xffe5a0),0,-.187,0,.146)

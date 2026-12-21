@@ -25,9 +25,8 @@ export function makeAudit({camera,chairs,desk,ramp,wheels,sale,actors,shots}){
  const porter=actorProbes('porter',sale.porter)
  const discs=wheels.map(({root},j)=>solid('wheel'+j,root,[1.34,1.34,.25],[0,0,0],'disc'))
  return (report,t,i)=>{
-  const set=shots[i].set
+  const set=t>=37.756?'race':'bench'
   if(chairs.root.visible)chairs.contacts(report)
-  if(set==='office')return
   if(sale.root.visible){
    checkClearance(report,people,[...show,solid('loose tyre',sale.loose,[.33,.33,.154],[0,0,0],'disc'),solid('car',sale.sample,[1,.24,.41],[0,.16,0])])
    report('loose tyre','ground',sale.loose.position.y-.165)
