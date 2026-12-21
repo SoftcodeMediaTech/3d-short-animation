@@ -18,8 +18,9 @@ export const fps=30,frames=Math.round(duration*fps),chunks=8
 assert(Number.isSafeInteger(frames)&&frames>=chunks,'Durasi minimum 8 frame')
 // An excerpt keeps all animation, music and captions on the original clock.
 export const towerOnly=process.env.TESS_TOWER_ONLY==='true'
-export const firstFrame=towerOnly?1509:process.env.TESS_FLIGHT_ONLY==='true'?1005:0
-export const endFrame=towerOnly?1644:frames
+export const descentOnly=process.env.TESS_DESCENT_ONLY==='true'
+export const firstFrame=descentOnly?1701:towerOnly?1509:process.env.TESS_FLIGHT_ONLY==='true'?1005:0
+export const endFrame=descentOnly?1847:towerOnly?1644:frames
 export const outputFrames=endFrame-firstFrame
 assert(firstFrame>=0&&endFrame<=frames)
 assert(outputFrames>=chunks)

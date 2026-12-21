@@ -51,14 +51,15 @@ export function build(wide){
  const follow=cameraPath(shots,wide),actors={tess,max,owner}
  function pose(time,i){
   const t=time,race=t>=37.982,inOffice=shots[i].set==='office'
-  const enter=ease(53.51,53.94,t)-ease(58.44,58.99,t),leave=ease(37.68,38.51,t)
+  const enter=ease(53.51,53.94,t)-ease(57.901,58.39,t),leave=ease(37.68,38.51,t)
   const daylight=leave-enter
-  const layer=t<53.8||t>58.65?room:cast
+  const layer=t<53.8||t>58.23?room:cast
   if(chairs.root.parent!==layer)layer.add(chairs.root)
   chairs.bg.visible=chairs.root.visible=t>=37.28
-  store.visible=t<38.6||t>57.41&&t<59.75
+  store.visible=t<38.6||t>57.18&&t<59.84
   room.userData.exterior=t>=38.3
-  room.fog.density=.016-.0125*daylight
+  const viewOutside=ease(57.12,57.67,t)-ease(58.43,58.96,t)
+  room.fog.density=.016-.0125*Math.max(daylight,viewOutside)
   room.fog.color.set(0xabc3d5)
   room.getObjectByName('Sunlight').intensity=1.24+1.55*daylight
   room.children.find(o=>o.isHemisphereLight).intensity=.64+.72*daylight
@@ -135,7 +136,11 @@ export function build(wide){
   bench.position.copy(store.position)
   outside.animate(t,wheels,centers,race)
   // Stop drawing the distant fair only while looking into the back of the office.
-  const far=t>53.84&&t<57.34
+  const far=t>53.84&&t<57.145
+  // Preserve depth through the window while the distant riders are visible.
+  const distant=t>=57.145&&t<58.45
+  const stage=distant?room:cast
+  for(const g of [riders,ramp.root])if(g.parent!==stage)stage.add(g)
   riders.visible=!far
   ramp.root.visible=race&&!far
   outside.p.visible=t>=37.28&&!far
@@ -146,7 +151,7 @@ export function build(wide){
   camera.updateMatrixWorld(true)
   fly(camera,t)
   const open=(a,b,c,d)=>ease(a,b,t)-ease(c,d,t)
-  camera.fov=46+13*open(37.29,38.31,39.11,39.99)+15*open(51.63,52.11,52.78,53.92)+14*open(57.19,58.15,59.39,60.08)
+  camera.fov=46+13*open(37.29,38.31,39.11,39.99)+15*open(51.63,52.11,52.78,53.92)+16*open(56.84,57.77,59.135,59.91)
   camera.updateProjectionMatrix()
  }
  return {cast,room,camera,pose,contacts:makeAudit({camera,chairs,desk,ramp,wheels,sale,actors,shots})}

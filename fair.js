@@ -65,7 +65,7 @@ export function fairground(room,cast){
  mesh(p,new T.SphereGeometry(362,52,36),basic(0xffffff,{side:T.BackSide,map:skyTex,fog:false}))
  for(let j=0;j<17;j++){
   const a=j*tau/17,c=group(p,63*Math.sin(a),6+rng()*6,63*Math.cos(a))
-  if(c.position.z<-31)continue
+  if(c.position.z<-31||c.position.z>0)continue
   for(let k=-2;k<=2;k++)ball(c,0xfff9f1,k*1.1,.2*rng(),0,1.5,.55+(2-Math.abs(k))*.42,1.11)
   ball(p,j%2?0x5c9784:0x537995,52*Math.sin(a),-3,52*Math.cos(a),7,4+rng()*3,7)
  }
@@ -194,9 +194,9 @@ export function fairground(room,cast){
    speed.forEach((o,k)=>{
     const u=(t*(2.91+.14*(k%4))+.438*k)%1
     const [x,y,z]=centers[0]
-    o.visible=race&&t>56.96&&t<60.42
+    o.visible=race&&t>59.02&&t<60.42
     o.position.set(x-.61-u*1.66,y-.45+1.05*((k*.76)%1)+u*.29,z+.22+(k%3)*.04)
-    o.scale.x=Math.sin(pi*u)*ease(56.96,58.92,t);o.rotation.z=-.166
+    o.scale.x=Math.sin(pi*u)*ease(59.02,59.43,t);o.rotation.z=-.166
    })
    burst.forEach((o,i)=>{
     const u=(t-(race?46.44:22.17)-.03*(i%7))/.66,d=i%2?-1:1

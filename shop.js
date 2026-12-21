@@ -103,6 +103,21 @@ export function shop(room){
  }
  // An open bay through the rear wall leads straight to the midway.
  for(const [x,w] of [[-7.67,24.66],[15.87,16.26]])box(room,0x226069,x,4,-5.6,w,12,.2)
+ // From high up we see the roof before the awning.
+ const roof=group(room,0,10.049,3.553)
+ box(roof,0x8f6860,0,0,0,40.45,.251,18.74)
+ box(roof,0xd05734,0,.15,0,40.38,.116,18.61)
+ for(let j=-18;j<=18;j++)box(roof,0xe88a53,j*1.092,.223,0,.065,.086,18.61)
+ for(const d of [-1,1]){
+  box(roof,cream,0,.264,d*9.295,40.65,.413,.173)
+  box(roof,cream,d*20.194,.264,0,.174,.413,18.57)
+  box(room,0x24666d,d*20.139,5,3.554,.159,10.01,18.76)
+  for(const j of [-1,0,1]){
+   box(roof,navy,j*8.51,.278,d*3.64,6.23,.209,3.31)
+   box(roof,0x609aae,j*8.51,.404,d*3.64,6.04,.128,3.14)
+   for(let k=-1;k<=1;k++)box(roof,cream,j*8.51+k*1.49,.488,d*3.64,.078,.087,3.19)
+  }
+ }
  // Shop facade visible from the far side of the race.
  const front=group(room,0,0,-5.762);front.rotation.y=pi
  box(front,red,0,9.84,0,40.55,.36,.43)

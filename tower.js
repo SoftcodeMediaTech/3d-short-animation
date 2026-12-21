@@ -130,6 +130,35 @@ export function city(parent){
   box(p,0x65727c,x,h+1.86,z,12,3.8,14)
   cyl(p,frame,x+4,h+7,z,.127,11)
  }
+ // Seen beyond the midway on the way down. Staggered roofs provide scale
+ // all the way to the horizon, with the track in a clear central opening.
+ const blocks=group(p)
+ box(blocks,0x7a8585,0,-.42,131,400,.43,323)
+ for(let j=-6;j<=6;j++)for(let i=0;i<7;i++){
+  if(i<3&&Math.abs(j)<2)continue
+  const x=j*26+rnd()*2,z=-16+33*i,w=15+6*rnd(),h=(i<3?10:15)+rnd()*(i<4?19:41)
+  box(blocks,0xb2aaa2,x,.039,z,23.7,.12,28)
+  box(blocks,skins[Math.floor(5*rnd())],x,h/2,z,w,h,21.4)
+  box(blocks,alloy,x,h+.174,z,w+.43,.371,21.87)
+  box(blocks,0x8c8e91,x,h+.426,z,w-.53,.183,20.84)
+  box(blocks,0x5e6b74,x+2,h+1.54,z-2.6,w*.67,2.18,8.3)
+  for(let a=-1;a<=1;a++){
+   box(blocks,0xbabec2,x+a*3,h+1.09,z+6.24,2.64,1.43,2.62)
+   box(blocks,frame,x+a*3,h+1.823,z+6.24,2.14,.112,2.16)
+  }
+ }
+ for(const d of [-1,1]){
+  for(let i=0;i<4;i++){
+   const z=-16+20*i,x=d*34
+   box(blocks,0x626c74,x,.018,z,9.73,.097,20.11)
+   for(let j=-2;j<=2;j++)box(blocks,0xffdd96,x,.075,z+3.9*j,.121,.041,2.3)
+   const w=9+2*rnd(),h=6+10*rnd()
+   if(d>0&&i>=2)continue
+   box(blocks,skins[(i+3)%5],d*22.8,h/2,z,w,h,13.5)
+   box(blocks,0xcebaa0,d*22.8,h+.17,z,w+.46,.36,13.94)
+   box(blocks,0x65747e,d*22.8,h+1.017,z+2,w*.54,1.35,6.33)
+  }
+ }
  compact(p)
  return street(parent,rnd)
 }
@@ -298,7 +327,7 @@ function street(p,rnd){
  }
  compact(plots)
  return t=>{
-  const dt=Math.max(-1,Math.min(t-52.17,1))
+  const dt=Math.max(-1,Math.min(t-(t<56?52.17:58.61),1))
   for(const [car,z,d] of cars)car.position.z=z+d*4.25*dt
  }
 }

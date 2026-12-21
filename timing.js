@@ -13,7 +13,7 @@ const phrases=[
  [41.11,'Same size,'],[42.15,'same weight.'],[43.2,'Both white stripes'],[44.32,'pointed straight up.',1],[45.4,''],
  [45.72,'The gate lifted.'],[46.81,''],[47.03,'A quarter turn later,'],[48.37,'Tess’s stripe'],[49.1,'pointed forward.',1],[50.3,'Max’s was still'],[51.29,'tilted toward the ceiling.'],
  [52.98,'Those brass weights'],[54,'near the rim'],[54.8,'made his wheel'],[55.44,'harder to slow down.',1],
- [56.72,'They also made it'],[57.54,'harder to get spinning.',1],[59.09,'Tess’s wheel'],[59.88,'tore through'],[60.52,'the paper finish line',1],[61.57,'while Max’s'],[62.32,'was still rolling'],[63.14,'down the hill!'],[64,'']]
+ [56.7,'They also made it'],[57.54,'harder to get spinning.',1],[59.09,'Tess’s wheel'],[59.88,'tore through'],[60.52,'the paper finish line',1],[61.56666666666667,'while Max’s'],[62.32,'was still rolling'],[63.14,'down the hill!'],[64,'']]
 // Small groups keep text clear of hands and end on stressed words.
 export const captions=phrases.flatMap(([a,str,accent],i)=>{
  const b=phrases[i+1]?.[0]??duration
@@ -77,7 +77,7 @@ cue(34.68,'tick',.49,.211,1.47)
 cue(37.68,'whoosh',.29,.32,.81,1.07);cue(38.48,'whoosh',.28,-.16,1.03,.91)
 cue(52.19,'whoosh',.37,.21,.83,1.28);cue(53.57,'thump',.47,.14,.81);cue(53.73,'clack',.38,.17,1.51);cue(54.22,'scrape',.24,.273,1.55,1.83)
 cue(55.17,'tick',.32,-.27);cue(56.4,'tick',.39,.27,.87)
-cue(56.91,'clack',.37);cue(57.59,'whoosh',.28,-.26,1.42,.4);cue(58.35,'whoosh',.34,-.19,.76,1.27)
+cue(56.91,'clack',.37);cue(57.25,'whoosh',.25,-.26,1.4,.48);cue(58.028,'whoosh',.34,-.19,.72,1.18);cue(58.655,'whoosh',.25,.22,1.12,.81)
 cue(3.84,'whoosh',.22,.2,1.6,.37);cue(14.19,'whoosh',.23,-.23,1.37,.46)
 cue(24.31,'whoosh',.18,-.32,1.5,.42);cue(28.46,'whoosh',.21,.32,1.33,.42)
 cue(62.54,'whoosh',.52,-.181,1.611,.45)
