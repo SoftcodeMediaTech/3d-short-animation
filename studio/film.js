@@ -1,4 +1,4 @@
-import {views,focusBlur} from './direction.js'
+import {focusBlur} from './direction.js'
 import {setInkLighting} from './ink.js'
 import {T,pi,tau,random,ease,bump,clip} from '../king/studio.js'
 import {build,shots,indexAt,captions,accentTimes,flashTimes} from '../story.js'
@@ -13,7 +13,6 @@ const canvas=document.createElement('canvas')
 document.body.appendChild(canvas)
 canvas.width=W;canvas.height=H
 const ctx=canvas.getContext('2d')
-let outgoing
 const rand=random(7811)
 const dust=Array.from({length:48},()=>[rand(),rand(),rand(),rand()])
 const streaks=Array.from({length:103},()=>[rand()*tau,rand(),rand()])
@@ -78,16 +77,7 @@ function titles(t){
 }
 window.paint=frame=>{
  const t=frame/30,i=indexAt(t)
- const layers=views(shots,t,i)
- if(layers.length===1)scene(t,i)
- else{
-  // Composite the two independent WebGL renders before drawing captions and accents once.
-  if(!outgoing){outgoing=document.createElement('canvas');outgoing.width=W;outgoing.height=H}
-  scene(t,layers[0][0])
-  outgoing.getContext('2d').drawImage(canvas,0,0)
-  scene(t,i)
-  ctx.save();ctx.globalAlpha=1-layers[1][1];ctx.drawImage(outgoing,0,0);ctx.restore()
- }
+ scene(t,i)
  accents(t);titles(t)
  return canvas.toDataURL('image/jpeg',.968).split(',')[1]
 }
