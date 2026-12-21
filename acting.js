@@ -141,7 +141,7 @@ export function raceAct(t,{tess,max,owner},centers){
   lean:.222*size.body-.196*mass.body,hop:.216*bump(t,46.042,.46),jump:.154*bump(t,45.943,.46),L:grip[0],R:grip[1]})
  const path=ease(46.516,59.988,t),run=pulse(t,46.56,47.641,58.96,60.186)
  const sprint=Math.sin(14*t+1.93)*run
- const jump=.424*bump(t,60.205,.666)+.249*bump(t,61.144,.52)+.291*bump(t,63.121,.585)
+ const jump=.194*bump(t,46.692,.373)+.424*bump(t,60.205,.666)+.249*bump(t,61.144,.52)+.291*bump(t,63.121,.585)
  const hit=bump(t,62.433,.52),hat=ease(62.543,63.31,t),up=bump(t,62.58,1.092)
  const last=ease(62.32,63.033,t)
  const stop=pat(t,59.217,2,.305)
@@ -152,11 +152,14 @@ export function raceAct(t,{tess,max,owner},centers){
   lean:-.173*ready.body-.34*go.body+.244*first.body-.201*hurry.body+.116*win.body,
   pitch:.181*run-.129*win.body,hop:.124*bump(t,60.414,.577)+.144*bump(t,63.334,.444),jump,L:arms(-1),R:arms(1)})
  const taking=pat(t,48.99,2,.455)
- const flail=d=>[d*(.527+.411*late.hand+.091*run+.376*last),1.782-.262*sprint*d+.58*go.hand+.822*late.hand+.54*gold.hand+1.49*last+.207*d*Math.sin(t*16)*last,.31+d*.361*sprint]
- max(t,-2.137+6.429*path,-5.38,t<45.72?'smirk':t<47.87?'grin':t<50.128?'doubt':t<53.347?'shock':t<59.89?'panic':t<62.344?'doubt':'shock',{
+ // Max loses his stride, looks up and throws a hand after the rising stripe.
+ const trip=pulse(t,50.31,52.31,52.98,57.02),reachUp=pulse(t,51.879,52.416,52.72,53.21)
+ const catchUp=bump(t,52.344,.53)
+ const flail=d=>[d*(.527+.411*late.hand+.091*run+.376*last),1.782+(d<0?1.61:.53)*reachUp-.262*sprint*d+.58*go.hand+.822*late.hand+.54*gold.hand+1.49*last+.207*d*Math.sin(t*16)*last,.31+d*.361*sprint]
+ max(t,-2.137+6.429*path-1.164*trip,-5.38,t<45.72?'smirk':t<47.87?'grin':t<50.128?'doubt':t<53.347?'shock':t<59.89?'panic':t<62.344?'doubt':'shock',{
   run:.66*run,yaw:.426*run,turn:-.409+.742*path-.489*run+.113*shock.head,look:-.75+1.26*path+.36*late.eyes,
-  lookY:.33+.55*late.eyes+.345*win.eyes-.966*shock.eyes,nod:.159+.16*taking+.24*late.head+.111*win.head-.269*shock.head,
+  lookY:.33-1.27*reachUp+.55*late.eyes+.345*win.eyes-.966*shock.eyes,nod:.159-.562*reachUp+.16*taking+.24*late.head+.111*win.head-.269*shock.head,
   lean:.214*size.body-.175*mass.body+.223*go.body+.286*late.body+.23*win.body-.236*shock.body,
-  pitch:.213*run+.178*late.body+.185*win.body-.216*last,tilt:-.143*late.head+.111*last,jump:.231*hit,
-  hatOffset:[-.32*hat,.8*up-.037*hat,.024,.593*up-.329*hat],hop:.19*bump(t,50.676,.464),L:flail(-1),R:flail(1)})
+  pitch:.213*run+.178*late.body+.185*win.body-.216*last,tilt:-.143*late.head+.111*last,jump:.231*hit+.229*catchUp,
+  hatOffset:[-.32*hat,.8*up-.037*hat,.024,.593*up-.329*hat],hop:.19*bump(t,50.676,.464)+.289*bump(t,52.438,.461),L:flail(-1),R:flail(1)})
 }

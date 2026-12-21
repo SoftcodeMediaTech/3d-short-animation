@@ -1,7 +1,8 @@
 import {solid,actorProbes,checkClearance} from './studio/clearance.js'
 import {Vector3} from 'three'
 import {height,finish} from './shop.js'
-export function makeAudit({chairs,desk,ramp,wheels,sale,actors,shots}){
+export function makeAudit({camera,chairs,desk,ramp,wheels,sale,actors,shots}){
+ const lens=solid('camera',camera,[.29,.29,.29])
  const people=Object.entries(actors).map(([name,a])=>actorProbes(name,a))
  const bench=[
   solid('counter',desk.a,[9,.23,1.43],[0,1.31,.26]),
@@ -38,7 +39,7 @@ export function makeAudit({chairs,desk,ramp,wheels,sale,actors,shots}){
   const heads=Object.values(actors).map(a=>a.head.getWorldPosition(a.head.position.clone()))
   for(let j=0;j<3;j++)for(let k=j+1;k<3;k++)report(people[j].name+'.head',people[k].name+'.head',heads[j].distanceTo(heads[k])-.637*(people[j].root.scale.x+people[k].root.scale.x))
   const scene=set==='race'?road:[...bench,...(desk.prize.visible?[lid,prize]:[]),...(desk.stands[0].b.visible?stands.filter(s=>s.node.visible):[])]
-  checkClearance(report,people,[...scene,...discs])
+  checkClearance(report,people,[lens,...scene,...discs])
   const [a,b]=wheels.map(w=>w.root.position)
   if(set==='race'){
    for(const [j,q] of [a,b].entries()){

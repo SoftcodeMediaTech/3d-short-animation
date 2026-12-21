@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict'
 import {mkdirSync,writeFileSync} from 'node:fs'
+import {Vector3} from 'three'
+import {passageGap} from './travel.js'
 import {planFx} from './sfx.mjs'
 import {cameraPath,views} from './direction.js'
 import {plan} from './score.mjs'
@@ -45,6 +47,25 @@ for(const [i,s] of shots.entries()){
 for(const f of formats){
  if(!potato)cameraPath(shots,f==='wide')
  const {cast,pose,camera,room}=build(f==='wide')
+ if(!potato){
+  // Test every segment through the thickness of the open window, including its trim.
+  const centre=new Vector3(0,5.27,-9.188)
+  let previous=null,crossings=0,minimum=Infinity
+  for(let frame=52*fps;frame<=53.78*fps;frame++){
+   const t=frame/fps
+   pose(t,indexAt(t))
+   const current=camera.position.clone().sub(centre)
+   if(previous){
+    const gap=passageGap(previous,current,2.62,2.01,.61,.14)
+    if(gap!=null)minimum=Math.min(minimum,gap)
+    if(previous.z>0&&current.z<=0)crossings++
+   }
+   previous=current
+  }
+  assert(crossings===1&&minimum>0&&Number.isFinite(minimum),'Office window clearance')
+  mkdirSync('renders',{recursive:true})
+  writeFileSync('renders/window.json',JSON.stringify({format:f,crossings,minimum,lensRadius:.14}))
+ }
  // Compare actual view and lens on both sides, including custom camera code.
  if(!potato)for(let i=1;i<shots.length;i++){
   if(shots[i].blendFrames)continue

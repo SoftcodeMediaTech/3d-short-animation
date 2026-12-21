@@ -84,7 +84,9 @@ export function officeAngle(t,redSide){
  const a=Math.min(rise,Math.max(0,t-start)),u=Math.min(dt,Math.max(0,t-brake))
  const pre=a*a/(2*rise)+Math.max(0,Math.min(t,brake)-start-rise)
  const v=Math.max(0,t-56.91)
- return (tau/(brake-start-rise/2+2.18/2))*(pre+u-.5*u*u/dt)+(redSide?1.32:1.32*2.18/.946)*v*v
+ // Orient the blue seat towards the lens at rest without changing the torque.
+ const heading=redSide?0:2.03
+ return heading+(tau/(brake-start-rise/2+2.18/2))*(pre+u-.5*u*u/dt)+(redSide?1.32:1.32*2.18/.946)*v*v
 }
 function briefcase(parent){
  const g=group(parent)

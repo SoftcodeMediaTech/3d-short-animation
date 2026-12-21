@@ -24,3 +24,15 @@ export function travelPath(keys){
   camera.updateMatrixWorld(true)
  }
 }
+
+// Minimum clearance of a lens travelling through a rectangular opening.
+// Evaluate on the full slab, including the segment between successive frames.
+// Points, half-sizes and radius must use the opening's local coordinates.
+export function passageGap(start,end,halfWidth,halfHeight,halfDepth,radius){
+ const a=start.z,b=end.z,d=b-a,depth=halfDepth+radius
+ if(Math.min(a,b)>depth||Math.max(a,b)<-depth)return null
+ const t1=d?(-depth-a)/d:0,t2=d?(depth-a)/d:1
+ const left=Math.max(0,Math.min(t1,t2)),right=Math.min(1,Math.max(t1,t2))
+ const limit=axis=>Math.max(...[left,right].map(t=>Math.abs(start[axis]+t*(end[axis]-start[axis]))))
+ return Math.min(halfWidth-limit('x'),halfHeight-limit('y'))-radius
+}

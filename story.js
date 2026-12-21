@@ -65,20 +65,23 @@ export function build(wide){
   const set=shots[i].set,race=set==='race',sales=set==='sales',inOffice=set==='office'
   const t=time
   const fly=t>=51.76&&t<54.08&&(race||inOffice)&&t<58
-  chairs.bg.visible=race||inOffice
-  chairs.root.visible=inOffice||(race&&t>51.62&&t<54.1)
-  if(chairs.root.visible)chairs.pose(t)
+  const enter=inOffice||race&&t<58.884?ease(52.279,53.184,t):0
+  const daylight=race?1-enter:0
+  // Distant workers share depth with the facade. Bring them forward once framed.
+  const layer=race&&(t<52.51||t>=58.884)?room:cast
+  if(chairs.root.parent!==layer)layer.add(chairs.root)
+  chairs.bg.visible=chairs.root.visible=race||inOffice
   store.visible=!race&&!inOffice;room.userData.exterior=race||inOffice
-  room.fog.density=race?.017:.016
-  room.getObjectByName('Sunlight').intensity=race?2.79:1.24
-  room.children.find(o=>o.isHemisphereLight).intensity=race?1.36:.64
+  room.fog.density=.016+.001*daylight
+  room.getObjectByName('Sunlight').intensity=1.24+1.55*daylight
+  room.children.find(o=>o.isHemisphereLight).intensity=.64+.72*daylight
   desk.a.visible=!race&&!inOffice;ramp.root.visible=race;sale.root.visible=desk.a.visible&&t<13.46
-  const enter=(race||inOffice)&&t<58.884?ease(52.279,53.184,t):inOffice?1:0
   sun.position.set(-5.4+(race?Math.min(6,Math.max(-3,(t-51)*.71))*(1-enter):0),7.03+enter*2.72,3.26-16.8*enter)
   sun.target.position.set(0,2.72*enter,-16.8*enter)
   sun.target.position.x=sun.position.x+5.4
-  sun.intensity=race?3.12:2.57
-  sun.color.set(race?0xfff2db:0xffe4b8)
+  sun.intensity=2.57+.55*daylight
+  sun.color.set(0xffe4b8).lerp(new T.Color(0xfff2db),daylight)
+  if(chairs.root.visible)chairs.pose(Math.min(59.02,t))
   const dist=travelDistance(t),centers=[]
   
   const lift=ease(34.46,35.57,t)
@@ -151,5 +154,5 @@ export function build(wide){
   }
   if(fly)flight(camera,t,ease(51.76,52.081,t)-ease(53.819,54.08,t))
  }
- return {cast,room,camera,pose,contacts:makeAudit({chairs,desk,ramp,wheels,sale,actors,shots})}
+ return {cast,room,camera,pose,contacts:makeAudit({camera,chairs,desk,ramp,wheels,sale,actors,shots})}
 }
