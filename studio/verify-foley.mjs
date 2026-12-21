@@ -3,7 +3,7 @@ import {readFileSync} from 'node:fs'
 import {frames,fps} from './config.mjs'
 const {events}=JSON.parse(readFileSync('renders/sfx-cues.json'))
 const pcm=readFileSync('renders/sfx.wav')
-assert.equal(pcm.length,44+frames/fps*48000*4)
+assert.equal(pcm.length,44+frames*(48000/fps)*4)
 assert.equal(events.filter(e=>e.type==='swivel').length,4)
 const stop=events.filter(e=>e.type==='felt').map(e=>Math.round((e.at+e.duration)*fps))
 assert.deepEqual(stop,[836,998])
