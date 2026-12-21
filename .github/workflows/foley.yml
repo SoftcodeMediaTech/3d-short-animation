@@ -1,0 +1,28 @@
+name: Tess sound effects
+on:
+  workflow_dispatch:
+  push:
+    branches: ['audio/tess-foley']
+permissions:
+  contents: read
+jobs:
+  sound:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci --ignore-scripts --no-fund --no-audit
+      - run: node studio/direction.test.mjs && npm run music && node studio/verify-foley.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tess-foley
+          path: |
+            renders/sfx.wav
+            renders/sfx-cues.json
+          retention-days: 30
+          if-no-files-found: error

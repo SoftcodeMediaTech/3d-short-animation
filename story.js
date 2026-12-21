@@ -28,7 +28,10 @@ export function travelDistance(t){
  return quarter*(a*a*.966+.034*ease(48.1,49.414,t)+.061*ease(49.414,52.4,t)*(1-b))+((Math.sqrt(quarter)+(Math.sqrt(end)-Math.sqrt(quarter))*b)**2-quarter)+2.58*(1-Math.exp(-after*.65))
 }
 
-import {office} from './office.js'
+import {office,officeAngle} from './office.js'
+import {sfx as accents} from './timing.js'
+import {mechanicalCues} from './studio/foley.js'
+export const sfx=[...accents,...mechanicalCues(spin,officeAngle,travelDistance)].sort((a,b)=>a.at-b.at)
 import {makeAudit} from './audit.js'
 export function build(wide){
  const cast=new T.Scene(),room=new T.Scene(),camera=new T.PerspectiveCamera(46,9/16,.035,550)
