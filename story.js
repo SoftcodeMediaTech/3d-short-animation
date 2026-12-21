@@ -154,5 +154,5 @@ export function build(wide){
   camera.fov=46+13*open(37.29,38.31,39.11,39.99)+15*open(51.63,52.11,52.78,53.92)+16*open(56.84,57.77,59.135,59.91)
   camera.updateProjectionMatrix()
  }
- return {cast,room,camera,pose,contacts:makeAudit({camera,chairs,desk,ramp,wheels,sale,actors,shots})}
+ return {cast,room,camera,pose,blueAxle:wheels[0].root,contacts:makeAudit({camera,chairs,desk,ramp,wheels,sale,actors,shots})}
 }

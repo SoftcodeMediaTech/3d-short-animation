@@ -274,6 +274,18 @@ const metalEdge=metal(0xe2b978)
 
 function street(p,rnd){
  const plots=group(p),cars=[]
+ // The avenue ends at a pedestrian crossing in front of the park.
+ box(plots,0x5e6469,0,.012,-31.79,75.5,.092,5.405)
+ for(let j=-9;j<=9;j++)box(plots,0xfff4d5,j*1.32,.074,-32.19,.717,.05,3.162)
+ box(plots,0xfff4d5,0,.031,-35.61,22.64,.073,.309)
+ for(const d of [-1,1]){
+  box(plots,0xcccbc2,d*11.76,.187,-29.08,13.166,.28,.703)
+  const signal=group(plots,d*12.17,0,-35.68)
+  cyl(signal,frame,0,2.18,0,.102,4.36)
+  box(signal,frame,0,4.096,0,.66,1.59,.622)
+  for(const k of [-1,0,1])cyl(signal,k===1?basicRed:shadow,0,4.08+k*.486,-.343,.209,.07).rotation.x=pi/2
+ }
+
  // Set the podium well back from the crossing, with a kerb and service lane.
  box(plots,0xb6b0a6,36,.045,-123.2,76,.265,53.2)
  box(plots,0xc9c3b4,36,.13,-96.68,76,.27,.43)
@@ -328,7 +340,10 @@ function street(p,rnd){
  compact(plots)
  return t=>{
   const dt=Math.max(-1,Math.min(t-(t<56?52.17:58.61),1))
-  for(const [car,z,d] of cars)car.position.z=z+d*4.25*dt
+  for(const [car,z,d] of cars){
+   const approach=z+d*4.25*dt
+   car.position.z=d===1?Math.min(-38.82,approach):approach
+  }
  }
 }
 const leaf=new T.IcosahedronGeometry(1,1)

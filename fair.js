@@ -95,9 +95,10 @@ export function fairground(room,cast){
    ball(roof,brass,0,4.17,0,.146)
   }
  }
- for(let x=-9;x<=9;x+=6){
-  cyl(p,wood,x,3,-6.94,.06,6)
-  if(x<9&&x!==-3)bunting(p,V(x,5.8,-6.94),V(x+6,5.8,-6.94),13)
+ // Leave the sightline from the tower to the blue lane open.
+ for(const [x,y] of [[-9,-3],[6.67,12.67]]){
+  for(const end of [x,y])cyl(p,wood,end,3,-6.94,.06,6)
+  bunting(p,V(x,5.8,-6.94),V(y,5.8,-6.94),13)
  }
  const ferris=group(p,-6.8,3.85,-9.13)
  for(const d of [-1,1])rod(p,navy,V(-6.8+d*1.791,0,-9.13),V(-6.8,3.85,-9.13),.14)
@@ -134,6 +135,19 @@ export function fairground(room,cast){
     const h=4.76+k*.902
     box(house,[0xd98251,0xe2ab49,0x478b9e][k],0,h/2,0,4.41,h,4.18)
     box(house,cream,0,h,0,4.68,.29,4.43)
+    box(house,0x594740,0,h+.16,0,4.21,.052,3.98)
+    for(const side of [-1,1]){
+     const x=side*.978
+     box(house,0xaeada5,x,h+.457,.37,1.47,.566,1.634)
+     cyl(house,navy,x,h+.75,.37,.609,.035)
+     cyl(house,0x5e7281,x,h+.776,.37,.38,.029)
+     for(const y of [1.18,3.16]){
+      box(house,cream,x,y,-2.116,1.24,1.647,.094)
+      box(house,0x33637b,x,y,-2.177,1.06,1.466,.034)
+      box(house,cream,x,y,-2.207,.073,1.488,.04)
+      box(house,wood,x,y-.829,-2.25,1.391,.093,.297)
+     }
+    }
     for(const a of [-1,1])for(const y of [1.14,3.12]){
      box(house,navy,a, y,2.113,.93,1.46,.09)
      box(house,cream,a,y,2.167,.067,1.44,.067)
@@ -149,11 +163,35 @@ export function fairground(room,cast){
   ball(tree,0x267669,0,3.41,0,1.77,2.55,1.69)
   ball(tree,0x75b857,0,4.76,.011,1.34,1.81,1.31)
  }
+ // Flags, lamps and ticket booths frame the route from street to racetrack.
+ for(const d of [-1,1]){
+  for(const s of [-1,1]){
+   const q=group(p,d*11.94,0,s*12.53)
+   cyl(q,wood,0,3.66,0,.063,7.32)
+   ball(q,brass,0,7.35,0,.161)
+   box(q,d>0?red:blue,d*.98,6.81,0,1.96,.91,.044)
+   checks(q,d*.99,6.81,.027,1.53,.61)
+   checks(q,d*.99,6.81,-.027,1.53,.61)
+  }
+  for(let j=0;j<4;j++){
+   const hedge=group(p,d*14.65,0,-26.21+j*3.56)
+   box(hedge,cream,0,.349,0,1.47,.681,3.265,.044)
+   for(const z of [-.95,0,.95])ball(hedge,0x46815a,0,.999,z,.75,.881,.79)
+  }
+  for(let k=0;k<2;k++){
+   const flower=group(p,d*6.117,0,-28.432+k*14)
+   box(flower,honey,0,.273,0,2.356,.554,.924,.064)
+   for(let i=-3;i<=3;i++){
+    ball(flower,0x337155,i*.309,.674,0,.31,.31,.359)
+    ball(flower,i%2?0xe43621:0xffcc32,i*.307,.896,-.102,.144,.167,.15)
+   }
+  }
+ }
  const boulevard=group(p,7.22,0,14.28)
  boulevard.rotation.y=.52
  box(boulevard,0xe7ae65,0,-.053,0,9.18,.112,22)
  for(const d of [-1,1]){
-  for(let i=-3;i<=3;i++){
+  for(let i=d>0?-1:-3;i<=3;i++){
    const x=d*3.59
    cyl(boulevard,wood,x,2.44,i*2.66,.093,4.88)
    ball(boulevard,brass,x,4.95,i*2.66,.168)
