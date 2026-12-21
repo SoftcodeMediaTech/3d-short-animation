@@ -22,7 +22,7 @@ function glow(x,y,r,c){
  v.addColorStop(0,c);v.addColorStop(1,'#ffaf3c00');ctx.fillStyle=v;ctx.fillRect(x-r,y-r,r*2,r*2)
 }
 function scene(t,index){
- const {dark}=shots[index],blur=focusBlur(shots,t,index)
+ const {dark}=shots[index],blur=focusBlur(shots,t,index)*(1-.84*(ease(51.62,52.04,t)-ease(53.69,54.04,t)))
  setInkLighting(cast,room,!!dark)
  pose(t,index)
  renderer.setViewport(0,0,W,H)

@@ -1,5 +1,6 @@
 // The floor and the five casters stay fixed. Only the seat, occupant and cases turn.
 import {V,group,box,ball,rod,ring,cyl,pi,tau,ease,bump,shadow,basic,line} from './king/studio.js'
+import {highRise} from './tower.js'
 import {officeOrigin} from './flights.js'
 import {person} from './studio/actors.js'
 import {satin,brass,lacquer} from './studio/surfaces.js'
@@ -7,64 +8,11 @@ import {blue,red,cream,honey,wood,navy,disc,sign,checks} from './shop.js'
 import {actorProbes,solid,checkClearance} from './studio/clearance.js'
 function workplace(room){
  const g=group(room)
- // Open picture window, no glass across the dolly path.
- const front=group(g,0,0,7.612)
- box(front,0x137181,0,-1.223,0,8.8,3.12,.33)
- box(front,0x0e4257,0,.351,0,8.86,.21,.55)
- box(front,honey,0,.48,0,8.92,.108,.62)
- for(const d of [-1,1]){
-  box(front,0x13828d,d*3.584,3.258,0,1.624,5.914,.32)
-  box(front,cream,d*2.73,2.839,0,.202,4.917,.464)
-  box(g,0x2a7380,d*4.368,2.985,.851,.17,6,13.32)
-  for(let k=0;k<3;k++)box(front,brass,d*3.55,1.27+k*1.443,.184,.926,.14,.057)
- }
- box(front,navy,0,5.515,0,9.03,1.57,.52)
- sign(front,'RALLY   •   OFFICE',0,5.544,.297,5.813,1.014,'#a52f2f')
- for(let d of [-1,1])checks(front,d*3.638,5.521,.294,1.06,.64)
- for(let j=-8;j<=8;j++)box(front,j%2?cream:red,j*.523,4.759,.283,.52,.353,.644,.062)
- for(let j=-4;j<=4;j++){
-  box(front,wood,j*.942,-1.496,.236,.20,2.265,.223)
-  box(front,0x225069,j*.942,-1.513,.189,.726,1.937,.127)
- }
-
- // Clock, cornice, entrance and two window bays establish the entire building.
- box(front,0x1e5661,0,-1.45,-6.81,8.71,2.54,13.4)
- for(const d of [-1,1]){
-  box(front,cream,4.215*d,1.85,.17,.334,8.96,.39)
-  box(front,honey,4.215*d,1.19,.378,.112,7.377,.086)
-  box(front,navy,d*.558,-1.431,.59,1.087,2.57,.096)
-  box(front,0x559494,d*.558,-1.126,.657,.91,1.63,.056)
-  box(front,brass,d*.192,-1.661,.723,.055,.472,.081)
-  for(let k=0;k<2;k++){
-   const x=d*(1.863+1.283*k)
-   box(front,cream,x,-1.292,.337,1.071,1.81,.129)
-   box(front,navy,x,-1.292,.42,.918,1.628,.051)
-   box(front,cream,x,-1.292,.464,.058,1.628,.05)
-   box(front,cream,x,-1.292,.468,.918,.053,.051)
-  }
- }
- box(front,cream,0,6.355,.016,9.48,.285,1.21)
- box(front,red,0,6.676,.016,9.29,.365,1.22)
- box(front,0x175465,0,7.555,-.71,8.75,3.17,.17)
- box(front,cream,0,9.23,-6.71,8.8,.21,12.39)
- for(const d of [-1,1])box(g,0x2a7380,d*4.368,7.536,.851,.17,3.151,13.32)
- box(front,navy,0,7.16,-.76,3.34,1.426,1.411)
- box(front,cream,0,7.94,-.76,3.51,.194,1.55)
- disc(front,brass,0,7.199,.153,.989,.214,40)
- disc(front,cream,0,7.199,.271,.857,.078,40)
- for(let k=0;k<12;k++)box(front,navy,.741*Math.sin(k*pi/6),7.199+.741*Math.cos(k*pi/6),.327,.068,.124,.04).rotation.z=-k*pi/6
- box(front,navy,0,7.494,.361,.073,.591,.044)
- box(front,navy,.175,7.082,.363,.47,.082,.041).rotation.z=-.59
- disc(front,red,0,7.199,.41,.09,.055)
- box(front,0x165263,0,5.544,-.304,8.84,1.517,.091)
- sign(front,'RALLY   •   OFFICE',0,5.544,-.37,5.812,1.01,'#a52f2f').rotation.y=pi
+ highRise(g)
+ for(const d of [-1,1])box(g,0x2a7380,d*4.368,4.58,.851,.17,9.18,13.32)
+ box(g,cream,0,9.23,.851,8.8,.21,13.55)
  box(g,0x367887,0,4.61,-6.03,8.79,9.22,.15)
  box(g,honey,0,5.76,-5.91,8.79,.172,.177)
- box(front,honey,0,8.971,-.564,8.98,.178,.341)
- for(const d of [-1,1]){
-  box(front,cream,d*3.52,7.657,-.539,.22,2.073,.244)
-  for(let k=0;k<4;k++)box(front,brass,d*2.496,7.12+.281*k,-.532,1.23,.085,.147)
- }
  for(let i=-11;i<15;i++)box(g,i%2?wood:honey,0,-.07,i*.51,8.72,.14,.505)
  for(let i=-1;i<=1;i++){
   const bay=group(g,i*2.78,3.35,-5.89);bay.scale.x=.797

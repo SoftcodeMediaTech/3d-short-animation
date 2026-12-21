@@ -2,7 +2,7 @@ name: Review frames
 on:
   workflow_dispatch:
   push:
-    branches: [studio/tess-flight]
+    branches: [studio/tess-tower]
 permissions:
   contents: read
 jobs:
@@ -11,13 +11,13 @@ jobs:
       matrix:
         include:
           - batch: 1
-            times: "37.7,37.77,37.93,38.0,38.3,38.52,38.96,39.32,39.6,40.2"
+            times: "50.31,50.91,51.35,51.53,51.7,51.83,51.9,51.97"
           - batch: 2
-            times: "52.15,52.3,52.48,52.82,53.11,53.27,53.56,54.07,54.67,55.56"
+            times: "52.03,52.12,52.2,52.3,52.45,52.58,52.73,52.86"
           - batch: 3
-            times: "57.12,57.3,57.5,57.68,57.83,57.95,58.03,58.12,58.2,58.29,58.39"
+            times: "52.98,53.07,53.17,53.23,53.33,53.42,53.47,53.51"
           - batch: 4
-            times: "58.5,58.63,58.79,58.92,59.05,59.2,59.35,59.6,59.85,60.18"
+            times: "53.57,53.63,53.71,53.8,53.95,54.07,54.3,54.52,54.74"
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:

@@ -2,6 +2,7 @@ import {T,V,group,box,ball,cyl,mesh,flat,art,random,shadow,pi,tau,rod,basic,ring
 import {brass,satin,lacquer} from './studio/surfaces.js'
 import {blue,red,navy,cream,wood,honey,kit,car,sign,disc,checks,finish,height} from './shop.js'
 
+import {city} from './tower.js'
 import {person} from './studio/actors.js'
 // A porter crosses the shop in front of the workbench.
 export function showroom(parent){
@@ -43,18 +44,20 @@ function bunting(p,a,b,count){
 }
 export function fairground(room,cast){
  const p=group(room),rng=random(420)
+ city(p)
  const skyTex=art(8,512,g=>{
   const v=g.createLinearGradient(0,0,0,512)
   for(const [y,c] of [[0,'#15358f'],[.25,'#247cdb'],[.42,'#69b8fb'],[.5,'#ffebbe'],[1,'#ffc887']])v.addColorStop(y,c)
   g.fillStyle=v;g.fillRect(0,0,8,512)
  })
- mesh(p,new T.SphereGeometry(115,52,36),basic(0xffffff,{side:T.BackSide,map:skyTex,fog:false}))
+ mesh(p,new T.SphereGeometry(362,52,36),basic(0xffffff,{side:T.BackSide,map:skyTex,fog:false}))
  for(let j=0;j<17;j++){
   const a=j*tau/17,c=group(p,63*Math.sin(a),6+rng()*6,63*Math.cos(a))
+  if(c.position.z<-31)continue
   for(let k=-2;k<=2;k++)ball(c,0xfff9f1,k*1.1,.2*rng(),0,1.5,.55+(2-Math.abs(k))*.42,1.11)
   ball(p,j%2?0x5c9784:0x537995,52*Math.sin(a),-3,52*Math.cos(a),7,4+rng()*3,7)
  }
- box(p,0x80b148,0,-.136,0,140,.24,140)
+ box(p,0x80b148,0,-.136,12.1,140,.24,84)
  for(let i=-9;i<=9;i++)box(p,i%2?wood:honey,.1,-.079,i*.613,23,.16,.603)
  for(let i=-8;i<=8;i++){
   const x=i*1.85,z=-10-rng()*3.6,h=1.3+rng()*3

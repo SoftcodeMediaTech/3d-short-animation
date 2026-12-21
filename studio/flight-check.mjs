@@ -7,7 +7,7 @@ import assert from 'node:assert/strict'
 import {writeFileSync} from 'node:fs'
 const stage=build(false),ray=new Raycaster(),reports=[]
 const {camera,pose,cast,room}=stage
-for(const [start,end] of [[37,40.7],[51,54.4],[56.7,60.8]]){
+for(const [start,end] of [[37,40.7],[51,54.75],[56.7,60.8]]){
  let last=null,rotation=null,angle=0,step=0
  for(let frame=Math.floor(start*fps);frame<=end*fps;frame++){
   const t=frame/fps,i=indexAt(t)
@@ -30,7 +30,9 @@ for(const [start,end] of [[37,40.7],[51,54.4],[56.7,60.8]]){
   last=camera.position.clone()
   rotation=camera.quaternion.clone()
  }
- assert(step<1.7&&angle<11,'Camera jump on flight at '+start)
+ // Limit the per-frame travel to 4% of the new path length (7% on the faster descent).
+ const budget=start<50?1.7:start<55?4.96:8.7
+ assert(step<budget&&angle<11,'Camera jump on flight at '+start)
  reports.push({start,end,maxDegreesPerFrame:angle,maxDistancePerFrame:step})
 }
 writeFileSync('renders/flights.json',JSON.stringify(reports,null,2))

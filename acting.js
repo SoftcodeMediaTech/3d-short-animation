@@ -153,13 +153,13 @@ export function raceAct(t,{tess,max,owner},centers){
   pitch:.181*run-.129*win.body,hop:.124*bump(t,60.414,.577)+.144*bump(t,63.334,.444),jump,L:arms(-1),R:arms(1)})
  const taking=pat(t,48.99,2,.455)
  // Max loses his stride, looks up and throws a hand after the rising stripe.
- const trip=pulse(t,50.31,52.31,52.98,57.02),reachUp=pulse(t,51.56,52.027,52.42,53.02)
- const catchUp=bump(t,52.06,.51)
+ const trip=pulse(t,50.31,52.31,52.98,57.02),reachUp=pulse(t,51.31,51.827,52.24,52.98)
+ const catchUp=bump(t,51.82,.51)
  const flail=d=>[d*(.527+.411*late.hand+.091*run+.376*last),1.782+(d<0?1.61:.53)*reachUp-.262*sprint*d+.58*go.hand+.822*late.hand+.54*gold.hand+1.49*last+.207*d*Math.sin(t*16)*last,.31+d*.361*sprint]
  max(t,-2.137+6.429*path-1.164*trip,-5.38,t<45.72?'smirk':t<47.87?'grin':t<50.128?'doubt':t<53.347?'shock':t<59.89?'panic':t<62.344?'doubt':'shock',{
   run:.66*run,yaw:.426*run,turn:-.409+.742*path-.489*run+.113*shock.head,look:-.75+1.26*path+.36*late.eyes,
   lookY:.33-1.27*reachUp+.55*late.eyes+.345*win.eyes-.966*shock.eyes,nod:.159-.562*reachUp+.16*taking+.24*late.head+.111*win.head-.269*shock.head,
   lean:.214*size.body-.175*mass.body+.223*go.body+.286*late.body+.23*win.body-.236*shock.body,
   pitch:.213*run+.178*late.body+.185*win.body-.216*last,tilt:-.143*late.head+.111*last,jump:.231*hit+.229*catchUp,
-  hatOffset:[-.32*hat,.8*up-.037*hat,.024,.593*up-.329*hat],hop:.19*bump(t,50.676,.464)+.289*bump(t,52.159,.461),L:flail(-1),R:flail(1)})
+  hatOffset:[-.32*hat,.8*up-.037*hat,.024,.593*up-.329*hat],hop:.19*bump(t,50.676,.464)+.289*bump(t,51.941,.461),L:flail(-1),R:flail(1)})
 }

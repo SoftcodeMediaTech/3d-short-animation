@@ -31,7 +31,7 @@ export function travelDistance(t){
 import {office} from './office.js'
 import {makeAudit} from './audit.js'
 export function build(wide){
- const cast=new T.Scene(),room=new T.Scene(),camera=new T.PerspectiveCamera(46,9/16,.035,196)
+ const cast=new T.Scene(),room=new T.Scene(),camera=new T.PerspectiveCamera(46,9/16,.035,550)
  const store=group(room,...shopOrigin),bench=group(cast),riders=group(cast)
  shop(store);lighting(room,cast)
  const chairs=office(room,cast)
@@ -51,20 +51,21 @@ export function build(wide){
  const follow=cameraPath(shots,wide),actors={tess,max,owner}
  function pose(time,i){
   const t=time,race=t>=37.982,inOffice=shots[i].set==='office'
-  const enter=ease(53.13,53.65,t)-ease(58.44,58.99,t),leave=ease(37.68,38.51,t)
+  const enter=ease(53.51,53.94,t)-ease(58.44,58.99,t),leave=ease(37.68,38.51,t)
   const daylight=leave-enter
-  const layer=t<53.19||t>58.73?room:cast
+  const layer=t<53.8||t>58.65?room:cast
   if(chairs.root.parent!==layer)layer.add(chairs.root)
   chairs.bg.visible=chairs.root.visible=t>=37.28
   store.visible=t<38.6||t>57.41&&t<59.75
   room.userData.exterior=t>=38.3
-  room.fog.density=.016-.005*daylight
+  room.fog.density=.016-.0125*daylight
+  room.fog.color.set(0xabc3d5)
   room.getObjectByName('Sunlight').intensity=1.24+1.55*daylight
   room.children.find(o=>o.isHemisphereLight).intensity=.64+.72*daylight
   // Pose the actors in stage coordinates first so hand IK remains local.
   bench.position.set(0,0,0);riders.position.set(0,0,0)
   desk.a.visible=t<38.5;ramp.root.visible=race;sale.root.visible=!race&&t<13.46
-  const sx=6*(1-leave)+Math.min(6,Math.max(-3,(t-51)*.71))*daylight
+  const sx=officeOrigin[0]*enter+6*(1-leave)+Math.min(6,Math.max(-3,(t-51)*.71))*daylight
   const sz=29*(1-leave)+officeOrigin[2]*enter
   sun.target.position.set(sx,officeOrigin[1]*enter,sz)
   sun.position.copy(sun.target.position).add(V(-5.4,7.03,3.26))
@@ -134,7 +135,7 @@ export function build(wide){
   bench.position.copy(store.position)
   outside.animate(t,wheels,centers,race)
   // Stop drawing the distant fair only while looking into the back of the office.
-  const far=t>53.54&&t<57.34
+  const far=t>53.84&&t<57.34
   riders.visible=!far
   ramp.root.visible=race&&!far
   outside.p.visible=t>=37.28&&!far
@@ -145,7 +146,7 @@ export function build(wide){
   camera.updateMatrixWorld(true)
   fly(camera,t)
   const open=(a,b,c,d)=>ease(a,b,t)-ease(c,d,t)
-  camera.fov=46+13*open(37.29,38.31,39.11,39.99)+14*open(51.81,52.41,52.92,53.63)+14*open(57.19,58.15,59.39,60.08)
+  camera.fov=46+13*open(37.29,38.31,39.11,39.99)+15*open(51.63,52.11,52.78,53.92)+14*open(57.19,58.15,59.39,60.08)
   camera.updateProjectionMatrix()
  }
  return {cast,room,camera,pose,contacts:makeAudit({camera,chairs,desk,ramp,wheels,sale,actors,shots})}
