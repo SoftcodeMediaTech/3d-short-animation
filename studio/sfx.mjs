@@ -1,26 +1,21 @@
 // Original procedural Foley. No speech, downloaded media or music samples.
-import {durations as extra,foleyVoice} from './foley.js'
 import {rate} from './score.mjs'
 const pi=Math.PI,tau=2*pi,clamp=x=>Math.max(0,Math.min(1,x))
-const durations={...extra,whoosh:.32,clang:.72,tick:.085,thump:.38,rattle:.58,scrape:.59,puff:.21,splash:.69,rumble:1.4,clack:.16}
+const durations={whoosh:.32,clang:.72,tick:.085,thump:.38,rattle:.58,scrape:.59,puff:.21,splash:.69,rumble:1.4,clack:.16}
 export function planFx(seconds,events=[],gain=1){
  if(!Array.isArray(events)||!Number.isFinite(gain)||gain<0||gain>2)throw Error('Daftar atau gain SFX')
  return events.map(e=>{
   const {at,type,level=.65,pan=0,duration=durations[type],pitch=1,to=pan}=e
   if(!Object.hasOwn(durations,type)||![at,level,pan,duration,pitch,to].every(Number.isFinite)||
    at<0||at>=seconds||level<0||level>2||Math.max(Math.abs(pan),Math.abs(to))>1||duration<.03||duration>12||pitch<.4||pitch>2)throw Error('Cue SFX tidak valid '+JSON.stringify(e))
-  const velocity=e.velocity
-  if(['rolling','bearing','felt','swivel'].includes(type)&&(!Array.isArray(velocity)||velocity.length!==Math.round(duration*30)||!velocity.every(v=>Number.isFinite(v)&&v>=0)))throw Error('Missing motion for '+type)
-  return {at,type,level:level*gain,pan,to,duration,pitch,...(velocity?{velocity}:{})}
+  return {at,type,level:level*gain,pan,to,duration,pitch}
  }).sort((a,b)=>a.at-b.at)
 }
 export function renderFx(seconds,cues){
  const a=new Float32Array(Math.round(seconds*rate)*2)
- for(const cue of cues){
-  const {at,type,level,pan,to,duration,pitch}=cue
-  const voice=Object.hasOwn(extra,type)?foleyVoice(cue,rate):null
+ for(const {at,type,level,pan,to,duration,pitch} of cues){
   const start=Math.round(at*rate),n=Math.min(Math.round(duration*rate),a.length/2-start)
-  let seed=3917+start+Math.round(997*pan),lo=0,hi=0,deep=0
+  let seed=3917+start,lo=0,hi=0,deep=0
   const cycles=type==='rattle'?Math.max(2,Math.round(duration*9)):1
   for(let k=0;k<n;k++){
    const u=k/n,s=k/rate,t=s*pitch,theta=t*tau
@@ -29,8 +24,7 @@ export function renderFx(seconds,cues){
    lo+=.072*(raw-lo);hi+=.49*(raw-hi);deep+=.013*(lo-deep)
    const air=hi-lo,mid=lo-deep,beat=(u*cycles)%1
    let v
-   if(voice)v=voice(s,u,raw,air,mid,deep)
-   else switch(type){
+   switch(type){
     case 'clang':
      v=(.54*Math.sin(theta*912)+.27*Math.sin(theta*1447)*Math.exp(-6*u)+.16*Math.sin(theta*2358))*Math.exp(-5.1*u)+.39*air*Math.exp(-68*u);break
     case 'tick':v=(air+.54*Math.sin(theta*2160))*Math.exp(-8*u);break

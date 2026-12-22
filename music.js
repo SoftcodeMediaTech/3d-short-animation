@@ -1,3 +1,3 @@
-export const musicGain=.79
-export const cues=[[0,'playful',62,.83],[4.2,'regal',55,.65],[10.5,'playful',57,.81],[14.5,'mystery',57,.72],[17.5,'chase',62,.65],[20.3,'rest'],[21,'mystery',57,.68],[28.4,'playful',62,.77],[32,'regal',55,.7],[36.1,'rest'],[37.9,'reveal',62,.83],[41,'mystery',57,.64],[45.4,'rest'],[46.6,'chase',62,.66],[52.9,'mystery',57,.65],[56.7,'chase',62,.82],[60.15,'end',62,1]]
-export const accents=[[3.53,'bell',74,.23,.7],[13,'plucks',69,.32,.3],[28,'bass',50,.35,.44],[30.53,'clarinet',69,.25,.4],[36.57,'drum',51,.45,.35],[45.5,'bell',81,.17,.5],[60.17,'bell',86,.38,.85],[63.44,'horn',62,.28,.46]]
+export const cues=[[0,'mystery',59,.83],[3.4,'playful',62,.73],[11.47,'chase',62,.78],[16.78,'rest'],[19.65,'mystery',60,.86],[26,'chase',60,.87],[35.1,'mystery',57,.78],[42.91,'rest'],[44,'playful',62,.7],[48,'tender',62,.8],[54.2,'reveal',62,.67],[57.35,'rest'],[59.39,'mystery',62,.62],[63.48,'rest']]
+export const accents=[[2.4,'bass',47,.33,.64],[17,'plucks',69,.45,.3],[24.1,'bell',67,.25,.53],[24.73,'bell',69,.28,.55],[25.31,'bell',72,.29,.5],[39.48,'bass',43,.53,.42],[64.12,'plucks',62,.44,.6],[64.35,'bell',74,.27,.8]]
+export const musicGain=.87

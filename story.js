@@ -1,161 +1,114 @@
-import {T,V,group,ball,pi,tau,ease,clip,bump,shadow,line} from './king/studio.js'
-import {person} from './studio/actors.js'
-import {lighting} from './studio/hall.js'
-import {fly,shopOrigin,officeOrigin} from './flights.js'
+import {T,V,pi,art,tau,basic,flat,random,ease,clip,group} from './king/studio.js'
 import {cameraPath} from './studio/direction.js'
-import {brass,lacquer,satin} from './studio/surfaces.js'
-import {blue,red,navy,cream,wheel,shop,counter,track,x0,height,tilt,finish} from './shop.js'
-export * from './timing.js'
-import {fairground,showroom} from './fair.js'
-import {benchAct,salesAct,raceAct} from './acting.js'
-import {shots,indexAt} from './lenses.js'
-export {shots,indexAt}
-const cs=Math.cos(tilt)
-const cycle=(t,a,b,c,d)=>ease(a,b,t)-ease(c,d,t)
-// Uniform acceleration followed by constant friction torque. Equal initial angular speed.
-function spin(t,j){
- const start=17.45,speed=8.7,brake=22.2,stop=j?33.26:27.87
- const u=Math.max(0,Math.min(t-start,1.16)),dt=Math.max(0,Math.min(t,stop)-brake)
- return -speed*(u*u/2.32+Math.max(0,Math.min(t,brake)-start-1.16)+dt-.5*dt*dt/(stop-brake))
+import {lighting} from './studio/hall.js'
+import {solid,actorProbes,checkClearance} from './studio/clearance.js'
+import {diver,height} from './divers.js'
+import {wreck,glow} from './lake.js'
+export const duration=1955/30,accentTimes=[1.97,37.82],flashTimes=[58.76]
+export const captionY=t=>1410+85*ease(14,16,t)
+export const captions=[
+ [0,'He shut off'],[.82,'his sub’s'],[1.22,'propellers'],[1.8,'and let it'],[2.32,'SINK.',1],
+ [3.2,'See, two teams'],[4.18,'of wreck hunters'],[5.04,'just found'],[5.55,'an old ship'],[6.24,'at the bottom'],[6.91,'of a lake.'],
+ [7.53,'The museum’s'],[8.2,'offering a reward',1],[9.12,'for the first'],[9.68,'clear photo'],[10.38,'of its name.'],
+ [11.46,'The other team'],[12.17,'zips down'],[12.65,'the right side'],[13.22,'of the bow.'],
+ [13.98,'His mini sub’s'],[14.74,'moving so'],[15.27,'slowly,',1],[16.1,'his buddy'],[16.76,'taps the screen.'],[17.97,'“Is the video'],[18.66,'frozen?”',1],
+ [19.63,'The other team’s'],[20.41,'already close'],[21.11,'enough to'],[21.48,'make out'],[21.94,'the first three'],[22.57,'letters painted'],[23.22,'across the bow.'],
+ [24.08,'U',1],[24.72,'U N',1],[25.3,'U N S',1],
+ [26.1,'They’re still'],[26.75,'coming down'],[27.29,'a little too fast,'],[28.03,'so they fire up'],[28.87,'the thrusters',1],[29.49,'underneath'],[30.14,'to stop.'],
+ [31.06,'And the blast'],[31.92,'of water'],[32.37,'hits a patch'],[33.17,'of mud',1],[33.68,'right below'],[34.41,'the camera.'],
+ [35.4,'At first,'],[36.13,'it’s just a'],[36.67,'little puff.'],[37.54,'Then the S'],[38.25,'disappears.'],[39.35,'Then the N.',1],[40.16,'And before'],[40.53,'they can snap'],[41.19,'a single picture,'],[41.99,'the whole screen'],[42.91,'goes brown.',1],
+ [43.94,'Now, over'],[44.52,'on the left,'],[45.05,'his buddy’s still'],[45.96,'waiting for those'],[46.51,'propellers'],[47.06,'to start.'],
+ [47.82,'But he’s pumping'],[48.48,'water out',1],[49.04,'of the very same'],[49.89,'ballast tank',1],[50.54,'he filled to make'],[51.19,'his sub sink'],[51.91,'in the first place.'],
+ [53.05,'The lighter'],[53.7,'it gets,'],[54.22,'the slower'],[54.78,'it sinks,'],[55.32,'till it’s hovering'],[56.02,'inches above'],[56.62,'the mud.'],
+ [57.22,'The propellers'],[58.03,'never move.'],[58.83,'Click.',1],[59.4,'And there,'],[60.05,'on a ship'],[60.68,'that’s spent'],[61.17,'decades'],[61.69,'at the bottom'],[62.22,'of a lake,'],[62.74,'in big'],[63.21,'bold letters…'],[64.08,'Unsinkable.',1]]
+const keys=[]
+const H=(t,dx,dy,z,dist,az=0,h=0,roll=0)=>keys.push([t,-6+dx,height(t,0)+dy,z,dist,az,h,roll])
+const R=(t,dx,dy,z,dist,az=0,h=0,roll=0)=>keys.push([t,6+dx,height(t,1)+dy,z,dist,az,h,roll])
+const K=(...v)=>keys.push(v)
+H(0,-.48,.27,.48,3.35,-.16,.12,-.03);H(.95,-1.12,-.14,.31,5,.12,.33,.035)
+H(1.83,-2.01,-1,0,3.42,-.46,-1.62,.12);H(2.7,-1.57,-.75,0,5.4,-.63,-.74,.05)
+H(3.32,0,-.2,0,9,-.37,1.24);K(5.1,-.6,15,-2,24,-.14,8,.042);K(6.8,0,10,-5,36,.17,12,0)
+K(8.2,0,10,-6,32,.34,8,-.035);K(9.68,1,12,-4,28,.27,2,0);R(11.48,0,0,0,10,.32,.33,.02);R(12.56,0,.26,.58,4.48,-.21,0,-.056)
+K(13.46,.8,16.35,0,16,0,1,0);H(14.39,0,0,0,9,.33,.98,.04);H(15.85,.14,0,.54,5.65,.18,.32)
+H(16.84,.47,-.153,.63,3.34,.08,.44,-.025);H(17.94,.48,.29,.52,2.7,-.17,.12);H(19.25,.44,.32,.55,2.45,-.08,0)
+H(19.81,.48,.2,.32,6.8,.14,.6);K(20.8,1.95,8.6,-2.8,15,-.56,5.7,.12)
+R(21.76,-1.36,-1.27,-2,9,-.81,1.7,.039)
+K(22.95,4.26,2.5,-7.2,6.1,-.19,.4,0);K(24,3.85,2.22,-7.2,3.57,0,.02,0)
+K(25.55,4.18,2.2,-7.2,3.87,.022,0,0)
+K(26.32,4.7,2.73,-5.4,4.7,-.8,.4,-.05)
+R(27.5,-1.95,-.96,0,4.6,-1.14,-.43,.05)
+R(28.96,-2.04,-1,0,3.44,-.5,-1.44,.09);R(30.4,-2.02,-1,0,4.03,.12,-1.21,.03)
+K(31.97,3.97,.62,0,4.61,-.54,.4,.06);K(33.1,4,.29,-.4,4.4,-.92,.51,.03)
+K(34.3,4.12,.73,-2.38,6.8,-.51,1.36,0);K(35.77,4.35,1.23,-4.77,6.6,-.4,1.3,.03)
+K(37.44,4.18,2.12,-7.2,4.69,-.13,.08,0);K(39.89,4,2.2,-7.2,4.1,0,0,.015)
+K(42.65,3.81,2.23,-7.2,4.03,0,0,0);K(43.4,3.48,2.36,-6,5.15,-.36,0,0)
+K(44.21,-.21,3.03,-2.85,11,.24,1.5,-.07);H(45.12,.48,.31,.51,3.27,.26,0,-.027);H(46.2,.5,.31,.5,3.1,-.09,.11)
+H(47.18,1.96,-.93,.1,3.57,.29,-.74,.023);H(48.4,.1,-1.2,1.17,5.4,.27,0)
+H(50,0,-1.25,1.22,4.36,0,-.16,0);H(51.9,0,-1.13,.99,5.28,-.17,.31,-.031)
+H(53.11,0,-.44,.27,8,-.47,.36);H(54.9,0,-.46,0,11.9,-.35,.25,.042)
+H(56,-.68,-1.23,.26,6.88,-.45,-.21);H(57.46,-2,-1,.1,3.74,-.31,-.77,.04)
+H(58.16,-1.23,-.48,0,6.7,-.22,.23);H(58.83,-.42,.11,.54,4.11,-.051,.11,0)
+H(59.44,0,0,0,6.4,.28,.39);K(60.52,-4.5,2.74,-1.23,9.6,.75,1.85,.056)
+K(61.66,-4.78,3.2,-5.35,10.69,.7,1,.02);K(62.8,-6,2.71,-7.18,12.91,.43,.39,.015)
+K(64.1,-6,2.34,-7.18,12.41,.06,.25,0);K(duration,-6,2.26,-7.18,12.02,0,.1,0)
+const beats=[
+[0,'shut off','Pilot drops both hands to the controls','The gold rotor stops','Face to port rotor'],
+[3.32,'two teams','Two craft descend','Funnel silhouettes divide the lanes','Rise over both craft'],
+[9.68,'clear photo','Red races ahead','Pilot grins','Track the right approach'],
+[13.46,'so slowly','The yellow crew check their display','Second pilot taps and leans in','Slide left to the cabin'],
+[19.25,'already close','Red reaches the lettering','Three letters catch light','Dive to the starboard plaque'],
+[25.55,'too fast','Pilot brakes','Fans push water down','Swing to the thruster'],
+[30.4,'blast of water','The jet hits mud','Silt begins to roll','Follow the plume'],
+[35.77,'little puff','Mud floats upward','Letters vanish from right to left','Dolly into the cloud'],
+[42.65,'on the left','The other crew waits','The idle rotor stays still','Pass the anchor to port'],
+[47.18,'pumping water','Pilot pumps the tank','Level drops behind tick marks','Follow the level gauge'],
+[51.9,'lighter','Hull slows','The skids clear the bed','Descend to mud level'],
+[57.46,'never move','Camera triggers','The blades stay still','Rotor to the photographer'],
+[59.44,'big bold letters','Light reaches the metal hull','The ship name emerges','Glide round the starboard pod']]
+export const shots=beats.map(([at,line,action,reaction,camera],i)=>({at,line,action,reaction,camera,blur:.38,short:keys.filter(k=>k[0]>=at&&k[0]<=(beats[i+1]?.[0]??duration))}))
+export const indexAt=t=>shots.findLastIndex(s=>s.at<=t)
+export const sfx=[[.63,'clack',.55],[1.3,'rattle',.4,.28],[3.4,'splash',.28,.6],[5,'whoosh',.33,1.14],[10.8,'whoosh',.42,.89],[12,'rumble',.28,1.3],[13.45,'whoosh',.36,.66],[16.65,'tick',.77],[17.02,'tick',.56],[20.45,'whoosh',.53,1],[24.11,'tick',.31],[24.77,'tick',.33],[25.37,'tick',.38],[28.1,'rattle',.55,.85],[29,'rumble',.6,4],[31.2,'splash',.48,1.57],[35.35,'puff',.55],[37.88,'puff',.47],[39.42,'puff',.57],[42.04,'rumble',.44,1.1],[44.03,'whoosh',.42,.87],[48.63,'splash',.21,1.44],[52.35,'puff',.23],[58.83,'clack',.8,.09],[58.93,'tick',.7],[64.13,'clang',.3,.78]].map(([at,type,level,duration])=>({at,type,level,duration}))
+function sediment(cast){
+ const rand=random(891)
+ const tex=art(256,256,g=>{
+  for(let i=0;i<128;i++){let a=rand()*tau,r=rand()*77,x=128+r*Math.cos(a),y=128+r*Math.sin(a),s=18+rand()*33
+   let grad=g.createRadialGradient(x,y,0,x,y,s);grad.addColorStop(0,'#ffffffb0');grad.addColorStop(.52,'#ffffff49');grad.addColorStop(1,'#ffffff00');g.fillStyle=grad;g.fillRect(x-s,y-s,2*s,2*s)}
+ })
+ const clouds=Array.from({length:57},(_,i)=>{
+  const b=new T.Sprite(new T.SpriteMaterial({color:[0x78452f,0x9a6037,0x583a31,0xb4895d][i%4],map:tex,depthWrite:false}));cast.add(b)
+  const j=i%3
+  return {b,i,lag:rand()*2.1,x:rand()-.5,y:rand(),p:rand()*tau}
+ })
+ return t=>{for(let {b,i,lag,x,y,p} of clouds){
+  const f=clip((t-31-lag)/5.9),u=clip((t-36-lag-2*Math.max(-x,0))/5)
+  b.visible=t>31&&t<46&&f>0
+  const size=(.5+y*.77)*f*(1.15+3.44*u)
+  b.position.set(4.48+x*(.92+3*u)+.11*Math.sin(t+p),.13+f*(.4+.45*y)+u*(1.35+2.12*y),-.27-f*5.4+Math.sin(p)*(.23+1.24*u))
+  b.scale.setScalar(size);b.material.opacity=.77*f;b.material.rotation=p+.29*t
+ }}
 }
-// Time dilation holds the first quarter turn for comparison. Position and rotation share arc length.
-export function travelDistance(t){
- const quarter=.67*pi/2
- const end=(finish-.67-x0)/cs
- const a=clip((t-46.5)/2.385)
- const b=clip((t-51.95)/8.2)
- const after=Math.max(0,t-60.15)
- return quarter*(a*a*.966+.034*ease(48.1,49.414,t)+.061*ease(49.414,52.4,t)*(1-b))+((Math.sqrt(quarter)+(Math.sqrt(end)-Math.sqrt(quarter))*b)**2-quarter)+2.58*(1-Math.exp(-after*.65))
-}
-
-import {office,officeAngle} from './office.js'
-import {sfx as accents} from './timing.js'
-import {mechanicalCues} from './studio/foley.js'
-export const sfx=[...accents,...mechanicalCues(spin,officeAngle,travelDistance)].sort((a,b)=>a.at-b.at)
-import {makeAudit} from './audit.js'
-export function build(wide){
- const cast=new T.Scene(),room=new T.Scene(),camera=new T.PerspectiveCamera(46,9/16,.035,550)
- const store=group(room,...shopOrigin),bench=group(cast),riders=group(cast)
- shop(store);lighting(room,cast)
- const chairs=office(room,cast)
- const outside=fairground(room,cast),sale=showroom(bench)
- const sun=cast.getObjectByName('Sunlight')
- Object.assign(sun.shadow.camera,{left:-6,right:6,top:6,bottom:-6,near:.35,far:25})
- sun.shadow.camera.updateProjectionMatrix()
- const desk=counter(bench),ramp=track(cast),wheels=[wheel(riders,blue),wheel(riders,red)]
- const tess=person(riders,'painter',0,{color:blue}),max=person(riders,'worker',1,{color:red}),owner=person(riders,'foreman',2)
- const bow=group(tess.hat,-.344,.57,.378)
- for(const s of [-1,1])line(ball(bow,satin(0xf44552),.097*s,0,0,.116,.081,.063)).rotation.z=.39*s
- ball(bow,brass,0,0,.066,.058)
- const badge=group(max.hat,0,.516,.435)
- ball(badge,lacquer(red),0,0,0,.087,.08,.032)
- ball(badge,brass,0,0,.029,.037,.037,.011)
- const shadows=[shadow(desk.a,-2.22,.24,1.2,.42),shadow(desk.a,2.22,.24,1.2,.42)]
- const follow=cameraPath(shots,wide),actors={tess,max,owner}
- function pose(time,i){
-  const t=time,race=t>=37.982,inOffice=shots[i].set==='office'
-  const enter=ease(53.51,53.94,t)-ease(57.901,58.39,t),leave=ease(37.68,38.51,t)
-  const daylight=leave-enter
-  const layer=t<53.8||t>58.23?room:cast
-  if(chairs.root.parent!==layer)layer.add(chairs.root)
-  chairs.bg.visible=chairs.root.visible=t>=37.28
-  store.visible=t<38.6||t>57.18&&t<59.84
-  room.userData.exterior=t>=38.3
-  const viewOutside=ease(57.12,57.67,t)-ease(58.43,58.96,t)
-  room.fog.density=.016-.0125*Math.max(daylight,viewOutside)
-  room.fog.color.set(0xabc3d5)
-  room.getObjectByName('Sunlight').intensity=1.24+1.55*daylight
-  room.children.find(o=>o.isHemisphereLight).intensity=.64+.72*daylight
-  // Pose the actors in stage coordinates first so hand IK remains local.
-  bench.position.set(0,0,0);riders.position.set(0,0,0)
-  desk.a.visible=t<38.5;ramp.root.visible=race;sale.root.visible=!race&&t<13.46
-  const sx=officeOrigin[0]*enter+6*(1-leave)+Math.min(6,Math.max(-3,(t-51)*.71))*daylight
-  const sz=29*(1-leave)+officeOrigin[2]*enter
-  sun.target.position.set(sx,officeOrigin[1]*enter,sz)
-  sun.position.copy(sun.target.position).add(V(-5.4,7.03,3.26))
-  sun.intensity=2.57+.55*daylight
-  sun.color.set(0xffe4b8).lerp(new T.Color(0xfff2db),daylight)
-  if(chairs.root.visible)chairs.pose(Math.min(59.02,t))
-  const dist=travelDistance(t),centers=[]
-  
-  const lift=ease(34.46,35.57,t)
-  const weights=[]
-  for(let j=0;j<2;j++){
-   const d=j*2-1,wh=wheels[j],w=wh.root,stand=desk.stands[j]
-   const m=ease(14.55+.56*j,15.82+.77*j,t)
-   const fall=ease(38.62+j*.19,40.16+j*.21,t)
-   const arc=dist*(j?.641:1)
-   const x=x0+cs*arc
-   const y=height(x)+.67/cs
-   const pos=race?[x-.18*(1-fall),y+.55*(1-fall),-d*1.08]:[d*(2.22-1.299*m+.218*lift),2.1+.185*m+.36*Math.sin(pi*m)+.668*lift,.234+.277*Math.sin(pi*m)+.362*ease(34.19,34.652,t)]
-   centers.push(pos);w.visible=true;w.position.set(...pos)
-   const atRest=spin(34,j)
-   const align=Math.round(atRest/tau)*tau-atRest
-   w.rotation.z=race?-arc/.67-align*(1-fall):spin(t,j)
-   stand.b.visible=t>13.51
-   stand.b.position.y=1.43
-   stand.brake.position.x=d*(.971-.248*cycle(t,21.35,22.2,33.42,34.02))
-   stand.brake.visible=t>16.65
-   stand.brake.position.y=.855+.209*(1-ease(16.65,17.12,t))
-   shadows[j].position.y=1.431;shadows[j].visible=m<.28
-   ramp.sh[j].position.x=arc-.67*Math.tan(tilt)
-   ramp.sh[j].scale.setScalar(.5+.5*fall)
-   wh.weights.forEach((o,k)=>{
-    const end=j?11.02+k*.303:.77+k*.483
-    const q=ease(end-(j?.29:.422),end,t)
-    o.position.y=j?.253+.207*q:.461-.221*q
-   })
-   const step=j?.303:.483, origin=j?11.02:.77
-   const k=Math.min(5,Math.max(0,Math.floor((t-origin-.116)/step)+1))
-   const next=Math.min(5,k+1),v=ease(origin+k*step-.024,origin+k*step+.116,t)
-   const ang=tau*(k+.5+v*(next-k))/6,r=wh.weights[k].position.y*(1-v)+wh.weights[next].position.y*v
-   const hand=V(pos[0]-r*Math.sin(ang),pos[1]+r*Math.cos(ang),pos[2]+.303)
-   weights.push(hand.toArray())
-  }
-  desk.display.visible=false
-  desk.toy.position.x=-.37+.87*ease(6,7.26,t)
-  desk.prize.position.x=2.933-.1*ease(31.45,32.455,t)
-  desk.lid.rotation.x=-1.58*ease(32.41,33.24,t)+.201*bump(t,33.227,.321)
-  desk.prize.visible=t>=16.5
-  ramp.arm.position.y=.67+2.427*ease(46.06,46.53,t)
-  ramp.gate.position.x=.81
-  ramp.gate.children.slice(0,4).forEach(o=>{o.scale.y=1-ease(49.7,51.4,t);o.visible=t<51.4&&o.position.z<0})
-  ramp.gate.children.forEach((o,k)=>{if(k<4)o.position.y=(k%2?2.367:1.11)*(1-ease(49.7,51.4,t))})
-  ramp.arm.position.y+=ease(49.48,50.29,t)*3
-  ramp.paper.forEach((o,j)=>{const d=j*2-1,q=ease(60.116,60.56,t);o.rotation.y=-d*q*1.48;o.rotation.x=-d*q*(1.07+.18*Math.sin((t-60.15)*6));o.position.y=height(finish)+.736-.49*ease(60.51,61.57,t)})
-  for(const [a,u,v,h,k] of ramp.confetti){
-   const dt=t-60.15-k*.18
-   a.visible=dt>=0&&dt<2.6
-   a.position.set(finish+(u-.41)*dt*4,1.71+dt*(2.1+v*4)-3.34*dt*dt,1.01+(h-.6)*dt*3.6)
-   a.rotation.set(dt*11,u*32+dt*5,dt*9)
-   if(a.position.y<height(a.position.x))a.visible=false
-  }
-  if(race)raceAct(t,actors,centers)
-  else{
-   benchAct(t,actors,centers,weights,desk.lid)
-   if(sale.root.visible)salesAct(t,actors,sale)
-   riders.position.copy(store.position)
-  }
-  bench.position.copy(store.position)
-  outside.animate(t,wheels,centers,race)
-  // Stop drawing the distant fair only while looking into the back of the office.
-  const far=t>53.84&&t<57.145
-  // Preserve depth through the window while the distant riders are visible.
-  const distant=t>=57.145&&t<58.45
-  const stage=distant?room:cast
-  for(const g of [riders,ramp.root])if(g.parent!==stage)stage.add(g)
-  riders.visible=!far
-  ramp.root.visible=race&&!far
-  outside.p.visible=t>=37.28&&!far
-  follow(camera,time,i)
-  if(inOffice)camera.position.add(chairs.root.position)
-  else if(race)camera.position.add(V(x0+cs*dist*.8205,height(x0+cs*dist*.8205)+.67/cs,0))
-  else camera.position.add(store.position)
-  camera.updateMatrixWorld(true)
-  fly(camera,t)
-  const open=(a,b,c,d)=>ease(a,b,t)-ease(c,d,t)
-  camera.fov=46+13*open(37.29,38.31,39.11,39.99)+15*open(51.63,52.11,52.78,53.92)+16*open(56.84,57.77,59.135,59.91)
-  camera.updateProjectionMatrix()
+export function build(){
+ const room=new T.Scene(),cast=new T.Scene(),camera=new T.PerspectiveCamera(51,9/16,.04,170)
+ lighting(room,cast);room.userData.exterior=true;room.fog=new T.FogExp2(0x086082,.039);cast.fog=new T.FogExp2(0x086082,.028)
+ const env=wreck(room,cast),subs=[diver(cast,0),diver(cast,1)],mud=sediment(cast),path=cameraPath(shots,false)
+ const sun=cast.getObjectByName('Sunlight');sun.shadow.mapSize.set(1024,1024)
+ room.getObjectByName('Sunlight').color.set(0xb0ebff)
+ cast.getObjectByName('Warm rim').color.set(0x68e6ff)
+ const tests=subs.map(({sub,drivers},i)=>({crew:drivers.map((a,j)=>actorProbes('crew'+i+j,a)),panel:solid('dashboard',sub,[2.33,.67,.234],[0,-.69,.78]),body:solid('hull',sub,[4.13,3.33,2.85],[0,0,-.43],'disc')}))
+ function pose(t,i){
+  path(camera,t,i);env(t);subs.forEach(s=>s.pose(t));mud(t)
+  sun.target.position.copy(subs[t>10&&t<13.7||t>20&&t<43?1:0].sub.position);sun.position.copy(sun.target.position).add(V(-4.4,6.1,3.85))
  }
- return {cast,room,camera,pose,blueAxle:wheels[0].root,contacts:makeAudit({camera,chairs,desk,ramp,wheels,sale,actors,shots})}
+ function contacts(report,t){
+  report('lens','silt',camera.position.y-.055);report('lens','wreck',camera.position.z+6.75)
+  tests.forEach(({crew,panel,body},i)=>{
+   const {sub,drivers}=subs[i]
+   body.refresh();report('lens','sub'+i,body.gap(camera.position)-.07)
+   report('sub'+i,'bottom',sub.position.y-1.78)
+   if(!sub.visible)return
+   checkClearance(report,crew,[panel])
+   if(i===0)report('pilots','heads',drivers[0].head.getWorldPosition(V()).distanceTo(drivers[1].head.getWorldPosition(V()))-.59)
+  })
+ }
+ return {pose,room,cast,camera,contacts}
 }

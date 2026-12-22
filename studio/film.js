@@ -1,6 +1,7 @@
 import {focusBlur} from './direction.js'
 import {setInkLighting} from './ink.js'
 import {T,pi,tau,random,ease,bump,clip} from '../king/studio.js'
+import * as story from '../story.js'
 import {build,shots,indexAt,captions,accentTimes,flashTimes} from '../story.js'
 const wide=new URLSearchParams(location.search).has('wide')
 const W=wide?1920:1080,H=wide?1080:1920
@@ -21,7 +22,7 @@ function glow(x,y,r,c){
  v.addColorStop(0,c);v.addColorStop(1,'#ffaf3c00');ctx.fillStyle=v;ctx.fillRect(x-r,y-r,r*2,r*2)
 }
 function scene(t,index){
- const {dark}=shots[index],blur=focusBlur(shots,t,index)*(1-.84*(ease(51.62,52.04,t)-ease(53.69,54.04,t)+ease(57.42,57.89,t)-ease(59.18,59.59,t)))
+ const {dark}=shots[index],blur=focusBlur(shots,t,index)*(story.blurScale?.(t)??1)
  setInkLighting(cast,room,!!dark)
  pose(t,index)
  renderer.setViewport(0,0,W,H)
@@ -64,7 +65,7 @@ function titles(t){
  const [start,str,accent]=captions.findLast(c=>t>=c[0])??[0,""]
  if(!str)return
  const sc=1+.081*bump(t,start,.148)
- ctx.save();ctx.translate(W/2,wide?947:1358+266*(ease(51.78,52.32,t)-ease(59.31,59.83,t)));ctx.scale(wide?sc*.78:sc,wide?sc*.78:sc)
+ ctx.save();ctx.translate(W/2,wide?947:(story.captionY?.(t)??1372));ctx.scale(wide?sc*.78:sc,wide?sc*.78:sc)
  ctx.textBaseline='middle';ctx.textAlign='center';ctx.lineJoin='round'
  const font=' "DejaVu Sans",Arial,sans-serif'
  ctx.font='900 96px'+font

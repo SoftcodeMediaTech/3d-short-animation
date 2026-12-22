@@ -8,8 +8,11 @@ const ff=binary('ffmpeg'),probe=binary('ffprobe')
 const opts={timeout:30000,encoding:'utf8'}
 const enc=execFileSync(ff,['-hide_banner','-encoders'],opts)
 for(const codec of ['libx264','aac','mjpeg','pcm_s16le'])assert(enc.match(new RegExp('\\b'+codec+'\\b')),'Codec tidak tersedia '+codec)
-console.log('Rickclips Studio 1.8.0',process.platform,process.arch,process.version)
+console.log('Rickclips Studio 1.11.0',process.platform,process.arch,process.version)
 for(const bin of [ff,probe])console.log(execFileSync(bin,['-version'],opts).split('\n')[0])
+if(process.env.GITHUB_ACTIONS!=='true'){
+ console.log('Codec OK. Pemeriksaan WebGL hanya di runner GitHub Actions.')
+}else{
 console.log('Browser',findBrowser()||'Playwright headless shell')
 const browser=await launchBrowser()
 try{
@@ -30,3 +33,4 @@ try{
   result.pixel.every((v,i)=>Math.abs(v-[64,128,191,255][i])<=1),'Uji framebuffer WebGL 2 gagal')
  console.log('WebGL 2 OK',result)
 }finally{await browser.close()}
+}

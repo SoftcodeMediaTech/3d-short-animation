@@ -17,7 +17,7 @@ export function findBrowser(){
   ...['chrome','chromium','google-chrome-stable'].flatMap(lookup)].find(existsSync)
 }
 export async function launchBrowser(){
- if(process.env.GITHUB_ACTIONS!=='true')throw Error('Render only in GitHub Actions')
+ if(process.env.GITHUB_ACTIONS!=='true')throw Error('Pratinjau dan render hanya di GitHub Actions. Gunakan Review frames atau Rickclips Studio.')
  const mode=process.env.RICKCLIPS_GPU||'swiftshader'
  if(mode!=='swiftshader'&&!(mode==='metal'&&process.platform==='darwin'))
   throw Error('RICKCLIPS_GPU menerima swiftshader atau metal (macOS).')

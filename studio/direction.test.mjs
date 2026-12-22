@@ -25,12 +25,8 @@ assert.equal(x(.61,0),before)
 shots[1].short=[[1,-1,1,0,5,0,.2,0],c]
 assert.throws(()=>cameraPath(shots,false),/Sambungkan/)
 shots[1].blendFrames=6
-const separate=cameraPath(shots,false)
-separate(cam,1,0);assert.equal(cam.position.x,1)
-separate(cam,1,1);assert.equal(cam.position.x,-1)
-const fades=Array.from({length:6},(_,i)=>views(shots,1+i/30,1)[1][1])
-assert(fades.every((v,i)=>v>(fades[i-1]??0)&&v<1))
-assert.deepEqual(views(shots,1.2,1),[[1,1]])
+assert.throws(()=>cameraPath(shots,false),/blendFrames/)
+assert.throws(()=>views(shots,1,1),/blendFrames/)
 assert.throws(()=>planFx(1,[{at:1,type:'tick'}]))
 assert.throws(()=>planFx(1,[{at:.1,type:'mystery'}]))
 for(const type of ['whoosh','clang','tick','thump','rattle','scrape','puff','splash','rumble','clack']){
