@@ -13,8 +13,8 @@ const tap=gesture(16.28,{hold:5}),stop=gesture(.22,{hold:27}),shoot=gesture(58.3
 export function diver(cast,r){
  const sub=group(cast),color=r?red:yellow,paint=lacquer(color),glass=basic(0x62faff,{transparent:true,opacity:.072,depthWrite:false})
  const x=r?6:-6,drivers=[]
- ball(sub,paint,0,0,-.85,2.1,1.65,1.03)
- const back=cyl(sub,navy,0,0,.095,1.52,.1);back.rotation.x=pi/2
+ ball(sub,paint,0,0,-1.04,2.1,1.65,1.03)
+ const back=cyl(sub,navy,0,0,.065,1.52,.1);back.rotation.x=pi/2
  for(let i=0;i<3;i++)hoop(sub,i==1?paint:navy,0,0,.34+i*.23,1.49,i==1?.22:.113)
  for(let j=0;j<26;j++)ball(sub,brass,1.52*Math.cos(j*tau/26),1.52*Math.sin(j*tau/26),.899,.053)
  // The glass is a thin convex skylight over the observation cabin.
@@ -54,6 +54,13 @@ export function diver(cast,r){
  box(screen,0x4d99ae,0,0,0,.87,.4,.058,.025)
  box(screen,0x0d2633,0,0,.032,.803,.338,.02)
  const bars=[]
+ const button=ball(sub,basic(0x92ffe0),.54,-.344,.884,.074,.045,.074)
+ const tapGlow=glow(sub,.54,-.29,.99,.88,0x20ffed)
+ for(let d of [-1,1]){
+  stroke(sub,0x243650,.038,[d*.94,-.36,.82],[d*.95,-.19,.78],[d*.85,-.11,.72])
+  ball(sub,brass,d*.85,-.11,.72,.065)
+ }
+
  for(let j=0;j<11;j++)bars.push(box(screen,basic(0x55ffbf),-.34+j*.067,0,.052,.038,.14,.015))
  for(let j=0;j<4;j++){
   const a=group(sub,-.874+j*.23,-.64,.956)
@@ -77,7 +84,7 @@ export function diver(cast,r){
  function pose(t){
   const y=height(t,r)
   sub.position.set(x,y,0);floorShadow.material=shad;shad.opacity=.82*(1-ease(1.9,6,y))
-  sub.visible=r?t<45:t<20.9||t>41
+  sub.visible=true
   if(!sub.visible)return
   const b=stop(t),c=shoot(t),q=tap(t),p=pump(t),u=shock(t)
   const ang=r?Math.max(0,t-27.85)*31-Math.max(0,t-35)*31:23*Math.min(t,1.05)
@@ -89,6 +96,7 @@ export function diver(cast,r){
   film.material.opacity=r?0:bump(t,58.73,.22)
   for(let j=0;j<drivers.length;j++){
    const a=drivers[j],s=r?.54:.48
+   tapGlow.material.opacity=bump(t,16.63,.38)*.86
    const ask=t>16.55&&t<19.6
    const state=r?(t>35.7?'panic':t>27?'shock':'grin'):j?(ask?(t<17.92?'doubt':'talk'):t>59?'shock':t>44?'doubt':'grin'):(t<1.6?'doubt':t>58?'grin':ask?'smirk':'grin')
    const hand=r?u:j?q:t>55?c:t>42?p:b
@@ -96,7 +104,12 @@ export function diver(cast,r){
    const flick=j?ease(17,17.5,t)-ease(19.16,19.5,t):0
    const h=hand.hand
    a(t,xx,.405,state,{scale:s,y:-1.128,turn:r?-.31*u.head:j?-.58*flick:.27*(ease(17.5,18,t)-ease(19,20,t)),nod:.09+.18*hand.head-.15*flick,tilt:j?.16*flick:-.046,lean:(j?1:-1)*.04*hand.body,look:j?-.6*flick:.3*Math.sin(t*1.7),lookY:.33+.32*hand.eyes,hop:hand.hat,
-    L:[-.62+.32*h,1.94-.199*h,.54+.20*h],R:[.61-.25*h,1.99+(r?.69:-.25)*h,.54+.22*h],flush:r?.42*u.body:0})
+    L:j?({body})=>{
+     const end=V(.54-xx,-.269+1.128,.884).divideScalar(s).sub(body.position).applyQuaternion(body.quaternion.clone().invert())
+     const m=V(-.66,1.85,.47).lerp(end,h)
+     m.y+=.4*Math.sin(h*pi)
+     return m.toArray()
+    }:[-.62+.32*h,1.94-.199*h,.54+.20*h],R:[.61-.25*h+.48*flick,1.99+(r?.69:-.25)*h+.48*flick,.54+.22*h],flush:r?.42*u.body:0})
   }
   bubbles.forEach((b,i)=>{
    const f=(t*.48+i*.127)%1,big=r?bump(t,27,10):bump(t,.25,4)+bump(t,46,9)

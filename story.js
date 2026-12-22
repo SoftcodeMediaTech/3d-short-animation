@@ -27,14 +27,14 @@ const R=(t,dx,dy,z,dist,az=0,h=0,roll=0)=>keys.push([t,6+dx,height(t,1)+dy,z,dis
 const K=(...v)=>keys.push(v)
 H(0,-.48,.27,.48,3.35,-.16,.12,-.03);H(.95,-1.12,-.14,.31,5,.12,.33,.035)
 H(1.83,-2.01,-1,0,3.42,-.46,-1.62,.12);H(2.7,-1.57,-.75,0,5.4,-.63,-.74,.05)
-H(3.32,0,-.2,0,9,-.37,1.24);K(5.1,-.6,15,-2,24,-.14,8,.042);K(6.8,0,10,-5,36,.17,12,0)
-K(8.2,0,10,-6,32,.34,8,-.035);K(9.68,1,12,-4,28,.27,2,0);R(11.48,0,0,0,10,.32,.33,.02);R(12.56,0,.26,.58,4.48,-.21,0,-.056)
+H(3.32,0,-.2,0,9,-.37,1.24);K(5.1,-.6,15,-2,24,-.14,8,.042);K(6.8,0,12,-5,32,.095,10,0)
+K(8.2,0,10,-6,32,.34,8,-.035);K(9.68,1,13,-4,29,.22,2,0);R(11.48,0,0,0,10,.32,.33,.02);R(12.56,0,.26,.58,4.48,-.21,0,-.056)
 K(13.46,.8,16.35,0,16,0,1,0);H(14.39,0,0,0,9,.33,.98,.04);H(15.85,.14,0,.54,5.65,.18,.32)
 H(16.84,.47,-.153,.63,3.34,.08,.44,-.025);H(17.94,.48,.29,.52,2.7,-.17,.12);H(19.25,.44,.32,.55,2.45,-.08,0)
 H(19.81,.48,.2,.32,6.8,.14,.6);K(20.8,1.95,8.6,-2.8,15,-.56,5.7,.12)
 R(21.76,-1.36,-1.27,-2,9,-.81,1.7,.039)
-K(22.95,4.26,2.5,-7.2,6.1,-.19,.4,0);K(24,3.85,2.22,-7.2,3.57,0,.02,0)
-K(25.55,4.18,2.2,-7.2,3.87,.022,0,0)
+K(22.95,4.26,2.5,-7.2,6.1,-.19,.4,0);K(24,3.95,2.22,-7.2,3.86,0,.02,0)
+K(25.55,4.02,2.2,-7.2,3.99,.022,0,0)
 K(26.32,4.7,2.73,-5.4,4.7,-.8,.4,-.05)
 R(27.5,-1.95,-.96,0,4.6,-1.14,-.43,.05)
 R(28.96,-2.04,-1,0,3.44,-.5,-1.44,.09);R(30.4,-2.02,-1,0,4.03,.12,-1.21,.03)
@@ -49,8 +49,8 @@ H(53.11,0,-.44,.27,8,-.47,.36);H(54.9,0,-.46,0,11.9,-.35,.25,.042)
 H(56,-.68,-1.23,.26,6.88,-.45,-.21);H(57.46,-2,-1,.1,3.74,-.31,-.77,.04)
 H(58.16,-1.23,-.48,0,6.7,-.22,.23);H(58.83,-.42,.11,.54,4.11,-.051,.11,0)
 H(59.44,0,0,0,6.4,.28,.39);K(60.52,-4.5,2.74,-1.23,9.6,.75,1.85,.056)
-K(61.66,-4.78,3.2,-5.35,10.69,.7,1,.02);K(62.8,-6,2.71,-7.18,12.91,.43,.39,.015)
-K(64.1,-6,2.34,-7.18,12.41,.06,.25,0);K(duration,-6,2.26,-7.18,12.02,0,.1,0)
+K(61.66,-4.78,3.2,-5.35,10.69,.7,1,.02);K(62.8,-5.92,2.71,-7.18,13.65,.62,.39,.015)
+K(64.1,-5.63,2.34,-7.18,12.44,.61,.25,0);K(duration,-5.61,2.26,-7.18,11.6,.655,.1,0)
 const beats=[
 [0,'shut off','Pilot drops both hands to the controls','The gold rotor stops','Face to port rotor'],
 [3.32,'two teams','Two craft descend','Funnel silhouettes divide the lanes','Rise over both craft'],
@@ -80,16 +80,16 @@ function sediment(cast){
   return {b,i,lag:rand()*2.1,x:rand()-.5,y:rand(),p:rand()*tau}
  })
  return t=>{for(let {b,i,lag,x,y,p} of clouds){
-  const f=clip((t-31-lag)/5.9),u=clip((t-36-lag-2*Math.max(-x,0))/5)
+  const f=clip((t-31-lag)/5.9),u=clip((t-36.57-lag-3.36*Math.max(-x,0))/5)
   b.visible=t>31&&t<46&&f>0
   const size=(.5+y*.77)*f*(1.15+3.44*u)
-  b.position.set(4.48+x*(.92+3*u)+.11*Math.sin(t+p),.13+f*(.4+.45*y)+u*(1.35+2.12*y),-.27-f*5.4+Math.sin(p)*(.23+1.24*u))
+  b.position.set(4.82+x*(.88+2.45*u)+.11*Math.sin(t+p),.13+f*(.4+.45*y)+u*(1.35+2.12*y),-.27-f*5.4+Math.sin(p)*(.23+1.24*u))
   b.scale.setScalar(size);b.material.opacity=.77*f;b.material.rotation=p+.29*t
  }}
 }
 export function build(){
  const room=new T.Scene(),cast=new T.Scene(),camera=new T.PerspectiveCamera(51,9/16,.04,170)
- lighting(room,cast);room.userData.exterior=true;room.fog=new T.FogExp2(0x086082,.039);cast.fog=new T.FogExp2(0x086082,.028)
+ lighting(room,cast);room.userData.exterior=true;room.fog=new T.FogExp2(0x086082,.027);cast.fog=new T.FogExp2(0x086082,.021)
  const env=wreck(room,cast),subs=[diver(cast,0),diver(cast,1)],mud=sediment(cast),path=cameraPath(shots,false)
  const sun=cast.getObjectByName('Sunlight');sun.shadow.mapSize.set(1024,1024)
  room.getObjectByName('Sunlight').color.set(0xb0ebff)
@@ -105,6 +105,7 @@ export function build(){
    const {sub,drivers}=subs[i]
    body.refresh();report('lens','sub'+i,body.gap(camera.position)-.07)
    report('sub'+i,'bottom',sub.position.y-1.78)
+   for(const d of [-1,1])report("lens","engine"+i+d,camera.position.distanceTo(sub.position.clone().add(V(d*2.035,-.25,0)))-1.09)
    if(!sub.visible)return
    checkClearance(report,crew,[panel])
    if(i===0)report('pilots','heads',drivers[0].head.getWorldPosition(V()).distanceTo(drivers[1].head.getWorldPosition(V()))-.59)

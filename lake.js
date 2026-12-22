@@ -1,6 +1,6 @@
 import {T,V,box,ball,cyl,ring,group,pi,tau,flat,rod,art,random,ease,basic,mesh,shadow,stroke} from './king/studio.js'
 import {brass,lacquer} from './studio/surfaces.js'
-const rnd=random(151)
+let rnd
 export const navy=0x132739,light=basic(0xffefb0),amber=0xf39832
 export function hoop(p,c,x,y,z,r,s){let m=ring(p,c,x,y,z,r,s);m.rotation.x=0;return m}
 export function glow(p,x,y,z,r,color,alpha=.55){
@@ -26,6 +26,7 @@ function patina(sand){
  return new T.MeshStandardMaterial({map,roughness:.88,bumpMap:map,bumpScale:.035})
 }
 export function wreck(room,cast){
+ rnd=random(151);const names=[]
  const floor=flat(room,patina(true),0,0,0,110,110);floor.rotation.x=-pi/2;floor.receiveShadow=true
  const ship=group(room,0,0,-7.5)
  const iron=patina(false),rust=0x954539
@@ -64,6 +65,11 @@ export function wreck(room,cast){
    g.fillStyle='#122332';g.fillRect(0,0,1536,384)
    g.lineWidth=6;g.strokeStyle='#cb914a';g.strokeRect(22,22,1492,340)
    g.fillStyle='#ffe39b';g.font='bold 196px "DejaVu Serif"';g.textAlign='center';g.textBaseline='middle';g.fillText('UNSINKABLE',768,202,1420)
+   if(k===1){
+    const fade=g.createLinearGradient(0,0,1536,0)
+    fade.addColorStop(0,'#09152100');fade.addColorStop(.282,'#09152100');fade.addColorStop(.315,'#0b1926');fade.addColorStop(1,'#0b1926')
+    g.fillStyle=fade;g.fillRect(0,0,1536,384)
+   }
    for(let j=0;j<9400;j++){g.fillStyle=j%2?'#52291150':'#ebd8b731';g.fillRect(rnd()*1536,rnd()*384,rnd()*8,rnd()*6)}
   })
   const mat=basic(0xffffff,{map:label})
@@ -102,7 +108,6 @@ export function wreck(room,cast){
  return t=>{
   snow.position.set(.4*Math.sin(t*.4),t*.056,0)
   fishes.forEach((o,i)=>{o.position.set((i*1.6+1.74*t)%36-18,9+i%7+.32*Math.sin(3*t+i),-3-i%4);o.rotation.y=.29*Math.sin(10*t+i)})
-  for(let {mat,k} of names)mat.color.setScalar(.004+.98*(k==1?ease(21,23,t):ease(62.4,64.1,t)))
+  for(let {mat,k} of names)mat.color.setScalar(1.34*(k==1?ease(22.33,23.38,t):ease(63.57,64.21,t)))
  }
 }
-const names=[]
