@@ -88,7 +88,7 @@ export function wreck(room,cast){
   let h=.09+rnd()**3*.91
   const r=mesh(room,new T.DodecahedronGeometry(h,0),[0x485567,0x62827c,0x766453][i%3],x,.1,z)
   r.scale.set(1.3,.5+rnd(),1)
-  if(i%4===1)for(let j=-2;j<=2;j++)stroke(room,j%2?0x286e58:0x50a477,.055,[x,0,z],[x+j*.14,1,z],[x+j*.3+.16,1.23+rnd(),z])
+  if(i%4===1)for(let j=-2;j<=2;j++)stroke(room,j%2?0x286e58:0x50a477,.055,[x,0,z],[x+j*.14,Math.abs(x)<10?.38:1,z],[x+j*.3+.16,(1.23+rnd())*(Math.abs(x)<10?.36:1),z])
  }
  // Submerged light shafts and drifting particles
  const sky=mesh(room,new T.SphereGeometry(112,32,24),new T.ShaderMaterial({side:T.BackSide,vertexShader:'varying vec3 v; void main(){v=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying vec3 v;void main(){float y=normalize(v).y;gl_FragColor=vec4(mix(vec3(.018,.17,.29),vec3(.23,.85,.88),smoothstep(-.25,.82,y)),1.);}' }))

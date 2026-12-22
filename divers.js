@@ -118,7 +118,7 @@ export function diver(cast,r){
   })
   jets.forEach((a,j)=>{
    let f=(t*2.8+j*.473)%1,d=j<21?-1:1
-   a.visible=r&&t>28&&t<35
+   a.visible=Boolean(r)&&t>28&&t<35
    a.position.set(d*2.035+(.25+f*.41)*Math.cos(9*j),-1.13-f*(y-1.25),Math.sin(21*j)*.35)
   })
  }
