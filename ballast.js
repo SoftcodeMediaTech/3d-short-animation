@@ -3,21 +3,30 @@ import {ink,steel,ivory,cyan,glow,hoop,disc,arrow,label,bubbles} from './optics.
 import {brass,lacquer} from './studio/surfaces.js'
 export const hullY=(t,r)=>r?
  .24-10.24*ease(18.94,23.56,t)+3*ease(27.49,32.22,t)+7.24*ease(31.5,38.6,t)+.062*Math.sin(t*3)*(1-ease(18,19,t)+ease(38.6,39,t)):
- .24+3.4*(1-ease(2.96,5.13,t))-.28*bump(t,4.62,1.1)-8.82*ease(45.82,50.99,t)-1.42*ease(50.1,55.44,t)+10.24*ease(65.8,69.87,t)+.27*bump(t,69.09,1.19)+.056*Math.sin(3.4*t)*(ease(5,6,t)-ease(41,44,t)+ease(69,70,t))
+ .24+3.4*(1-ease(2.96,5.13,t))-.28*bump(t,4.62,1.1)-9.31*ease(45.91,50.86,t)-.93*ease(50.1,55.44,t)+10.24*ease(65.8,69.87,t)+.27*bump(t,69.09,1.19)+.056*Math.sin(3.4*t)*(ease(5,6,t)-ease(41,44,t)+ease(69,70,t))
 const water=basic(0x00b5fb),crest=basic(0xb2ffff),air=basic(0xffe7a3),dark=basic(0x091531)
 function chamber(p,x,y,w,h,paint){
  const a=group(p,x,y,1.03)
  box(a,ink,0,0,0,w+.19,h+.18,.58,.088)
  box(a,brass,0,0,.276,w+.092,h+.09,.082,.038)
  box(a,air,0,0,.32,w,h,.03)
+ const gas=bubbles(a,26)
+ const airLabel=label(a,0,0,.386,.91,.383,'AIR','#8e4c1d')
+ airLabel.visible=w>1
  const fluid=box(a,water,0,0,.355,w,.99,.025)
  const surface=box(a,crest,0,0,.372,w,.036,.01)
  for(let i=1;i<7;i++)box(a,ink,-w*.5+.06,h*(i/7-.5),.39,i%2?.09:.15,.022,.02)
  const cover=group(a,0,h*.5,.42)
- box(cover,paint,0,-h/2,0,w+.04,h+.02,.046,.02)
+ box(cover,paint,0,-h/2,0,w+.068,h+.059,.046,.02)
  for(let d of [-1,1])for(let k of [-1,1])disc(cover,brass,d*(w*.5-.072),-h/2+k*(h*.5-.068),.03,.032,.025)
  return {a,set(t,fill,open){
   const height=h*fill
+  airLabel.visible=w>1&&fill<.55&&open>.94
+  airLabel.position.y=height/2
+  gas(i=>{
+   let v=(i*.238+t*.67)%1
+   return [(i*.737%1-.5)*(w-.11),-h/2+height+v*(h-height),.378,.116*(1-fill)*Math.sin(v*pi)*open]
+  })
   fluid.scale.y=Math.max(.002,height);fluid.position.y=(height-h)/2
   surface.position.y=height-h/2;surface.visible=fill>.015&&fill<.985
   cover.scale.y=Math.max(.001,1-open);cover.visible=open<.999
