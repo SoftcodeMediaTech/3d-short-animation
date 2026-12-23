@@ -16,17 +16,9 @@ export const fxGain=config.sfxGain??1
 export const hasBed=config.music===true||effects.length>0
 export const fps=30,frames=Math.round(duration*fps),chunks=8
 assert(Number.isSafeInteger(frames)&&frames>=chunks,'Durasi minimum 8 frame')
-// An excerpt keeps all animation, music and captions on the original clock.
-export const towerOnly=process.env.TESS_TOWER_ONLY==='true'
-export const descentOnly=process.env.TESS_DESCENT_ONLY==='true'
-export const firstFrame=descentOnly?1701:towerOnly?1509:process.env.TESS_FLIGHT_ONLY==='true'?1005:0
-export const endFrame=descentOnly?1847:towerOnly?1644:frames
-export const outputFrames=endFrame-firstFrame
-assert(firstFrame>=0&&endFrame<=frames)
-assert(outputFrames>=chunks)
 export function bounds(i){
  assert(Number.isInteger(i)&&i>=1&&i<=chunks,'Bagian 1 sampai 8')
- return [firstFrame+Math.floor((i-1)*outputFrames/chunks),firstFrame+Math.floor(i*outputFrames/chunks)]
+ return [Math.floor((i-1)*frames/chunks),Math.floor(i*frames/chunks)]
 }
 export const starts=shots.map(s=>potato?s[0]:s.at)
 export function binary(name){

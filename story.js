@@ -1,161 +1,165 @@
-import {T,V,group,ball,pi,tau,ease,clip,bump,shadow,line} from './king/studio.js'
-import {person} from './studio/actors.js'
-import {lighting} from './studio/hall.js'
-import {fly,shopOrigin,officeOrigin} from './flights.js'
+import {weightGag} from './thought.js'
+import {T,V,ease,pi,mix,group,box,ball,rod,cyl,ring,basic,stroke} from './king/studio.js'
 import {cameraPath} from './studio/direction.js'
-import {brass,lacquer,satin} from './studio/surfaces.js'
-import {blue,red,navy,cream,wheel,shop,counter,track,x0,height,tilt,finish} from './shop.js'
+import {world,cream,navy,light} from './park.js'
+import {track} from './rails.js'
+import {fleet} from './passengers.js'
+import {station,bus} from './station.js'
+import {duration,captions} from './timing.js'
 export * from './timing.js'
-import {fairground,showroom} from './fair.js'
-import {benchAct,salesAct,raceAct} from './acting.js'
-import {shots,indexAt} from './lenses.js'
-export {shots,indexAt}
-const cs=Math.cos(tilt)
-const cycle=(t,a,b,c,d)=>ease(a,b,t)-ease(c,d,t)
-// Uniform acceleration followed by constant friction torque. Equal initial angular speed.
-function spin(t,j){
- const start=17.45,speed=8.7,brake=22.2,stop=j?33.26:27.87
- const u=Math.max(0,Math.min(t-start,1.16)),dt=Math.max(0,Math.min(t,stop)-brake)
- return -speed*(u*u/2.32+Math.max(0,Math.min(t,brake)-start-1.16)+dt-.5*dt*dt/(stop-brake))
-}
-// Time dilation holds the first quarter turn for comparison. Position and rotation share arc length.
-export function travelDistance(t){
- const quarter=.67*pi/2
- const end=(finish-.67-x0)/cs
- const a=clip((t-46.5)/2.385)
- const b=clip((t-51.95)/8.2)
- const after=Math.max(0,t-60.15)
- return quarter*(a*a*.966+.034*ease(48.1,49.414,t)+.061*ease(49.414,52.4,t)*(1-b))+((Math.sqrt(quarter)+(Math.sqrt(end)-Math.sqrt(quarter))*b)**2-quarter)+2.58*(1-Math.exp(-after*.65))
-}
-
-import {office,officeAngle} from './office.js'
-import {sfx as accents} from './timing.js'
-import {mechanicalCues} from './studio/foley.js'
-export const sfx=[...accents,...mechanicalCues(spin,officeAngle,travelDistance)].sort((a,b)=>a.at-b.at)
-import {makeAudit} from './audit.js'
-export function build(wide){
- const cast=new T.Scene(),room=new T.Scene(),camera=new T.PerspectiveCamera(46,9/16,.035,550)
- const store=group(room,...shopOrigin),bench=group(cast),riders=group(cast)
- shop(store);lighting(room,cast)
- const chairs=office(room,cast)
- const outside=fairground(room,cast),sale=showroom(bench)
- const sun=cast.getObjectByName('Sunlight')
- Object.assign(sun.shadow.camera,{left:-6,right:6,top:6,bottom:-6,near:.35,far:25})
- sun.shadow.camera.updateProjectionMatrix()
- const desk=counter(bench),ramp=track(cast),wheels=[wheel(riders,blue),wheel(riders,red)]
- const tess=person(riders,'painter',0,{color:blue}),max=person(riders,'worker',1,{color:red}),owner=person(riders,'foreman',2)
- const bow=group(tess.hat,-.344,.57,.378)
- for(const s of [-1,1])line(ball(bow,satin(0xf44552),.097*s,0,0,.116,.081,.063)).rotation.z=.39*s
- ball(bow,brass,0,0,.066,.058)
- const badge=group(max.hat,0,.516,.435)
- ball(badge,lacquer(red),0,0,0,.087,.08,.032)
- ball(badge,brass,0,0,.029,.037,.037,.011)
- const shadows=[shadow(desk.a,-2.22,.24,1.2,.42),shadow(desk.a,2.22,.24,1.2,.42)]
- const follow=cameraPath(shots,wide),actors={tess,max,owner}
- function pose(time,i){
-  const t=time,race=t>=37.982,inOffice=shots[i].set==='office'
-  const enter=ease(53.51,53.94,t)-ease(57.901,58.39,t),leave=ease(37.68,38.51,t)
-  const daylight=leave-enter
-  const layer=t<53.8||t>58.23?room:cast
-  if(chairs.root.parent!==layer)layer.add(chairs.root)
-  chairs.bg.visible=chairs.root.visible=t>=37.28
-  store.visible=t<38.6||t>57.18&&t<59.84
-  room.userData.exterior=t>=38.3
-  const viewOutside=ease(57.12,57.67,t)-ease(58.43,58.96,t)
-  room.fog.density=.016-.0125*Math.max(daylight,viewOutside)
-  room.fog.color.set(0xabc3d5)
-  room.getObjectByName('Sunlight').intensity=1.24+1.55*daylight
-  room.children.find(o=>o.isHemisphereLight).intensity=.64+.72*daylight
-  // Pose the actors in stage coordinates first so hand IK remains local.
-  bench.position.set(0,0,0);riders.position.set(0,0,0)
-  desk.a.visible=t<38.5;ramp.root.visible=race;sale.root.visible=!race&&t<13.46
-  const sx=officeOrigin[0]*enter+6*(1-leave)+Math.min(6,Math.max(-3,(t-51)*.71))*daylight
-  const sz=29*(1-leave)+officeOrigin[2]*enter
-  sun.target.position.set(sx,officeOrigin[1]*enter,sz)
-  sun.position.copy(sun.target.position).add(V(-5.4,7.03,3.26))
-  sun.intensity=2.57+.55*daylight
-  sun.color.set(0xffe4b8).lerp(new T.Color(0xfff2db),daylight)
-  if(chairs.root.visible)chairs.pose(Math.min(59.02,t))
-  const dist=travelDistance(t),centers=[]
-  
-  const lift=ease(34.46,35.57,t)
-  const weights=[]
-  for(let j=0;j<2;j++){
-   const d=j*2-1,wh=wheels[j],w=wh.root,stand=desk.stands[j]
-   const m=ease(14.55+.56*j,15.82+.77*j,t)
-   const fall=ease(38.62+j*.19,40.16+j*.21,t)
-   const arc=dist*(j?.641:1)
-   const x=x0+cs*arc
-   const y=height(x)+.67/cs
-   const pos=race?[x-.18*(1-fall),y+.55*(1-fall),-d*1.08]:[d*(2.22-1.299*m+.218*lift),2.1+.185*m+.36*Math.sin(pi*m)+.668*lift,.234+.277*Math.sin(pi*m)+.362*ease(34.19,34.652,t)]
-   centers.push(pos);w.visible=true;w.position.set(...pos)
-   const atRest=spin(34,j)
-   const align=Math.round(atRest/tau)*tau-atRest
-   w.rotation.z=race?-arc/.67-align*(1-fall):spin(t,j)
-   stand.b.visible=t>13.51
-   stand.b.position.y=1.43
-   stand.brake.position.x=d*(.971-.248*cycle(t,21.35,22.2,33.42,34.02))
-   stand.brake.visible=t>16.65
-   stand.brake.position.y=.855+.209*(1-ease(16.65,17.12,t))
-   shadows[j].position.y=1.431;shadows[j].visible=m<.28
-   ramp.sh[j].position.x=arc-.67*Math.tan(tilt)
-   ramp.sh[j].scale.setScalar(.5+.5*fall)
-   wh.weights.forEach((o,k)=>{
-    const end=j?11.02+k*.303:.77+k*.483
-    const q=ease(end-(j?.29:.422),end,t)
-    o.position.y=j?.253+.207*q:.461-.221*q
-   })
-   const step=j?.303:.483, origin=j?11.02:.77
-   const k=Math.min(5,Math.max(0,Math.floor((t-origin-.116)/step)+1))
-   const next=Math.min(5,k+1),v=ease(origin+k*step-.024,origin+k*step+.116,t)
-   const ang=tau*(k+.5+v*(next-k))/6,r=wh.weights[k].position.y*(1-v)+wh.weights[next].position.y*v
-   const hand=V(pos[0]-r*Math.sin(ang),pos[1]+r*Math.cos(ang),pos[2]+.303)
-   weights.push(hand.toArray())
-  }
-  desk.display.visible=false
-  desk.toy.position.x=-.37+.87*ease(6,7.26,t)
-  desk.prize.position.x=2.933-.1*ease(31.45,32.455,t)
-  desk.lid.rotation.x=-1.58*ease(32.41,33.24,t)+.201*bump(t,33.227,.321)
-  desk.prize.visible=t>=16.5
-  ramp.arm.position.y=.67+2.427*ease(46.06,46.53,t)
-  ramp.gate.position.x=.81
-  ramp.gate.children.slice(0,4).forEach(o=>{o.scale.y=1-ease(49.7,51.4,t);o.visible=t<51.4&&o.position.z<0})
-  ramp.gate.children.forEach((o,k)=>{if(k<4)o.position.y=(k%2?2.367:1.11)*(1-ease(49.7,51.4,t))})
-  ramp.arm.position.y+=ease(49.48,50.29,t)*3
-  ramp.paper.forEach((o,j)=>{const d=j*2-1,q=ease(60.116,60.56,t);o.rotation.y=-d*q*1.48;o.rotation.x=-d*q*(1.07+.18*Math.sin((t-60.15)*6));o.position.y=height(finish)+.736-.49*ease(60.51,61.57,t)})
-  for(const [a,u,v,h,k] of ramp.confetti){
-   const dt=t-60.15-k*.18
-   a.visible=dt>=0&&dt<2.6
-   a.position.set(finish+(u-.41)*dt*4,1.71+dt*(2.1+v*4)-3.34*dt*dt,1.01+(h-.6)*dt*3.6)
-   a.rotation.set(dt*11,u*32+dt*5,dt*9)
-   if(a.position.y<height(a.position.x))a.visible=false
-  }
-  if(race)raceAct(t,actors,centers)
-  else{
-   benchAct(t,actors,centers,weights,desk.lid)
-   if(sale.root.visible)salesAct(t,actors,sale)
-   riders.position.copy(store.position)
-  }
-  bench.position.copy(store.position)
-  outside.animate(t,wheels,centers,race)
-  // Stop drawing the distant fair only while looking into the back of the office.
-  const far=t>53.84&&t<57.145
-  // Preserve depth through the window while the distant riders are visible.
-  const distant=t>=57.145&&t<58.45
-  const stage=distant?room:cast
-  for(const g of [riders,ramp.root])if(g.parent!==stage)stage.add(g)
-  riders.visible=!far
-  ramp.root.visible=race&&!far
-  outside.p.visible=t>=37.28&&!far
-  follow(camera,time,i)
-  if(inOffice)camera.position.add(chairs.root.position)
-  else if(race)camera.position.add(V(x0+cs*dist*.8205,height(x0+cs*dist*.8205)+.67/cs,0))
-  else camera.position.add(store.position)
-  camera.updateMatrixWorld(true)
-  fly(camera,t)
-  const open=(a,b,c,d)=>ease(a,b,t)-ease(c,d,t)
-  camera.fov=46+13*open(37.29,38.31,39.11,39.99)+15*open(51.63,52.11,52.78,53.92)+16*open(56.84,57.77,59.135,59.91)
-  camera.updateProjectionMatrix()
+const keys=[],beats=[]
+const K=(t,x,y,z,d,a=0,h=0,l=0)=>keys.push([t,x,y,z,d,a,h,l])
+const F=(t,d,a=0,h=0,l=0)=>K(t,0,16,0,d,a,h,l)
+function beat(action,reaction,camera){beats.push({at:keys.at(-1)[0],action,reaction,camera})}
+K(0,-5.84,3.83,9.47,3.64,.22,.35)
+beat('Trace the tighter crown','Engineer smiles at the drawing','Plan to hard hat')
+K(.55,-5.92,3.49,9.54,4.09,.19,.48)
+K(1.56,-5.94,3.1,10,3.48,.045,.43)
+K(2.2,-5.75,3.58,9.5,4.99,-.13,.31)
+K(2.97,-5,3.76,9.3,7.88,-.19,.39)
+K(3.6,-3,9,6,31,-.17,1.13)
+F(4.72,52,.061,3)
+beat('Original circular loop','Car enters the loop','Retreat above the booth')
+F(5.94,50.7,.11,1)
+F(6.85,48,.048,.25)
+F(7.61,22,.23,1)
+beat('Car coasts over the peak','Bodies slide into harnesses','Follow front row upside down')
+F(8.54,5.93,.84,.11)
+F(9.42,3.87,.98,-.13)
+F(10.28,3.06,.88,.14)
+F(11.44,4.3,.64,.32)
+F(12,17,.019,1.7)
+K(12.55,-4.79,4.33,8.84,9.36,.075,.26)
+beat('Owner orders more speed','Engineer flinches','Dive to control platform')
+K(13.33,-3.64,4.04,9.26,3.76,-.16,.04)
+K(13.97,-3.87,3.77,9.46,4.39,-.24,.36)
+K(14.59,-4.1,3.26,9.71,3.94,-.045,.57)
+K(15.12,-3.49,5.8,8,18,.13,2.3)
+F(15.71,26,.24,.12)
+beat('Higher speed holds riders in place','Riders throw up hands','Rise to the inverted car')
+F(16.45,6.64,.77,.03)
+F(17.34,4.54,.99,-.19)
+F(18.42,5.15,.89,.22)
+F(19.48,10.76,.272,.43)
+beat('Car dives and straightens','Passengers collapse into seats','Follow through the valley')
+F(20.22,7.21,.62,.12)
+F(20.82,4.56,.95,.041)
+F(21.74,5.17,.88,.35)
+F(22.58,6.57,.71,.39)
+F(23.09,7.15,.58,.31)
+F(23.54,20,.16,.021)
+beat('A slower pass and a faster one','Hanging versus squashed','Rise to crown then swoop low')
+F(24.14,4.32,.813,.13)
+F(24.91,4.95,.86,.19)
+F(25.66,13.62,.172,.22)
+F(26.49,5.06,.86,.21)
+F(27.26,4.38,.925,.16)
+K(27.86,-4.51,4.28,8.12,12,.064,1.18)
+K(28.33,-5.26,3.61,9.48,5.18,.056,.35)
+beat('Engineer pulls lever back','New loop widens below','From hand to full track')
+K(28.97,-5.49,3.46,9.598,4.17,.164,.35)
+K(29.5,-3.8,8.5,6.1,22,-.078,2.58)
+F(30.1,51.5,-.079,2.82)
+F(31.69,51.58,.106,1.33)
+beat('Bus takes tight turn','Passenger slides into neighbour','Fly over midway and peek through windshield')
+K(32.35,13,10,4,34,.31,6.3)
+K(33.19,25,3.5,8,12,-.272,1.95)
+K(34.21,27,3.3,10,8.3,-.116,.26)
+K(35.13,28,3.1,11,6.58,.074,.038)
+K(36.15,28,3.1,14,5.57,.02,.094,-.065)
+K(37.09,28,3,18,6.21,-.107,.17)
+K(37.73,18,6.93,11,27,.1,5.3)
+beat('Train rushes onto broad approach','Riders sit comfortably','Sweep back over the bend')
+K(38.5,-1,8.4,1,26,.2,1.95)
+F(39.5,9.51,.44,1.56)
+F(40.28,12,.46,.29)
+F(41.12,19.85,.222,.16)
+F(42.11,15.27,.29,1.31)
+beat('Car slows near tighter apex','Seat presses down on passengers','Arc from rails to harness')
+F(43.18,6.88,.847,.02)
+F(44.21,5.13,.953,-.13)
+F(45.35,8.89,.474,.07)
+F(46.62,7.41,.557,.19)
+F(47.59,5.63,.834,.11)
+F(48.62,17,.234,.36)
+K(49.26,-8,9,0,24,.092,2.64)
+K(49.88,-14,7,-1,12.14,.546,1.18)
+beat('Owner takes first ride','Smiles through the bottom','Meet the owner on approach')
+F(50.85,4.49,.94,.218)
+F(51.77,3.39,.97,.14)
+F(52.43,5.15,.764,.241)
+F(53.21,9.56,.403,.12)
+F(54,10.91,.251,.81)
+beat('He braces against the harness','Looks up at the seat','Follow him to the crown')
+F(54.96,4.26,.87,.14)
+F(55.91,3.23,.97,.21)
+F(56.75,3.18,.81,.148)
+F(57.58,4.87,.757,.34)
+beat('Cushion pushes down from above','Owner laughs in relief','Emphasise seat then face')
+F(58.98,4.52,.64,.22)
+F(59.77,3.43,.738,.169)
+F(duration,4.32,.967,.01)
+export const shots=beats.map((b,i)=>{
+ const end=beats[i+1]?.at??duration
+ return {...b,line:captions.filter(([t])=>t>=b.at-.03&&t<end-.03).map(c=>c[1]).join(' '),short:keys.filter(([t])=>t>=b.at&&t<=end)}
+})
+export const indexAt=t=>shots.findLastIndex(b=>b.at<=t)
+export const captionY=t=>1514+112*weight(t,8.36,9.4,11.41,12.55)+112*weight(t,54.43,55.7,61,62)
+export const flights=[{from:31.69,to:33.4},{from:37.09,to:38.85}]
+const weight=(t,a,b,c,d)=>ease(a,b,t)*(1-ease(c,d,t))
+const windows=[[6.83,8.36,11.41,12.57],[14.87,16.28,23.08,23.59],[23.48,24.13,27.26,27.99],[37.88,39,48.63,49.62],[49.27,50.71,62,63],[31.8,33.35,37.09,38.28]]
+const Z=V(0,0,1),Y=V(0,1,0)
+function pressure(car){
+ const arrows=[]
+ for(let j of [-1,1]){
+  const p=group(car.base,-1.422,1.07,j*.525)
+  const gold=basic(0xffcf22)
+  cyl(p,gold,0,.244,0,.043,.5)
+  cyl(p,gold,0,.585,0,0,.254,.127)
+  arrows.push(p)
  }
- return {cast,room,camera,pose,blueAxle:wheels[0].root,contacts:makeAudit({camera,chairs,desk,ramp,wheels,sale,actors,shots})}
+ return v=>{for(let a of arrows){a.visible=v>.005;a.scale.setScalar(v)}}
+}
+export function build(wide){
+ const room=new T.Scene(),cast=new T.Scene(),camera=new T.PerspectiveCamera(52,9/16,.055,360),helper=new T.PerspectiveCamera()
+ world(room,cast)
+ const path=track(cast),booth=station(cast),shuttle=bus(cast),cars=fleet(cast)
+ const imagine=weightGag(cast),travel=cameraPath(shots,wide),showPush=pressure(cars[4]),showProof=pressure(cars[3])
+ cast.traverse(o=>{
+  if(!o.isMesh||o.material.isMeshBasicMaterial||o.material.transparent)return
+  o.castShadow=true;o.receiveShadow=o.name!=='face'
+ })
+ function pose(t,i=indexAt(t)){
+  path(t);booth.update(t);shuttle.update(t)
+  cars.forEach(c=>c.update(t))
+  showProof(weight(t,45.36,45.69,47.58,47.89)*(.94+.06*Math.sin(t*17)))
+  showPush(weight(t,57.55,57.94,60.42,60.72)*(.94+.06*Math.sin(t*17)))
+  travel(camera,t,i)
+  travel(helper,t,i,{target:[0,0,0]})
+  let offset=helper.position,aim=camera.position.clone().sub(offset)
+  for(let j=0;j<6;j++){
+   const w=weight(t,...windows[j])
+   if(w<=0)continue
+   const busRide=j===5,f=cars[j]?.current
+   const target=busRide?shuttle.target():f.at(-.46,1.74+.38*(j===1?weight(t,21.57,22.17,23.03,23.58):0)-.242*(j===4?ease(57,58.7,t):0),.085)
+   aim.lerp(target,w)
+   offset.lerp(offset.clone().applyAxisAngle(busRide?Y:Z,busRide?shuttle.yaw:f.theta),w)
+  }
+  camera.position.copy(aim).add(offset)
+  camera.lookAt(aim);camera.rotateZ(-.075*weight(t,35.1,36,36.55,37.19)+.063*weight(t,19.1,19.7,20.21,20.65))
+  camera.updateMatrixWorld(true)
+  imagine(t,cars[1].current,camera)
+ }
+ function contacts(report,t){
+  booth.contacts(report);shuttle.contacts(report)
+  for(let c of cars){
+   c.contacts(report,t)
+   if(c.base.visible)report('camera','train',camera.position.distanceTo(c.current.at(0,1.34)) - 1.67)
+  }
+  for(const [i,j] of [[0,1],[1,2],[3,4]])if(cars[i].base.visible&&cars[j].base.visible){
+   report('train '+i,'train '+j,cars[i].current.at(0,1.38).distanceTo(cars[j].current.at(0,1.38))-3.54)
+  }
+  report('camera','ground',camera.position.y-.1)
+ }
+ return {room,cast,camera,pose,contacts}
 }

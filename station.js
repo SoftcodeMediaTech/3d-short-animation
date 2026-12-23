@@ -1,0 +1,139 @@
+import {actorProbes,solid,checkClearance} from './studio/clearance.js'
+import {T,V,group,box,rod,cyl,ball,ring,mesh,pi,tau,basic,ease,mix,bump,picture,shadow} from './king/studio.js'
+import {gesture} from './studio/direction.js'
+import {staff,guest} from './passengers.js'
+import {steel,red,teal,cream,light,yellow,navy,badge} from './park.js'
+import {brass} from './studio/surfaces.js'
+const S=Math.sin,C=Math.cos
+const point=gesture(.28,{hold:50}),order=gesture(12.93,{hold:43}),pull=gesture(13.63,{hold:27}),reset=gesture(28.01,{hold:23}),brace=gesture(35.09,{hold:37})
+const plan=picture(480,480,(g,w,h)=>{
+ g.fillStyle='#123664';g.fillRect(0,0,w,h)
+ for(let i=0;i<480;i+=24){
+  g.fillStyle='#2a5785';g.fillRect(i,0,2,h);g.fillRect(0,i,w,2)
+ }
+ g.lineWidth=5;g.strokeStyle='#e0f6ff';g.strokeRect(11,11,458,458)
+ g.beginPath();g.arc(240,240,170,0,tau);g.stroke()
+ g.beginPath();g.moveTo(36,410);g.lineTo(444,410);g.stroke()
+ g.strokeStyle='#ffd34d';g.lineWidth=13;g.beginPath()
+ for(let i=0;i<=120;i++){let a=i*tau/120;g.lineTo(240+170*(1+.31*C(a))*S(a),240+170*C(a))}
+ g.stroke()
+},false)
+export function station(cast){
+ const p=group(cast,-5,1,9),engineer=staff(p,'worker',3),boss=staff(p,'foreman',6)
+ for(let i=-6;i<=6;i++)box(p,i%2?0xad653d:0xcc8751,0,-.115,i*.347,7,.23,.342,.025)
+ for(let d of [-1,1]){
+  for(let j of [-1,1])cyl(p,teal,3*d,-.5,j*1.8,.16,1)
+  for(let j=-2;j<=2;j++)cyl(p,teal,3.3*d,.64,j,.048,1.28)
+  for(let y of [.66,1.3])rod(p,brass,V(3.3*d,y,-2.1),V(3.3*d,y,2.1),.069)
+ }
+ box(p,navy,0,.72,.833,2.68,1.44,.584,.076)
+ box(p,teal,0,1.422,.833,2.78,.29,.714,.081)
+ box(p,steel,0,.905,1.151,2.57,.059,.042)
+ badge(p,'COMET',.48,.61,1.141,1.17,.29)
+ box(p,brass,-.9,1.682,1.224,1.59,1.59,.092,.038)
+ mesh(p,new T.PlaneGeometry(1.525,1.525),plan,-.9,1.682,1.273)
+ const stick=group(p,.515,1.586,.89)
+ cyl(stick,steel,0,.37,0,.044,.737)
+ const knob=ball(stick,red,0,.73,0,.145)
+ ball(p,navy,.515,1.585,.89,.24,.126,.211)
+ const leds=[]
+ for(let i=0;i<8;i++)leds.push(box(p,light,.07+i*.156,1.408,1.194,.106,.122,.041,.013))
+ const alarm=basic(0xff3821)
+ const grip=(x,y,z,x0,amt,rest)=>({body})=>{
+  let v=V(x-x0,y,z).sub(body.position).applyQuaternion(body.quaternion.clone().invert())
+  return V(...rest).lerp(v,amt).toArray()
+ }
+ const crew=[actorProbes('engineer',engineer),actorProbes('owner',boss)]
+ const fixed=[solid('console',p,[2.68,1.44,.584],[0,.72,.833]),solid('blueprint',p,[1.59,1.59,.092],[-.9,1.682,1.224])]
+ let hands
+ function update(t){
+  let a=point(t),b=order(t),c=pull(t),d=reset(t)
+  const speed=ease(14.06,14.59,t)-ease(28.45,28.94,t),ang=.56-speed*1.12
+  stick.rotation.z=ang
+  leds.forEach((o,i)=>o.material=i<3+5*speed?(i>4?alarm:light):navy)
+  let x=.515-.73*S(ang),y=1.586+.73*C(ang)
+  let panic=ease(9,10,t)-ease(14.9,15.6,t)+ease(20,21,t)-ease(28.12,28.6,t)
+  let gaze=ease(2.13,2.85,t)-ease(12.51,12.98,t)+ease(14.75,15.35,t)-ease(27.89,28.3,t)+ease(29,29.46,t)
+  let draw=t<3.2
+  const pen=({body})=>{
+   const tip=V(-.42+.39*ease(.63,1.78,t),2.557,1.235).sub(body.position).applyQuaternion(body.quaternion.clone().invert())
+   const end=V(-.6,1.67,.35).lerp(tip,a.hand)
+   end.y+=.46*Math.sin(pi*a.hand)
+   const guide=V(-.54,2.96,1.11).sub(body.position).applyQuaternion(body.quaternion.clone().invert())
+   return [...end.toArray(),'point',.43,0,0,guide,a.hand]
+  }
+  engineer(t,-.86,0,panic>.5?'shock':draw&&t<1.12?'doubt':d.body>.25?'smirk':b.body>.4?'panic':'grin',{
+   turn:(draw?-.22:.57)-.28*gaze+.14*S(3*t),nod:.33*a.head+.19*d.head-.47*gaze,
+   look:draw?-.48+.85*ease(.6,1.68,t):.86,lookY:a.eyes+.83*d.eyes-.89*gaze,
+   tilt:.07*S(6*t)+.103*panic,lean:.06*a.body-.253*d.body+.11*b.body,pitch:.28*a.body+.123*d.body,hop:.07*b.anticipate,
+   L:pen,R:grip(x,y,.991,-.86,d.hand,[.55+.19*gaze,1.68+1.12*gaze,.49])})
+  boss(t,1.42,0,b.body>.3?(t<14.2?'talk':'rage'):panic>.55?'doubt':t>15&&t<20?'laugh':'smirk',{
+   turn:-.51+.131*S(4*t)+.19*c.head,nod:.19*c.head-.37*gaze-.19*b.head+.102*S(12*t)*b.body,tilt:-.14*b.head,
+   look:-.8+.61*c.eyes,lookY:-gaze+.91*c.eyes,lean:.139*c.body-.103*b.anticipate,hop:b.hat,pitch:.143*c.body,
+   L:grip(x,y,.991,1.42,c.hand,[-.59,1.839,.349]),R:[.66+.167*b.hand,1.59+1.54*b.hand,.355,'point',1.38]})
+  boss.root.visible=t<48
+  hands=c.hand===1?boss.body.children.filter(o=>o.name==='hand')[0]:d.hand===1?engineer.body.children.filter(o=>o.name==='hand')[1]:null
+ }
+ function contacts(report){
+  checkClearance(report,crew,fixed)
+  report('engineer','boss',engineer.head.getWorldPosition(V()).distanceTo(boss.head.getWorldPosition(V()))-1.26)
+  if(hands)report('operator','throttle',.109-hands.getWorldPosition(V()).distanceTo(knob.getWorldPosition(V())))
+  for(let [i,a] of [engineer,boss].entries())for(const ft of a.feet)report('operator '+i,'deck',ft.getWorldPosition(V()).y-1.029)
+ }
+ return {update,contacts}
+}
+export function bus(cast){
+ const p=group(cast),coach=group(p),tires=[]
+ shadow(p,0,0,6.6,10)
+ box(coach,teal,0,1.274,0,4.25,1.55,7.43,.33)
+ box(coach,yellow,0,1.755,0,4.31,.76,7.49,.25)
+ box(coach,cream,0,4.592,0,4.44,.523,7.702,.24)
+ box(coach,navy,0,4.34,3.705,2.42,.52,.167,.072)
+ badge(coach,'PARK BUS',0,4.34,3.805,2.32,.46)
+ box(coach,steel,0,.745,3.734,4.25,.22,.22,.088)
+ box(coach,navy,0,1.306,3.717,1.81,.666,.091,.044)
+ for(let j=0;j<5;j++)box(coach,steel,0,1.054+.124*j,3.79,1.78,.041,.082)
+ box(coach,teal,0,3,-3.55,4.2,2.5,.179)
+ for(let d of [-1,1]){
+  for(let i=-3;i<=3;i+=2)box(coach,cream,2*d,3.18,i*1.169,.172,2.43,.173,.044)
+  for(let j of [-1,1]){
+   let w=group(p,2.038*d,.68,2.29*j);tires.push(w)
+   for(let [m,x,r] of [[navy,0,.64],[steel,.028,.42],[teal,.046,.21]])cyl(w,m,d*x,0,0,r,.456).rotation.z=pi/2
+  }
+  rod(coach,navy,V(d*2,3.82,3.48),V(d*2.51,3.65,3.85),.042)
+  box(coach,teal,2.52*d,3.48,3.856,.35,.68,.21,.083)
+  ball(coach,brass,1.565*d,1.37,3.707,.313,.313,.123)
+  ball(coach,light,1.565*d,1.37,3.79,.224,.224,.105)
+  ball(coach,light,1.65*d,4.55,3.824,.128,.085,.061)
+ }
+ for(let j=-1;j<3;j++){
+  const z=1.61-j*1.46
+  box(coach,0x9b3633,0,1.853,z-.38,3.76,.26,.91,.104)
+  box(coach,0x9b3633,0,2.308,z-.846,3.76,1.25,.247,.116)
+ }
+ const people=[guest(coach,5,0xf78717),guest(coach,4,0x5a469e)]
+ let yaw,active
+ function update(t){
+  active=t
+  yaw=.91-.56*ease(31.7,35.47,t)-1.32*ease(34.72,38.45,t)
+  p.position.set(18+10*C(yaw),0,14-10*S(yaw));p.rotation.y=yaw
+  const slide=ease(35.21,36.1,t)-ease(36.65,37.57,t)
+  coach.rotation.z=-.055*slide;coach.position.y=.026*S(16*t)
+  tires.forEach(w=>w.rotation.x=-yaw*15.625)
+  for(let i=0;i<2;i++){
+   const a=people[i],b=brace(t-i*.22)
+   a(t,i?.613+.227*slide:-.891+.529*slide,i?2.452:2.519,slide>.3?i?'shock':'panic':t>36.93?'laugh':i?'doubt':'grin',{
+    y:1.982-.738*a.fit.hem,scale:.738,seated:true,lean:i?-.315*slide:-.963*slide,pitch:i?-.076:.53*slide,
+    nod:.123*S(4*t)+.12*slide,turn:(i?-1:1)*(.17+.399*b.head),look:i?-1:1,hop:.079*b.settle,
+    tilt:.085*S(4*t)-.23*slide,lookY:i?slide:-slide,
+    L:[-.61-.118*b.hand,1.78+1.18*b.hand,.627],R:[.56,1.92+.272*slide,.65],kick:slide*.49})
+   a.ground.visible=false
+  }
+ }
+ function contacts(report){
+  const pts=people.map(a=>a.head.getWorldPosition(V()))
+  report('bus passenger','neighbour',pts[0].distanceTo(pts[1])-.92)
+  for(let j=0;j<2;j++)report('bus rider '+j,'roof',4.2-pts[j].y-.53)
+ }
+ return {update,contacts,get yaw(){return yaw},target:()=>coach.localToWorld(V(.478*(ease(35.17,36.04,active)-ease(36.67,37.48,active)),2.87,2.551))}
+}
