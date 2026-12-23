@@ -1,9 +1,11 @@
+import {enamel} from './outdoors.js'
 import {T,V,group,box,rod,cyl,ball,ring,mesh,pi,tau,basic,ease,mix,clip,bump,stroke} from './king/studio.js'
 import {person} from './studio/actors.js'
 import {gesture} from './studio/direction.js'
 import {satin,lacquer,brass} from './studio/surfaces.js'
 import {steel,red,teal,cream,light,yellow,navy,badge} from './park.js'
 import {rail,progress,shape,first,fast,repeat,proof,finalRide} from './rails.js'
+const racingRed=enamel(0xb52013,.238,.49),pacific=enamel(0x006975,.23,.54)
 const rubber=satin(0x222741),seat=satin(0x00527c),grip=lacquer(0xff9110),coat=0x99283b
 const C=Math.cos,S=Math.sin
 const pop=(t,a,b,l=.23)=>ease(a,a+l,t)*(1-ease(b,b+l,t))
@@ -70,12 +72,26 @@ function chair(parent,side){
 }
 function car(cast,idx,keys,from,to){
  const base=group(cast),frame=group(base),wheels=[]
- const paint=idx===3?teal:red
+ const paint=idx===3?pacific:racingRed
  box(frame,navy,0,.356,0,2.65,.285,2.15,.116)
  box(frame,paint,0,.573,0,2.72,.287,2.18,.13)
  box(frame,cream,0,.695,0,2.706,.068,2.166,.034)
  box(frame,paint,0,.818,.938,2.69,.414,.36,.16)
  box(frame,steel,0,.72,1.111,2.45,.063,.035,.012)
+ for(let d of [-1,1]){
+  for(let k=0;k<4;k++){
+   const x=d*(.58+k*.083)
+   box(frame,rubber,x,.882,1.122,.04,.149,.025,.008).rotation.z=.21*d
+   box(frame,steel,x+.016,.882,1.136,.009,.149,.01).rotation.z=.21*d
+  }
+  ring(frame,steel,d*.99,.888,1.125,.116,.014).rotation.x=0
+  for(let j=0;j<7;j++){
+   cyl(frame,steel,1.346*d,.552,(j-3)*.279,.032,.047,.032,6).rotation.z=pi/2
+   cyl(frame,steel,(j-3)*.36,.566,1.079,.025,.042,.025,6).rotation.x=pi/2
+  }
+  box(frame,rubber,1.361*d,.766,0,.041,.034,1.933)
+  for(let z of [-.757,.757])box(frame,steel,1.361*d,.879,z,.039,.273,.053,.012)
+ }
  badge(frame,'COMET',0,.879,1.126,.91,.199)
  for(let d of [-1,1]){
   box(frame,paint,d*1.285,.858,0,.176,.53,2.067,.084)
@@ -98,7 +114,7 @@ function car(cast,idx,keys,from,to){
  })
  const top=group(frame,-.5,1.805,.08),nose=group(frame,0,.754,1.09)
  const back=group(frame,0,1.9,-.573)
- box(back,teal,0,0,-.13,2.298,1.24,.144,.07)
+ box(back,pacific,0,0,-.13,2.298,1.24,.144,.07)
  let curr,gaps=[]
  function update(t){
   base.visible=t>=from&&t<to

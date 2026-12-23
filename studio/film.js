@@ -1,3 +1,4 @@
+import {preload} from '../outdoors.js'
 import {T} from '../king/studio.js'
 import {setInkLighting} from './ink.js'
 import * as story from '../story.js'
@@ -8,6 +9,7 @@ const renderer=new T.WebGLRenderer({alpha:true,antialias:true,preserveDrawingBuf
 renderer.setSize(W,H)
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap
 renderer.debug.onShaderError=(gl,p,v,f)=>{throw Error([gl.getProgramInfoLog(p),gl.getShaderInfoLog(v),gl.getShaderInfoLog(f)].join('\n'))}
+await preload()
 const {room,cast,camera,pose}=build(wide)
 const canvas=document.createElement('canvas')
 document.body.appendChild(canvas)
@@ -22,6 +24,14 @@ function scene(t,i){
  renderer.render(room,camera)
  // The sun and every shadow caster in the park are stationary.
  room.getObjectByName('Sunlight').shadow.autoUpdate=false
+ // The scenery shares the depth buffer with the coach, rails and riders.
+ // Only the distant park softens when the lens moves in close.
+ const radius=Math.max(0,Math.min(5.6,23/camera.focus-1.09))
+ ctx.save()
+ if(radius>.35)ctx.filter='blur('+radius.toFixed(2)+'px)'
+ ctx.drawImage(renderer.domElement,0,0)
+ ctx.restore()
+ renderer.clearColor()
  renderer.autoClear=false
  renderer.render(cast,camera)
  ctx.drawImage(renderer.domElement,0,0)

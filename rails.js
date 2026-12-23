@@ -1,5 +1,7 @@
+import {enamel} from './outdoors.js'
 import {T,V,group,box,rod,cyl,ball,mesh,pi,tau,basic,ease,mix,clip} from './king/studio.js'
-import {steel,red,teal,cream,light,yellow,navy} from './park.js'
+import {steel,cream,light,yellow,navy} from './park.js'
+const red=enamel(0xa82415,.36,.42),teal=enamel(0x264350,.42,.51),iron=enamel(0x424b50,.51,.72)
 export const shape=t=>ease(29.8,31.62,t)
 const c=Math.cos,s=Math.sin
 // A vertical loop separated at the crossing by a helical offset. Tangent
@@ -33,6 +35,11 @@ export function track(scene){
  const A=Array.from({length:321},(_,j)=>(j-80)*tau/160),n=A.length-1
  const rods=(r,m,n)=>inst(root,new T.CylinderGeometry(r,r,1,12),m,n)
  const spine=rods(.285,red,n),pipes=rods(.099,steel,n*2),trim=rods(.086,red,n*2),braces=rods(.069,red,n),ties=inst(root,new T.BoxGeometry(.145,1,.145),red,n),bulbs=rods(.05,basic(0xffffff),n),columns=rods(.275,teal,100),cross=rods(.105,steel,100),foot=rods(.52,new T.MeshStandardMaterial({color:0x536470}),100)
+ const plates=inst(root,new T.BoxGeometry(.226,1,.23),iron,n*2)
+ const bolts=inst(root,new T.CylinderGeometry(.049,.049,1,6),steel,n*2)
+ const collars=rods(.326,iron,n/8)
+ const baseFlanges=rods(.46,iron,100)
+ const diagonal=rods(.082,iron,160)
  let prev=-1
  return t=>{
   const u=shape(t)
@@ -46,6 +53,13 @@ export function track(scene){
      let k=(2*j-1)*1.02
      pipes(i*2+j,m.at(k),l.at(k));trim(i*2+j,m.at(k,-.22),l.at(k,-.22))
     }
+    if(i%8===0)collars(i/8,m.at(0,-.65,-.061),m.at(0,-.65,.061))
+    if(i%2===0)diagonal(i/2,m.at(-.88,-.22),f[i+2].at(-.88,-.22).lerp(l.at(0,-.65),.81))
+    for(let j=0;j<2;j++){
+     const d=j*2-1
+     plates(2*i+j,m.at(1.02*d,-.31),m.at(1.02*d,-.114))
+     bolts(2*i+j,m.at(1.198*d,-.224),m.at(1.27*d,-.224))
+    }
     ties(i,m.at(-1.22,-.22),m.at(1.22,-.22))
     braces(i,m.at(i%2?1:-1,-.22),m.at(0,-.66))
     if((i%10===0&&(i<=80||i>=240))||[94,108,120,132,148,160,172,188,200,212,226].includes(i)){
@@ -58,6 +72,8 @@ export function track(scene){
      columns(count,k,end)
      if(high)columns(count+1,k,j)
      else columns(count+1,j,j.clone().add(V(0,-.36,0)))
+     baseFlanges(count,end.clone().add(V(0,.61,0)),end.clone().add(V(0,.71,0)))
+     baseFlanges(count+1,k.clone().lerp(end,.13),k.clone().lerp(end,.13).add(V(0,.159,0)))
      foot(count/2,end,end.clone().add(V(0,.62,0)))
      cross(count,j.clone().lerp(k,.07),k.clone().lerp(end,.22))
      cross(count+1,k.clone().lerp(end,.19),end.clone().add(V(k.x>0?1.9:-1.9,0,-.4)))

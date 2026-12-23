@@ -145,6 +145,7 @@ export function build(wide){
    aim.lerp(target,w)
    offset.lerp(offset.clone().applyAxisAngle(busRide?Y:Z,busRide?shuttle.yaw:f.theta),w)
   }
+  camera.focus=offset.length()
   camera.position.copy(aim).add(offset)
   camera.lookAt(aim);camera.rotateZ(-.075*weight(t,35.1,36,36.55,37.19)+.063*weight(t,19.1,19.7,20.21,20.65))
   camera.updateMatrixWorld(true)

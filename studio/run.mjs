@@ -15,7 +15,7 @@ const server=createServer((req,res)=>{
  try{
   const file=realpathSync(resolve('.'+req.url.split('?')[0]))
   if(!file.startsWith(process.cwd()+sep))throw Error()
-  const mime={'.html':'text/html','.js':'text/javascript','.json':'application/json','.jpg':'image/jpeg','.png':'image/png','.i16':'application/octet-stream'}[extname(file)]
+  const mime={'.html':'text/html','.js':'text/javascript','.json':'application/json','.hdr':'application/octet-stream','.jpg':'image/jpeg','.png':'image/png','.i16':'application/octet-stream'}[extname(file)]
   if(!mime)throw Error()
   res.writeHead(200,{'Content-Type':mime});res.end(readFileSync(file))
  }catch{res.writeHead(404);res.end()}

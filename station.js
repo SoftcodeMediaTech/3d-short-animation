@@ -1,9 +1,11 @@
+import {enamel,lumber} from './outdoors.js'
 import {actorProbes,solid,checkClearance} from './studio/clearance.js'
 import {T,V,group,box,rod,cyl,ball,ring,mesh,pi,tau,basic,ease,mix,bump,picture,shadow} from './king/studio.js'
 import {gesture} from './studio/direction.js'
 import {staff,guest} from './passengers.js'
 import {steel,red,teal,cream,light,yellow,navy,badge} from './park.js'
 import {brass} from './studio/surfaces.js'
+const chrome=enamel(0xe9ebe7,.16,.95),bodyPaint=enamel(0x005b60,.235,.48),ochre=enamel(0xe18b15,.27,.36)
 const S=Math.sin,C=Math.cos
 const point=gesture(.28,{hold:50}),order=gesture(12.93,{hold:43}),pull=gesture(13.63,{hold:27}),reset=gesture(28.01,{hold:23}),brace=gesture(35.09,{hold:37})
 const plan=picture(480,480,(g,w,h)=>{
@@ -20,18 +22,27 @@ const plan=picture(480,480,(g,w,h)=>{
 },false)
 export function station(cast){
  const p=group(cast,-5,1,9),engineer=staff(p,'worker',3),boss=staff(p,'foreman',6)
- for(let i=-6;i<=6;i++)box(p,i%2?0xad653d:0xcc8751,0,-.115,i*.347,7,.23,.342,.025)
+ for(let i=-6;i<=6;i++)box(p,lumber(),0,-.115,i*.347,7,.23,.342,.025)
  for(let d of [-1,1]){
   for(let j of [-1,1])cyl(p,teal,3*d,-.5,j*1.8,.16,1)
   for(let j=-2;j<=2;j++)cyl(p,teal,3.3*d,.64,j,.048,1.28)
   for(let y of [.66,1.3])rod(p,brass,V(3.3*d,y,-2.1),V(3.3*d,y,2.1),.069)
  }
  box(p,navy,0,.72,.833,2.68,1.44,.584,.076)
- box(p,teal,0,1.422,.833,2.78,.29,.714,.081)
+ box(p,bodyPaint,0,1.422,.833,2.78,.29,.714,.081)
  box(p,steel,0,.905,1.151,2.57,.059,.042)
  badge(p,'COMET',.48,.61,1.141,1.17,.29)
  box(p,brass,-.9,1.682,1.224,1.59,1.59,.092,.038)
  mesh(p,new T.PlaneGeometry(1.525,1.525),plan,-.9,1.682,1.273)
+ for(let d of [-1,1])for(let j of [-1,1]){
+  cyl(p,steel,-.9+d*.733,1.682+j*.731,1.281,.024,.025,.024,6).rotation.x=pi/2
+  cyl(p,chrome,.515+d*.307,1.566,.89+j*.166,.038,.04,.038,6)
+ }
+ box(p,steel,.515,1.572,.89,.8,.038,.422,.018)
+ box(p,0x11151c,.515,1.603,.89,.71,.037,.124,.018)
+ badge(p,'−    SPEED    +',.574,1.164,1.141,1.15,.23)
+ for(let j=0;j<5;j++)box(p,steel,.614,.286+j*.065,1.139,.923,.021,.043)
+ for(let y of [1.55,1.69])box(p,brass,-.131,y,1.287,.012,.042,.005)
  const stick=group(p,.515,1.586,.89)
  cyl(stick,steel,0,.37,0,.044,.737)
  const knob=ball(stick,red,0,.73,0,.145)
@@ -85,15 +96,15 @@ export function station(cast){
 export function bus(cast){
  const p=group(cast),coach=group(p),tires=[]
  shadow(p,0,0,6.6,10)
- box(coach,teal,0,1.274,0,4.25,1.55,7.43,.33)
- box(coach,yellow,0,1.755,0,4.31,.76,7.49,.25)
+ box(coach,bodyPaint,0,1.274,0,4.25,1.55,7.43,.33)
+ box(coach,ochre,0,1.755,0,4.31,.76,7.49,.25)
  box(coach,cream,0,4.592,0,4.44,.523,7.702,.24)
  box(coach,navy,0,4.34,3.705,2.42,.52,.167,.072)
  badge(coach,'PARK BUS',0,4.34,3.805,2.32,.46)
  box(coach,steel,0,.745,3.734,4.25,.22,.22,.088)
  box(coach,navy,0,1.306,3.717,1.81,.666,.091,.044)
  for(let j=0;j<5;j++)box(coach,steel,0,1.054+.124*j,3.79,1.78,.041,.082)
- box(coach,teal,0,3,-3.55,4.2,2.5,.179)
+ box(coach,bodyPaint,0,3,-3.55,4.2,2.5,.179)
  for(let d of [-1,1]){
   for(let i=-3;i<=3;i+=2)box(coach,cream,2*d,3.18,i*1.169,.172,2.43,.173,.044)
   for(let j of [-1,1]){
@@ -101,7 +112,7 @@ export function bus(cast){
    for(let [m,x,r] of [[navy,0,.64],[steel,.028,.42],[teal,.046,.21]])cyl(w,m,d*x,0,0,r,.456).rotation.z=pi/2
   }
   rod(coach,navy,V(d*2,3.82,3.48),V(d*2.51,3.65,3.85),.042)
-  box(coach,teal,2.52*d,3.48,3.856,.35,.68,.21,.083)
+  box(coach,bodyPaint,2.52*d,3.48,3.856,.35,.68,.21,.083)
   ball(coach,brass,1.565*d,1.37,3.707,.313,.313,.123)
   ball(coach,light,1.565*d,1.37,3.79,.224,.224,.105)
   ball(coach,light,1.65*d,4.55,3.824,.128,.085,.061)
@@ -111,6 +122,27 @@ export function bus(cast){
   box(coach,0x9b3633,0,1.853,z-.38,3.76,.26,.91,.104)
   box(coach,0x9b3633,0,2.308,z-.846,3.76,1.25,.247,.116)
  }
+ const glass=new T.MeshPhysicalMaterial({color:0x9cdae4,transparent:true,opacity:.077,roughness:.13,metalness:.21,depthWrite:false})
+ box(coach,glass,0,3.196,3.621,3.92,2.19,.032)
+ for(let d of [-1,1]){
+  box(coach,chrome,d*1.953,3.234,3.615,.073,2.22,.078,.026)
+  box(coach,navy,d*1.887,3.197,3.602,.048,2.22,.063)
+  box(coach,glass,d*2,3.165,0,.03,2.23,6.81)
+  rod(coach,navy,V(d*1.52,2.13,3.796),V(d*.98,2.38,3.744),.021)
+  rod(coach,navy,V(d*1.39,2.284,3.744),V(d*.49,2.435,3.744),.033)
+  cyl(coach,chrome,d*1.52,2.13,3.789,.06,.05).rotation.x=pi/2
+  for(let i=0;i<7;i++)box(coach,chrome,d*(.086+i*.126),1.307,3.788,.019,.625,.081)
+  box(coach,chrome,d*1.36,.723,3.784,.148,.452,.243,.052)
+  box(coach,navy,d*1.36,.727,3.922,.102,.305,.033,.013)
+  for(let k of [-1,1])ring(coach,k===1?chrome:navy,d*1.565,1.37,3.787,.304+.032*k,.018).rotation.x=0
+  box(coach,chrome,d*2.143,1.586,0,.05,.073,7.09)
+  box(coach,chrome,d*2.143,1.016,0,.041,.056,7.01)
+  for(let i=0;i<23;i++)cyl(coach,steel,d*2.149,1.45,(i-11)*.302,.03,.031,.03,8).rotation.z=pi/2
+  for(let j of [-1,1])box(coach,navy,d*(1.78+j*.064),1.964,3.723,.066,.052,.053)
+ }
+ box(coach,chrome,0,2.094,3.717,3.99,.082,.117,.035)
+ box(coach,navy,0,2.19,3.624,3.86,.055,.076)
+ badge(coach,'P  037',0,.816,3.881,.806,.209,'#f4cb64','#141923')
  const people=[guest(coach,5,0xf78717),guest(coach,4,0x5a469e)]
  let yaw,active
  function update(t){
