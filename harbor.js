@@ -25,7 +25,7 @@ function noiseTex(){
 export function harbor(room,cast){
  const time={value:0},height={value:new T.Vector2()},noise={value:noiseTex()}
  const sea=new T.ShaderMaterial({
- uniforms:{time,height,noiseT:noise},transparent:true,side:T.DoubleSide,depthWrite:false,
+ uniforms:{time,height,noiseT:noise},transparent:true,side:T.DoubleSide,depthWrite:true,
  vertexShader:`varying vec3 p;uniform float time;
  void main(){p=position.xzy;p.y=.034*sin(p.x*2.4+time*2.25+p.z)+.021*cos(p.z*4.2+time*3.54)+.041*sin(p.x*1.53+p.z*.6-time*2.25);
  gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}`,

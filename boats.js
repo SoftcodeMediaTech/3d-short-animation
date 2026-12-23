@@ -142,7 +142,7 @@ function ballast(g){
  cyl(g,edge,-1.63,-.681,.092,.064,.052)
  const spray=Array.from({length:46},()=>glow(g,0,0,0,.1,0xe5faff))
  return {base,drills,pose(t,y){
-  const show=ease(37.59,38.77,t)-ease(67.11,68.09,t)
+  const show=ease(37.59,38.77,t)-ease(53.38,54.22,t)+ease(62.29,63.18,t)-ease(67.11,68.09,t)
   const fill=.004+.992*(ease(44.43,48,t)-ease(64.13,67.86,t))
   const loading=ease(44.46,44.99,t)-ease(47.62,48.13,t)
   const blow=ease(64.18,64.94,t)-ease(67.58,68.18,t)
