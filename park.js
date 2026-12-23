@@ -34,7 +34,7 @@ export function world(room,cast){
  const wood=lumber()
  lightSet(room,'room');lightSet(cast,'stage')
  const pier=group(room),mid=group(room)
- room.fog=new T.FogExp2(0xc3d6df,.0102);cast.fog=new T.FogExp2(0xd8e1e4,.0037)
+ room.fog=new T.FogExp2(0xb5cce2,.0083);cast.fog=new T.FogExp2(0xd8e1e4,.0037)
  outdoors(pier,mid)
  const wheel=group(mid,-27,16,-25)
  for(let z of [-1,1]){
@@ -42,11 +42,19 @@ export function world(room,cast){
   for(let j=0;j<20;j++){
    let a=j*tau/20,x=13*Math.sin(a),y=13*Math.cos(a)
    rod(wheel,cream,V(0,0,z),V(x,y,z),.062)
-   if(z===1){box(wheel,[red,teal,yellow][j%3],x,y-1,0,1.95,1.15,2.2,.15);box(wheel,navy,x,y-.14,0,1.78,.78,2);box(wheel,cream,x,y+.34,0,2.08,.17,2.32)}
+   rod(wheel,steel,V(2.85*Math.sin(a+.295),2.85*Math.cos(a+.295),z),V(x,y,z),.033)
+   if(z===1){
+    rod(wheel,steel,V(x,y,1.14),V(x,y,-1.14),.113)
+    for(let k of [-1,0,1])box(wheel,steel,x+k*.828,y-.137,1.027,.043,.912,.054)
+    box(wheel,[red,teal,yellow][j%3],x,y-1,0,1.95,1.15,2.2,.15);box(wheel,navy,x,y-.14,0,1.78,.78,2);box(wheel,cream,x,y+.34,0,2.08,.17,2.32)}
   }
   for(let d of [-1,1])rod(wheel,teal,V(0,0,z*1.7),V(d*6,-16,z*3),.47)
  }
- cyl(wheel,yellow,0,0,0,2,5).rotation.x=pi/2
+ cyl(wheel,steel,0,0,0,1.88,5).rotation.x=pi/2
+ cyl(wheel,red,0,0,2.53,1.62,.154).rotation.x=pi/2
+ cyl(wheel,cream,0,0,2.65,.766,.163).rotation.x=pi/2
+ for(let k=0;k<12;k++)ball(wheel,light,1.282*Math.sin(k*pi/6),1.282*Math.cos(k*pi/6),2.651,.095)
+
  for(let i=0;i<14;i++){
   let x=-48+7*i,z=-18-3*(i%2),c=[red,teal,yellow,0xcb3158][i%4]
   box(mid,wood,x,1.8,z,6.85,3.6,5);box(mid,navy,x,1.65,z+2.53,5.6,2.3,.15)

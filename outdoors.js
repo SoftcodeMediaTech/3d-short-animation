@@ -15,7 +15,7 @@ export async function preload(){
   let k=(j*w+i)*4
   for(let ch=0;ch<3;ch++){
    const u=data[k+ch]*[1.12,1.13,1.16][ch]
-   rgb[k+ch]=255*Math.pow(u/(.72+u),.48)
+   rgb[k+ch]=255*Math.pow(u/([1.13,.78,.53][ch]+u),.50)
    if(!(j%4||i%4)){
     const a=(j/4*w/4+i/4)*4
     env[a+ch]=T.DataUtils.toHalfFloat(j<h/2?Math.min(16,u):[.11,.132,.066][ch]);env[a+3]=15360
@@ -33,7 +33,7 @@ function tile(key,x=1,y=x){
 }
 export function lighting(room,cast){
  if(!maps.sky)return
- room.background=maps.sky;room.backgroundIntensity=1.03
+ room.background=maps.sky;room.backgroundIntensity=1.125
  room.backgroundRotation.y=2.0
  room.environment=maps.hdr;room.environmentIntensity=.68;room.environmentRotation.y=2.0
  // Assign outdoor reflections only to the machinery, retaining the cast's lighting.
@@ -97,12 +97,12 @@ function grove(parent,rnd){
   if(Math.abs(x)>11)tree(x,0,-11.6-rnd()*1.7,4+rnd()*6)
  }
  for(let i=0;i<21;i++)tree(37+rnd()*6,0,-5+i*2.9,4+rnd()*7)
- for(let d of [-1,1])for(let k=0;k<4;k++)tree(d*(23+7*k),0,6+rnd()*2.5,4+rnd()*3.2)
+ for(let d of [-1,1])for(let k=0;k<4;k++)tree(d*(d<0?23+7*k:44+6*k),0,6+rnd()*2.5,4+rnd()*3.2)
  const canopy=new T.InstancedMesh(new T.PlaneGeometry(),leaves,crowns.length)
  crowns.forEach(([mat,tint],i)=>{canopy.setMatrixAt(i,mat);canopy.setColorAt(i,tint)})
  const wood=new T.InstancedMesh(new T.CylinderGeometry(.32,1,1,7),bark,trunks.length)
  trunks.forEach((m,i)=>wood.setMatrixAt(i,m))
- parent.add(wood,canopy)
+ canopy.name='tree crowns';wood.name='tree trunks';parent.add(wood,canopy)
 }
 function road(p){
  const t=tile('asphalt_02',1,3)
@@ -152,6 +152,7 @@ function road(p){
 export function outdoors(p,mid){
  const rnd=random(9745)
  const meadow=make({color:0x9eda77,map:tile('leafy_grass',34,34),roughness:.98,vertexColors:true})
+ meadow.color.setRGB(.49,1.48,.34)
  const ground=new T.PlaneGeometry(440,440,180,180)
  ground.rotateX(-pi/2)
  const v=ground.attributes.position,cols=[]
