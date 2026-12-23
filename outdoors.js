@@ -108,11 +108,15 @@ function road(p){
  const t=tile('asphalt_02',1,3)
  const surf=make({map:t,color:0x858991,roughness:.91,...relief('stone',3,6)})
  const post=enamel(0xd6dbdb,.41,.72),guard=make({color:0x8b969a,metalness:.56,roughness:.38}),mark=make({color:0xebe6d6}),amber=make({color:0xf8b632})
- const at=(a,r,y)=>V(18+C(a)*r,y,14-S(a)*r)
+ const at=(a,r,y)=>{
+  const bend=Math.max(-1.39,Math.min(1.39,a)),d=10*(a-bend)
+  return V(18+C(bend)*r-S(bend)*d,y,14-S(bend)*r-C(bend)*d)
+ }
  function ribbon(l,r,y,m,offset=0){
-  const g=new T.PlaneGeometry(1,1,1,96),v=g.attributes.position
+  const g=new T.PlaneGeometry(1,1,1,184),v=g.attributes.position
   for(let i=0;i<v.count;i++){
-   const a=2.78*v.getY(i),u=v.getX(i)+.5
+   const q=2*v.getY(i),a=1.39*q+Math.min(0,q+.56)*16.7,u=v.getX(i)+.5
+   g.attributes.uv.setY(i,(a+1.39)/2.78)
    v.setXYZ(i,...at(a,l+(r-l)*u,y+offset*u).toArray())
   }
   g.computeVertexNormals();mesh(p,g,m)
@@ -123,7 +127,7 @@ function road(p){
   let r=10+d*3.38
   ribbon(r-.05,r+.05,.031,mark)
   const railR=10+d*3.88
-  for(let j=-13;j<=13;j++){
+  for(let j=-54;j<=13;j++){
    let a=j*.101
    if(j%2===0){
     box(p,post,...at(a,railR,.423).toArray(),.11,.86,.111)
@@ -132,7 +136,7 @@ function road(p){
    for(let y of [.497,.677]){
     const st=at(a,railR,y),end=at(a+.101,railR,y)
     const seg=box(p,guard,...st.clone().lerp(end,.5).toArray(),.105,.196,end.distanceTo(st)+.03)
-    seg.rotation.y=a+.0505
+    seg.rotation.y=Math.max(-1.39,a+.0505)
    }
   }
  }
@@ -142,7 +146,7 @@ function road(p){
   const label=art(256,256,g=>{
    g.fillStyle='#ffbd24';g.fillRect(0,0,256,256)
    g.strokeStyle='#252322';g.lineWidth=9;g.strokeRect(8,8,240,240)
-   g.lineWidth=28;g.beginPath();g.moveTo(40,156);g.lineTo(88,99);g.lineTo(136,156);g.stroke()
+   g.translate(128,128);g.rotate(-Math.PI/4);g.translate(-128,-128);g.lineWidth=28;g.beginPath();g.moveTo(40,156);g.lineTo(88,99);g.lineTo(136,156);g.stroke()
    g.beginPath();g.moveTo(121,156);g.lineTo(169,99);g.lineTo(217,156);g.stroke()
   })
   const plate=mesh(s,new T.PlaneGeometry(1.22,1.22),make({map:label,side:T.DoubleSide}),0,2.63,.074)
