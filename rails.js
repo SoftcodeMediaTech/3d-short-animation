@@ -9,10 +9,13 @@ const c=Math.cos,s=Math.sin
 export function rail(a,u){
  const q=Math.max(0,Math.min(tau,a)),b=a-q,r=11,k=.24*u
  const x=r*((1+k*c(q))*s(q)+b*(1+k))
- const ramp=Math.max(0,Math.abs(x)-17)
+ // Crest and return beyond the road, keeping the end behind the distant trees.
+ const run=Math.max(0,Math.abs(x)-17),h=run-26
+ const ramp=h<0?run:26+17*s(h/17)
+ const gradient=h<0?1:c(h/17)
  const y=5+r*(1-c(q))+.018*ramp*ramp/(1+.00056*ramp*ramp)
  const z=-1.94*c(q/2)
- const dx=r*(c(q)+k*c(2*q)),dy=b?dx*Math.sign(b)*.036*ramp/(1+.00056*ramp*ramp)**2:r*s(q),dz=.97*s(q/2)
+ const dx=r*(c(q)+k*c(2*q)),dy=b?dx*gradient*Math.sign(b)*.036*ramp/(1+.00056*ramp*ramp)**2:r*s(q),dz=.97*s(q/2)
  const theta=Math.atan2(dy,dx),bank=Math.atan2(dz,Math.hypot(dx,dy))
  const dir=V(dx,dy,dz).normalize(),up=V(-s(theta),c(theta),0),side=up.clone().cross(dir)
  const p=V(x,y,z)
@@ -32,14 +35,14 @@ function inst(parent,g,m,n){
 }
 export function track(scene){
  const root=group(scene)
- const A=Array.from({length:321},(_,j)=>(j-80)*tau/160),n=A.length-1
+ const A=Array.from({length:417},(_,j)=>(j-80)*tau/160),n=A.length-1
  const rods=(r,m,n)=>inst(root,new T.CylinderGeometry(r,r,1,12),m,n)
  const spine=rods(.285,red,n),pipes=rods(.099,steel,n*2),trim=rods(.086,red,n*2),braces=rods(.069,red,n),ties=inst(root,new T.BoxGeometry(.145,1,.145),red,n),bulbs=rods(.05,basic(0xffffff),n),columns=rods(.275,teal,100),cross=rods(.105,steel,100),foot=rods(.52,new T.MeshStandardMaterial({color:0x536470}),100)
  const plates=inst(root,new T.BoxGeometry(.226,1,.23),iron,n*2)
  const bolts=inst(root,new T.CylinderGeometry(.049,.049,1,6),steel,n*2)
  const collars=rods(.326,iron,n/8)
  const baseFlanges=rods(.46,iron,100)
- const diagonal=rods(.082,iron,160)
+ const diagonal=rods(.082,iron,n/2)
  let prev=-1
  return t=>{
   const u=shape(t)
