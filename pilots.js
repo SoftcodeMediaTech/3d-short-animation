@@ -1,4 +1,4 @@
-import {T,V,group,ball,box,cyl,stroke,art,line,flat,basic,ease,pi} from './king/studio.js'
+import {T,V,group,ball,box,cyl,stroke,art,line,flat,basic,ease,bump,pi} from './king/studio.js'
 import {edge,rubber,inox,metal,paint,print,white} from './alloy.js'
 import {glow,disc,hoop} from './optics.js'
 import {person} from './studio/actors.js'
@@ -26,6 +26,15 @@ function outfit(a,r){
  print(badge,0,0,.024,.224,.158,r?'08':'12')
  stroke(a.head,navy,.021,[.635,-.082,.099],[.627,-.23,.26],[.508,-.275,.44],[.352,-.27,.478])
  ball(a.head,navy,.318,-.268,.478,.079,.044,.048)
+ // Contrasting safety gloves keep the hand arcs readable against dark instruments.
+ for(const part of a.body.children){
+  if(part.name==='arm')for(const seg of part.children){seg.scale.x=1.19;seg.scale.z=1.19}
+  if(part.name!=='hand')continue
+  const palm=part.children[0],finger=part.children[1]
+  palm.scale.setScalar(.069);palm.material=reflective
+  finger.material=reflective;finger.children[0].material=reflective
+  finger.scale.set(1.27,1.26,1.27);finger.position.y=.109
+ }
  const vest=a.body.getObjectByName('jacket')
  for(const part of vest.children)if(part.name!=='coat')part.visible=false
  for(const d of [-1,1]){
@@ -49,7 +58,7 @@ const scale=.342,deck=.508,seatZ=-.04
 export function cockpit(g,r){
  const c=group(g,.42,0,0)
  // Recess the two operators behind watertight frames. The hull stays intact below.
- const dark=metal(0x112338,.18,.48,{emissive:0x08131d})
+ const dark=metal(0x112338,.18,.48,{emissive:0x102133})
  box(c,edge,0,1.32,-.305,1.404,1.324,.33,.114)
  box(c,dark,0,1.361,-.244,1.212,1.096,.048,.019)
  box(c,rubber,0,1.394,-.188,.484,.802,.12,.055)
@@ -101,17 +110,32 @@ export function cockpit(g,r){
   const reach=press?h:0,panic=cue===worry?h:0,point=cue===taunt||cue===notice||cue===greet?h:0
   const joy=cue===wave||cue===win?h:0
   const talking=r&&t>=16.29&&t<=18.49
-  const state=r?(t>=15.07&&t<16.28?'laugh':talking?'talk':t>=27.88?(t<29.28?'shock':t<33?'panic':'doubt'):t>25?'smirk':cue===notice?'doubt':'grin'):
-    (joy>.4||cue===greet?'grin':t<19.4||cue===calm?'smirk':press&&v.eyes>.23?'doubt':'grin')
+  const beat=(start,len)=>bump(t,start,len)
+  const count1=beat(29.38,.6),count2=beat(30.29,.49),count3=beat(30.91,.62)
+  const bounce=count1+count2+count3
+  const stress=beat(16.31,.37)+beat(16.87,.43)+beat(17.4,.41)+beat(17.99,.45)
+  const glance=ease(29.61,29.87,t)-ease(30.61,30.83,t)
+  const proud=beat(59.16,.61)+beat(69.79,.5)
+  const inspect=beat(2.71,.51)+beat(35.91,.68)
+  const scan=beat(10.16,.36)+beat(24.43,.48)+beat(41.28,.66)+beat(50.39,.45)+beat(61.31,.43)
+  const gasp=beat(28.67,.69)+beat(30.32,.33)
+  const wiggle=Math.sin(22*t)*panic
+  const swing=Math.sin(16*t)*joy
+  const state=r?(t>=15.07&&t<16.28?'laugh':talking?(stress<.09?'smirk':'talk'):t>=27.88?(t<29.31||gasp>.45?'shock':t<33?'panic':'doubt'):scan>.42||cue===notice?'doubt':t>24.8?'smirk':'grin'):
+    (inspect>.48||scan>.31?'doubt':joy>.4||cue===greet?'grin':t<19.4||cue===calm?'smirk':press&&v.eyes>.23?'doubt':'grin')
   const nod=press?.25:cue===notice?.24:cue===laugh?-.2:cue===calm?.16:-.076
   const look=press?.4:r?-.65:.52
-  driver(t,0,seatZ,state,{scale,y:deck,seated:true,seatMix:.45,look:look*v.eyes,lookY:(press||cue===notice?.74:-.18)*v.eyes,
-   turn:v.head*(press?.136:r?-.263:.17),nod:nod*v.head,lean:(press?-.106:r?.069:-.059)*v.body,
-   tilt:talking?.135*Math.cos(6*t):-.062*v.head,hop:.42*v.hat,
-   L:[-.718-.44*point-.2*panic,2.114+.51*point+1.04*panic+.474*(cue===laugh?h:0),.47,point>.62?'point':'relax',point*1.32],
+  driver(t,0,seatZ,state,{scale,y:deck,seated:true,seatMix:.45,look:look*v.eyes+1.52*glance-.57*inspect,lookY:(press||cue===notice?.74:-.18)*v.eyes+.86*inspect+.51*scan-panic*.53+bounce*.53,
+   turn:v.head*(press?.136:r?-.263:.17)+.52*glance-.34*inspect-.076*stress+.049*Math.sin(4.35*t),
+   nod:nod*v.head+.142*stress+.21*inspect+.114*proud+.103*scan-.176*bounce+.074*panic,
+   lean:(press?-.106:r?.069:-.059)*v.body+.109*(count1-count2+count3)+.032*wiggle-.082*stress+.038*inspect-.04*proud,
+   tilt:talking?.123*Math.cos(6*t):-.062*v.head+.057*wiggle+.058*swing+.088*glance,hop:.42*v.hat+.056*bounce+.041*proud,
+   L:[-.703-.36*point-.194*stress-.26*panic-.083*wiggle-.12*joy,
+     2.114+.48*point+.158*stress-.499*inspect+panic*(.96+.272*Math.sin(t*14))+.27*bounce+.54*(cue===laugh?h:0)+.19*proud,
+     .47,point>.62?'point':'relax',.13+.68*inspect+.22*stress],
    R:({body})=>{
     const target=V(.277,1.123-.017*reach-deck,.20-seatZ).divideScalar(scale).sub(body.position).applyQuaternion(body.quaternion.clone().invert())
-    const hand=V(.793+joy*.174*Math.sin(t*15)+.146*panic,2.16+.98*joy+1.04*panic,.461).lerp(target,reach)
+    const hand=V(.784+.089*joy+.177*swing+.186*panic-.077*wiggle+.094*stress,2.16+1.08*joy+.101*joy*Math.cos(t*16)+panic*(1.086-.25*Math.sin(t*14))-.26*bounce+.152*stress+.18*proud,.461).lerp(target,reach)
     hand.y+=.287*Math.sin(pi*reach);return hand.toArray()
    }})
   button.position.y=.025-.017*reach;button.material.color.set(reach>.91?0x36ffaf:0xff6121)
