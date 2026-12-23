@@ -1,3 +1,4 @@
+import {cockpit} from './pilots.js'
 import {T,V,group,box,cyl,ball,mesh,ring,rod,pi,tau,flat,art,basic,clip,ease,bump,stroke,random} from './king/studio.js'
 import {disc,hoop,bubbles,glow} from './optics.js'
 import {metal,skin,bridge,screw,edge,rubber,inox,bronze,paint,print,white,gold} from './alloy.js'
@@ -187,14 +188,15 @@ function ballast(g){
 }
 export function vessel(cast,r){
  const g=group(cast),finish=skin(g,r);bridge(g,r)
- const system=r?thruster(g):ballast(g)
+ const system=r?thruster(g):ballast(g),crew=cockpit(g,r)
  const signal=group(g,1.35,.74,0)
  cyl(signal,edge,0,0,0,.069,.11);ball(signal,basic(r?0xff3512:0xffd55e),0,.07,0,.057)
  const beacon=glow(signal,0,.083,.04,.53,r?0xff360d:0xffc441)
  const bow=group(g,2.72,.13,.561)
  disc(bow,edge,0,0,0,.096,.078);disc(bow,basic(0xdef5ff),0,0,.043,.068,.015)
  const lamp=glow(bow,0,0,.06,.74,0x96deff)
- return {g,system,pose(t){
+ return {g,system,crew,pose(t){
+   crew.pose(t)
    const y=hullY(t,r)
    g.position.set(r?X:-X,y,0)
    beacon.material.opacity=.14+.68*Math.pow(.5+.5*Math.cos(t*6.48),8)

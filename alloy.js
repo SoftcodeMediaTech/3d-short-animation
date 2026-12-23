@@ -118,22 +118,16 @@ export function screw(g,r,bladeCount,span){
 export function bridge(g,r){
  const a=group(g,.42,.58,0)
  box(a,rubber,0,.083,0,2.25,.175,.55,.085)
- const fin=box(a,edge,0,.473,0,1.16,.91,.4,.152)
- fin.castShadow=true
- box(a,paint[r],0,.86,0,1.139,.126,.405,.057)
- box(a,rubber,0,.919,0,1.064,.084,.368,.033)
- print(a,.021,.551,.203,.64,.32,r?'08':'12')
- for(let i=0;i<6;i++)box(a,rubber,-.36+i*.14,.765,.199,.098,.052,.015,.006)
  for(let i=0;i<3;i++){
   const x=i*.29-.32,h=[.37,.49,.68][i]
-  cyl(a,rubber,x,.97,0,.075,.127);cyl(a,inox,x,.94+h/2,0,.034,h)
-  cyl(a,rubber,x,.97+h,0,.055,.109)
-  if(i===2){disc(a,edge,x,1.69,.039,.068,.127);disc(a,basic(0x47acbc),x,1.69,.104,.045,.009)}
+  cyl(a,rubber,x,1.48,0,.075,.127);cyl(a,inox,x,1.455+h/2,0,.034,h)
+  cyl(a,rubber,x,1.48+h,0,.055,.109)
+  if(i===2){disc(a,edge,x,2.20,.039,.068,.127);disc(a,basic(0x47acbc),x,2.20,.104,.045,.009)}
  }
  for(let j of [-1,1]){
-  let tab=box(a,edge,-.028,.252,.588*j,.51,.059,.88,.028)
+  let tab=box(a,edge,-.028,.163,.588*j,.51,.059,.88,.028)
   tab.rotation.y=-.093*j
-  box(a,paint[r],-.066,.252,1.019*j,.45,.06,.049,.022)
+  box(a,paint[r],-.066,.163,1.019*j,.45,.06,.049,.022)
  }
  for(let x of [-1.89,1.69,2.21]){
   const q=group(g,x,radius(x),0)
