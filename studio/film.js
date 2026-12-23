@@ -1,8 +1,5 @@
-import {focusBlur} from './direction.js'
-import {setInkLighting} from './ink.js'
-import {T,pi,tau,random,ease,bump,clip} from '../king/studio.js'
-import * as story from '../story.js'
-import {build,shots,indexAt,captions,accentTimes,flashTimes} from '../story.js'
+import {T,ease} from '../king/studio.js'
+import {build,indexAt,captions,hullY} from '../story.js'
 const wide=new URLSearchParams(location.search).has('wide')
 const W=wide?1920:1080,H=wide?1080:1920
 const renderer=new T.WebGLRenderer({alpha:true,antialias:true,preserveDrawingBuffer:true})
@@ -14,71 +11,67 @@ const canvas=document.createElement('canvas')
 document.body.appendChild(canvas)
 canvas.width=W;canvas.height=H
 const ctx=canvas.getContext('2d')
-const rand=random(7811)
-const dust=Array.from({length:48},()=>[rand(),rand(),rand(),rand()])
-const streaks=Array.from({length:103},()=>[rand()*tau,rand(),rand()])
-function glow(x,y,r,c){
- const v=ctx.createRadialGradient(x,y,0,x,y,r)
- v.addColorStop(0,c);v.addColorStop(1,'#ffaf3c00');ctx.fillStyle=v;ctx.fillRect(x-r,y-r,r*2,r*2)
-}
-function scene(t,index){
- const {dark}=shots[index],blur=focusBlur(shots,t,index)*(story.blurScale?.(t)??1)
- setInkLighting(cast,room,!!dark)
- pose(t,index)
- renderer.setViewport(0,0,W,H)
+const vignette=ctx.createRadialGradient(W*.5,H*.46,W*.26,W*.5,H*.46,H*.67)
+vignette.addColorStop(0,'#00142500');vignette.addColorStop(1,'#02131f91')
+function scene(t,i){
+ pose(t,i)
  renderer.render(room,camera)
- ctx.save()
- ctx.fillStyle='#19152b';ctx.fillRect(0,0,W,H);ctx.filter='blur('+blur+'px)';ctx.drawImage(renderer.domElement,0,0,W,H,0,0,W,H);ctx.restore()
- ctx.fillStyle=dark?'#120933ae':'#15143809';ctx.fillRect(0,0,W,H)
- if(!dark&&!room.userData.exterior)glow(.23*W,.31*H,625,'#ffdb8610')
- renderer.setViewport(0,0,W,H)
+ ctx.drawImage(renderer.domElement,0,0)
  renderer.render(cast,camera)
  ctx.drawImage(renderer.domElement,0,0)
- if(dark){
-  const f=.46
-  ctx.save();ctx.globalCompositeOperation='screen';ctx.globalAlpha=f
-  glow(.47*W,.43*H,782,'#0adada58');ctx.restore()
- }else glow(0,147,706,'#ffbc7509')
- for(let [x,y,p,k] of dust){
-  ctx.fillStyle=dark?'#b4fff977':'#fff6c368'
-  ctx.beginPath();ctx.arc(W*x+28*Math.sin(t*1.32+p*55),H*((y+10-t*.031*k)%1),.92+p*2,0,tau);ctx.fill()
- }
- const v=ctx.createRadialGradient(W*.508,H*.45,365,W*.5,H*.45,1220)
- v.addColorStop(0,'#20082f00');v.addColorStop(1,dark?'#090320d4':'#130e36a8')
- ctx.fillStyle=v;ctx.fillRect(0,0,W,H)
+ ctx.fillStyle=vignette;ctx.fillRect(0,0,W,H)
 }
-function accents(t){
- const power=Math.max(0,...accentTimes.map(a=>bump(t,a,.509)))
- if(power>0){
-  ctx.save();ctx.translate(W/2,H*.45)
-  for(let [a,k,r] of streaks){
-   const v=(1.05-.35*power)*(.84+k*.36)*655
-   ctx.save();ctx.rotate(a)
-   ctx.beginPath();ctx.moveTo(v,0);ctx.lineTo(1280,14*r);ctx.lineTo(1280,-14*r);ctx.closePath()
-   ctx.fillStyle='rgba(255,250,201,'+power*(.29+r*.46)+')';ctx.fill();ctx.restore()
-  }
-  ctx.restore()
+const lens=' "DejaVu Sans",sans-serif'
+function instrument(x,label,value,color){
+ ctx.save();ctx.translate(x,225)
+ ctx.fillStyle='#031a29bd';ctx.beginPath();ctx.roundRect(0,0,302,143,12);ctx.fill()
+ ctx.fillStyle=color;ctx.fillRect(0,12,5,118)
+ ctx.font='bold 24px'+lens;ctx.fillText(label,24,42)
+ ctx.fillStyle='white';ctx.font='bold 62px'+lens;ctx.fillText(value,21,115,260)
+ ctx.restore()
+}
+function vector(x,y,dir,len,txt,c){
+ ctx.save();ctx.translate(x,y);ctx.fillStyle=c;ctx.shadowColor='#061627';ctx.shadowBlur=11
+ ctx.fillRect(-4,0,8,len*dir);ctx.translate(0,len*dir)
+ ctx.beginPath();ctx.moveTo(-21,0);ctx.lineTo(0,dir*37);ctx.lineTo(21,0);ctx.fill()
+ ctx.textAlign='center';ctx.font='bold 33px'+lens;ctx.fillText(txt,0,dir*74+11)
+ ctx.restore()
+}
+function overlay(t){
+ const window=(a,b)=>ease(a,a+.21,t)-ease(b-.21,b,t)
+ ctx.save()
+ const red=t<35,depth=window(19.09,34.71)+window(47.49,61.58)+window(67.81,69.48)
+ if(depth>0){
+  ctx.globalAlpha=depth
+  instrument(77,red?'R–08   DEPTH':'S–12   DEPTH',Math.max(0,-hullY(t,+red)).toFixed(1)+' m',red?'#ffa68e':'#ffce61')
  }
- for(const start of flashTimes)if(t>start&&t<start+.224){ctx.fillStyle='rgba(197,255,250,'+.44*bump(t,start,.224)+')';ctx.fillRect(0,0,W,H)}
+ const hold=window(56.74,61.49)
+ if(hold>0){
+  ctx.globalAlpha=hold
+  const s=Math.round(3*ease(56.72,57.1,t)+27*ease(57.75,58.11,t)+30*ease(58.83,59.22,t))
+  instrument(W-408,'HOLD TIME',s===60?'01:00':'00:'+String(s).padStart(2,'0'),'#9eebef')
+ }
+ const force=window(31.85,34.53)+window(54.04,56.72)
+ if(force>0){
+  ctx.globalAlpha=force
+  vector(W/2,722,-1,force*186,'BUOYANCY','#9af4ff')
+  vector(W/2,1130,1,force*(red?87:186),'WEIGHT','#ffce61')
+ }
+ ctx.restore()
 }
 function titles(t){
- const [start,str,accent]=captions.findLast(c=>t>=c[0])??[0,""]
+ const [,str]=captions.findLast(c=>t>=c[0])??[]
  if(!str)return
- const sc=1+.081*bump(t,start,.148)
- ctx.save();ctx.translate(W/2,wide?947:(story.captionY?.(t)??1372));ctx.scale(wide?sc*.78:sc,wide?sc*.78:sc)
+ ctx.save();ctx.translate(W/2,wide?937:1514)
  ctx.textBaseline='middle';ctx.textAlign='center';ctx.lineJoin='round'
- const font=' "DejaVu Sans",Arial,sans-serif'
- ctx.font='900 96px'+font
- ctx.font='900 '+Math.min(86,Math.floor(96*794/ctx.measureText(str).width))+'px'+font
- ctx.shadowColor='#170820bd';ctx.shadowBlur=15;ctx.shadowOffsetY=11
- ctx.lineWidth=17;ctx.strokeStyle='#1d1229';ctx.strokeText(str,0,0)
- ctx.shadowColor='transparent'
- ctx.fillStyle=accent?'#fff1aa':'#fffef6';ctx.fillText(str,0,0)
+ ctx.font='bold 74px'+lens
+ ctx.shadowColor='#02101ded';ctx.shadowBlur=16;ctx.shadowOffsetY=5
+ ctx.lineWidth=5;ctx.strokeStyle='#031624a8';ctx.strokeText(str,0,0,873)
+ ctx.fillStyle='#fcfeff';ctx.fillText(str,0,0,873)
  ctx.restore()
 }
 window.paint=frame=>{
- const t=frame/30,i=indexAt(t)
- scene(t,i)
- accents(t);titles(t)
+ const t=frame/30
+ scene(t,indexAt(t));overlay(t);titles(t)
  return canvas.toDataURL('image/jpeg',.968).split(',')[1]
 }
