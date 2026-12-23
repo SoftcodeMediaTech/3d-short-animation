@@ -81,7 +81,7 @@ export function track(scene){
     }
    }
    // End unused instances outside the camera frustum, including default unit matrices.
-   for(const o of root.children)if(o.count<=100)o.count=o.material.color.getHex()===0x536470?count/2:count
+   for(const o of root.children)if(o.instanceMatrix.count===100)o.count=o.material.color.getHex()===0x536470?count/2:count
    prev=u
   }
   for(let i=0;i<n;i++){

@@ -131,6 +131,7 @@ export function build(wide){
  })
  function pose(t,i=indexAt(t)){
   path(t);booth.update(t);shuttle.update(t)
+  if(t===0)cast.traverse(o=>{if(o.isInstancedMesh&&o.count>o.instanceMatrix.count)throw Error("Incomplete instance data")})
   cars.forEach(c=>c.update(t))
   showProof(weight(t,45.36,45.69,47.58,47.89)*(.94+.06*Math.sin(t*17)))
   showPush(weight(t,57.55,57.94,60.42,60.72)*(.94+.06*Math.sin(t*17)))

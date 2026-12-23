@@ -27,11 +27,11 @@ function scene(t,i){
  // The scenery shares the depth buffer with the coach, rails and riders.
  // Only the distant park softens when the lens moves in close.
  const radius=Math.max(0,Math.min(5.6,23/camera.focus-1.09))
- ctx.save()
+ ctx.clearRect(0,0,W,H);ctx.save()
  if(radius>.35)ctx.filter='blur('+radius.toFixed(2)+'px)'
  ctx.drawImage(renderer.domElement,0,0)
  ctx.restore()
- renderer.clearColor()
+ renderer.setClearColor(0x000000,0);renderer.clearColor()
  renderer.autoClear=false
  renderer.render(cast,camera)
  ctx.drawImage(renderer.domElement,0,0)
