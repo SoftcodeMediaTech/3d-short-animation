@@ -20,6 +20,8 @@ function scene(t,i){
  pose(t,i)
  renderer.autoClear=true
  renderer.render(room,camera)
+ // The sun and every shadow caster in the park are stationary.
+ room.getObjectByName('Sunlight').shadow.autoUpdate=false
  renderer.autoClear=false
  renderer.render(cast,camera)
  ctx.drawImage(renderer.domElement,0,0)

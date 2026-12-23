@@ -56,11 +56,11 @@ export function station(cast){
   let gaze=ease(2.13,2.85,t)-ease(12.51,12.98,t)+ease(14.75,15.35,t)-ease(27.89,28.3,t)+ease(29,29.46,t)
   let draw=t<3.2
   const pen=({body})=>{
-   const tip=V(-.42+.39*ease(.63,1.78,t),2.557,1.235).sub(body.position).applyQuaternion(body.quaternion.clone().invert())
+   const tip=V(-.692+.274*ease(.63,1.78,t),2.557,1.235).sub(body.position).applyQuaternion(body.quaternion.clone().invert())
    const end=V(-.6,1.67,.35).lerp(tip,a.hand)
    end.y+=.46*Math.sin(pi*a.hand)
-   const guide=V(-.54,2.96,1.11).sub(body.position).applyQuaternion(body.quaternion.clone().invert())
-   return [...end.toArray(),'point',.43,0,0,guide,a.hand]
+   const guide=V(-.786,2.74,1.08).sub(body.position).applyQuaternion(body.quaternion.clone().invert())
+   return [...end.toArray(),'point',-1.02,0,0,guide,a.hand]
   }
   engineer(t,-.86,0,panic>.5?'shock':draw&&t<1.12?'doubt':d.body>.25?'smirk':b.body>.4?'panic':'grin',{
    turn:(draw?-.22:.57)-.28*gaze+.14*S(3*t),nod:.33*a.head+.19*d.head-.47*gaze,

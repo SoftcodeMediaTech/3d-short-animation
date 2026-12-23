@@ -45,9 +45,9 @@ beat('Car dives and straightens','Passengers collapse into seats','Follow throug
 F(20.22,7.21,.62,.12)
 F(20.82,4.56,.95,.041)
 F(21.74,5.17,.88,.35)
-F(22.58,6.57,.71,.39)
+F(22.58,7.18,.71,.39)
 F(23.09,7.15,.58,.31)
-F(23.54,20,.16,.021)
+F(23.54,29,.16,.021)
 beat('A slower pass and a faster one','Hanging versus squashed','Rise to crown then swoop low')
 F(24.14,4.32,.813,.13)
 F(24.91,4.95,.86,.19)
@@ -82,8 +82,8 @@ F(45.35,8.89,.474,.07)
 F(46.62,7.41,.557,.19)
 F(47.59,5.63,.834,.11)
 F(48.62,17,.234,.36)
-K(49.26,-8,9,0,24,.092,2.64)
-K(49.88,-14,7,-1,12.14,.546,1.18)
+K(49.26,-4,9,0,29,.017,2.64)
+K(49.88,-9,7.47,-1,15.14,.477,1.28)
 beat('Owner takes first ride','Smiles through the bottom','Meet the owner on approach')
 F(50.85,4.49,.94,.218)
 F(51.77,3.39,.97,.14)
@@ -104,8 +104,8 @@ export const shots=beats.map((b,i)=>{
  return {...b,line:captions.filter(([t])=>t>=b.at-.03&&t<end-.03).map(c=>c[1]).join(' '),short:keys.filter(([t])=>t>=b.at&&t<=end)}
 })
 export const indexAt=t=>shots.findLastIndex(b=>b.at<=t)
-export const captionY=t=>1514+112*weight(t,8.36,9.4,11.41,12.55)+112*weight(t,54.43,55.7,61,62)
-export const flights=[{from:31.69,to:33.4},{from:37.09,to:38.85}]
+export const captionY=t=>1514+108*weight(t,0,.47,2.3,2.86)+112*weight(t,8.36,9.4,11.41,12.55)+112*weight(t,54.43,55.7,61,62)
+export const flights=[{from:31.69,to:33.4},{from:37.09,to:38.85},{from:49.12,to:51.8}]
 const weight=(t,a,b,c,d)=>ease(a,b,t)*(1-ease(c,d,t))
 const windows=[[6.83,8.36,11.41,12.57],[14.87,16.28,23.08,23.59],[23.48,24.13,27.26,27.99],[37.88,39,48.63,49.62],[49.27,50.71,62,63],[31.8,33.35,37.09,38.28]]
 const Z=V(0,0,1),Y=V(0,1,0)
