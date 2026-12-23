@@ -98,14 +98,31 @@ export function harbor(room,cast){
  const pos=floor.geometry.attributes.position
  for(let i=0;i<pos.count;i++)pos.setZ(i,.05*Math.sin(5*pos.getX(i)+pos.getY(i))+.126*rnd()+.17*Math.sin(pos.getY(i)*1.18))
  floor.rotation.x=-pi/2;floor.position.y=-15.6;floor.geometry.computeVertexNormals()
- const rock=new T.DodecahedronGeometry(1,0),stone=metal(0x33545c,.05,.97)
+ const rock=new T.IcosahedronGeometry(1,1),stone=metal(0x33545c,.05,.97)
  const bed=new T.InstancedMesh(rock,stone,1200),o=new T.Object3D()
  room.add(bed)
  for(let i=0;i<1200;i++){
-  const x=rnd()*51-26,z=-rnd()*24+3,s=i<107?rnd()*3+.6:rnd()**3*.57
-  o.position.set(x,-15.39,z);o.rotation.set(rnd()*3,rnd()*3,rnd());o.scale.set(1.6*s,.54*s,s);o.updateMatrix()
+  const x=rnd()*51-26,z=-rnd()*24+3,s=i<107?rnd()*1.77+.42:rnd()**3*.57
+  o.position.set(x,-15.39,z);o.rotation.set(rnd()*3,rnd()*3,rnd());o.scale.set(1.22*s,.51*s,s);o.updateMatrix()
   bed.setMatrixAt(i,o.matrix);bed.setColorAt(i,new T.Color().setScalar(rnd()*1.26+.4))
  }
+ const fronds=new T.BufferGeometry(),tips=[],cols=[]
+ for(let i=0;i<580;i++){
+  let x=rnd()*39-19,z=-rnd()*23+3,h=.21+rnd()**2*1.5
+  for(let j=0;j<12;j++){
+   const x0=x+.5*rnd(),z0=z+.3*rnd(),dy=(.45+.66*rnd())*h,lean=rnd()*.42-.35
+   let px=x0,py=-15.75,l=.39+rnd()*.45
+   for(let k=1;k<5;k++){
+    let q=k/4,x1=x0+lean*q+.066*Math.sin(q*7+j),y1=-15.75+dy*q
+    tips.push(px-.027,py,z0,px+.027,py,z0,x1,y1,z0,x1-.021,y1,z0,x1+.021,y1,z0,px,py,z0)
+    for(let m=0;m<6;m++)cols.push(.034*q*l,.193*q*l,.108*l)
+    px=x1;py=y1
+   }
+  }
+ }
+ fronds.setAttribute('position',new T.Float32BufferAttribute(tips,3))
+ fronds.setAttribute('color',new T.Float32BufferAttribute(cols,3))
+ mesh(room,fronds,basic(0xffffff,{vertexColors:true,side:T.DoubleSide}))
  const particles=new T.BufferGeometry(),buf=[]
  for(let j=0;j<4900;j++)buf.push(46*rnd()-23,-rnd()*16,rnd()*32-15)
  particles.setAttribute('position',new T.Float32BufferAttribute(buf,3))
@@ -115,8 +132,8 @@ export function harbor(room,cast){
  return (t,cam,y,r)=>{
   time.value=t;height.value.set(y,r)
   const submerge=ease(.05,-.25,cam.position.y)
-  room.fog.density=.008+submerge*.064
-  cast.fog.density=.004+submerge*.032
+  room.fog.density=.008+submerge*.046
+  cast.fog.density=.004+submerge*.020
   snow.position.set(Math.sin(t*.6)*.47,-.17+.17*Math.cos(t*.54),Math.cos(t*.34)*.48)
   snow.material.opacity=.39*submerge
   const burst=bump(t,4.34,1.2)+bump(t,68.69,1.71)

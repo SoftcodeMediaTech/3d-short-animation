@@ -10,7 +10,7 @@ export function print(p,x,y,z,w,h,str,color='#dee5e1',font='bold'){
   ctx.fillStyle=color;ctx.font=font+' 154px "DejaVu Sans"';ctx.textAlign='center';ctx.textBaseline='middle'
   ctx.fillText(str,W/2,H*.548,W*.97)
  })
- return flat(p,basic(0xffffff,{map,transparent:true,depthWrite:false}),x,y,z,w,h)
+ return flat(p,basic(0xffffff,{map,alphaTest:.32}),x,y,z,w,h)
 }
 const rnd=random(971)
 const weather=art(2048,1024,(c,w,h)=>{
@@ -76,14 +76,16 @@ export function skin(g,r){
  const casing=mesh(g,geo,mat);casing.receiveShadow=true
  // Opaque domed sonar cap, flush seams, paired flood slots and draft index.
  for(let x of [-3.05,-2.13,-1.56,1.56,2.11,2.65]){
-  const rim=ring(g,x===2.65?rubber:edge,x,0,0,radius(x),x===2.65?.018:.009);rim.rotation.z=pi/2
+  if(!r&&x===-1.56)continue
+  const rim=ring(g,x===2.65?rubber:edge,x,0,0,radius(x),x===2.65?.018:.009)
+  rim.rotation.set(0,pi/2,0)
  }
  for(let j of [-1,1]){
   for(let i=0;i<11;i++){
    const x=1.62+i*.076
    box(g,rubber,x,.36,j*Math.sqrt(radius(x)**2-.36**2),.045,.093,.021,.009).rotation.x=-j*.55
   }
-  for(let i=0;i<6;i++){
+  if(r||j<0)for(let i=0;i<6;i++){
    const x=-2.03+.095*i
    box(g,rubber,x,.23,j*Math.sqrt(radius(x)**2-.23**2),.06,.076,.026,.01)
   }

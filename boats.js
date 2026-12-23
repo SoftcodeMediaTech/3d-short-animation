@@ -6,12 +6,12 @@ const rnd=random(71)
 export function hullY(t,r){
  const wave=.067*Math.sin(2.38*t)+.034*Math.cos(4.12*t)
  return r?-.313-9.687*ease(18.91,23.61,t)+ease(27.58,29.53,t)+ease(29.8,30.41,t)+ease(30.61,31.09,t)+6.687*ease(31.6,38.04,t)+wave*(1-ease(18,19.4,t)+ease(38,39,t)):
- -.313+3.05*(1-ease(2.84,5.17,t))-.116*bump(t,4.64,1.24)-8.82*ease(45.95,50.87,t)-.867*ease(50.13,55.4,t)+9.687*ease(65.68,69.61,t)+.153*bump(t,69.08,1.19)+wave*(ease(4.93,6,t)-ease(41,43,t)+ease(69,70,t))
+ -.313+4.05*(1-ease(2.84,5.17,t))-.116*bump(t,4.64,1.24)-8.82*ease(45.95,50.87,t)-.867*ease(50.13,55.4,t)+9.687*ease(65.68,69.61,t)+.153*bump(t,69.08,1.19)+wave*(ease(4.93,6,t)-ease(41,43,t)+ease(69,70,t))
 }
 function hoist(g,r){
  const rig=group(g)
  for(let d of [-1,1]){
-  const a=group(rig,r?d*.49:d*1.36,0,r?1.54:0)
+  const a=group(rig,r?d*.49:d*1.36,0,r?1.96:0)
   cyl(a,edge,0,9,0,.018,18)
   cyl(a,paint[r],0,.165,0,.055,.207)
   ring(a,inox,0,.02,0,.061,.013).rotation.x=0
@@ -20,13 +20,13 @@ function hoist(g,r){
  return rig
 }
 function thruster(g){
- const unit=group(g,0,0,1.54)
+ const unit=group(g,0,0,1.96)
  const hook=hoist(g,1)
  const fan=screw(unit,1,5,.778)
  for(let j of [-1,1]){
   ring(unit,edge,0,j*.164,0,.82,.045)
   ring(unit,inox,0,j*.195,0,.82,.015)
-  box(g,edge,j*.51,-.242,.838,.17,.18,.586,.03)
+  box(g,edge,j*.51,-.242,.966,.17,.18,.826,.03)
   box(unit,paint[1],j*.499,.175,0,.15,.109,.102,.021)
  }
  const wall=cyl(unit,paint[1],0,0,0,.822,.312,.822,80)
@@ -35,7 +35,13 @@ function thruster(g){
   let a=group(unit);a.rotation.y=i*pi/2
   box(a,edge,.46,-.184,0,.71,.034,.074,.016)
  }
- const jet=bubbles(unit,105)
+ // A matching port-side drive cancels the roll moment during a vertical dive.
+ const port=group(g);port.scale.z=-1
+ const twin=unit.clone(),portHook=hook.clone()
+ port.add(twin,portHook)
+ const twinFan=twin.children[0]
+ for(let j of [-1,1])box(port,edge,j*.51,-.242,.966,.17,.18,.826,.03)
+ const jet=bubbles(unit,105),otherJet=bubbles(twin,105)
  return {unit,pose(t,y){
    unit.position.y=-.244+4.19*(1-ease(10.32,12.54,t))
    unit.visible=t>8.85
@@ -43,7 +49,9 @@ function thruster(g){
    hook.visible=unit.visible&&t<14.3
    fan.rotation.y=.138+1.11*ease(11.9,13.55,t)+13.18*Math.max(0,Math.min(6.56,t-18.62))+3.65*ease(25.18,25.97,t)
    const power=ease(18.68,19.29,t)-ease(25.24,26,t)
-   jet(i=>{let u=(t*1.4+i*.231)%1;return [Math.cos(i*24)*(.17+(i%21)*.03+.3*u),.13+u*2.29,Math.sin(i*24)*.55,.09*power*Math.sin(pi*u)]})
+   twin.position.y=unit.position.y;portHook.position.y=hook.position.y;portHook.visible=hook.visible
+   twin.visible=unit.visible;twinFan.rotation.y=fan.rotation.y
+   for(const bubblesOf of [jet,otherJet])bubblesOf(i=>{let u=(t*1.4+i*.231)%1;return [Math.cos(i*24)*(.17+(i%21)*.03+.3*u),.13+u*2.29,Math.sin(i*24)*.55,.09*power*Math.sin(pi*u)]})
  }}
 }
 function chamber(g,x,w,trim){
@@ -80,7 +88,8 @@ function ballast(g){
   cyl(m,paint[0],0,0,0,.079,.77)
   for(let s of [-1,1]){ball(m,edge,0,s*.382,0,.08);cyl(m,inox,0,s*.266,0,.09,.036)}
  }
- print(airPack,0,0,.09,1.32,.11,'COMPRESSED AIR','#13171b')
+ box(airPack,rubber,0,0,.095,1.17,.118,.014,.005)
+ print(airPack,0,0,.104,1.11,.107,'COMPRESSED AIR','#f1cb57')
  const valve=group(g,-.875,.666,.052)
  cyl(valve,rubber,0,0,0,.189,.123);cyl(valve,inox,0,.049,0,.152,.052)
  cyl(valve,basic(0x071823),0,.08,0,.124,.027)
@@ -131,7 +140,8 @@ function ballast(g){
  box(turn,gold,0,0,.106,.162,.032,.016)
  stroke(inner,bronze,.027,[-1.48,-.35,.21],[-1.593,-.44,.21],[-1.63,-.52,.18],[-1.63,-.66,.1])
  cyl(g,edge,-1.63,-.681,.092,.064,.052)
- return {base,drills,pose(t){
+ const spray=Array.from({length:46},()=>glow(g,0,0,0,.1,0xe5faff))
+ return {base,drills,pose(t,y){
   const show=ease(37.59,38.77,t)-ease(67.11,68.09,t)
   const fill=.004+.992*(ease(44.43,48,t)-ease(64.13,67.86,t))
   const loading=ease(44.46,44.99,t)-ease(47.62,48.13,t)
@@ -143,7 +153,7 @@ function ballast(g){
   inner.visible=show>.001
   main(fill);trim(.85-.354*ease(51.03,53.46,t))
   lid.rotation.z=1.71*open;turn.rotation.z=-16*Math.max(0,Math.min(2.46,t-51.01))
-  base.visible=t<3.31;base.position.x=-6*ease(1.95,3.26,t)
+  base.visible=t<3.31;base.position.x=-5*ease(1.63,2.55,t)
   drills.forEach(({drill,bit,spark},i)=>{
     let u=t-i*.608
     drill.position.y=-.214+.256*ease(-.12,.31,u)-.291*ease(.749,1.099,u)
@@ -157,7 +167,14 @@ function ballast(g){
     dot.position.set(d*.52+(.076+a*1.35)*(x-.5),-.035-a*a*5,.06+a*z)
     dot.rotation.set(a*22,u*12,x+a*18)
   }
-  vent(i=>{const v=(t*1.77+i*.717)%1;return [-.875+(.1+v*.33)*Math.cos(i*35+t*2),.759+v*1.53,.08+.138*Math.sin(i*19),.101*Math.sin(v*pi)*air]})
+  spray.forEach((s,i)=>{
+   const v=(t*1.84+i*.724)%1,spread=.055+v*.24
+   s.visible=air>.001&&y>-.76
+   s.position.set(-.875+v*.18+spread*Math.sin(i*31+t),.805+v*1.16,.07+spread*Math.cos(i*23+t))
+   s.material.opacity=air*(1-v)*.22
+   s.scale.set(.087+v*.52,.19+v*.6,1)
+  })
+  vent(i=>{const v=(t*1.77+i*.717)%1;return [-.875+(.1+v*.33)*Math.cos(i*35+t*2),.759+v*1.53,.08+.138*Math.sin(i*19),.051*Math.sin(v*pi)*air*clip((-y-.76-v*1.53)*6)]})
   const sign=t<60?1:-1,active=loading+blow
   stream(i=>{const v=(t*1.52+i*.571)%1;return [(i%2?1:-1)*.52+(.057+.198*v)*Math.sin(i*78+t),-1.246+sign*(v-.5)*1.04,.11+.116*Math.sin(i*31),.065*Math.sin(v*pi)*active]})
   streaks.forEach((s,i)=>{
