@@ -1,5 +1,5 @@
 // Phrase starts measured against the chosen recording, intra-phrase cues by ear.
-export const duration=2008/30, accentTimes=[5.34,27.98,37.75,65.45],flashTimes=[]
+export const duration=2008/30, accentTimes=[37.75],flashTimes=[]
 const lines=`0 The second|his teacher|went home,
 1.96 this apprentice|took apart|a computer|and moved|one gear|a single|millimeter.
 6.55 _
@@ -40,4 +40,4 @@ const lines=`0 The second|his teacher|went home,
 65.35 one|millimeter|off.
 66.82 _`.split('\n').map(l=>[+l.split(' ')[0],l.slice(l.indexOf(' ')+1).split('|')])
 export const captions=lines.flatMap(([at,parts],i)=>{let d=(lines[i+1]?.[0]??duration)-at,w=parts.map(p=>Math.max(5,p.length)),sum=w.reduce((a,b)=>a+b),s=0;return parts.map((p,j)=>{const a=at+d*s/sum;s+=w[j];return [a,p==='_'?'':p]})})
-export const captionY=t=>t>32&&t<46?1390:1460
+export const captionY=t=>t>41.5&&t<46?1550:t>32&&t<41.5?1390:1460

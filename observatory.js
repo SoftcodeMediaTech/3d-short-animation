@@ -54,7 +54,7 @@ function foliage(p,x,z,h){
  rod(tree,wood,V(0,h*.37,0),b,.058)
  for(let j=0;j<26;j++){
  const o=mesh(tree,fruitGeo,[0x4a7030,0x799635,0x354629,0x95a848][j%4],b.x+(rng()-.5)*1.4,b.y+rng()*.88,b.z+rng()-.5)
- o.scale.set(.13+.27*rng(),.09+rng()*.19,.24);o.rotation.set(rng(),j,.22-.66*rng())}
+ o.scale.set(.12+.23*rng(),.045+rng()*.102,.21);o.rotation.set(rng(),j,.22-.66*rng())}
  }
 }
 function batch(parent){
@@ -76,7 +76,14 @@ export function horizon(room,cast){
  wood.color.multiplyScalar(1.64)
  box(outside,road,0,-.096,-4,30,.19,29)
  const frame=material('wood_table_worn',0xc99268,2,1)
- const windows=new T.MeshStandardMaterial({color:0x35211c,emissive:0xff912c})
+ const lampmap=art(192,256,g=>{
+ const glow=g.createRadialGradient(71,172,2,80,144,154)
+ glow.addColorStop(0,'#ffdfa2');glow.addColorStop(.28,'#ec8b3c')
+ glow.addColorStop(.68,'#913f18');glow.addColorStop(1,'#301607')
+ g.fillStyle=glow;g.fillRect(0,0,192,256)
+ for(let j=0;j<18;j++){g.fillStyle='#1f09045a';g.fillRect(10*j,1,2,256)}
+ })
+ const windows=new T.MeshStandardMaterial({color:0x241c18,emissive:0xffd697,emissiveMap:lampmap})
  for(let i=-3;i<=3;i++){
  let x=i*5.65+.64,z=-13.7+1.34*cos(i*4),h=4.38+rng()*3.31
  const q=group(outside,x,0,z);q.rotation.y=.15*sin(i)
@@ -88,7 +95,12 @@ export function horizon(room,cast){
  for(let j=-5;j<=5;j++)box(q,frame,.52*j,h-.087,d*2,.114,.18,.84)
  for(let y of [h-1.32,1.33]){
  let v=group(q,1.36*d,y,2.11)
- box(v,windows,0,0,0,1.14,1.72,.14)
+ box(v,(i+d+(y<2?0:1))%3===0?0x231d19:windows,0,0,0,1.14,1.72,.14)
+ for(let k of [-.3,0,.3])box(v,frame,k,0,.106,.046,1.72,.051)
+ for(let k of [-.46,.43])box(v,frame,0,k,.107,1.1,.052,.057)
+ if(y>2){box(v,frame,0,-.96,.26,1.63,.136,.61)
+ for(let k of [-.49,.49])rod(v,frame,V(k,-1.48,.04),V(k,-.99,.52),.062)
+ vase(v,-.41,-.89,.36,.41)}
  for(let s of [-1,1]){
  box(v,wood,.56*s,0,.07,.115,1.94,.21)
  box(v,wood,0,.877*s,.08,1.43,.12,.26)
@@ -128,8 +140,28 @@ export function horizon(room,cast){
  let v=pt(u),cloth=box(outside,[0xf4e0b2,0x758c9c,0xda8e5a][i%3],v.x,v.y-.44,v.z,.63,.91,.016)
  cloth.rotation.z=-.35*cos(pi*u);cloth.rotation.x=-.09-.14*rng()
  }}
+ // Chisels and practice blanks kept on a rack under the portico.
+ const rack=group(outside,-2.46,0,-3.27)
+ for(let j=0;j<2;j++)box(rack,wood,0,1.72+j*.29,0,1.96,.116,.093)
+ for(let j=0;j<9;j++){
+ let q=group(rack,(j-4)*.21,1.45+rng()*.12,.073)
+ cyl(q,wood,0,.73,0,.065,.319,.056,12)
+ cyl(q,burnt,0,.56,0,.082,.057)
+ box(q,black,0,.204,0,.04,.709,.029)
+ box(q,black,0,-.14,0,.078,.136,.029)
+ }
+ for(let d of [-1,1])box(rack,wood,.91*d,1.14,-.067,.108,2.28,.127)
+ // Stacks of fired pottery and reed matting beneath the counter.
+ for(let k=0;k<6;k++)vase(outside,-3.24+.357*k,0,-2.41+.31*sin(k*2),.56+rng()*.4,k%2?0xaf5a35:0x825335)
+ for(let k=0;k<24;k++)box(outside,k%2?0xa7734a:0x936646,4.07,.016,-.34+k*.056,3.43,.027,.054)
+ for(let x of [2.57,5.58])box(outside,0x48362c,x,.032,.312,.049,.017,1.38)
  batch(outside)
  const crowd=[0x346c87,0xa85725,0x848e36].map((color,i)=>person(cast,'guest',8+i,{robe:true,color}))
+ for(let [j,a] of crowd.entries()){
+ a.hat.clear()
+ ball(a.hat,0x402422,0,.391,-.086,.553,.226,.479)
+ for(let i=0;i<9;i++)ball(a.hat,0x402422,.475*cos(i*tau/9),.34,.41*sin(i*tau/9),.112,.124,.13)
+ cyl(a.hat,j?0xbf622c:0x4082af,0,.399,0,.553,.084,.567)}
  const basket=group(cast)
  for(let j=0;j<8;j++)cyl(basket,0xa16531,0,.042*j,0,.285+j*.023,.041,.271+j*.023,18)
  for(let j=0;j<10;j++)ball(basket,0xffad34,.28*cos(j*1.87),.33+.07*sin(j*3),.24*sin(j*1.87),.111)
@@ -138,7 +170,7 @@ export function horizon(room,cast){
  for(let m of [wood,gilt,burnt,navy]){m.envMap=maps.hdr;m.envMapIntensity=.82}}
  room.fog=new T.FogExp2(0xffefcf,.031)
  const pts=[];for(let j=0;j<2100;j++)pts.push((rng()-.5)*98,rng()*39,-31-rng()*9)
- const stars=new T.Points(new T.BufferGeometry().setAttribute('position',new T.Float32BufferAttribute(pts,3)),new T.PointsMaterial({color:0xfffaed,size:.053,transparent:true}))
+ const stars=new T.Points(new T.BufferGeometry().setAttribute('position',new T.Float32BufferAttribute(pts,3)),new T.PointsMaterial({color:0xfffaed,size:.081,transparent:true,fog:false}))
  room.add(stars)
  for(let sc of [cast,room]){let sun=sc.getObjectByName('Sunlight');Object.assign(sun.shadow.camera,{left:-8,right:8,top:8,bottom:-8});sun.shadow.camera.updateProjectionMatrix()}
  const lamp=new T.PointLight(0xff972c,2,5);lamp.position.set(1.32,1.88,1);cast.add(lamp)
@@ -148,14 +180,14 @@ export function horizon(room,cast){
  const w=ease(30.4,33,t)-ease(52.1,54,t)+ease(58.32,59.94,t)
  room.backgroundIntensity=1.35-1.325*w;room.environmentIntensity=.68-.61*w
  room.fog.color.set(0xffefcf).lerp(new T.Color(0x172552),w)
- stars.material.opacity=w;windows.emissiveIntensity=.02+.83*w
+ stars.material.opacity=w;windows.emissiveIntensity=.013+1.36*w
  for(let [o,n] of lights){o.intensity=n*(1-.83*w);if(o.name==='Sunlight')o.color.set(0xffebce).lerp(new T.Color(0x86adff),w)}
  cast.getObjectByName('Sunlight').intensity=2.28-1.17*w
  lamp.intensity=.84+3.7*w+.17*sin(14*t);spill.intensity=1+6*w
- const x=-7.3+.93*t
+ const x=-7.3+.78*t
  crowd[0](t,x,-5.7,'smirk',{yaw:1.28,run:.56,scale:.86,L:[-.42,1.85,.62],R:[.42,1.85,.62]})
  basket.position.copy(crowd[0].body.localToWorld(V(0,1.53,.64)));basket.rotation.y=1.28;basket.scale.setScalar(.86)
- crowd[1](t,6.4-.72*t,-7,'grin',{run:.51,yaw:-1.24,scale:.89})
+ crowd[1](t,7.62-.62*t,-7,'grin',{run:.51,yaw:-1.24,scale:.89})
  crowd[2](t,4.8+.63*sin(1.65*t),-2.99,'talk',{pitch:.29+.16*cos(2*t),turn:-.51*sin(1.65*t),R:[.45,1.75+.54*cos(2*t),.78]})
  crowd.forEach((a,j)=>a.root.visible=t<(j===2?32:18));basket.visible=crowd[0].root.visible
  }}
