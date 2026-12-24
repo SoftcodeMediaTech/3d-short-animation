@@ -33,7 +33,7 @@ export function loopGauge(p,plan){
  const n=92,track=new T.InstancedMesh(new T.CylinderGeometry(.031,.031,1,10),yellow,n)
  track.frustumCulled=false;p.add(track)
  const carriage=group(p),shaft=box(p,steel,0,0,z,.1,.044,.052)
- const pin=group(carriage,0,0,.148)
+ const pin=group(carriage,0,.063,.211)
  cyl(carriage,iron,0,0,.063,.049,.13).rotation.x=pi/2
  line(ball(carriage,red,0,0,.14,.094),.084)
  const rim=cyl(p,brass,0,0,z,.057,.091);rim.rotation.x=pi/2
@@ -54,7 +54,7 @@ export function loopGauge(p,plan){
   carriage.position.set(-.485-.32*v,rim.position.y,z)
   shaft.position.lerpVectors(rim.position,carriage.position,.5)
   shaft.scale.x=10*(carriage.position.x-rim.position.x)
-  return carriage.position.clone().add(V(0,0,.148))
+  return carriage.position.clone().add(V(0,.063,.211))
  }
  return Object.assign(set,{tip:pin})
 }

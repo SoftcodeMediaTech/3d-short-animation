@@ -97,7 +97,7 @@ function grove(parent,rnd){
   if(Math.abs(x)>11)tree(x,0,-11.6-rnd()*1.7,4+rnd()*6)
  }
  for(let i=0;i<21;i++)tree(37+rnd()*6,0,-5+i*2.9,4+rnd()*7)
- for(let d of [-1,1])for(let k=0;k<4;k++)tree(d*(d<0?23+7*k:44+6*k),0,6+rnd()*2.5,4+rnd()*3.2)
+ for(let d of [-1,1])for(let k=0;k<4;k++)tree(d*(d<0?27+7*k:44+6*k),0,6+rnd()*2.5,4+rnd()*3.2)
  const canopy=new T.InstancedMesh(new T.PlaneGeometry(),leaves,crowns.length)
  crowns.forEach(([mat,tint],i)=>{canopy.setMatrixAt(i,mat);canopy.setColorAt(i,tint)})
  const wood=new T.InstancedMesh(new T.CylinderGeometry(.32,1,1,7),bark,trunks.length)

@@ -12,7 +12,7 @@ const keys=[],beats=[]
 // raised maintenance deck, outside all five passes through the loop.
 const K=(t,x,y,z,d,a=0,h=0,l=0)=>{
  const deck=z>=8&&x<0
- keys.push([t,x-(deck?12.3:0),y+(deck?5.4:0),z,d,a,h,l])
+ keys.push([t,x-(deck?14.35:0),y+(deck?5.4:0),z,d,a,h,l])
 }
 const F=(t,d,a=0,h=0,l=0)=>K(t,0,16,0,d,a,h,l)
 function beat(action,reaction,camera){beats.push({at:keys.at(-1)[0],action,reaction,camera})}

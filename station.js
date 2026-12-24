@@ -19,7 +19,7 @@ const plan=picture(480,480,(g,w,h)=>{
  g.beginPath();g.moveTo(36,410);g.lineTo(444,410);g.stroke()
 },false)
 export function station(cast){
- const p=group(cast,-17.3,6.4,9),engineer=staff(p,'worker',3),boss=staff(p,'foreman',6)
+ const p=group(cast,-19.35,6.4,9),engineer=staff(p,'worker',3),boss=staff(p,'foreman',6)
  const puff=steam(boss.head)
  controlDeck(p)
  for(let i=-6;i<=6;i++)box(p,lumber(),0,-.115,i*.347,7,.23,.342,.025)
