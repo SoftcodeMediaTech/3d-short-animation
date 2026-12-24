@@ -118,7 +118,7 @@ export function courtyard(room,cast){
    }
   }
  }
- for(const a of [[-2.24,-2.27,1.03,0,true],[2.14,-2.33,1.45],[2.89,-2.02,.87,0,true],[-3.11,-2.16,1.65],[1.4,-3.21,.61,.28,true],[-3.98,-1,1.29],[3.54,-.99,1.37],[3.86,.47,1.65,0,true],[-4.1,2.8,1.07]])plant(...a)
+ for(const a of [[-2.24,-2.27,1.03,0,true],[2.14,-2.33,1.45],[2.89,-2.02,.87,0,true],[-3.11,-2.16,1.65],[1.4,-3.21,.61,.28,true],[-4.17,-1.76,1.19],[3.54,-.99,1.37],[3.97,3.28,1.1,0,true],[-4.1,2.8,1.07]])plant(...a)
  // Street-side fence, palms, roofscape and utility cables beyond the compound.
  for(let d of [-1,1]){
   const fence=group(room,4.54*d,0,1);fence.rotation.y=pi/2
@@ -127,13 +127,13 @@ export function courtyard(room,cast){
   for(let y of [.53,1.5])box(fence,metal,0,y,0,8,.052,.085)
   for(let j of [-3,0,3])box(fence,wall,j,.85,0,.34,1.7,.36)
   for(let i=0;i<7;i++){
-   const h=rr(2.8,5.3),x=rr(9,14)*d,z=rr(-9,7)
+   const x=rr(10,15)*d,z=rr(-9,7),h=rr(2.75,4.6)
    box(room,wall,x,h/2,z,4,h,4)
    cyl(room,0x964934,x,h+.7,z,.05,1.81,3.5,4).rotation.y=pi/4
    for(let k=-1;k<=1;k++)box(room,glass,x-d*2.01,h-.83,z+k*1.1,.06,.99,.7)
   }
   for(let j of [0,2.5,6]){
-   let x=rr(5.2,7.7)*d,h=rr(4.1,6.5)
+   if(d<0&&j===0)j=-4.1;let x=rr(5.2,7.7)*d,h=rr(4.1,6.5)
    cyl(room,wood,x,h/2,j,.11,h,.188,10)
    for(let k=0;k<11;k++){
     const a=k*2.4,g=group(room,x,h,j);g.rotation.y=a
@@ -144,6 +144,13 @@ export function courtyard(room,cast){
   for(let i=0;i<3;i++)rod(room,shade,V(6*d,4.8+i*.26,-12),V(6*d,4.2+i*.26,12),.013)
  }
  batch(room)
+ const sunTex=art(512,512,g=>{
+  const q=g.createRadialGradient(256,256,0,256,256,256)
+  for(const [u,c] of [[0,'#ffffec'],[.104,'#fffdd7'],[.12,'#ffda8aaa'],[.35,'#ffb64054'],[1,'#ff9f2400']])q.addColorStop(u,c)
+  g.fillStyle=q;g.fillRect(0,0,512,512)
+ })
+ const orb=new T.Sprite(new T.SpriteMaterial({map:sunTex,transparent:true,depthWrite:false,blending:T.AdditiveBlending,fog:false}))
+ orb.position.set(-46,19,0);orb.scale.setScalar(25);room.add(orb)
  lightSet(room,'room');lightSet(cast,'stage');finishLighting(room,cast,true)
  room.userData.exterior=true;room.fog=new T.FogExp2(0xf6dcb7,.033)
  if(maps.sky){room.background=maps.sky;room.environment=maps.hdr;room.environmentIntensity=.4}

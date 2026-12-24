@@ -41,7 +41,7 @@ function tip(t,x,d,start,step,stroke){
  return V(x+d*.236*q,.096,j?.154*q:-.154*q)
 }
 function warmth(actor){
- const light=new T.PointLight(0xffa137,0,1.26,2)
+ const light=new T.PointLight(0xff8424,0,1.35,2)
  actor.root.add(light);light.position.set(-1.3,2.38,0)
  return light
 }
@@ -51,6 +51,13 @@ export function build(wide=false){
  const k=person(cast,'koko',0,{color:0x007574}),a=person(cast,'koko',3,{color:0xe8791f})
  dress(k,false);dress(a,true)
  const tools=props(cast),{cloth,phone,chalk,blue,stick}=tools
+ const glint=art(128,128,g=>{
+  const ramp=g.createRadialGradient(64,64,0,64,64,64)
+  for(const [p,c] of [[0,'#ffb25fff'],[.38,'#ffa02a98'],[1,'#ff961300']])ramp.addColorStop(p,c)
+  g.fillStyle=ramp;g.fillRect(0,0,128,128)
+ })
+ const gleam=new T.Sprite(new T.SpriteMaterial({map:glint,depthWrite:false,transparent:true}))
+ cast.add(gleam)
  const lens=cameraPath(shots,wide),lit=warmth(k)
  const surprise=gesture(2.52,{hold:35}),peer=gesture(6.51,{hold:26}),check=gesture(8.79,{hold:93}),point=gesture(22.54,{hold:56}),aha=gesture(25.46,{hold:32}),kid=gesture(2.28,{hold:31}),smile=gesture(40.6,{hold:44}),warm=gesture(49.41,{hold:60,hand:12})
  const [kl,kr]=k.body.children.filter(n=>n.name==='hand'),[al,ar]=a.body.children.filter(n=>n.name==='hand')
@@ -77,17 +84,17 @@ export function build(wide=false){
   }
   const grab=G(23.59,24.54,25.54,26.35)
   const gaze=G(32.16,32.95,35.22,36.36)
-  const expression=t<1.8?'grin':t<2.65?'smirk':t<4.53?'shock':t<9.28?'doubt':t<11.67?'grin':t<13.64?'shock':t<16.12?'doubt':t<18.8?'talk':t<20.3?'smirk':t<25.84?'doubt':t<27.23?'shock':t<32.65?'grin':t<35.61?'talk':t<40.48?'shock':t<44.88?'doubt':t<49.98?'grin':'laugh'
+  const expression=t<1.64?'shy':t<1.8?'grin':t<2.65?'smirk':t<4.53?'shock':t<9.28?'doubt':t<11.67?'shy':t<13.64?'shock':t<16.12?'doubt':t<18.8?'talk':t<20.3?'smirk':t<25.84?'doubt':t<27.23?'shock':t<32.65?'grin':t<35.61?'talk':t<40.48?'shock':t<44.88?'doubt':t<49.98?'grin':'laugh'
   k(t,kx,kz,expression,{
    scale:.494,crouch:bend,run:.72*(walkBack+drawLine+step),pitch:.38*bend-.143*h.body+.12*studying-.113*b.body,
    lean:-.17*h.body+.13*p.body+.089*c.body-.12*b.body+.068*sin(t*2.7)+.084*m.body,
-   yaw,turn:.16*bend+.38*h.head-.47*p.head-.277*c.head-.41*flash-.44*o.head-.56*b.head-1.32*gaze+.28*turn+.11*sin(t*3.24),
-   nod:.22*bend+.095*sin(t*3.44)-.32*h.head+.36*studying+.18*c.head+.28*o.head-.31*b.head-.37*gaze+.36*G(35.55,36.51,44.24,45.27)-.11*m.head,
+   yaw,turn:.16*bend+.38*h.head-.47*p.head-.277*c.head-.41*flash-.44*o.head-.56*b.head-.94*gaze+.28*turn+.11*sin(t*3.24),
+   nod:.22*bend+.095*sin(t*3.44)-.32*h.head+.36*studying+.18*c.head+.28*o.head-.31*b.head-.32*gaze+.36*G(35.55,36.51,44.24,45.27)-.11*m.head,
    look:.62*bend+.76*h.eyes-.91*p.eyes-.87*c.eyes-.44*o.eyes-.67*b.eyes-.76*gaze+.27*turn,
    lookY:.79*bend-.72*h.eyes+.68*studying+.49*c.eyes-.6*gaze+.51*o.eyes-.61*m.eyes,
    tilt:.15*h.head-.12*c.head-.13*b.head+.08*sin(2.3*t)+.11*m.head,hop:h.hat+b.hat,
    L:reach(telGrip,telWeight,-1,[-.57-.26*h.hand-.52*o.hand-.24*b.hand,1.46+.72*h.hand+.94*o.hand+1.04*b.hand+.31*bend,.31+.23*o.hand+.38*bend]),
-   R:reach(hand,working,1,[.55+.24*h.hand+.12*m.hand+.2*grab,1.44+.88*h.hand+.74*grab+1.51*m.hand,.22+.33*h.hand-.75*grab+.07*m.hand])
+   R:reach(hand,working,1,[.55+.24*h.hand-.068*m.hand+.2*grab,1.44+.88*h.hand+.74*grab+1.415*m.hand,.22+.33*h.hand-.75*grab+.167*m.hand])
   })
   const juniorSquat=G(1.65,2.76,4.08,5.38)+G(37.51,38.65,42.26,43.38)
   const ax=1.317+.085*E(4.23,5.17)-.125*E(37.1,38.5)-1.56*E(39.36,40.55)-.28*E(43.31,44.96)
@@ -100,7 +107,7 @@ export function build(wide=false){
   const draw=tip(t,A+.114,1,40.46,.79,.73)
   const target=wiping.lerp(draw,E(39.41,40.42))
   const listen=G(5.17,6.42,19.52,20.59)+G(26.75,27.55,32.5,33.6)
-  a(t,ax,az,t<2.9?'doubt':t<4.59?'grin':t<7?'talk':t<12?'smirk':t<14?'shock':t<20?'grin':t<26?'doubt':t<33?'smirk':t<38.85?'doubt':t<40.99?'grin':t<42.6?'smirk':'laugh',{
+  a(t,ax,az,t<2.9?'doubt':t<4.59?'grin':t<7?'talk':t<12?'smirk':t<14?'shock':t<20?'grin':t<26?'doubt':t<33?'smirk':t<38.85?'doubt':t<40.99?'shy':t<42.6?'smirk':'laugh',{
    scale:.414,crouch:juniorSquat,run:.86*slide+.65*G(42.4,42.76,44.18,44.47)+.45*G(4.07,4.36,5.04,5.39)+.42*G(36.55,36.93,38.17,38.58),
    yaw:-.34-.68*slide+.93*E(42.8,44.17),pitch:.36*juniorSquat+.094*listen-.073*s.body,
    lean:.068*sin(3.8*t)+.142*q.body-.125*s.body,turn:-.33*listen-.23*q.head+.22*s.head+.123*cos(t*3.14),
@@ -122,8 +129,11 @@ export function build(wide=false){
   grip(phone,kl,'ponsel',telWeight,V(-.104,-.081,-.003));phone.rotation.x=-.14
   grip(chalk,kr,'kapur',working)
   tools.draw(t)
-  lit.intensity=.46*G(23.75,24.74,25.61,26.33)+.22*G(45.35,46.91,50.92,51.6)
+  lit.intensity=1.54*G(23.75,24.74,25.61,26.33)+.65*G(45.35,46.91,50.92,51.6)
   lit.position.y=2.18+.92*turn
+  gleam.material.opacity=.48*G(23.89,24.84,25.5,26.06)+.31*G(48.77,49.93,50.86,51.55)
+  gleam.scale.setScalar(t<32?.436:.212)
+  gleam.position.copy(t<32?k.body.localToWorld(V(0,2.08,-.388)):k.head.localToWorld(V(.326,-.141,.43)))
   lens(camera,t,i)
   camera.userData.backgroundFocus=4.2+4*G(6.9,7.58,8.5,9.1)+5*G(32,33.4,37.55,38.32)
  }

@@ -33,13 +33,13 @@ function phone(cast){
   bg.addColorStop(0,mode===1?'#a73a2c':'#06383d');bg.addColorStop(1,'#091c31')
   g.fillStyle=bg;g.fillRect(0,0,w,h)
   function label(v,y,s,c='#fff8dc'){g.font='bold '+s+'px sans-serif';g.fillStyle=c;g.textAlign='center';g.fillText(v,250,y)}
-  label('JAKARTA',94,36,'#f6c567')
+  label(mode===2?'MAKKAH':'JAKARTA',94,36,'#f6c567')
   if(mode<2){
    label('16.18',287,142);label('WIB',354,43)
    g.strokeStyle='#ffe7ae';g.lineWidth=13;g.beginPath();g.arc(250,563,113,0,tau);g.stroke()
    g.beginPath();g.moveTo(250,481);g.lineTo(250,563);g.lineTo(309,586);g.stroke()
-   label(mode?'ALARM':'28 MEI',802,57)
-   label('Rashdul Kiblat',879,36,'#ffda8e')
+   label(mode?'ALARM':'28 MEI 2026',802,47)
+   label(mode?'Rashdul Kiblat':'Waktu lokal',879,36,'#ffda8e')
   }else{
    label('Rashdul Kiblat',170,47)
    g.fillStyle='#ffcf57';g.beginPath();g.arc(250,306,53,0,tau);g.fill()
@@ -84,7 +84,7 @@ export function props(cast){
  function draw(t){
   const e=(a,b)=>ease(a,b,t)
   dot.visible=t<6.3||t>14.2
-  line(1-e(5.96,6.32)+e(16.32,17.94))
+  line(1-e(6.24,6.37)+e(16.32,17.94))
   right.forEach((fn,j)=>fn(e(.45+.61*j,1.01+.61*j)-e(3.13,3.68)+e(18.52+.72*j,19.18+.72*j)-e(38.83,39.43)))
   left.forEach((fn,j)=>fn(e(40.46+.79*j,41.19+.79*j)))
   tel.set(t)

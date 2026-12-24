@@ -1,5 +1,5 @@
 // VO Rafiq. Words aligned to phrases on the fast master. Times in seconds.
-export const duration=1533/30,flashTimes=[],accentTimes=[25.97],captionY=t=>t>=39.6&&t<=43?1540:1490
+export const duration=1533/30,flashTimes=[],accentTimes=[25.97],captionY=t=>(t>9.5&&t<12.6||t>28&&t<32.4)?1660:(t>34.8&&t<38.4?285:1540)
 export const captions=[
 [0,"Bayangkan"],[.45,"kamu baru"],[.92,"selesai"],[1.35,"menggambar"],[1.74,"panah kiblat."],
 [2.35,"Tiba-tiba,"],[2.88,"adikmu"],[3.27,"menghapusnya!"],[4.15,"Eh,"],[4.48,"tunggu."],
@@ -18,4 +18,4 @@ export const captions=[
 [38.25,"Dan kamu"],[38.65,"tadi malah"],[39.12,"mengikuti"],[39.49,"bayangannya!"],
 [40.15,"Adikmu"],[40.58,"menggambar"],[40.99,"kepala panah"],[41.53,"di ujung"],[41.97,"satunya."],
 [42.55,"Kamu berdiri"],[43.07,"di tanda"],[43.48,"kapur,"],[43.84,"lalu berbalik"],[44.45,"menghadap kaki"],[45,"tongkat."],
-[45.6,"Sekarang kamu"],[46.31,"menghadap kiblat."],[47.29,"Dan panas"],[47.84,"Matahari yang"],[48.51,"tadi kamu"],[49,"rasakan di"],[49.47,"punggung..."],[49.98,"sekarang terasa"],[50.55,"di pipi."],[51,""]]
+[45.6,"Sekarang kamu"],[46.31,"menghadap kiblat."],[47.29,"Dan panas"],[47.84,"Matahari yang"],[48.51,"tadi kamu"],[49,"rasakan di"],[49.19,"punggung..."],[49.78,"sekarang terasa"],[50.38,"di pipi."],[51,""]]
