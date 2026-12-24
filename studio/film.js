@@ -1,6 +1,8 @@
+import {captionTrack,drawCaption} from './captions.js'
 import {focusBlur} from './direction.js'
 import {setInkLighting} from './ink.js'
 import {T,pi,tau,random,ease,bump,clip} from '../king/studio.js'
+import * as story from '../story.js'
 import {build,shots,indexAt,captions,accentTimes,flashTimes} from '../story.js'
 const wide=new URLSearchParams(location.search).has('wide')
 const W=wide?1920:1080,H=wide?1080:1920
@@ -8,7 +10,9 @@ const renderer=new T.WebGLRenderer({alpha:true,antialias:true,preserveDrawingBuf
 renderer.setSize(W,H)
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap
 renderer.debug.onShaderError=(gl,p,v,f)=>{throw Error([gl.getProgramInfoLog(p),gl.getShaderInfoLog(v),gl.getShaderInfoLog(f)].join('\n'))}
+await story.preload?.()
 const {room,cast,camera,pose}=build(wide)
+const track=captionTrack(captions,story.duration)
 const canvas=document.createElement('canvas')
 document.body.appendChild(canvas)
 canvas.width=W;canvas.height=H
@@ -20,8 +24,8 @@ function glow(x,y,r,c){
  const v=ctx.createRadialGradient(x,y,0,x,y,r)
  v.addColorStop(0,c);v.addColorStop(1,'#ffaf3c00');ctx.fillStyle=v;ctx.fillRect(x-r,y-r,r*2,r*2)
 }
-function scene(t,index){
- const {dark}=shots[index],blur=focusBlur(shots,t,index)*(1-.84*(ease(51.62,52.04,t)-ease(53.69,54.04,t)+ease(57.42,57.89,t)-ease(59.18,59.59,t)))
+function classicScene(t,index){
+ const {dark}=shots[index],blur=focusBlur(shots,t,index)*(story.blurScale?.(t)??1)
  setInkLighting(cast,room,!!dark)
  pose(t,index)
  renderer.setViewport(0,0,W,H)
@@ -60,24 +64,35 @@ function accents(t){
  }
  for(const start of flashTimes)if(t>start&&t<start+.224){ctx.fillStyle='rgba(197,255,250,'+.44*bump(t,start,.224)+')';ctx.fillRect(0,0,W,H)}
 }
-function titles(t){
- const [start,str,accent]=captions.findLast(c=>t>=c[0])??[0,""]
- if(!str)return
- const sc=1+.081*bump(t,start,.148)
- ctx.save();ctx.translate(W/2,wide?947:1358+266*(ease(51.78,52.32,t)-ease(59.31,59.83,t)));ctx.scale(wide?sc*.78:sc,wide?sc*.78:sc)
- ctx.textBaseline='middle';ctx.textAlign='center';ctx.lineJoin='round'
- const font=' "DejaVu Sans",Arial,sans-serif'
- ctx.font='900 96px'+font
- ctx.font='900 '+Math.min(86,Math.floor(96*794/ctx.measureText(str).width))+'px'+font
- ctx.shadowColor='#170820bd';ctx.shadowBlur=15;ctx.shadowOffsetY=11
- ctx.lineWidth=17;ctx.strokeStyle='#1d1229';ctx.strokeText(str,0,0)
- ctx.shadowColor='transparent'
- ctx.fillStyle=accent?'#fff1aa':'#fffef6';ctx.fillText(str,0,0)
+const vignette=ctx.createRadialGradient(W*.5,H*.46,Math.min(W,H)*.26,W*.5,H*.46,Math.max(W,H)*.67)
+vignette.addColorStop(0,'#00142500');vignette.addColorStop(1,'#06204845')
+function scene(t,i){
+ setInkLighting(cast,room,!!shots[i].dark)
+ pose(t,i)
+ renderer.autoClear=true
+ renderer.render(room,camera)
+ // The sun and every shadow caster in the park are stationary.
+ if(story.staticSun)room.getObjectByName('Sunlight').shadow.autoUpdate=false
+ // The scenery shares the depth buffer with the coach, rails and riders.
+ // Only the distant park softens when the lens moves in close.
+ const radius=Math.max(0,Math.min(5.6,23/(camera.focus||Infinity)-1.09))
+ ctx.clearRect(0,0,W,H);ctx.save()
+ if(radius>.35)ctx.filter='blur('+radius.toFixed(2)+'px)'
+ ctx.drawImage(renderer.domElement,0,0)
  ctx.restore()
+ renderer.setClearColor(0x000000,0);renderer.clearColor()
+ renderer.autoClear=false
+ renderer.render(cast,camera)
+ ctx.drawImage(renderer.domElement,0,0)
+ ctx.fillStyle=vignette;ctx.fillRect(0,0,W,H)
 }
+const lens=' "DejaVu Sans",sans-serif'
 window.paint=frame=>{
  const t=frame/30,i=indexAt(t)
- scene(t,i)
- accents(t);titles(t)
+ if(story.classicEffects)classicScene(t,i)
+ else scene(t,i)
+ accents(t)
+ story.overlay?.(ctx,t,{W,H,wide,lens})
+ drawCaption(ctx,track,t,wide,story.captionY)
  return canvas.toDataURL('image/jpeg',.968).split(',')[1]
 }

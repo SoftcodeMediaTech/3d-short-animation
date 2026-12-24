@@ -50,7 +50,7 @@ for(const role of ['king','advisor','worker','foreman','painter','guest']){
   const face=actor.root.getObjectByName('face').material
   assert(face.isMeshStandardMaterial&&face.map===face.emissiveMap)
   const coat=actor.root.getObjectByName('coat').material
-  assert(coat.bumpMap&&coat.roughnessMap&&coat.clearcoat>0)
+  assert(coat.bumpMap&&coat.roughnessMap&&coat.clearcoat>0&&coat.clearcoat<=.05)
   if(role==='foreman')assert(actor.root.getObjectByName('bowler').material.clearcoat>.2)
   assert(actor.body.getObjectByName('hand').position.distanceTo(new T.Vector3(-.87,1.72,.44))<1e-6)
   for(const foot of actor.feet)assert(Math.abs(foot.getWorldPosition(new T.Vector3()).y-.035)<1e-6)
@@ -174,7 +174,7 @@ console.log('Rail and Guci body ratios, soles, robe clearance and jump contacts 
  }
  const start=sample()
  assert(start.width[1]>start.width[0]+.01)
- assert(start.width.every(w=>w>.016&&w<.09))
+ assert(start.width.every(w=>w>.035&&w<.09))
  assert(start.tint.every(n=>n>0&&n<.31))
  for(let i=0;i<8;i++)actor(i*.17,.1,0,'talk',{turn:Math.sin(i)*.95,tilt:.13})
  assert.deepEqual(start,sample())

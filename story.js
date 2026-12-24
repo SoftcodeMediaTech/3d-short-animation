@@ -1,161 +1,150 @@
-import {T,V,group,ball,pi,tau,ease,clip,bump,shadow,line} from './king/studio.js'
+import {T,V,group,box,ball,rod,ring,cyl,basic,mesh,art,pi,tau,random,flat,shadow,ease,mix} from './king/studio.js'
 import {person} from './studio/actors.js'
-import {lighting} from './studio/hall.js'
-import {fly,shopOrigin,officeOrigin} from './flights.js'
-import {cameraPath} from './studio/direction.js'
-import {brass,lacquer,satin} from './studio/surfaces.js'
-import {blue,red,navy,cream,wheel,shop,counter,track,x0,height,tilt,finish} from './shop.js'
+import {satin} from './studio/surfaces.js'
+import {cameraPath,gesture} from './studio/direction.js'
+import {actorProbes,solid,checkClearance} from './studio/clearance.js'
+import {horizon,bench,gilt,navy,black,wood} from './observatory.js'
+import {mechanism} from './dial.js'
+import {cosmos} from './cosmos.js'
+import {duration,captions} from './timing.js'
 export * from './timing.js'
-import {fairground,showroom} from './fair.js'
-import {benchAct,salesAct,raceAct} from './acting.js'
-import {shots,indexAt} from './lenses.js'
-export {shots,indexAt}
-const cs=Math.cos(tilt)
-const cycle=(t,a,b,c,d)=>ease(a,b,t)-ease(c,d,t)
-// Uniform acceleration followed by constant friction torque. Equal initial angular speed.
-function spin(t,j){
- const start=17.45,speed=8.7,brake=22.2,stop=j?33.26:27.87
- const u=Math.max(0,Math.min(t-start,1.16)),dt=Math.max(0,Math.min(t,stop)-brake)
- return -speed*(u*u/2.32+Math.max(0,Math.min(t,brake)-start-1.16)+dt-.5*dt*dt/(stop-brake))
+export const staticSun=true
+export const reviewTimes=[0,1.4,2.94,3.96,5.27,6.22,7.94,10,11.8,13.89,16,18.34,20.1,21.8,23.6,25.85,27.8,28.5,30,32.3,33.6,34.92,37.97,40.6,42.5,44.1,46.23,47.57,49.45,51.7,53.31,55.64,57.95,59.63,60.85,62.65,64.2,65.35,66.75]
+const k=[],beats=[]
+function K(t,x,y,z,r,a=0,h=0,l=0){k.push([t,x,y,z,r,a,h,l])}
+function B(line,action,reaction,camera){beats.push({at:k.at(-1)[0],line,action,reaction,camera})}
+K(0,-.78,2.54,.11,4.88,-.14,.39)
+B('The second his teacher went home','Master walks out past columns','Apprentice glances after him','Two figures and closed lid')
+K(1.47,-.94,2.65,0,4.42,.05,.23)
+K(2.34,-.42,2.55,.39,3.63,.16,.37)
+K(3.28,-.06,2.16,.98,3.13,.21,.83,-.04)
+B('Took apart a computer','Hinged case opens','Gear teeth catch sunlight','Sweep onto the adjustment')
+K(4.4,.01,2.15,1,2.61,-.07,.41)
+K(5.47,.049,2.31,1,1.38,-.19,.26,.044)
+K(6.23,.03,2.24,1,1.49,-.12,.15)
+K(7.85,0,2.72,-.5,10.9,.29,1.96,-.04)
+B('Picture ancient Greece','Trace back to the terrace','Master returns to the bench in the remembered scene','Terrace to apprentice')
+K(8.62,.03,2.37,-.28,10.4,.21,1.33)
+K(10.18,.45,2.51,.02,5.38,-.12,.38)
+K(11.68,.31,2.3,.56,4.76,-.19,.2)
+K(12.83,-.41,2.04,1,3.36,-.39,.36)
+B('Turn a crank','Apprentice turns handle','Pointer tracks date ring','Hand to dial')
+K(13.86,-.7,1.91,1.03,2.06,-.54,.51)
+K(15.1,0,1.9,1,2.63,-.17,.25)
+K(16.9,.04,1.86,1,2.52,.19,.14)
+K(18.12,-.37,2.38,.59,3.85,-.08,.39)
+B('Even with the crank turning steadily','Crank turns evenly','Pointer varies','Look from puzzled face to drive')
+K(19.18,-.43,2.2,.86,3.69,-.17,.39)
+K(20.54,-.08,1.86,1,2.77,.03,.05)
+K(21.94,.01,1.85,1,2.5,.1,.19)
+K(23.16,.033,1.81,1,1.87,.45,.48,-.08)
+B('Two stacked gears','Orbit stacked discs','Distinct pivots revealed','Grazing angle to overhead')
+K(24.32,.08,1.9,1.04,1.62,.84,.23,-.04)
+K(25.57,.05,1.858,1.049,1.34,.05,.03)
+K(26.26,.05,1.879,1.03,1.23,-.12,.1)
+K(27.28,.06,2.212,1,1.91,-.24,.24)
+B('He lined them up','Move the bearing','Red stud slides to zero','Hold on registry')
+K(28.23,.01,2.18,1,1.82,-.08,.22)
+K(29.22,0,1.874,1,2.67,.12,.17)
+K(31.42,-.148,1.96,1,3.24,-.12,.21)
+K(32.41,-.24,2.85,.14,3.27,.12,.04)
+B('That night','Sight along needle toward Moon','Find perfect match','Follow his gaze')
+K(33.04,.73,3.26,-1.08,4.49,.18,.02)
+K(34.24,-.78,4.46,-5.3,1.84,.12,.06)
+K(35.36,-.78,4.46,-5.3,1.6,0,0)
+B('Perfect','Brass sight aligns','Moon outruns mark','Pan with discrepancy')
+K(36.64,-.74,4.12,-5.3,2.19,-.1,.02)
+K(38.22,-.47,3.58,-5.3,2.28,.08,.074)
+K(39.13,-.39,3.49,-5.3,2.31,.11,.08)
+K(40.57,.65,3.04,-5.3,2.19,.12,.09)
+K(41.21,.67,3.04,-5.3,2.03,.03,0)
+K(42.46,.92,4.42,-5.3,6.52,-.16,.63)
+B('Closer to Earth','Accelerate on approach','Trail expands then contracts','Open to orbit')
+K(43.39,1.05,4.38,-5.3,6.35,-.01,.33)
+K(45.25,.72,4.46,-5.3,6.83,.14,.04)
+K(46.15,.39,3.62,-2.12,4.97,.14,.52)
+K(47.3,.02,1.88,1,1.98,.4,.29,.08)
+B('A pin on the bottom gear','Red pin tows slotted wheel','Follower varies','Macro orbit')
+K(48.9,.043,1.858,1.05,1.64,.75,.33,.06)
+K(50.42,.067,1.86,1.046,1.71,.23,.3)
+K(52.14,.07,1.87,1.05,1.62,-.26,.09,-.07)
+K(53.79,.045,1.83,1.05,1.91,-.23,.07)
+K(55.55,.127,1.876,1.11,1.16,.02,.04)
+K(56.71,.066,1.95,1.075,1.56,.19,.18)
+K(58.24,-.062,1.86,1.06,1.64,.34,.24)
+K(59.02,-.31,2.63,.4,3.93,.07,.34)
+B('That night','Reopen the case','He hesitates','Rise to eyes')
+K(59.88,-.29,2.52,.5,3.82,-.16,.25)
+K(61.22,-.03,2.35,.92,3.42,-.21,.62)
+K(62.43,-.36,2.93,.08,2.71,.16,.17)
+K(63.57,-.15,2.72,.5,2.83,.08,.34)
+B('Very carefully','Restore deliberate offset','Bearing slides back, apprentice smiles','Hold stud then reveal his grin')
+K(64.72,.03,2.446,.95,1.6,-.23,.29)
+K(65.67,.056,2.43,.95,1.56,-.12,.2)
+K(66.81,-.14,2.54,.64,3.47,.08,.36)
+K(duration,-.14,2.54,.64,3.47,.08,.36)
+export const shots=beats.map((b,i)=>({...b,short:k.filter(q=>q[0]>=b.at&&q[0]<=(beats[i+1]?.at??duration))}))
+export const indexAt=t=>shots.findLastIndex(s=>s.at<=t)
+export const cameraObstacles=[{name:'bench',center:[0,.93,.9],size:[3.74,.49,1.26],margin:.08},{name:'case',center:[0,1.86,.84],size:[1.56,1.37,.68],margin:.1,targetWindows:[[15,17],[48,55]]},...[-3.15,4.55].map(x=>({name:'column '+x,center:[x,3,-3.2],size:[.92,6,.92],margin:.06}))]
+function costume(a,master){
+ const h=a.hat;h.clear()
+ const hair=satin(master?0xe4cfac:0x542521)
+ ball(h,hair,0,.369,-.081,.526,.237,.508)
+ for(let i=0;i<16;i++){let q=i*tau/16;ball(h,hair,.464*Math.cos(q),.352+.037*Math.cos(q*5),.414*Math.sin(q),.108,.125,.099)}
+ cyl(h,master?gilt:satin(0xc12b25),0,.405,0,.55,.103,.564)
+ ring(h,gilt,0,.359,0,.555,.012)
+ if(master){for(let i=0;i<11;i++)ball(h,hair,(i-5)*.055,-.38+.003*(i-5)**2,.37,.09,.13,.065)}
+ for(let d of [-1,1])for(let i=0;i<5;i++){let q=.34+i*.28;let leaf=ball(h,master?gilt:0x558447,d*.539*Math.sin(q),.449+i*.019,.519*Math.cos(q),.049,.106,.031);leaf.rotation.z=-d*.75}
+ const sash=box(a.body,satin(master?0xffcc7b:0xfff4cc),0,1.988,.327,.17,.94,.034,.012);sash.rotation.z=-.64
+ ball(a.body,gilt,-.21,2.283,.31,.09,.09,.049)
 }
-// Time dilation holds the first quarter turn for comparison. Position and rotation share arc length.
-export function travelDistance(t){
- const quarter=.67*pi/2
- const end=(finish-.67-x0)/cs
- const a=clip((t-46.5)/2.385)
- const b=clip((t-51.95)/8.2)
- const after=Math.max(0,t-60.15)
- return quarter*(a*a*.966+.034*ease(48.1,49.414,t)+.061*ease(49.414,52.4,t)*(1-b))+((Math.sqrt(quarter)+(Math.sqrt(end)-Math.sqrt(quarter))*b)**2-quarter)+2.58*(1-Math.exp(-after*.65))
-}
-
-import {office,officeAngle} from './office.js'
-import {sfx as accents} from './timing.js'
-import {mechanicalCues} from './studio/foley.js'
-export const sfx=[...accents,...mechanicalCues(spin,officeAngle,travelDistance)].sort((a,b)=>a.at-b.at)
-import {makeAudit} from './audit.js'
+const world=(node,x=0,y=0,z=0)=>node.localToWorld(V(x,y,z))
+const reach=(v,guide,w)=>({body})=>[...body.worldToLocal(v.clone()).toArray(),'grip',0,0,0,body.worldToLocal(guide),w]
 export function build(wide){
- const cast=new T.Scene(),room=new T.Scene(),camera=new T.PerspectiveCamera(46,9/16,.035,550)
- const store=group(room,...shopOrigin),bench=group(cast),riders=group(cast)
- shop(store);lighting(room,cast)
- const chairs=office(room,cast)
- const outside=fairground(room,cast),sale=showroom(bench)
- const sun=cast.getObjectByName('Sunlight')
- Object.assign(sun.shadow.camera,{left:-6,right:6,top:6,bottom:-6,near:.35,far:25})
- sun.shadow.camera.updateProjectionMatrix()
- const desk=counter(bench),ramp=track(cast),wheels=[wheel(riders,blue),wheel(riders,red)]
- const tess=person(riders,'painter',0,{color:blue}),max=person(riders,'worker',1,{color:red}),owner=person(riders,'foreman',2)
- const bow=group(tess.hat,-.344,.57,.378)
- for(const s of [-1,1])line(ball(bow,satin(0xf44552),.097*s,0,0,.116,.081,.063)).rotation.z=.39*s
- ball(bow,brass,0,0,.066,.058)
- const badge=group(max.hat,0,.516,.435)
- ball(badge,lacquer(red),0,0,0,.087,.08,.032)
- ball(badge,brass,0,0,.029,.037,.037,.011)
- const shadows=[shadow(desk.a,-2.22,.24,1.2,.42),shadow(desk.a,2.22,.24,1.2,.42)]
- const follow=cameraPath(shots,wide),actors={tess,max,owner}
- function pose(time,i){
-  const t=time,race=t>=37.982,inOffice=shots[i].set==='office'
-  const enter=ease(53.51,53.94,t)-ease(57.901,58.39,t),leave=ease(37.68,38.51,t)
-  const daylight=leave-enter
-  const layer=t<53.8||t>58.23?room:cast
-  if(chairs.root.parent!==layer)layer.add(chairs.root)
-  chairs.bg.visible=chairs.root.visible=t>=37.28
-  store.visible=t<38.6||t>57.18&&t<59.84
-  room.userData.exterior=t>=38.3
-  const viewOutside=ease(57.12,57.67,t)-ease(58.43,58.96,t)
-  room.fog.density=.016-.0125*Math.max(daylight,viewOutside)
-  room.fog.color.set(0xabc3d5)
-  room.getObjectByName('Sunlight').intensity=1.24+1.55*daylight
-  room.children.find(o=>o.isHemisphereLight).intensity=.64+.72*daylight
-  // Pose the actors in stage coordinates first so hand IK remains local.
-  bench.position.set(0,0,0);riders.position.set(0,0,0)
-  desk.a.visible=t<38.5;ramp.root.visible=race;sale.root.visible=!race&&t<13.46
-  const sx=officeOrigin[0]*enter+6*(1-leave)+Math.min(6,Math.max(-3,(t-51)*.71))*daylight
-  const sz=29*(1-leave)+officeOrigin[2]*enter
-  sun.target.position.set(sx,officeOrigin[1]*enter,sz)
-  sun.position.copy(sun.target.position).add(V(-5.4,7.03,3.26))
-  sun.intensity=2.57+.55*daylight
-  sun.color.set(0xffe4b8).lerp(new T.Color(0xfff2db),daylight)
-  if(chairs.root.visible)chairs.pose(Math.min(59.02,t))
-  const dist=travelDistance(t),centers=[]
-  
-  const lift=ease(34.46,35.57,t)
-  const weights=[]
-  for(let j=0;j<2;j++){
-   const d=j*2-1,wh=wheels[j],w=wh.root,stand=desk.stands[j]
-   const m=ease(14.55+.56*j,15.82+.77*j,t)
-   const fall=ease(38.62+j*.19,40.16+j*.21,t)
-   const arc=dist*(j?.641:1)
-   const x=x0+cs*arc
-   const y=height(x)+.67/cs
-   const pos=race?[x-.18*(1-fall),y+.55*(1-fall),-d*1.08]:[d*(2.22-1.299*m+.218*lift),2.1+.185*m+.36*Math.sin(pi*m)+.668*lift,.234+.277*Math.sin(pi*m)+.362*ease(34.19,34.652,t)]
-   centers.push(pos);w.visible=true;w.position.set(...pos)
-   const atRest=spin(34,j)
-   const align=Math.round(atRest/tau)*tau-atRest
-   w.rotation.z=race?-arc/.67-align*(1-fall):spin(t,j)
-   stand.b.visible=t>13.51
-   stand.b.position.y=1.43
-   stand.brake.position.x=d*(.971-.248*cycle(t,21.35,22.2,33.42,34.02))
-   stand.brake.visible=t>16.65
-   stand.brake.position.y=.855+.209*(1-ease(16.65,17.12,t))
-   shadows[j].position.y=1.431;shadows[j].visible=m<.28
-   ramp.sh[j].position.x=arc-.67*Math.tan(tilt)
-   ramp.sh[j].scale.setScalar(.5+.5*fall)
-   wh.weights.forEach((o,k)=>{
-    const end=j?11.02+k*.303:.77+k*.483
-    const q=ease(end-(j?.29:.422),end,t)
-    o.position.y=j?.253+.207*q:.461-.221*q
-   })
-   const step=j?.303:.483, origin=j?11.02:.77
-   const k=Math.min(5,Math.max(0,Math.floor((t-origin-.116)/step)+1))
-   const next=Math.min(5,k+1),v=ease(origin+k*step-.024,origin+k*step+.116,t)
-   const ang=tau*(k+.5+v*(next-k))/6,r=wh.weights[k].position.y*(1-v)+wh.weights[next].position.y*v
-   const hand=V(pos[0]-r*Math.sin(ang),pos[1]+r*Math.cos(ang),pos[2]+.303)
-   weights.push(hand.toArray())
-  }
-  desk.display.visible=false
-  desk.toy.position.x=-.37+.87*ease(6,7.26,t)
-  desk.prize.position.x=2.933-.1*ease(31.45,32.455,t)
-  desk.lid.rotation.x=-1.58*ease(32.41,33.24,t)+.201*bump(t,33.227,.321)
-  desk.prize.visible=t>=16.5
-  ramp.arm.position.y=.67+2.427*ease(46.06,46.53,t)
-  ramp.gate.position.x=.81
-  ramp.gate.children.slice(0,4).forEach(o=>{o.scale.y=1-ease(49.7,51.4,t);o.visible=t<51.4&&o.position.z<0})
-  ramp.gate.children.forEach((o,k)=>{if(k<4)o.position.y=(k%2?2.367:1.11)*(1-ease(49.7,51.4,t))})
-  ramp.arm.position.y+=ease(49.48,50.29,t)*3
-  ramp.paper.forEach((o,j)=>{const d=j*2-1,q=ease(60.116,60.56,t);o.rotation.y=-d*q*1.48;o.rotation.x=-d*q*(1.07+.18*Math.sin((t-60.15)*6));o.position.y=height(finish)+.736-.49*ease(60.51,61.57,t)})
-  for(const [a,u,v,h,k] of ramp.confetti){
-   const dt=t-60.15-k*.18
-   a.visible=dt>=0&&dt<2.6
-   a.position.set(finish+(u-.41)*dt*4,1.71+dt*(2.1+v*4)-3.34*dt*dt,1.01+(h-.6)*dt*3.6)
-   a.rotation.set(dt*11,u*32+dt*5,dt*9)
-   if(a.position.y<height(a.position.x))a.visible=false
-  }
-  if(race)raceAct(t,actors,centers)
-  else{
-   benchAct(t,actors,centers,weights,desk.lid)
-   if(sale.root.visible)salesAct(t,actors,sale)
-   riders.position.copy(store.position)
-  }
-  bench.position.copy(store.position)
-  outside.animate(t,wheels,centers,race)
-  // Stop drawing the distant fair only while looking into the back of the office.
-  const far=t>53.84&&t<57.145
-  // Preserve depth through the window while the distant riders are visible.
-  const distant=t>=57.145&&t<58.45
-  const stage=distant?room:cast
-  for(const g of [riders,ramp.root])if(g.parent!==stage)stage.add(g)
-  riders.visible=!far
-  ramp.root.visible=race&&!far
-  outside.p.visible=t>=37.28&&!far
-  follow(camera,time,i)
-  if(inOffice)camera.position.add(chairs.root.position)
-  else if(race)camera.position.add(V(x0+cs*dist*.8205,height(x0+cs*dist*.8205)+.67/cs,0))
-  else camera.position.add(store.position)
-  camera.updateMatrixWorld(true)
-  fly(camera,t)
-  const open=(a,b,c,d)=>ease(a,b,t)-ease(c,d,t)
-  camera.fov=46+13*open(37.29,38.31,39.11,39.99)+15*open(51.63,52.11,52.78,53.92)+16*open(56.84,57.77,59.135,59.91)
-  camera.updateProjectionMatrix()
+ const room=new T.Scene(),cast=new T.Scene(),camera=new T.PerspectiveCamera(54,9/16,.022,140)
+ const light=horizon(room,cast),lamp=bench(cast),gear=mechanism(cast),sky=cosmos(cast)
+ const kid=person(cast,'guest',2,{robe:true,color:0x068885}),master=person(cast,'advisor',4,{color:0x8d2141})
+ costume(kid,false);costume(master,true)
+ const path=cameraPath(shots,false),look=gesture(.2,{hold:25}),pride=gesture(28.1,{hold:46}),alarm=gesture(37.5,{hold:80}),grin=gesture(65.32,{hold:65})
+ const table=solid('table',cast,[3.74,.108,1.25],[0,1.121,.9]),cab=solid('cabinet',gear.p,[1.56,1.37,.28],[0,0,-.126])
+ const probe=[actorProbes('student',kid),actorProbes('master',master)]
+ let state,grasp,knob,knobGap
+ const gate=(t,a,b,c,d)=>ease(a,b,t)-ease(c,d,t)
+ function pose(t,i){
+ light(t);lamp(t);sky(t);state=gear.drive(t)
+ let watch=look(t),happy=pride(t),dismay=alarm(t),last=grin(t)
+ const leave=ease(0,3.4,t),returning=ease(5.8,9.6,t),exit=ease(11.3,17.8,t)
+ const mx=-1.7-leave*3.9+returning*6.96+exit*5.2
+ const walk=gate(t,0,.18,2.8,3.47)+gate(t,6.01,6.6,9.1,9.62)+gate(t,11.38,12,16.9,17.76)
+ const teach=gate(t,9,9.65,11.36,11.84)
+ master(t,mx,-1.14+.92*teach,teach>.6?'talk':'smirk',{run:walk,scale:1.045,turn:-.43*teach,yaw:-1.24+2.39*returning-1.61*teach,look:-1,nod:.21*teach,L:teach>0?[-.51-.35*teach,1.39+1.18*teach,.16+.45*teach]:undefined})
+ master.root.visible=t<18
+ const wind=gate(t,11.74,12.67,21.98,22.76)+gate(t,28.28,28.66,31.87,32.33)
+ const shift=gate(t,4.22,4.83,5.73,6.18)+gate(t,26.82,27.5,28.19,28.59)+gate(t,62.18,63.71,65.74,66.37)
+ const lid=gate(t,1.76,2.62,3.74,4.3)+gate(t,5.81,6.2,7.84,8.5)+gate(t,9.78,10.25,11.52,11.98)+gate(t,58,58.41,59.54,59.58)+gate(t,59.62,59.98,61.2,61.62)
+ const gaze=gate(t,31.79,32.66,45,46.4)
+ const study=gate(t,17.46,18.07,27.67,28.17)
+ const kidX=-.44-.22*wind+.14*shift
+ const v=world(gear.adjust,0,.087,-.068)
+ const grip=world(gear.knob,-.076,0,0)
+ const left=V(kidX-.56,1.66+.28*study,.29).lerp(grip,wind)
+ left.x-=.204*Math.sin(pi*wind)
+ const right=V(kidX+.55,2.13+.35*happy.hand+.38*last.hand,.424).lerp(v,shift)
+ right.y+=.37*Math.sin(pi*shift);right.z-=.169*Math.sin(pi*shift)
+ gear.trigger.position.y=.766-.055*lid;const lip=world(gear.trigger,0,.099,0)
+ right.lerp(lip,lid);right.y+=.42*Math.sin(pi*lid);right.z-=.151*Math.sin(pi*lid)
+ const face=t<1.48?'doubt':t<4.2?'smirk':t<9?'grin':t<12.4?'shy':t<17.7?'smirk':t<21?'doubt':t<27.9?'shock':t<32?'grin':t<34.45?'doubt':t<37?'grin':t<59.9?'shock':t<65.5?'doubt':'grin'
+ kid(t,kidX,-.207,face,{look:.69-1.64*watch.eyes+.24*gaze,lookY:.68-1.62*gaze-.51*watch.eyes,nod:.226-.52*gaze-.17*watch.head-.13*last.head,tilt:.12*study-.13*happy.head-.08*shift,turn:.23-.92*watch.head+.31*teach+.61*gaze,lean:-.08*shift+.093*watch.body-.064*last.body,pitch:.065+.063*wind+.08*lid-.11*gaze,jump:.07*(happy.hat+last.hat),L:reach(left,V(-1.52,2.01,.289),wind),R:reach(right,V(.396,2.93,.35),Math.min(1,1.6*(shift+lid))),flush:.35*dismay.body})
+ grasp=wind;knob=grip
+ path(camera,t,i);camera.focus=t>33.8&&t<45.3?11:Math.max(.3,(camera.position.z-1.31)/Math.max(.36,-camera.getWorldDirection(V()).z))
  }
- return {cast,room,camera,pose,blueAxle:wheels[0].root,contacts:makeAudit({camera,chairs,desk,ramp,wheels,sale,actors,shots})}
+ function contacts(report,t){
+ checkClearance(report,probe,[table,cab])
+ let pin=gear.upper.worldToLocal(world(gear.pin))
+ report('pin','radial slot',Math.min(.041-Math.abs(pin.y)-.034,pin.x-.075-.034,.343-pin.x-.034))
+ report('camera','head',camera.position.distanceTo(world(kid.head))-.64)
+ report('crank grip','table',world(gear.knob).y-1.175-.054)
+ if(grasp===1)report('hand','crank alignment',.001-world(kid.body.getObjectByName('hand')).distanceTo(knob))
+ }
+ return {room,cast,camera,pose,contacts}
 }
