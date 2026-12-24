@@ -33,7 +33,7 @@ function enamel(){
  return basic(0xffffff,{map,transparent:true})
 }
 export function mechanism(cast){
- const p=group(cast,0,1.86,.83)
+ const p=group(cast,0,1.75,.83);p.scale.setScalar(.84)
  box(p,wood,0,0,-.126,1.56,1.37,.28,.038)
  box(p,navy,0,0,.02,1.476,1.34,.034,.017)
  for(let d of [-1,1]){
@@ -73,7 +73,7 @@ export function mechanism(cast){
  rod(crank,gilt,V(0,0,.1),V(-.207,0,.1),.036)
  const knob=group(crank,-.207,0,.236)
  disc(knob,wood,0,0,0,.046,.24);disc(knob,gilt,0,0,.126,.053,.02)
- const trigger=group(p,.467,.766,-.083);cyl(trigger,gilt,0,-.037,0,.045,.17);cyl(trigger,blue,0,.04,0,.083,.066);
+ const trigger=group(p,-.498,.766,-.083);cyl(trigger,gilt,0,-.037,0,.045,.17);cyl(trigger,blue,0,.04,0,.083,.066);
  const guide=group(p,0,.718,.031)
  box(guide,burnt,0,0,0,.61,.075,.091,.016)
  for(let i=-6;i<=6;i++)box(guide,ivory,.038*i,0,.049,.005,i%2?.021:.048,.004)
@@ -85,8 +85,8 @@ let adjust=group(carrier,0,.777,.062)
  ball(adjust,ruby,0,.062,0,.07,.066,.07);ring(adjust,gilt,0,.058,0,.067,.008)
  // Mechanical offset exaggerated in the close-up, in drawing units.
  function drive(t){
- let open=ease(2.64,4.16,t)-ease(6.2,7.8,t)+ease(10.3,11.75,t)-ease(58.36,59.48,t)+ease(60,61.47,t)
- cover.rotation.x=1.49*open
+ let open=ease(2.64,4.16,t)-ease(6.2,7.8,t)+ease(10.3,11.75,t)-ease(56.4,57.64,t)+ease(60,61.47,t)
+ cover.rotation.x=1.487*open
  let offset=.091*(1-ease(4.97,5.52,t)+ease(9.1,10.12,t)-ease(27.65,28.16,t)+ease(46.09,47.3,t)-ease(58.72,59.63,t)+ease(64.77,65.68,t))
  carrier.position.x=offset
  const spin=(s,e,n)=>tau*n*Math.max(0,Math.min(1,(t-s)/(e-s)))

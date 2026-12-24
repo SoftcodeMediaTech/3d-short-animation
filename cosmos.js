@@ -14,7 +14,7 @@ function surface(earth){
  return new T.MeshStandardMaterial({map,emissiveMap:map,emissive:0x64657c,roughness:.89})
 }
 export function cosmos(cast){
- const sky=group(cast,1.2,4.46,-5.3),earth=ball(sky,surface(true),0,0,0,.373)
+ const sky=group(cast,.55,8.87,-4),earth=ball(sky,surface(true),0,0,0,.373)
  let moon=ball(sky,surface(false),0,0,0,.166)
  let model=group(sky),guess=group(model)
  const amber=basic(0x35efff),white=basic(0xffffef)
@@ -23,17 +23,23 @@ export function cosmos(cast){
  let target=ring(guess,amber,0,0,.22,.21,.010);target.rotation.x=0
  for(let i=0;i<4;i++){let p=group(guess);p.rotation.z=i*pi/2;box(p,amber,0,.231,.22,.012,.09,.015)}
  const diff=Array.from({length:7},()=>ball(model,basic(0xffc146),0,0,0,.012))
- return t=>{
- const s=ease(32.4,33.7,t)
- sky.visible=t>31&&t<47.8
- model.scale.setScalar(.0001+.9999*s);earth.scale.setScalar(.373*s)
- earth.rotation.y=-1.8+(t-33)*.24;moon.rotation.y=t*.23
- // E - e sin(E) = M. Start together at apocentre and diverge on approach.
- const mean=-pi+ease(35.78,38.23,t)*.74+ease(38.58,41.06,t)*.89+ease(41.49,46.47,t)*4.655
+ function move(t,camera){
+ sky.visible=t>31.79&&t<47.29
+ const s=ease(41.31,42.56,t)
+ model.visible=earth.visible=s>0
+ model.scale.setScalar(.001+.999*s);earth.scale.setScalar(.373*s)
+ earth.rotation.y=-1.8+(t-33)*.24;moon.rotation.y=t*.077
+ const mean=-2.36+Math.max(0,t-41.4)*1.047
  let E=mean
  for(let i=0;i<8;i++)E=mean+.31*Math.sin(E)
- moon.position.copy(ellipse(E));guess.position.copy(ellipse(mean))
- guess.visible=t<41.66
- for(let i=0;i<diff.length;i++){let b=diff[i];b.visible=t<41.66&&Math.abs(E-mean)>.055;b.position.copy(ellipse(mean+(E-mean)*(i+1)/8));b.position.z=.03}
+ const drift=ease(36.26,37.86,t)*.488+ease(38.8,40.64,t)*.34
+ const near=V(-1.38+drift,3.53+.13*drift,2.12)
+ const far=camera.position.clone().lerp(near,4)
+ moon.position.copy(far.sub(sky.position)).lerp(ellipse(E),s)
+ moon.scale.setScalar(.664-.498*s)
+ moon.material.emissiveIntensity=2.6-1.85*s
+ guess.visible=false
+ for(let i=0;i<diff.length;i++)diff[i].position.copy(ellipse(E-(i+1)*.066/(1-.31*Math.cos(E))))
  }
+ return Object.assign(move,{moon})
 }
