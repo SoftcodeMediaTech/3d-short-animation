@@ -31,7 +31,7 @@ export function weightGag(cast){
   const u=ease(21.78,22.15,t)*(1-ease(23.07,23.42,t))
   cloud.visible=u>0
   cloud.scale.setScalar(u*(.66+.09*bump(t,22.12,.33)))
-  cloud.position.copy(f.at(-.46,3.41+.18*bump(t,22.21,.45),.1))
+  cloud.position.copy(f.at(-.46,3.49+.18*bump(t,22.21,.45),.1))
   cloud.quaternion.copy(camera.quaternion)
   face.rotation.z=.112*Math.sin(t*7)
   ears.forEach((e,i)=>e.rotation.y=(2*i-1)*(.14+.216*Math.sin(t*17)))

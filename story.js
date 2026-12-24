@@ -8,16 +8,21 @@ import {station,bus} from './station.js'
 import {duration,captions} from './timing.js'
 export * from './timing.js'
 const keys=[],beats=[]
-const K=(t,x,y,z,d,a=0,h=0,l=0)=>keys.push([t,x,y+(z>=8&&x<0?5.4:0),z,d,a,h,l])
+// Booth angles use the original station datum, then translate onto the
+// raised maintenance deck, outside all five passes through the loop.
+const K=(t,x,y,z,d,a=0,h=0,l=0)=>{
+ const deck=z>=8&&x<0
+ keys.push([t,x-(deck?12.3:0),y+(deck?5.4:0),z,d,a,h,l])
+}
 const F=(t,d,a=0,h=0,l=0)=>K(t,0,16,0,d,a,h,l)
 function beat(action,reaction,camera){beats.push({at:keys.at(-1)[0],action,reaction,camera})}
-K(0,-6.01,3.48,9.64,4.39,-.29,-.17)
+K(0,-6.31,3.35,9.64,5.62,-.205,-.12)
 beat('Slide the pin to tighten the crown','Engineer smiles at the reshaped rail','Plan to hard hat')
-K(.55,-6.07,3.39,9.62,4.86,-.24,-.07)
-K(1.56,-6.11,3.37,9.71,4.88,-.12,.09)
-K(2.2,-6.02,3.4,9.58,5.48,-.08,.19)
+K(.55,-6.34,3.31,9.62,5.73,-.19,-.07)
+K(1.56,-6.29,3.31,9.71,5.51,-.12,.09)
+K(2.2,-6.19,3.38,9.58,5.87,-.08,.19)
 K(2.97,-5,3.76,9.3,7.88,-.19,.39)
-K(3.6,-3,12.7,6,31,-.17,1.13)
+K(3.6,-8,12.7,6,31,-.17,1.13)
 F(4.72,52,.061,3)
 beat('Original circular loop','Car enters the loop','Retreat above the booth')
 F(5.94,50.7,.11,1)
@@ -28,14 +33,14 @@ F(8.54,5.93,.84,.11)
 F(9.42,3.87,.98,-.13)
 F(10.28,3.06,.88,.14)
 F(11.44,4.3,.64,.32)
-F(12,17,.019,1.7)
+K(12,-7,14.2,0,17,.019,1.7)
 K(12.55,-4.79,4.33,8.84,9.36,.075,.26)
 beat('Owner orders more speed','Engineer flinches','Dive to control platform')
 K(13.33,-3.72,3.46,9.29,5.22,-.23,-.12)
 K(13.97,-3.81,3.56,9.31,5.4,-.13,-.21)
-K(14.59,-3.86,3.52,9.41,4.36,.016,-.14)
-K(14.83,-3.79,3.64,9.41,4.69,.056,-.19)
-K(15.28,-3.49,5.8,8,18,.13,2.3)
+K(14.59,-3.86,3.52,9.41,4.48,-.055,-.14)
+K(14.83,-3.79,3.64,9.41,4.76,-.035,-.19)
+K(15.28,-8.6,11.2,6,18,.13,2.3)
 F(15.71,26,.24,.12)
 beat('Higher speed holds riders in place','Riders throw up hands','Rise to the inverted car')
 F(16.45,6.64,.77,.03)
@@ -59,7 +64,7 @@ K(27.86,-4.51,4.28,8.12,12,.064,1.18)
 K(28.33,-5.26,3.61,9.48,5.18,.056,.35)
 beat('Engineer pulls lever back','New loop widens below','From hand to full track')
 K(28.97,-5.22,3.47,9.54,4.46,.06,.1)
-K(29.5,-3.8,12.5,6.1,22,-.078,2.58)
+K(29.5,-8.8,12.5,6.1,22,-.078,2.58)
 F(30.1,51.5,-.079,2.82)
 F(31.69,51.58,.106,1.33)
 beat('Bus takes tight turn','Passenger slides into neighbour','Fly over midway and peek through windshield')
@@ -105,7 +110,7 @@ export const shots=beats.map((b,i)=>{
  return {...b,line:captions.filter(([t])=>t>=b.at-.03&&t<end-.03).map(c=>c[1]).join(' '),short:keys.filter(([t])=>t>=b.at&&t<=end)}
 })
 export const indexAt=t=>shots.findLastIndex(b=>b.at<=t)
-export const captionY=t=>1340+170*weight(t,-1,0,2.55,3.18)-72*weight(t,12.68,13.21,14.9,15.56)+125*weight(t,8.36,9.4,11.41,12.55)+146*weight(t,54.43,55.7,61,62)
+export const captionY=t=>1340+220*weight(t,-1,0,2.55,3.18)-72*weight(t,12.68,13.21,14.9,15.56)+125*weight(t,8.36,9.4,11.41,12.55)+146*weight(t,54.43,55.7,61,62)
 export const flights=[{from:31.69,to:33.4},{from:37.09,to:38.85},{from:49.12,to:51.8}]
 const weight=(t,a,b,c,d)=>ease(a,b,t)*(1-ease(c,d,t))
 const windows=[[6.83,8.36,11.41,12.57],[14.87,16.28,23.19,23.66],[23.48,24.13,27.26,27.99],[37.88,39,48.63,49.62],[49.27,50.71,62,63],[31.8,33.35,37.09,38.28]]

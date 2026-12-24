@@ -36,7 +36,7 @@ export function world(room,cast){
  const pier=group(room),mid=group(room)
  room.fog=new T.FogExp2(0xc3dbed,.0095);cast.fog=new T.FogExp2(0xd8e1e4,.0037)
  outdoors(pier,mid)
- const wheel=group(mid,-27,16,-25)
+ const wheel=group(mid,-34,16,-25)
  for(let z of [-1,1]){
   for(let r of [3,11.8,12.7,13.2])ring(wheel,r<12?cream:red,0,0,z,r,.13).rotation.x=0
   for(let j=0;j<20;j++){
@@ -74,7 +74,7 @@ export function world(room,cast){
  // Fencing leaves the maintenance lane open at the operator position.
  for(let d of [-1,1]){
   for(let x=-42;x<=42;x+=2){
-   if(d>0&&x>=-8&&x<=-2)continue
+   if(d>0&&x>=-20&&x<=-16)continue
    const z=4.42*d
    cyl(mid,steel,x,.734,z,.049,1.49)
    for(let h of [.22,1.34])rod(mid,steel,V(x,h,z),V(x+2,h,z),.041)
