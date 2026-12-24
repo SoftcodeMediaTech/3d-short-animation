@@ -17,23 +17,23 @@ export function cosmos(cast){
  const sky=group(cast,1.2,4.46,-5.3),earth=ball(sky,surface(true),0,0,0,.373)
  let moon=ball(sky,surface(false),0,0,0,.166)
  let model=group(sky),guess=group(model)
- const amber=basic(0xffb944),white=basic(0xffffef)
+ const amber=basic(0x35efff),white=basic(0xffffef)
  const ellipse=a=>V(1.55*(Math.cos(a)-.31),1.474*Math.sin(a),0)
  for(let i=0;i<120;i++){let v=ellipse(i*tau/120);ball(model,i%5?white:amber,v.x,v.y,0,i%5?.009:.02)}
- let target=ring(guess,amber,0,0,.22,.208,.021);target.rotation.x=0
- for(let i=0;i<4;i++){let p=group(guess);p.rotation.z=i*pi/2;box(p,amber,0,.231,.22,.022,.12,.015)}
- const diff=Array.from({length:17},()=>ball(model,amber,0,0,0,.028))
+ let target=ring(guess,amber,0,0,.22,.21,.010);target.rotation.x=0
+ for(let i=0;i<4;i++){let p=group(guess);p.rotation.z=i*pi/2;box(p,amber,0,.231,.22,.012,.09,.015)}
+ const diff=Array.from({length:7},()=>ball(model,basic(0xffc146),0,0,0,.012))
  return t=>{
  const s=ease(32.4,33.7,t)
  sky.visible=t>31&&t<47.8
  model.scale.setScalar(.0001+.9999*s);earth.scale.setScalar(.373*s)
  earth.rotation.y=-1.8+(t-33)*.24;moon.rotation.y=t*.23
  // E - e sin(E) = M. Start together at apocentre and diverge on approach.
- const mean=-pi+ease(35.78,38.23,t)*.74+ease(38.58,41.06,t)*.89+ease(41.47,46.56,t)*5.13
+ const mean=-pi+ease(35.78,38.23,t)*.74+ease(38.58,41.06,t)*.89+ease(41.49,46.47,t)*4.655
  let E=mean
  for(let i=0;i<8;i++)E=mean+.31*Math.sin(E)
  moon.position.copy(ellipse(E));guess.position.copy(ellipse(mean))
  guess.visible=t<41.66
- for(let i=0;i<diff.length;i++){let b=diff[i];b.visible=t<41.66&&Math.abs(E-mean)>.055;b.position.copy(ellipse(mean+(E-mean)*(i+1)/18));b.position.z=.03}
+ for(let i=0;i<diff.length;i++){let b=diff[i];b.visible=t<41.66&&Math.abs(E-mean)>.055;b.position.copy(ellipse(mean+(E-mean)*(i+1)/8));b.position.z=.03}
  }
 }

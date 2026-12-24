@@ -77,7 +77,10 @@ export function mechanism(cast){
  const guide=group(p,0,.718,.031)
  box(guide,burnt,0,0,0,.61,.075,.091,.016)
  for(let i=-6;i<=6;i++)box(guide,ivory,.038*i,0,.049,.005,i%2?.021:.048,.004)
- let adjust=group(carrier,0,.777,.062)
+ for(let j of [0,1]){
+ box(guide,basic(j?0xffd32c:0x35ffff),.091*j,0,.052,.014,.07,.006)
+}
+let adjust=group(carrier,0,.777,.062)
  box(adjust,black,0,0,0,.038,.098,.056)
  ball(adjust,ruby,0,.062,0,.07,.066,.07);ring(adjust,gilt,0,.058,0,.067,.008)
  // Mechanical offset exaggerated in the close-up, in drawing units.
@@ -89,7 +92,7 @@ export function mechanism(cast){
  const spin=(s,e,n)=>tau*n*Math.max(0,Math.min(1,(t-s)/(e-s)))
  let a=1.15+spin(12.85,21.95,3.2)+spin(28.67,31.84,1.08)
  // Clockwork demonstration, viewed in close-up. Align near/far positions to VO.
- a+=(3.4-a)*ease(45.5,46.9,t)
+ a+=(3.4-a)*ease(42.5,45.6,t)
  if(t>46.9)a=3.4+(t-46.9)*(4*tau-3.4)/8.81
  if(t>55.71)a=4*tau+pi*Math.min(1,(t-55.71)/2.48)
  low.rotation.z=a
