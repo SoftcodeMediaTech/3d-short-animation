@@ -16,8 +16,8 @@ function lighting(cast,head){
  const hue=tint.clone().multiplyScalar(1/Math.max(.01,tint.r,tint.g,tint.b))
  const strength=power*(dark?.52:1)
  // Linear RGB endpoints for warm interiors, daylight and blue night scenes.
- const shade=new T.Color(dark?0x24152f:day?0x251f2b:0x493544)
- const sun=new T.Color(dark?0x493461:day?0x43352f:0x705c50).multiply(hue)
+ const shade=new T.Color(dark?0x24152f:day?0x171320:0x21172a)
+ const sun=new T.Color(dark?0x493461:day?0x39262a:0x382333).multiply(hue)
  sun.lerp(shade,1-strength)
  return {direction,day,dark,shade,sun}
 }
@@ -44,7 +44,7 @@ export function contour(face){
    const x=base.getX(j),y=base.getY(j),z=base.getZ(j)
    const light=x*direction.x+y*direction.y+z*direction.z
    const weight=clip(.5-.48*light-.16*y)
-   const size=(day?.026:.024)+(day?.041:.057)*weight+waves[j]
+   const size=(day?.043:.041)+(day?.039:.041)*weight+waves[j]
    // Preserve the central expression plane, including the UV seam at the back.
    const keep=clip((z-.28)*1.65)
    const k=1.022-size+keep*keep*(3-2*keep)*(size-.022)

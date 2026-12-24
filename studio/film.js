@@ -16,7 +16,7 @@ document.body.appendChild(canvas)
 canvas.width=W;canvas.height=H
 const ctx=canvas.getContext('2d')
 const vignette=ctx.createRadialGradient(W*.5,H*.46,Math.min(W,H)*.26,W*.5,H*.46,Math.max(W,H)*.67)
-vignette.addColorStop(0,'#00142500');vignette.addColorStop(1,'#02131f91')
+vignette.addColorStop(0,'#00142500');vignette.addColorStop(1,'#06204845')
 function scene(t,i){
  setInkLighting(cast,room,!!shots[i].dark)
  pose(t,i)
@@ -43,10 +43,11 @@ function titles(t){
  if(!str)return
  ctx.save();ctx.translate(W/2,story.captionY?.(t,wide)??(wide?937:1514))
  ctx.textBaseline='middle';ctx.textAlign='center';ctx.lineJoin='round'
- ctx.font='bold 74px'+lens
- ctx.shadowColor='#02101ded';ctx.shadowBlur=16;ctx.shadowOffsetY=5
- ctx.lineWidth=5;ctx.strokeStyle='#031624a8';ctx.strokeText(str,0,0,873)
- ctx.fillStyle='#fcfeff';ctx.fillText(str,0,0,873)
+ ctx.font='bold 88px'+lens
+ ctx.shadowColor='#0c0a13a0';ctx.shadowBlur=4;ctx.shadowOffsetY=6
+ ctx.lineWidth=19;ctx.strokeStyle='#0a0810';ctx.strokeText(str,0,0,873)
+ ctx.shadowColor='transparent';ctx.lineWidth=3;ctx.strokeStyle='#ffffff';ctx.strokeText(str,0,0,873)
+ ctx.fillStyle='#ffffff';ctx.fillText(str,0,0,873)
  ctx.restore()
 }
 window.paint=frame=>{

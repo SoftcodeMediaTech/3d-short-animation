@@ -34,7 +34,7 @@ export function world(room,cast){
  const wood=lumber()
  lightSet(room,'room');lightSet(cast,'stage')
  const pier=group(room),mid=group(room)
- room.fog=new T.FogExp2(0xb5cce2,.0083);cast.fog=new T.FogExp2(0xd8e1e4,.0037)
+ room.fog=new T.FogExp2(0xc3dbed,.0095);cast.fog=new T.FogExp2(0xd8e1e4,.0037)
  outdoors(pier,mid)
  const wheel=group(mid,-27,16,-25)
  for(let z of [-1,1]){
@@ -98,6 +98,7 @@ export function world(room,cast){
  receiver.material.color.set(0x182029)
  for(let s of [room,cast]){
   const sun=s.getObjectByName('Sunlight'),span=s===room?54:39
+  sun.intensity*=s===room?1.22:1.07
   sun.target.position.set(0,10,0);sun.position.copy(sun.target.position).addScaledVector(sunDirection,90)
   Object.assign(sun.shadow.camera,{left:-span,right:span,top:span,bottom:-span,near:.2,far:182})
   sun.shadow.camera.updateProjectionMatrix();sun.shadow.normalBias=.021;sun.shadow.mapSize.set(2048,2048)

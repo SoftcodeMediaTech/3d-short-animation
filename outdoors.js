@@ -15,7 +15,7 @@ export async function preload(){
   let k=(j*w+i)*4
   for(let ch=0;ch<3;ch++){
    const u=data[k+ch]*[1.12,1.13,1.16][ch]
-   rgb[k+ch]=255*Math.pow(u/([1.13,.78,.53][ch]+u),.50)
+   rgb[k+ch]=255*Math.pow(u/([1.82,.89,.29][ch]+u),.50)
    if(!(j%4||i%4)){
     const a=(j/4*w/4+i/4)*4
     env[a+ch]=T.DataUtils.toHalfFloat(j<h/2?Math.min(16,u):[.11,.132,.066][ch]);env[a+3]=15360
@@ -33,7 +33,7 @@ function tile(key,x=1,y=x){
 }
 export function lighting(room,cast){
  if(!maps.sky)return
- room.background=maps.sky;room.backgroundIntensity=1.125
+ room.background=maps.sky;room.backgroundIntensity=1.31
  room.backgroundRotation.y=2.0
  room.environment=maps.hdr;room.environmentIntensity=.68;room.environmentRotation.y=2.0
  // Assign outdoor reflections only to the machinery, retaining the cast's lighting.
@@ -84,7 +84,7 @@ function grove(parent,rnd){
     temp.position.copy(tip);temp.rotation.set((rnd()-.5)*1.36,j*pi/3+rnd()*.52,rnd()*2)
     const s=h*(.35+rnd()*.23)
     temp.scale.set(s,s*.92,1);temp.updateMatrix()
-    crowns.push([temp.matrix.clone(),tint.clone().multiplyScalar(.62+.118*k+.25*rnd())])
+    crowns.push([temp.matrix.clone(),tint.clone().multiplyScalar(.54+.168*k+.39*rnd())])
    }
   }
  }
@@ -174,6 +174,23 @@ export function outdoors(p,mid){
   const m=make({color:tint,roughness:.98,...relief('rock',90,6),map:tile('asphalt_02',20,2)})
   m.color.multiplyScalar(z===0?4:7)
   box(p,m,0,-.056,z,108,.102,w)
+ }
+ // Broken stone and tufts around the rail bed, away from the shuttle lane.
+ const stone=new T.InstancedMesh(new T.IcosahedronGeometry(1,0),make({roughness:.94}),4300)
+ const blade=new T.InstancedMesh(new T.ConeGeometry(1,1,3),make({roughness:.96}),2700)
+ const q=new T.Object3D(),rng=random(735)
+ for(const item of [stone,blade]){
+  for(let i=0;i<item.count;i++){
+   const sign=i%2?1:-1,rock=item===stone
+   const x=(rng()-.5)*42,z=sign*(rock?3.25+(rng()-.5)*1.11:3.8+rng()*1.47)
+   const h=rock?.028+.087*rng():.065+.197*rng()
+   q.position.set(x,rock?.004:h*.38,z)
+   q.scale.set(rock?h*1.51:.026,rock?h*.67:h,rock?h:.035)
+   q.rotation.set(rng()*.51,rng()*tau,rng()-.5)
+   q.updateMatrix();item.setMatrixAt(i,q.matrix)
+   item.setColorAt(i,new T.Color(rock?0x9e8c7a:0x79ab32).multiplyScalar(.35+rng()*1.25))
+  }
+  item.receiveShadow=true;item.castShadow=true;p.add(item)
  }
  road(p);grove(mid,rnd)
 }

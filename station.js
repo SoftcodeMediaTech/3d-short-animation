@@ -4,6 +4,7 @@ import {T,V,group,box,rod,cyl,ball,ring,mesh,pi,tau,basic,ease,mix,bump,picture,
 import {gesture} from './studio/direction.js'
 import {staff,guest} from './passengers.js'
 import {steel,red,teal,cream,light,yellow,navy,badge} from './park.js'
+import {controlDeck,loopGauge,steam} from './workbench.js'
 import {brass} from './studio/surfaces.js'
 const chrome=enamel(0xe9ebe7,.16,.95),bodyPaint=enamel(0x005b60,.235,.48),ochre=enamel(0xe18b15,.27,.36)
 const S=Math.sin,C=Math.cos
@@ -16,12 +17,11 @@ const plan=picture(480,480,(g,w,h)=>{
  g.lineWidth=5;g.strokeStyle='#e0f6ff';g.strokeRect(11,11,458,458)
  g.beginPath();g.arc(240,240,170,0,tau);g.stroke()
  g.beginPath();g.moveTo(36,410);g.lineTo(444,410);g.stroke()
- g.strokeStyle='#ffd34d';g.lineWidth=13;g.beginPath()
- for(let i=0;i<=120;i++){let a=i*tau/120;g.lineTo(240+170*(1+.31*C(a))*S(a),240+170*C(a))}
- g.stroke()
 },false)
 export function station(cast){
- const p=group(cast,-5,1,9),engineer=staff(p,'worker',3),boss=staff(p,'foreman',6)
+ const p=group(cast,-5,6.4,9),engineer=staff(p,'worker',3),boss=staff(p,'foreman',6)
+ const puff=steam(boss.head)
+ controlDeck(p)
  for(let i=-6;i<=6;i++)box(p,lumber(),0,-.115,i*.347,7,.23,.342,.025)
  for(let d of [-1,1]){
   for(let j of [-1,1])cyl(p,teal,3*d,-.5,j*1.8,.16,1)
@@ -32,10 +32,10 @@ export function station(cast){
  box(p,bodyPaint,0,1.422,.833,2.78,.29,.714,.081)
  box(p,steel,0,.905,1.151,2.57,.059,.042)
  badge(p,'COMET',.48,.61,1.141,1.17,.29)
- box(p,brass,-.9,1.682,1.224,1.59,1.59,.092,.038)
- mesh(p,new T.PlaneGeometry(1.525,1.525),plan,-.9,1.682,1.273)
+ const gauge=loopGauge(p,plan)
+
  for(let d of [-1,1])for(let j of [-1,1]){
-  cyl(p,steel,-.9+d*.733,1.682+j*.731,1.281,.024,.025,.024,6).rotation.x=pi/2
+
   cyl(p,chrome,.515+d*.307,1.566,.89+j*.166,.038,.04,.038,6)
  }
  box(p,steel,.515,1.572,.89,.8,.038,.422,.018)
@@ -55,8 +55,8 @@ export function station(cast){
   return V(...rest).lerp(v,amt).toArray()
  }
  const crew=[actorProbes('engineer',engineer),actorProbes('owner',boss)]
- const fixed=[solid('console',p,[2.68,1.44,.584],[0,.72,.833]),solid('blueprint',p,[1.59,1.59,.092],[-.9,1.682,1.224])]
- let hands
+ const fixed=[solid('console',p,[2.68,1.44,.584],[0,.72,.833]),solid('blueprint',p,[1.59,1.59,.092],[-1.77,1.682,1.224])]
+ let hands,operator
  function update(t){
   let a=point(t),b=order(t),c=pull(t),d=reset(t)
   const speed=ease(14.06,14.59,t)-ease(28.45,28.94,t),ang=.56-speed*1.12
@@ -66,30 +66,37 @@ export function station(cast){
   let panic=ease(9,10,t)-ease(14.9,15.6,t)+ease(20,21,t)-ease(28.12,28.6,t)
   let gaze=ease(2.13,2.85,t)-ease(12.51,12.98,t)+ease(14.75,15.35,t)-ease(27.89,28.3,t)+ease(29,29.46,t)
   let draw=t<3.2
+  const set=ease(.42,1.48,t),reach=1-ease(1.86,2.62,t)
+  const pin=gauge(set)
+  const rage=ease(13.89,14.41,t)-ease(15.01,15.5,t),slam=bump(t,14.57,.27)
+  puff(t,rage)
+  const tech=-.53-.17*ease(2,3,t)
+  const shift=(body,v)=>v.clone().sub(V(tech,0,0)).sub(body.position).applyQuaternion(body.quaternion.clone().invert())
   const pen=({body})=>{
-   const tip=V(-.692+.274*ease(.63,1.78,t),2.557,1.235).sub(body.position).applyQuaternion(body.quaternion.clone().invert())
-   const end=V(-.6,1.67,.35).lerp(tip,a.hand)
-   end.y+=.46*Math.sin(pi*a.hand)
-   const guide=V(-.786,2.74,1.08).sub(body.position).applyQuaternion(body.quaternion.clone().invert())
-   return [...end.toArray(),'point',-1.02,0,0,guide,a.hand]
+   const end=V(-.55,1.83,.38).lerp(shift(body,pin),reach)
+   end.y+=.32*S(pi*reach); end.x+=.16*S(pi*reach)
+   const guide=shift(body,V(-.70,2.24,.81))
+   return [...end.toArray(),'relax',0,0,0,guide,reach]
   }
-  engineer(t,-.86,0,panic>.5?'shock':draw&&t<1.12?'doubt':d.body>.25?'smirk':b.body>.4?'panic':'grin',{
-   turn:(draw?-.22:.57)-.28*gaze+.14*S(3*t),nod:.33*a.head+.19*d.head-.47*gaze,
+  engineer(t,tech,0,panic>.5?'shock':draw&&t<1.12?'rage':d.body>.25?'smirk':b.body>.4?'panic':'grin',{
+   turn:(draw?-.31:.57)-.28*gaze+.14*S(3*t),nod:.18*reach+.03*a.head+.19*d.head-.47*gaze,
    look:draw?-.48+.85*ease(.6,1.68,t):.86,lookY:a.eyes+.83*d.eyes-.89*gaze,
-   tilt:.07*S(6*t)+.103*panic,lean:.06*a.body-.253*d.body+.11*b.body,pitch:.28*a.body+.123*d.body,hop:.07*b.anticipate,
-   L:pen,R:grip(x,y,.991,-.86,d.hand,[.55+.19*gaze,1.68+1.12*gaze,.49])})
+   tilt:.07*S(6*t)+.103*panic,lean:.13*reach+.048*bump(t,1.14,.4)-.253*d.body+.11*b.body,pitch:.21*reach+.123*d.body,hop:.07*b.anticipate,
+   L:pen,R:grip(x,y,.991,tech,d.hand,[.52+.19*gaze+.19*set*reach,1.72+.88*gaze+.72*set*reach,.36])})
   boss(t,1.42,0,b.body>.3?(t<14.2?'talk':'rage'):panic>.55?'doubt':t>15&&t<20?'laugh':'smirk',{
-   turn:-.51+.131*S(4*t)+.19*c.head,nod:.19*c.head-.37*gaze-.19*b.head+.102*S(12*t)*b.body,tilt:-.14*b.head,
-   look:-.8+.61*c.eyes,lookY:-gaze+.91*c.eyes,lean:.139*c.body-.103*b.anticipate,hop:b.hat,pitch:.143*c.body,
-   L:grip(x,y,.991,1.42,c.hand,[-.59,1.839,.349]),R:[.66+.167*b.hand,1.59+1.54*b.hand,.355,'point',1.38]})
+   turn:-.42+.105*S(4*t)+.21*c.head,flush:.98*rage,hatOffset:[0,.11*slam,0,-.16*slam],nod:.19*c.head-.37*gaze-.19*b.head+.102*S(12*t)*b.body,tilt:-.14*b.head,
+   look:-.8+.61*c.eyes,lookY:-gaze+.91*c.eyes,lean:.23*c.body-.16*b.anticipate-.12*slam,hop:b.hat+.09*rage,pitch:.185*c.body+.05*slam,stance:.23*rage,
+   L:grip(x,y,.991,1.42,c.hand,[-.59,1.839,.349]),R:[.68+.38*b.hand-.49*rage,1.69+1.42*b.hand-1.19*rage,.28+.1*rage,rage>.5?'relax':'point',.13]})
+  operator=reach===1?engineer.body.children.find(o=>o.name==='hand'):null
   boss.root.visible=t<48
   hands=c.hand===1?boss.body.children.filter(o=>o.name==='hand')[0]:d.hand===1?engineer.body.children.filter(o=>o.name==='hand')[1]:null
  }
  function contacts(report){
   checkClearance(report,crew,fixed)
   report('engineer','boss',engineer.head.getWorldPosition(V()).distanceTo(boss.head.getWorldPosition(V()))-1.26)
+  if(operator)report('engineer','gauge pin',.008-operator.getWorldPosition(V()).distanceTo(gauge.tip.getWorldPosition(V())))
   if(hands)report('operator','throttle',.109-hands.getWorldPosition(V()).distanceTo(knob.getWorldPosition(V())))
-  for(let [i,a] of [engineer,boss].entries())for(const ft of a.feet)report('operator '+i,'deck',ft.getWorldPosition(V()).y-1.029)
+  for(let [i,a] of [engineer,boss].entries())for(const ft of a.feet)report('operator '+i,'deck',ft.getWorldPosition(V()).y-6.429)
  }
  return {update,contacts}
 }

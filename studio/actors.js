@@ -3,7 +3,7 @@ import {facialInk} from './ink.js'
 import {T,V,group,ball,box,cyl,ring,mesh,art,pi,tau,ink,line,basic,shadow,dot,path,clip} from '../king/studio.js'
 import {satin,brass as gold,lacquer,edgeLight} from './surfaces.js'
 const pen=new T.MeshStandardMaterial({color:0x211923,roughness:.58})
-const hatFinish=edgeLight(lacquer(0x26202d),.8)
+const hatFinish=edgeLight(satin(0x25212f,{roughness:.66,clearcoat:.22,clearcoatRoughness:.6}),.31)
 const coatColors={king:0x332358,prince:0x603991,advisor:0x235ab0,painter:0x158987,old:0x77543e,priest:0x2d3046,jester:0xbf2646,foreman:0xd6a236,worker:0x15977d}
 const tones=[0x226c82,0x994575,0x426d49,0xe17d32,0x4c4983]
 function expression(head,cast){
@@ -24,8 +24,9 @@ function expression(head,cast){
  light.addColorStop(0,'#fffefd');light.addColorStop(.71,'#fffafa');light.addColorStop(1,'#ded7e7')
  return (t,state,phase,opt)=>{
   g.save();g.scale(1.25,1.25);g.fillStyle=light;g.fillRect(0,0,512,512)
-  if(opt.flush>0){g.fillStyle='#9732ba';g.fillRect(0,512*(1-clip(opt.flush)),512,512)}
-  draw(t,state,phase,opt)
+  if(opt.flush>0){g.save();g.globalAlpha=clip(opt.flush);g.fillStyle='#a553d1';g.fillRect(0,0,512,512);g.restore()}
+  g.save();g.translate(256,247);g.scale(1.17,1.17);g.translate(-256,-247)
+  draw(t,state,phase,opt);g.restore()
   g.restore();map.needsUpdate=true
  }
 }
@@ -59,12 +60,12 @@ function jacket(body,who,color){
    for(const d of [-1,1])path(g,'#705477',32,[384-57*d,0],[384+27*d,321])
   }
  })
- const coat=edgeLight(satin(color,{map,roughness:.66,clearcoat:.13,clearcoatRoughness:.31}),.52)
+ const coat=edgeLight(satin(color,{map,roughness:.66,clearcoat:.035,clearcoatRoughness:.31}),.52)
  const shape=[[.001,.62],[.34,.62],[.418,.67],[.44,.83],[.415,1.09],[.35,1.28],[.23,1.4],[.001,1.42]]
  const torso=mesh(body,new T.LatheGeometry(shape.map(([x,y])=>new T.Vector2(x,y)),48),coat,0,0,0)
  torso.rotation.y=pi;torso.scale.z=.84;torso.name='coat'
  // Expand around the local waist, not the world origin.
- const shell=new T.Mesh(torso.geometry,basic(ink,{side:T.BackSide}));shell.scale.set(1.057,1.057,1.057);shell.position.y=-.059;torso.add(shell)
+ const shell=new T.Mesh(torso.geometry,basic(ink,{side:T.BackSide}));shell.scale.set(1.076,1.064,1.076);shell.position.y=-.065;torso.add(shell)
  if(!suit){
   const trim=satin(royal?0xeb3343:0xfff2ce)
   for(const d of [-1,1]){
@@ -245,7 +246,7 @@ export function person(scene,who='guest',index=0,style={}){
   const inverse=body.quaternion.clone().invert()
   for(let j=0;j<2;j++){
    const d=2*j-1
-   const ankle=V(d*.122,0,d*.46*wave).applyAxisAngle(V(0,1,0),opt.yaw||0)
+   const ankle=V(d*(.122+(opt.stance||0)),0,d*.46*wave).applyAxisAngle(V(0,1,0),opt.yaw||0)
    ankle.y=.035+(opt.jump||0)+.225*Math.max(0,d*wave)
    if(opt.seated){
     const s=opt.seatMix??1,impulse=opt.kick??0

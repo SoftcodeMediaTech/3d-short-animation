@@ -1,5 +1,5 @@
 import {enamel} from './outdoors.js'
-import {T,V,group,box,rod,cyl,ball,ring,mesh,pi,tau,basic,ease,mix,clip,bump,stroke} from './king/studio.js'
+import {line,T,V,group,box,rod,cyl,ball,ring,mesh,pi,tau,basic,ease,mix,clip,bump,stroke} from './king/studio.js'
 import {person} from './studio/actors.js'
 import {gesture} from './studio/direction.js'
 import {satin,lacquer,brass} from './studio/surfaces.js'
@@ -18,9 +18,9 @@ export function staff(cast,who,i){
   ring(a.hat,red,0,.514,0,.49,.029).scale.y=.91
  }else{
   a.hat.clear()
-  const helmet=lacquer(0xff980a)
-  ball(a.hat,helmet,0,.439,0,.551,.302,.498)
-  cyl(a.hat,helmet,0,.396,.051,.602,.052,.603,52).scale.z=.935
+  const helmet=satin(0xffaa15,{roughness:.61,clearcoat:.085})
+  line(ball(a.hat,helmet,0,.439,0,.551,.302,.498),.043)
+  line(cyl(a.hat,helmet,0,.396,.051,.602,.052,.603,52),.033).scale.z=.935
   box(a.hat,helmet,0,.701,0,.147,.105,.42,.047)
   box(a.hat,navy,0,.534,.493,.235,.157,.036,.029)
   for(let j=-1;j<=1;j++)box(a.hat,cream,.052*j,.534,.517,.022,.09,.015).rotation.z=-.25
@@ -152,11 +152,11 @@ function car(cast,idx,keys,from,to){
     return h
    }
    actor(t,0,0,state,{seated:true,scale,y:baseY,dropHat:chief,hop:.051*hang+.043*panic.hat,
-    turn:rear?-.24:-.53+.09*S(t*3)-.15*hang+.17*press,
-    tilt:d*.065*S(5*t)+d*.114*compression+.05*nerv.head,
+    turn:rear?-.24:-.53+.09*S(t*3)+.19*compression-.15*hang+.17*press,
+    tilt:d*.065*S(5*t)+d*.155*compression+.05*nerv.head,
     nod:.074+.16*hang+.22*compression+.16*press-.16*panic.head+.08*S(6*t+i),
     pitch:.029+.055*hang+.06*compression,lean:.054*d*S(3*t+.5*i)+.031*joy.body,
-    look:rear?-.89:.21+.69*S(2*t),lookY:hang?.78:press?1:-.56+panic.eyes,flush:compression*.24,
+    look:rear?-.89:.21+.69*S(2*t),lookY:hang?.78:press?1:-.56+panic.eyes,flush:compression*(.29+.24*bump(t,22.48,.6)),
     L:hand(-1),R:hand(1),kick:.53*hang+.14*joy.body})
   }
  }
