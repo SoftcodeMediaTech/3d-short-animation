@@ -118,7 +118,7 @@ export function courtyard(room,cast){
    }
   }
  }
- for(const a of [[-2.24,-2.27,1.03,0,true],[2.14,-2.33,1.45],[2.89,-2.02,.87,0,true],[-3.11,-2.16,1.65],[1.4,-3.21,.61,.28,true],[-4.17,-1.76,1.19],[3.54,-.99,1.37],[3.97,3.28,1.1,0,true],[-4.1,2.8,1.07]])plant(...a)
+ for(const a of [[-2.24,-2.27,1.03,0,true],[2.14,-2.33,1.45],[2.89,-2.02,.87,0,true],[-3.11,-2.16,1.65],[1.4,-3.21,.61,.28,true],[-4.17,-1.76,1.19],[4.02,2.13,1.15],[3.97,3.28,1.1,0,true],[-4.1,2.8,1.07]])plant(...a)
  // Street-side fence, palms, roofscape and utility cables beyond the compound.
  for(let d of [-1,1]){
   const fence=group(room,4.54*d,0,1);fence.rotation.y=pi/2
