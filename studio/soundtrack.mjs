@@ -26,16 +26,20 @@ function decode(ff,file,offset,seconds,dir){
   }
   assert(i+8<=buf.length,'No PCM in voice')
   const n=buf.readUInt32LE(i+4)/2
-  assert(n>=2*rate*(seconds-.08),'Voice shorter than picture')
+  assert(n>=2*rate*(seconds-.08),'Audio shorter than picture')
   return new Int16Array(buf.buffer,buf.byteOffset+i+8,n)
  }finally{fs.rmSync(temp,{force:true})}
 }
-export function soundtrack({ff,seconds,shots,music,audio,effects=[],fxGain=1,withMusic=true,offset=0,dir='renders'}){
+export function soundtrack({ff,seconds,shots,music,audio,effects=[],sfxStem=null,fxGain=1,withMusic=true,offset=0,dir='renders'}){
  fs.mkdirSync(dir,{recursive:true})
  const score=withMusic?plan(seconds,shots,music):{cues:[],notes:[]}
  const track=withMusic?render(seconds,score):new Float32Array(2*Math.round(seconds*rate))
  const events=planFx(seconds,effects,fxGain)
- const fx=events.length?renderFx(seconds,events):null
+ const fx=events.length?renderFx(seconds,events):sfxStem?new Float32Array(track.length):null
+ if(sfxStem){
+  const stem=decode(ff,sfxStem.file,0,seconds,dir)
+  for(let i=0;i<Math.min(fx.length,stem.length);i++)fx[i]+=stem[i]/32768*(sfxStem.gain??1)
+ }
  const speech=audio?decode(ff,audio,offset,seconds,dir):null
  // 10 ms loudness windows, with 60 ms lookahead and a slow release.
  const block=rate/100*2,env=[]
@@ -69,7 +73,7 @@ export function soundtrack({ff,seconds,shots,music,audio,effects=[],fxGain=1,wit
   wav(path.join(dir,'sfx.wav'),fx)
   for(let i=0;i<track.length;i++)track[i]+=fx[i]
  }else fs.rmSync(path.join(dir,'sfx.wav'),{force:true})
- fs.writeFileSync(path.join(dir,'sfx-cues.json'),JSON.stringify({seconds,events},null,2)+'\n')
+ fs.writeFileSync(path.join(dir,'sfx-cues.json'),JSON.stringify({seconds,events,sfxStem},null,2)+'\n')
  fs.writeFileSync(path.join(dir,'music-cues.json'),JSON.stringify({seconds,...score},null,2)+'\n')
  if(!speech){
   if(!fx&&withMusic){fs.rmSync(path.join(dir,'mix.wav'),{force:true});return bed}
@@ -87,8 +91,8 @@ export function soundtrack({ff,seconds,shots,music,audio,effects=[],fxGain=1,wit
  return mix
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
- const {frames,fps,shots,binary,audio,offset,config,effects,fxGain}=await import('./config.mjs')
+ const {frames,fps,shots,binary,audio,offset,config,effects,fxGain,sfxStem}=await import('./config.mjs')
  const music=await import('../music.js')
  const voice=process.argv[2]??audio
- console.log(soundtrack({ff:binary('ffmpeg'),seconds:frames/fps,shots,music,audio:voice,offset,effects,fxGain,withMusic:config.music===true}))
+ console.log(soundtrack({ff:binary('ffmpeg'),seconds:frames/fps,shots,music,audio:voice,offset,effects,fxGain,sfxStem,withMusic:config.music===true}))
 }

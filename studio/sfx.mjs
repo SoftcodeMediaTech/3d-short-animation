@@ -1,26 +1,23 @@
 // Original procedural Foley. No speech, downloaded media or music samples.
-import {durations as extra,foleyVoice} from './foley.js'
 import {rate} from './score.mjs'
 const pi=Math.PI,tau=2*pi,clamp=x=>Math.max(0,Math.min(1,x))
-const durations={...extra,whoosh:.32,clang:.72,tick:.085,thump:.38,rattle:.58,scrape:.59,puff:.21,splash:.69,rumble:1.4,clack:.16}
+const durations={drill:.8,rotor:6,vent:1.6,sonar:.97,pump:2.3,bubbles:1.7,surf:2.2,whoosh:.32,clang:.72,tick:.085,thump:.38,rattle:.58,scrape:.59,puff:.21,splash:.69,rumble:1.4,clack:.16}
 export function planFx(seconds,events=[],gain=1){
  if(!Array.isArray(events)||!Number.isFinite(gain)||gain<0||gain>2)throw Error('Daftar atau gain SFX')
  return events.map(e=>{
   const {at,type,level=.65,pan=0,duration=durations[type],pitch=1,to=pan}=e
   if(!Object.hasOwn(durations,type)||![at,level,pan,duration,pitch,to].every(Number.isFinite)||
    at<0||at>=seconds||level<0||level>2||Math.max(Math.abs(pan),Math.abs(to))>1||duration<.03||duration>12||pitch<.4||pitch>2)throw Error('Cue SFX tidak valid '+JSON.stringify(e))
-  const velocity=e.velocity
-  if(['rolling','bearing','felt','swivel'].includes(type)&&(!Array.isArray(velocity)||velocity.length!==Math.round(duration*30)||!velocity.every(v=>Number.isFinite(v)&&v>=0)))throw Error('Missing motion for '+type)
-  return {at,type,level:level*gain,pan,to,duration,pitch,...(velocity?{velocity}:{})}
+  return {at,type,level:level*gain,pan,to,duration,pitch}
  }).sort((a,b)=>a.at-b.at)
 }
 export function renderFx(seconds,cues){
  const a=new Float32Array(Math.round(seconds*rate)*2)
- for(const cue of cues){
-  const {at,type,level,pan,to,duration,pitch}=cue
-  const voice=Object.hasOwn(extra,type)?foleyVoice(cue,rate):null
+ for(const {at,type,level,pan,to,duration,pitch} of cues){
   const start=Math.round(at*rate),n=Math.min(Math.round(duration*rate),a.length/2-start)
-  let seed=3917+start+Math.round(997*pan),lo=0,hi=0,deep=0
+  let seed=3917+start,lo=0,hi=0,deep=0
+  let phase=0,foam=0
+  const pockets=Array.from({length:5},(_,i)=>({next:i*567,f:0,age:0}))
   const cycles=type==='rattle'?Math.max(2,Math.round(duration*9)):1
   for(let k=0;k<n;k++){
    const u=k/n,s=k/rate,t=s*pitch,theta=t*tau
@@ -29,15 +26,52 @@ export function renderFx(seconds,cues){
    lo+=.072*(raw-lo);hi+=.49*(raw-hi);deep+=.013*(lo-deep)
    const air=hi-lo,mid=lo-deep,beat=(u*cycles)%1
    let v
-   if(voice)v=voice(s,u,raw,air,mid,deep)
-   else switch(type){
+   switch(type){
+    case 'drill':{
+     const rpm=clamp(s*11)*clamp((duration-s)*5)
+     phase+=tau*pitch*(83+137*rpm+6*Math.sin(t*41)+3*mid)/rate
+     v=.87*rpm*(.23*Math.sin(phase)+.11*Math.sin(2*phase)+.19*Math.sin(4.03*phase+mid*1.6)+
+      (.25+Math.sin(8*phase)*.16)*air+.45*mid+.07*Math.sin(phase*6.3))*(.85+.15*Math.cos(67*t))
+     break
+    }
+    case 'rotor':case 'pump':{
+     const pump=type==='pump',rpm=clamp(s*2.23)*clamp((duration-s)*1.54)
+     phase+=tau*pitch*(17+(pump?82:38)*rpm+1.4*Math.sin(t*7))/rate
+     const blade=.57+.43*Math.sin(phase*(pump?.045:.274))
+     v=.87*rpm*((.22*Math.sin(phase)+.13*Math.sin(phase*2.03)+.087*Math.sin(phase*3))*blade+
+       2.17*deep+mid*(.39+.54*blade)+.082*air+(pump?.065*Math.sin(phase*5.11):0))
+     break
+    }
+    case 'sonar':{
+     const ping=q=>q<0?0:Math.sin(tau*(q*853+1.7*(1-Math.exp(-q*18))))*Math.exp(-7*q)*clamp(q*117)
+     v=.57*(ping(t)+.32*ping(t-.177)+.19*ping(t-.331)+.12*ping(t-.48))
+     break
+    }
+    case 'vent':
+     v=(.48*air+.65*mid+.073*raw+.043*Math.sin(theta*(630-84*u)+mid*2))*clamp(36*u)*(1-u)**.72*(.85+.15*Math.sin(t*49));break
+    case 'surf':case 'bubbles':{
+     foam+=.0024*(mid-foam)
+     const surf=type==='surf'
+     v=mid*(surf?.77:.32)+deep*2.45+air*(surf?.29:.039)+foam*1.2
+     for(const b of pockets){
+      if(k>=b.next){
+       const rand=((seed^(b.next*1373))>>>0)/4294967296
+       b.next=k+Math.floor((.038+.235*rand)*rate)
+       b.f=(158+rand**2*987)*pitch;b.age=0
+      }
+      const q=b.age++/rate
+      v+=.32*Math.sin(tau*b.f*q*(1+q*2.58))*Math.exp(-(43+.042*b.f)*q)*clamp(q*490)
+     }
+     v*=surf?clamp(35*u)*Math.pow(1-u,1.31):clamp(8*u)*clamp(6*(1-u))*(.76+.24*Math.cos(9*t))
+     break
+    }
     case 'clang':
      v=(.54*Math.sin(theta*912)+.27*Math.sin(theta*1447)*Math.exp(-6*u)+.16*Math.sin(theta*2358))*Math.exp(-5.1*u)+.39*air*Math.exp(-68*u);break
     case 'tick':v=(air+.54*Math.sin(theta*2160))*Math.exp(-8*u);break
     case 'thump':v=(.81*Math.sin(tau*(58*t+1.6*(1-Math.exp(-46*t))))+mid)*Math.exp(-6*u)+air*.5*Math.exp(-48*u);break
     case 'clack':case 'rattle':
      v=(air*.94+.57*Math.sin(theta*357)+.23*Math.sin(theta*857))*Math.exp(-8*beat)*(cycles===1?1:Math.min(1,beat*70)*(.7+.3*Math.cos(u*cycles*pi)));break
-    case 'whoosh':v=(mid*2.65+air*(.24+.44*u))*Math.sin(pi*u)**2;break
+    case 'whoosh':v=(deep*2.05+mid*1.3+air*(.12+.18*u))*Math.sin(pi*u)**2;break
     case 'puff':v=(mid+air*.66)*Math.exp(-4*u)*clamp(24*u);break
     case 'scrape':v=(.44*air+mid+.16*Math.sin(theta*947+sinus(t)))*(.73+.27*Math.sin(36*t))*Math.sin(pi*u)**.5;break
     case 'splash':v=clamp(58*u)*((1.3*mid+air)*Math.exp(-3.8*u)+.23*Math.sin(theta*(317+190*t)+sinus(t))*(1-u)**3);break

@@ -1,57 +1,41 @@
+import {backgroundAudit} from './background.mjs'
 import {execFileSync} from 'node:child_process'
-import {binary,bounds,outputFrames as frames,firstFrame,endFrame,towerOnly,descentOnly,shots,fps} from './config.mjs'
+import {writeFileSync} from 'node:fs'
 import assert from 'node:assert/strict'
-const movie='renders/9x16.mp4'
-const raw=execFileSync(binary('ffprobe'),['-v','error','-select_streams','v','-show_entries','frame=best_effort_timestamp_time','-of','json',movie])
-const stamps=JSON.parse(raw).frames.map(f=>+f.best_effort_timestamp_time)
-assert.equal(stamps.length,frames)
-assert(stamps.every((pts,i)=>Math.abs(pts-i/30)<.0001),'Discontinuous frame times')
-const checks=[]
-for(let part=2;part<=8;part++){
- const at=bounds(part)[0]-firstFrame
- for(const offset of [-3,-1,0,2])checks.push('eq(n\\,'+(at+offset)+')')
+import {binary,bounds,frames,fps,formats,starts,story,directionFrames} from './config.mjs'
+if(process.env.GITHUB_ACTIONS!=='true')throw Error('Review sheets require GitHub Actions')
+for(const tag of formats){
+ const wide=tag==='wide',name='renders/'+(wide?'16x9':'9x16'),file=name+'.mp4'
+ const probe=execFileSync(binary('ffprobe'),['-v','error','-select_streams','v:0','-show_entries','frame=best_effort_timestamp_time','-of','json',file],{maxBuffer:1024*1024+frames*150})
+ const times=JSON.parse(probe).frames.map(f=>+f.best_effort_timestamp_time)
+ assert.equal(times.length,frames)
+ assert(times.every((t,i)=>Math.abs(t-i/fps)<.0001),'Discontinuous frame times')
+ const joins=Array.from({length:7},(_,i)=>bounds(i+2)[0])
+ const changes=starts.slice(1).map(t=>Math.ceil(t*fps))
+ function sheet(label,rows){
+  if(!rows.length)return
+  const cols=rows[0].length
+  // Short clips and dense action may have shared sample frames. Keep the
+  // columns aligned, trimming the whole row if there is no room.
+  const unique=[]
+  for(const row of rows){
+   if(row[0]<0||row.at(-1)>=frames||row[0]<=unique.at(-1))continue
+   unique.push(...row)
+  }
+  for(let i=0;i<unique.length;i+=cols*10){
+   const sample=unique.slice(i,i+cols*10)
+   const filter='select='+sample.map(n=>'eq(n\\,'+n+')').join('+')+',scale='+(wide?'320:180':'180:320')+',tile='+cols+'x'+sample.length/cols
+   execFileSync(binary('ffmpeg'),['-v','error','-i',file,'-an','-vf',filter,'-frames:v','1','-q:v','2','-y',name+'-'+label+'-'+(i/(cols*10)+1)+'.jpg'],{stdio:'inherit'})
+  }
+  return unique
+ }
+ const around=points=>points.map(n=>[-2,-1,0,1,2].map(delta=>n+delta))
+ const report={frames,joins,changes,joinSamples:sheet('joins',around(joins)),cameraSamples:sheet('camera',around(changes))}
+ const paths=(story.flights??[]).map(({from,to})=>Array.from({length:6},(_,i)=>Math.round((from+(to-from)*i/5)*fps))).filter(row=>new Set(row).size===6)
+ report.flights=sheet('flight',paths)
+ const bg=report.background=await backgroundAudit(binary('ffmpeg'),file,wide,frames)
+ const critical=[...new Set([bg.brightestFrame,bg.mostNeutralFrame,bg.largestChangeAt-1,bg.largestChangeAt,...directionFrames,...(story.reviewTimes??[]).map(t=>Math.round(t*fps))])].sort((a,b)=>a-b)
+ report.backgroundSamples=sheet('background',critical.filter(n=>n>=0&&n<frames).map(n=>[n]))
+ if(bg.maxBrightNeutralArea>.8)console.warn('::warning::Check white background at frame '+bg.brightestFrame)
+ writeFileSync(name+'-review.json',JSON.stringify(report,null,2))
 }
-execFileSync(binary('ffmpeg'),['-v','error','-i',movie,'-an','-vf','select='+checks.join('+')+',scale=216:384,tile=4x7','-frames:v','1','-q:v','2','-y','renders/cuts.jpg'],{stdio:'inherit'})
-console.log('Validated all frame timestamps and extracted the seven joins')
-// The editorial transitions are independent from the eight render jobs.
-// Follow the same camera across changes of subject.
-const transitions=shots.slice(1).filter(s=>s.at*fps>=firstFrame+8&&s.at*fps<endFrame-9)
-const sample=transitions.flatMap(({at})=>{
- const first=Math.ceil(at*fps)-firstFrame
- return [-8,-1,0,1,9].map(delta=>first+delta)
-})
-assert(sample.every((n,i)=>n>=0&&n<frames&&(!i||n>sample[i-1])))
-const select=sample.map(n=>'eq(n\\,'+n+')').join('+')
-execFileSync(binary('ffmpeg'),['-v','error','-i',movie,'-an','-vf',
- 'select='+select+',scale=180:320,tile=5x'+transitions.length,
- '-frames:v','1','-q:v','2','-y','renders/camera.jpg'],{stdio:'inherit'})
-console.log('Camera transitions sampled at frames',sample)
-
-// Trace all three flights independently of the mechanical chunk boundaries.
-const legs=descentOnly?[[56.7,57.64],[57.71,58.58],[58.65,59.52],[59.61,61.53]]:towerOnly?[[50.34,51.82],[51.91,52.68],[52.77,53.5],[53.57,54.76]]:[[37.25,40.15],[51.63,53.8],[57.24,58.57],[58.6,60.28]]
-const trail=legs.flatMap(([a,b])=>Array.from({length:12},(_,k)=>Math.round((a+(b-a)*k/11)*fps)-firstFrame))
-assert(trail.every((n,i)=>n>=0&&n<frames&&(!i||n>trail[i-1])))
-execFileSync(binary('ffmpeg'),['-v','error','-i',movie,'-an','-vf',
- 'select='+trail.map(n=>'eq(n\\,'+n+')').join('+')+',scale=216:384,tile=6x8',
- '-frames:v','1','-q:v','2','-y','renders/flight.jpg'],{stdio:'inherit'})
-
-// Locate the largest changes in the actual encoded picture for visual review.
-const stride=54*96*3
-const rgb=execFileSync(binary('ffmpeg'),['-v','error','-i',movie,'-an','-vf','scale=54:96','-pix_fmt','rgb24','-f','rawvideo','-'],{maxBuffer:stride*(frames+1)})
-assert.equal(rgb.length,frames*stride)
-const scores=[]
-for(let frame=1;frame<frames;frame++){
- let sum=0
- for(let j=frame*stride;j<(frame+1)*stride;j++)sum+=Math.abs(rgb[j]-rgb[j-stride])
- scores.push({frame,mean:sum/stride})
-}
-const peaks=[]
-for(const v of scores.sort((a,b)=>b.mean-a.mean)){
- if(v.frame<frames-1&&peaks.every(p=>Math.abs(p.frame-v.frame)>6))peaks.push(v)
- if(peaks.length===10)break
-}
-peaks.sort((a,b)=>a.frame-b.frame)
-console.log('Highest picture changes',peaks)
-execFileSync(binary('ffmpeg'),['-v','error','-i',movie,'-an','-vf',
- 'select='+peaks.flatMap(({frame:n})=>[n-1,n,n+1]).map(n=>'eq(n\\,'+n+')').join('+')+',scale=180:320,tile=3x'+peaks.length,
- '-frames:v','1','-q:v','2','-y','renders/motion.jpg'],{stdio:'inherit'})
