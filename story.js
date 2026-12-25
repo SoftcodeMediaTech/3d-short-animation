@@ -287,7 +287,7 @@ export function build(wide=false){
    const inspect=ease(35.3,37.3,t)*(1-ease(37.82,38.0,t))
    const blow=t>37.85
    const flyT=Math.max(0,t-37.88)
-   const hatOff=blow&&t<40.2?[flyT*0.48,Math.max(0,1.45*flyT-1.6*flyT*flyT),flyT*0.18,flyT*5.2]:[0,0,0,0]
+   const hatOff=blow&&t<40.2?[flyT*0.78,0.22+Math.max(0,2.3*flyT-1.5*flyT*flyT),-0.08,-flyT*1.8]:[0,0,0,0]
    const face=t<37.86?'doubt':t<39.15?'shock':'panic'
    const purple=blow?ease(37.88,38.12,t):0
    chief(t,x,z,face,{
@@ -392,7 +392,7 @@ export function build(wide=false){
    const strain=ease(53.4,57.4,t)
    const tore=t>57.45
    const aFly=Math.max(0,t-57.48)
-   const aHat=tore?[-aFly*0.52,Math.max(0,1.5*aFly-1.7*aFly*aFly),aFly*0.2,-aFly*5.8]:[0,0,0,0]
+   const aHat=tore?[-aFly*0.68,0.20+Math.max(0,2.1*aFly-1.5*aFly*aFly),-0.06,aFly*1.9]:[0,0,0,0]
    const aFlush=strain>0.55?ease(55.4,56.8,t):0
    testerASteam(t,aFlush*(1-ease(59.2,59.9,t)))
 
