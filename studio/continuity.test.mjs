@@ -31,3 +31,11 @@ assert.throws(()=>pass(.99),/clearance/)
 stage.room.add(new Mesh(new BoxGeometry(),new MeshBasicMaterial()))
 assert.throws(()=>pass(0),/Obstruction/)
 console.log('Single camera, lens, openings and visible obstacles OK')
+
+// Allow exactly the declared edit. Adjacent frames remain subject to limits.
+{
+ const a=continuity([{at:0},{at:1/30,cut:true}]),c=camera.clone()
+ a.sample(0,c);c.position.x+=65;a.sample(1,c)
+ assert.deepEqual(a.finish(2).cuts,[1])
+ c.position.x+=65;assert.throws(()=>a.sample(2,c),/jump/)
+}

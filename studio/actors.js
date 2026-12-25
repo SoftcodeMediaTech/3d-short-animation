@@ -248,7 +248,9 @@ export function person(scene,who='guest',index=0,style={}){
   for(let j=0;j<2;j++){
    const d=2*j-1
    const ankle=V(d*(.122+(opt.stance||0)),0,d*.46*wave).applyAxisAngle(V(0,1,0),opt.yaw||0)
-   ankle.y=.035+(opt.jump||0)+.225*Math.max(0,d*wave)
+   // Steps along the quay, perpendicular to the soldier's gaze.
+   if(opt.heave!==undefined)ankle.x+=d*.255*opt.heave
+   ankle.y=.035+.183*Math.max(0,d*(opt.heave||0))+(opt.jump||0)+.225*Math.max(0,d*wave)
    if(opt.seated){
     const s=opt.seatMix??1,impulse=opt.kick??0
     ankle.set(d*(.193+.113*impulse),.041+.438*s+.235*impulse,.91*s+impulse*(.141+.119*d))

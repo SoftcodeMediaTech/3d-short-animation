@@ -115,13 +115,14 @@ export function fleet(room,cast,m){
   const r=galley(cast,m,{s,detail:true})
   boats.push({r,x,z,yaw,p:x*.3})
  }
- const guards=[[-12.5,-3,.91],[6.04,-3.34,.87]].map(([x,z,s])=>({r:galley(cast,m,{s,side:'blue',raised:true,oars:true,detail:true}),x,z,s}))
+ const guards=[[-12.5,-5.14,.91],[6.04,-3.34,.87]].map(([x,z,s])=>({r:galley(cast,m,{s,side:'blue',raised:true,oars:true,detail:true}),x,z,s}))
  const invader=galley(cast,m,{s:1.025,raised:true,oars:true,detail:true})
  const other=galley(room,m,{s:.91,oars:true})
  function animation(t){
-  const earlier=ease(7.48,12.3,t)-ease(32.21,39.63,t)
+  const earlier=ease(7.8,12.2,t)-ease(32.21,39.63,t)
   for(let {r,x,z,yaw,p} of boats){
    const h=r.hull,s=h.scale.x
+   h.visible=earlier<.998
    h.position.set(x-.54*S(.34*t+p),-.368*s+.04*S(t*1.81+p),z+.39*C(.31*t+p)-earlier*53)
    h.rotation.y=yaw+.05*S(t*.26+p);r.waterline(t,p)
   }

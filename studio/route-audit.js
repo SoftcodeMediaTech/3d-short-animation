@@ -3,7 +3,8 @@ import {Raycaster,Vector3} from 'three'
 import {passageGap} from './travel.js'
 
 // Test the active world at each frame, including the segment since the last frame.
-export function routeAudit(stage,{crossings=[],flights=[],cameraObstacles=[]},fps){
+export function routeAudit(stage,{crossings=[],flights=[],cameraObstacles=[],shots=[]},fps){
+ const cuts=new Set(shots.filter(s=>s.cut).map(s=>Math.round(s.at*fps)))
  const {camera,room,cast}=stage,ray=new Raycaster()
  const guard=cameraGuard(cameraObstacles)
  const gates=crossings.map(([name,a,b,center,size,sign])=>({
@@ -17,6 +18,7 @@ export function routeAudit(stage,{crossings=[],flights=[],cameraObstacles=[]},fp
  let previous=null
  function sample(frame){
   if(!gates.length&&!trips.length&&!cameraObstacles.length)return
+  if(cuts.has(frame))previous=null
   const eye=camera.getWorldPosition(new Vector3())
   camera.updateMatrixWorld()
   guard(previous,eye,camera,frame/fps,frame)

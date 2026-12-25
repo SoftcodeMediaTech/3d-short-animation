@@ -1,3 +1,4 @@
+import {siege} from './kepung.js'
 import {T,V,pi,ease,clip} from './king/studio.js'
 import {cameraPath} from './studio/direction.js'
 import {shots,indexAt} from './lensa.js'
@@ -15,8 +16,8 @@ export const cameraObstacles=[
  {name:'Benteng',center:[13.8,2.85,3.4],size:[2.92,5.7,14.4],margin:.1},
  {name:'Air',center:[0,-.5,0],size:[160,1,160],margin:.1,targetWindows:[[1.45,2.25],[28.8,32.64]]}]
 export const visualPlan={
- locations:[{at:4.33,name:'Teluk Tanduk Emas',detail:'Layar, gelombang dan dinding pesisir'},{at:10.83,name:'Tembok Konstantinopel',detail:'Benteng batu dan cakrawala berkubah'},{at:27.34,name:'Bukit Galata',detail:'Menara beratap kerucut, rumah beratap genting dan lereng kayu'},{at:36.13,name:'Lintasan',detail:'Bilah kayu, penggulung dan garis pantai'}],
- actions:[{from:12.35,to:13.82,actor:'guard',prop:'pivot',event:'Penjaga memutar engkol rantai',contact:'engkol'},
+ locations:[{at:4.33,name:'Teluk Tanduk Emas',detail:'Layar, gelombang dan dinding pesisir'},{at:10.83,name:'Tembok darat Konstantinopel',detail:'Barisan infanteri, panji, meriam, parit dan dua tembok pertahanan'},{at:13.65,name:'Dermaga Bizantium',detail:'Prajurit berzirah menarik rantai melalui rol kayu'},{at:27.34,name:'Bukit Galata',detail:'Menara beratap kerucut, rumah beratap genting dan lereng kayu'},{at:36.13,name:'Lintasan',detail:'Bilah kayu, penggulung dan garis pantai'}],
+ actions:[{from:12.32,to:14.97,actor:'lead',prop:'iron',event:'Regu Bizantium membentangkan rantai',contact:'rantai kiri 3'},
  {from:28.52,to:29.55,actor:'worker',prop:'hoe',event:'Meratakan tanah dengan cangkul',contact:'cangkul'},
  {from:30.11,to:30.61,actor:'helper',prop:'board',event:'Memasang papan di bawah rol',contact:'papan'},
  {from:30.98,to:31.82,actor:'helper',prop:'brush',event:'Mengolesi kayu',contact:'oles'},
@@ -27,15 +28,52 @@ export function build(){
  const room=new T.Scene(),cast=new T.Scene(),camera=new T.PerspectiveCamera(54,9/16,.036,162)
  const m=materials(),sky=world(room,cast,m),boats=fleet(room,cast,m),gate=blockade(cast,m),ramp=slipway(cast,m)
  const actors=[gate.guard,ramp.worker,ramp.helper,ramp.puller],lens=cameraPath(shots,false)
+ const separate=scene=>{
+  const g=groupForHarbour(scene)
+  return g
+ }
+ function groupForHarbour(scene){
+  const g=new T.Group()
+  for(const obj of scene.children.slice())if(obj.isGroup||obj.isMesh)g.add(obj)
+  scene.add(g);return g
+ }
+ const sea=separate(room),port=separate(cast),army=siege(room,m)
+ const sun=room.getObjectByName('Sunlight')
  let held=[]
  function pose(t,i=indexAt(t)){
   held=[]
   const attach=(hand,o,label)=>held.push([hand,o,label])
-  sky(t);boats.animation(t);gate.act(t,attach);ramp.move(t,attach)
+  const land=t>=234/30&&t<367/30
+  if(army.root.visible!==land)sun.shadow.needsUpdate=true
+  army.root.visible=land;sea.visible=port.visible=!land
+  room.fog.density=land?.0123:.0167
+  if(land){
+   army.move(t)
+   sun.target.position.set(0,0,10);sun.position.set(-21,31,31)
+  }else{
+   sun.target.position.set(5,0,-12);sun.position.set(-18,27,2)
+   sky(t);boats.animation(t);gate.act(t,attach);ramp.move(t,attach)
+   if(t>=367/30&&t<485/30){
+    const key=cast.getObjectByName('Sunlight')
+    key.position.set(-32,19,14);key.target.position.set(-16,1,0)
+   }
+  }
+  camera.fov=land?64:54;camera.updateProjectionMatrix()
   lens(camera,t,i)
   camera.userData.renderFocus=Math.min(23,4.79*camera.focus)
  }
  function contacts(report,t){
+  if(army.root.visible){
+   report('camera','army',camera.position.y-4.24)
+   report('march','ditch',15-.082-(t-7.8)*.684*1.08-6.58)
+   return
+  }
+  if(t>=367/30&&t<485/30)for(let {actor,link,i} of gate.team){
+   report('head '+i,'camera',pos(actor.head).distanceTo(camera.position)-.34)
+   report('hand '+i,'link',.38-pos(actor.left).distanceTo(pos(link)))
+   if(i)report('head '+i,'next',pos(actor.head).distanceTo(pos(gate.team[i-1].actor.head))-.601)
+   for(const foot of actor.feet)report('foot '+i,'pier',pos(foot).y-.485)
+  }
   for(const [hand,o,label] of held) report('hand',label,.0012-pos(hand).distanceTo(pos(o)))
   for(const [j,a] of actors.entries()){
    report('camera','head '+j,pos(a.head).distanceTo(camera.position)-.35)

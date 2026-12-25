@@ -4,7 +4,7 @@ export const captionY=t=>t<1.4?1465:t>29.84&&t<32.5?1560:t>42.9&&t<45.3?1430:150
 export const captions=[
  [0,'Rantai besinya'],[.68,'masih utuh.'],[1.36,'Tapi puluhan'],[1.99,'kapal Sultan'],[2.48,'Muhammad Al-Fatih'],[3.24,'sudah ada'],[3.76,'di dalam'],[4.1,'teluk!'],
  [4.61,'Kalau rantainya'],[5.22,'nggak putus,'],[6.03,'kapal sebanyak'],[6.55,'itu masuk'],[7.01,'lewat mana?'],
- [7.81,'April,'],[8.36,'tahun seribu'],[8.94,'empat ratus'],[9.36,'lima puluh'],[9.83,'tiga.'],
+ [7.8,'April 1453'],
  [10.27,'Saat pasukan'],[10.76,'Utsmani'],[11.13,'mengepung'],[11.48,'Konstantinopel,'],[12.22,'pasukan Bizantium'],[13.08,'membentangkan'],[13.64,'rantai besi'],[14.18,'raksasa di'],[14.79,'mulut Teluk'],[15.32,'Tanduk Emas.'],
  [16.21,'Rantai seberat'],[16.89,'itu bisa'],[17.34,'tenggelam.'],[18.04,'Makanya,'],[18.49,'mereka memasang'],[19.16,'pelampung dari'],[19.91,'kayu.'],
  [20.38,'Kapal-kapal penjaga'],[21.29,'pun bersiaga'],[21.89,'di sepanjang'],[22.37,'rantai.'],

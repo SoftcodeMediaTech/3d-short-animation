@@ -1,3 +1,4 @@
+import {quay,drawChain} from './regu.js'
 import {T,V,group,box,cyl,ball,rod,ring,mesh,pi,tau,shadow,clip,ease,basic,line} from './king/studio.js'
 import {person} from './studio/actors.js'
 import {satin} from './studio/surfaces.js'
@@ -77,11 +78,11 @@ export function blockade(cast,m){
  const chain=group(cast,0,0,.674),logs=[],links=[]
  const linkShape=new T.CatmullRomCurve3(Array.from({length:20},(_,j)=>{const u=tau*j/20;return V(.208*C(u),.103*S(u),0)}),true)
  const linkGeo=new T.TubeGeometry(linkShape,24,.042,7,true)
- for(let i=-69;i<=40;i++){
+ for(let i=-69;i<=43;i++){
   let o=mesh(chain,linkGeo,m.metal,i*.331,0,0)
   o.rotation.x=i%2?.24:1.71;links.push(o);o.castShadow=true;o.receiveShadow=true
  }
- for(let j=-7;j<=4;j++){
+ for(let j=-3;j<=4;j++){
   const q=group(chain,j*3.25,0,0),part=group(q)
   for(let d=-1;d<=1;d++){
    const wood=d?m.wood:m.cherry
@@ -94,6 +95,7 @@ export function blockade(cast,m){
   const waterMark=shadow(q,0,0,1.66,2.04)
   pack(part);painted(part);logs.push({q,waterMark})
  }
+ const crew=quay(cast,m,links)
  const surprise=gesture(1.32,{hold:47}),tug=gesture(11.82,{hold:78}),inspect=gesture(17.05,{hold:51}),realise=gesture(43.13,{hold:55})
  function act(t,contact){
   const e=(a,b)=>ease(a,b,t),h=surprise(t),p=tug(t),q=inspect(t),l=realise(t)
@@ -101,11 +103,16 @@ export function blockade(cast,m){
   raft.position.y=wave(0);raft.rotation.z=.008*S(t*1.53)
   const lift=e(12.35,14.88),down=e(16.13,17.59)-e(17.72,19.41)
   pivot.rotation.z=-.17+1.36*lift-.78*down-.21*S(t*2.83)+.65*l.hand
-  for(const link of links){
-   const x=link.position.x
+  const dist=drawChain(t)
+  for(const [i,link] of links.entries()){
+   const x=link.position.x=(i-69)*.331-dist
+   link.visible=x>=-22.28&&x<13.64
    link.position.y=.383+wave(x)-(.21-lift*.195+.238*down)*S(x*pi/3.25)**2
-   link.rotation.z=.065*C(x*.95+t*1.45)
+   const run=ease(-11.42,-14.61,x)
+   link.position.y+=(1.167+.036*S(t*5.37+i*.09)-link.position.y)*run
+   link.rotation.z=.065*C(x*.95+t*1.45)-.343*Math.sin(pi*run)
   }
+  crew.move(t,contact)
   for(const {q,waterMark} of logs){
    q.position.y=.064+wave(q.position.x);q.rotation.x=.05*C(t*1.42+q.position.x)
    waterMark.position.y=.005
@@ -119,6 +126,6 @@ export function blockade(cast,m){
    L:aim(pos(brace),-1,weight,[-1.02,2.75,.47]),R:aim(pos(grip),1,weight,[.98,2.91,.42])})
   if(weight>.999){contact(guard.right,grip,'engkol');contact(guard.left,brace,'tambatan')}
  }
- return {raft,guard,act,pivot,grip,firstLog:logs[7].q,span:links[72]}
+ return {raft,guard,act,pivot,grip,...crew,firstLog:logs[3].q,span:links[72]}
 }
 function sinus(t){return S(3.87*t)}

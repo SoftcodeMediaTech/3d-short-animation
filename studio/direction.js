@@ -49,6 +49,16 @@ function spline(keys){
  }
 }
 export function cameraPath(shots,wide){
+ // A hard cut starts a separate spline. No cross-cut tangents or dissolves.
+ if(shots.some(s=>s.cut)){
+  const segments=[]
+  for(const [i,s] of shots.entries()){
+   if(!i||s.cut)segments.push({at:s.at,shots:[]})
+   segments.at(-1).shots.push({...s,cut:false})
+  }
+  for(const block of segments)block.path=cameraPath(block.shots,wide)
+  return (camera,t,i,focus)=>segments.findLast(block=>t>=block.at).path(camera,t,undefined,focus)
+ }
  const field=wide?'wide':'short',keys=[]
  for(let i=0;i<shots.length;i++){
   const s=shots[i],part=s[field]
