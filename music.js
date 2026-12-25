@@ -1,26 +1,27 @@
-// Chamber orchestra cues aligned to the 69.567 s Comet water-tank story clock.
+// Chamber orchestra cues aligned to the 55.667 s (1.25x) Comet water-tank story clock.
 export const cues=[
  [0.0,'playful',60,.78],
- [8.0,'regal',62,.72],
- [11.9,'mystery',57,.88],
- [18.5,'playful',60,.75],
- [23.1,'chase',58,.78],
- [35.3,'mystery',55,.92],
- [37.55,'rest'],
- [38.05,'mystery',57,.88],
- [40.55,'mystery',60,.72],
- [49.0,'playful',62,.80],
- [55.7,'chase',60,.82],
- [60.2,'reveal',62,.88],
- [66.6,'end',62,.82]
+ [6.43,'regal',62,.72],
+ [9.56,'mystery',57,.88],
+ [14.83,'playful',60,.75],
+ [18.50,'chase',58,.78],
+ [28.26,'mystery',55,.92],
+ [30.04,'rest'],
+ [30.46,'mystery',57,.88],
+ [32.44,'mystery',60,.72],
+ [39.21,'playful',62,.80],
+ [44.63,'chase',60,.82],
+ [48.18,'reveal',62,.88],
+ [53.28,'end',62,.82]
 ]
 export const accents=[
- [14.48,'drum',48,.58,.45],
- [37.92,'drum',45,.82,.65],
- [38.05,'bell',74,.38,.75],
- [44.8,'bell',72,.30,.60],
- [57.68,'drum',48,.55,.40],
- [60.35,'horn',62,.42,1.1],
- [64.4,'bell',74,.34,.90]
+ [11.28,'drum',48,.78,.48],
+ [11.78,'drum',46,.72,.45],
+ [30.32,'drum',45,.86,.65],
+ [30.46,'bell',74,.40,.75],
+ [35.84,'bell',72,.30,.60],
+ [46.12,'drum',48,.58,.42],
+ [48.28,'horn',62,.44,1.0],
+ [51.52,'bell',74,.36,.85]
 ]
 export const musicGain=.58
