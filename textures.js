@@ -109,6 +109,63 @@ export function softCloudTexture(){
  cached.set('softCloud',tex);return tex
 }
 
+// Thick billowing soot-black & charcoal explosion smoke texture for extreme mid-air Comet breakup.
+export function blackSmokeTexture(){
+ if(cached.has('blackSmoke'))return cached.get('blackSmoke')
+ const rnd=random(6619)
+ const tex=art(256,256,g=>{
+  g.clearRect(0,0,256,256)
+  for(let i=0;i<30;i++){
+   const a=rnd()*Math.PI*2,r=rnd()*52
+   const x=128+Math.cos(a)*r,y=128+Math.sin(a)*r
+   const rad=34+rnd()*52
+   const grad=g.createRadialGradient(x,y+rad*.10,rad*.06,x,y,rad)
+   if(i<8){
+    grad.addColorStop(0,'rgba(17,19,22,0.92)')
+    grad.addColorStop(.45,'rgba(35,38,43,0.72)')
+    grad.addColorStop(.78,'rgba(60,64,70,0.32)')
+   }else if(i<22){
+    grad.addColorStop(0,'rgba(28,30,35,0.82)')
+    grad.addColorStop(.55,'rgba(52,56,62,0.44)')
+   }else{
+    // Subtle warm-ember underside glow reflecting the fireball core
+    grad.addColorStop(0,'rgba(78,42,24,0.46)')
+    grad.addColorStop(.5,'rgba(44,38,38,0.24)')
+   }
+   grad.addColorStop(1,'rgba(22,24,28,0)')
+   g.fillStyle=grad;g.beginPath();g.arc(x,y,rad,0,Math.PI*2);g.fill()
+  }
+ })
+ cached.set('blackSmoke',tex);return tex
+}
+
+// Blinding incandescent orange-white fireball burst texture for high-altitude jetliner explosions.
+export function fireballTexture(){
+ if(cached.has('fireball'))return cached.get('fireball')
+ const rnd=random(8411)
+ const tex=art(256,256,g=>{
+  g.clearRect(0,0,256,256)
+  const core=g.createRadialGradient(128,128,6,128,128,124)
+  core.addColorStop(0,'rgba(255,255,235,1)')
+  core.addColorStop(.22,'rgba(255,220,90,0.96)')
+  core.addColorStop(.48,'rgba(255,108,22,0.88)')
+  core.addColorStop(.76,'rgba(204,28,18,0.52)')
+  core.addColorStop(1,'rgba(90,14,10,0)')
+  g.fillStyle=core;g.beginPath();g.arc(128,128,124,0,Math.PI*2);g.fill()
+  for(let i=0;i<18;i++){
+   const a=rnd()*Math.PI*2,r=22+rnd()*48
+   const x=128+Math.cos(a)*r,y=128+Math.sin(a)*r
+   const rad=18+rnd()*30
+   const g2=g.createRadialGradient(x,y,2,x,y,rad)
+   g2.addColorStop(0,'rgba(255,238,140,0.78)')
+   g2.addColorStop(.55,'rgba(255,90,18,0.46)')
+   g2.addColorStop(1,'rgba(160,20,10,0)')
+   g.fillStyle=g2;g.beginPath();g.arc(x,y,rad,0,Math.PI*2);g.fill()
+  }
+ })
+ cached.set('fireball',tex);return tex
+}
+
 // Alpha-tested overlapping irregular leaf-cluster canopy texture (modeled after assets/comet/outdoors.js grove()).
 export function leafCanopyTexture(){
  if(cached.has('leafCanopy'))return cached.get('leafCanopy')

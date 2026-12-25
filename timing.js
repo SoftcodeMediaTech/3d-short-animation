@@ -63,11 +63,15 @@ export const sfx=[
  {at:1.4,type:'rumble',duration:2.6,pan:-.2,to:.1,level:.42,pitch:.75},
  {at:3.55,type:'splash',duration:.9,pan:0,level:.85,pitch:.82},
  {at:4.2,type:'bubbles',duration:1.8,pan:-.1,to:.2,level:.55,pitch:.9},
- // 8–16s: high-altitude Comet flight and sudden mid-air breakup
- {at:8.2,type:'whoosh',duration:1.6,pan:-.6,to:.4,level:.45,pitch:.65},
- {at:12.1,type:'rumble',duration:3.4,pan:-.3,to:.3,level:.52,pitch:.95},
- {at:14.45,type:'clang',pan:.1,level:.95,pitch:1.08},
- {at:14.55,type:'vent',duration:1.3,pan:.1,to:.5,level:.78,pitch:1.2},
+ // 8–16s: high-altitude Comet flight and extreme twin mid-air explosions
+ {at:8.1,type:'whoosh',duration:1.4,pan:-.6,to:.4,level:.52,pitch:.72},
+ {at:11.8,type:'rumble',duration:2.4,pan:-.3,to:.3,level:.48,pitch:.95},
+ {at:14.10,type:'clang',pan:-.15,level:1.18,pitch:.82},
+ {at:14.14,type:'thump',pan:-.15,level:1.15,pitch:.58},
+ {at:14.20,type:'vent',duration:1.5,pan:-.15,to:.25,level:.92,pitch:1.12},
+ {at:14.72,type:'clang',pan:.35,level:1.05,pitch:.95},
+ {at:14.76,type:'thump',pan:.35,level:1.02,pitch:.64},
+ {at:14.82,type:'rumble',duration:1.7,pan:.25,to:.5,level:.82,pitch:.72},
  // 18.5–22.7s: factory blueprint & 16,000-cycle dial
  {at:18.65,type:'clack',pan:-.2,level:.48,pitch:1.15},
  {at:20.1,type:'tick',pan:-.15,level:.45,pitch:1.35},

@@ -104,7 +104,6 @@ export function buildTankAndComet(room,cast){
  rod(catwalk,hazardStripe(),V(-4.5,4.58,-1.18),V(4.5,4.58,-1.18),.052)
  rod(catwalk,lightSteel,V(-4.5,3.92,-1.18),V(4.5,3.92,-1.18),.036)
  // Angled steel access stairs descending right toward apron (x = 8.2 -> 10.6 world)
- const stairLen=3.25
  for(const sz of [-.65,.65])rod(catwalk,darkSteel,V(4.7,3.12,sz),V(7.2,0.06,sz),.07)
  for(let s=0;s<9;s++){
   const u=s/8
@@ -114,6 +113,16 @@ export function buildTankAndComet(room,cast){
   }
  }
  rod(catwalk,hazardStripe(),V(4.7,4.32,-.65),V(7.2,1.25,-.65),.042)
+ // Matching LEFT steel access stairs descending toward pump/factory aisle (world x = -1.2 -> -3.7, z = 1.45)
+ for(const sz of [-.65,.65])rod(catwalk,darkSteel,V(-4.7,3.12,sz),V(-7.2,0.06,sz),.07)
+ for(let s=0;s<9;s++){
+  const u=s/8
+  box(catwalk,deckMat,-4.9-u*2.15,2.95-u*2.72,0,.38,.06,1.25)
+  if(s%2===0){
+   rod(catwalk,lightSteel,V(-4.9-u*2.15,2.95-u*2.72,-.65),V(-4.9-u*2.15,4.15-u*2.72,-.65),.032)
+  }
+ }
+ rod(catwalk,hazardStripe(),V(-4.7,4.32,-.65),V(-7.2,1.25,-.65),.042)
 
  // Foreground catwalk safety stanchion handle (`rail` gripped by `chief` during 37.3–39.8s)
  // World base at (4.15, 3.25, 0.55)

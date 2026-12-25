@@ -1,5 +1,5 @@
 import {T,V,group,box,ball,cyl,rod,ring,mesh,stroke,pi,tau,ease,random} from './king/studio.js'
-import {pbrMat,enamelMat,aluminumSkin,corrugatedSteel,hazardStripe,blueprintSheet,gaugeDial,createStressSheet,createDiamondPlateTexture,apronTexture,softCloudTexture,leafCanopyTexture,applyHdr} from './textures.js'
+import {pbrMat,enamelMat,aluminumSkin,corrugatedSteel,hazardStripe,blueprintSheet,gaugeDial,createStressSheet,createDiamondPlateTexture,apronTexture,softCloudTexture,blackSmokeTexture,fireballTexture,leafCanopyTexture,applyHdr} from './textures.js'
 import {relief} from './studio/environment.js'
 
 const S=Math.sin,C=Math.cos
@@ -223,27 +223,30 @@ export function buildAirfield(room,cast){
  // Sliding corrugated hangar doors parked open flanking Bay 5
  for(const dx of [10.4,25.6])box(hangar,corrugatedSteel('#4f5c66'),dx,6.4,.44,2.1,12.8,.28)
 
- // --- ZONE 2: HIGH-ALTITUDE TRUE-SCALE SWEPT-WING COMET 1 FLIGHT SKY (y = 26, z = -30) ---
- const skyZone=group(cast,-2.0,26.0,-30.0)
+ // --- ZONE 2: HIGH-ALTITUDE STRATOSPHERE & DISTANT TWIN COMET 1 EXPLOSIONS (y = 64, z = -54) ---
+ const skyZone=group(cast,-1.0,64.0,-54.0)
  const cloudTex=softCloudTexture()
- // Textured sunlit clouds inside `room` so environmentAudit at 11.0s sees rich textured geometry!
+ const smokeTex=blackSmokeTexture()
+ const fireTex=fireballTexture()
+ // Vast sunlit cumulus cloud blanket FAR BELOW the jets in `room` (zero hangar/ground visible + environmentAudit green!)
  const roomCloudMat=new T.MeshStandardMaterial({
-  map:cloudTex,transparent:true,opacity:.85,roughness:.98,depthWrite:false,side:T.DoubleSide,
-  emissive:0xdbe8f5,emissiveIntensity:.35
+  map:cloudTex,transparent:true,opacity:.90,roughness:.98,depthWrite:false,side:T.DoubleSide,
+  emissive:0xdbe8f5,emissiveIntensity:.38
  })
- const roomClouds=group(room,-2.0,24.5,-36.0)
- for(let c=0;c<18;c++){
-  const cl=group(roomClouds,(rng()-.5)*64,(rng()-.5)*9.0-3.5,-6-rng()*18)
+ const roomClouds=group(room,-1.0,50.0,-64.0)
+ for(let c=0;c<24;c++){
+  const cl=group(roomClouds,(rng()-.5)*128,(rng()-.5)*9.0-2.0,(rng()-.5)*46)
   for(let p=0;p<3;p++){
-   const bill=mesh(cl,new T.PlaneGeometry(14+rng()*8,6+rng()*3),roomCloudMat,(p-1)*6.2,rng()*1.2,p*.4)
+   const bill=mesh(cl,new T.PlaneGeometry(24+rng()*14,9+rng()*5),roomCloudMat,(p-1)*9.5,rng()*1.4,p*.6)
    bill.receiveShadow=true
+   bill.rotation.x=-pi*.14
    bill.rotation.z=(rng()-.5)*.08
   }
  }
- // Soft foreground cloud wisps in `cast` for parallax depth
- const cloudMat=new T.MeshBasicMaterial({map:cloudTex,transparent:true,depthWrite:false,side:T.DoubleSide,opacity:.72})
+ // Distant wispy high-altitude cirrus streaks in `cast` for parallax speed
+ const cloudMat=new T.MeshBasicMaterial({map:cloudTex,transparent:true,depthWrite:false,side:T.DoubleSide,opacity:.55})
  for(let c=0;c<8;c++){
-  mesh(skyZone,new T.PlaneGeometry(11+rng()*5,4.2+rng()*2),cloudMat,(rng()-.5)*36,(rng()-.5)*4.5-3.2,-5-rng()*6)
+  mesh(skyZone,new T.PlaneGeometry(18+rng()*10,4.5+rng()*2.5),cloudMat,(rng()-.5)*64,(rng()-.5)*9-6.5,-16-rng()*18)
  }
 
  function makeFlyingComet(scale=1){
@@ -253,7 +256,6 @@ export function buildAirfield(room,cast){
   const g=new T.LatheGeometry(prof.map(([r,y])=>new T.Vector2(r,y)),40)
   g.rotateZ(-pi/2)
   mesh(jet,g,alu)
-  // Horizontal nose-to-tail BOAC cheatline stripe along +Z fuselage side
   box(jet,enamelMat(0x14325c,.38,.25),0.2,.24,1.61,9.4,.26,.08)
   box(jet,enamelMat(0xe0b03b,.35,.38),0.2,.40,1.60,9.4,.06,.08)
   for(const sz of [-1,1]){
@@ -268,20 +270,108 @@ export function buildAirfield(room,cast){
   box(jet,enamelMat(0x14325c,.4,.25),6.0,2.72,0,1.9,.72,.28).rotation.z=-.38
   box(jet,glassDark,-5.5,.88,0,1.15,.55,1.35,.06)
   for(let i=0;i<6;i++)box(jet,glassDark,-3.2+i*1.28,.24,1.62,.56,.56,.08)
-  const trailMat=new T.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.28,depthWrite:false})
-  for(const sz of [-1,1])rod(jet,trailMat,V(3.8,-.32,sz*2.18),V(22,-.32,sz*2.18),.26)
+  const trailMat=new T.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.32,depthWrite:false})
+  for(const sz of [-1,1])rod(jet,trailMat,V(3.8,-.32,sz*2.18),V(28,-.32,sz*2.18),.28)
   return jet
  }
- const jetA=makeFlyingComet(.76),jetB=makeFlyingComet(.58)
- jetB.position.set(5.4,3.4,-9.5)
- const breakupShard=box(jetA,aluminumSkin(false,false),.6,1.55,.7,1.45,1.0,.12)
- const breakupPlume=group(jetA,.4,1.4,.9)
- const puffMat=new T.MeshBasicMaterial({map:cloudTex,transparent:true,opacity:.78,depthWrite:false,side:T.DoubleSide})
- for(let i=0;i<12;i++){
-  const pm=mesh(breakupPlume,new T.PlaneGeometry(3.2+rng()*2.2,2.0+rng()*1.4),puffMat,(rng()-.5)*2.6,rng()*2.4,.4+rng()*1.2)
-  pm.rotation.z=rng()*tau
+
+ // Extreme multi-layer explosion & billowing black-smoke plume rig (attached directly inside skyZone!)
+ function makeExplosionRig(seed){
+  const er=random(seed)
+  const root=group(skyZone)
+  root.visible=false
+  // 1. Blinding incandescent fireball core (billboards + emissive glowing sphere)
+  const coreMat=new T.MeshBasicMaterial({color:0xfff2c2,transparent:true,opacity:.95,depthWrite:false})
+  const core=ball(root,coreMat,0,0,0,1.0,1.0,1.0)
+  const fireMat=new T.MeshBasicMaterial({map:fireTex,transparent:true,opacity:.96,depthWrite:false,side:T.DoubleSide})
+  const fireGroup=group(root)
+  for(let i=0;i<6;i++){
+   const p=mesh(fireGroup,new T.PlaneGeometry(5.8+er()*3.6,5.8+er()*3.6),fireMat,(er()-.5)*1.8,(er()-.5)*1.5,(er()-.5)*1.5)
+   p.rotation.set((er()-.5)*.5,(er()-.5)*pi*.6,er()*tau)
+  }
+  // 2. Expanding fiery shockwave blast ring
+  const shockMat=new T.MeshBasicMaterial({color:0xffd890,transparent:true,opacity:.85,depthWrite:false,side:T.DoubleSide})
+  const shock=ring(root,shockMat,0,0,0,1.2,.18)
+  // 3. 24 billowing thick soot-BLACK & charcoal smoke clouds
+  const smokeMat=new T.MeshBasicMaterial({map:smokeTex,transparent:true,opacity:.95,depthWrite:false,side:T.DoubleSide})
+  const smokeGroup=group(root)
+  const smokeData=[]
+  for(let i=0;i<24;i++){
+   const sm=mesh(smokeGroup,new T.PlaneGeometry(5.0+er()*4.2,4.4+er()*3.8),smokeMat,0,0,0)
+   sm.rotation.z=er()*tau
+   const ang=er()*tau,rad=.5+er()*3.6
+   smokeData.push({
+    m:sm,
+    vx:Math.cos(ang)*rad+2.6+er()*4.2, // trails back right behind disintegrating jet
+    vy:Math.sin(ang)*rad*.75+1.8+er()*3.2, // billows dramatically upward
+    vz:(er()-.5)*2.4,
+    rot:(er()-.5)*2.2,
+    sc:.55+er()*.95,
+    delay:er()*.22
+   })
+  }
+  // 4. 8 jagged aluminum hull/wing shards + fiery spark streaks blasting radially
+  const shardMat=aluminumSkin(false,false)
+  const sparkMat=new T.MeshBasicMaterial({color:0xffa032})
+  const debris=[]
+  for(let i=0;i<8;i++){
+   const a=i*tau/8+er()*.4,spd=5.5+er()*6.0
+   const sh=box(root,shardMat,0,0,0,1.1+er()*.9,.7+er()*.6,.12)
+   const sp=box(root,sparkMat,0,0,0,.9,.12,.12)
+   debris.push({
+    sh,sp,
+    vx:Math.cos(a)*spd,
+    vy:Math.sin(a)*spd*.85+2.0,
+    vz:(er()-.5)*spd*.6,
+    rx:3+er()*5,ry:2+er()*4,rz:3+er()*5
+   })
+  }
+  function update(dt,origin){
+   if(dt<=0){root.visible=false;return}
+   root.visible=true
+   root.position.copy(origin)
+   // Rapid blinding flash -> expanding orange fireball -> dark thick smoke takeover
+   const flash=ease(0,.16,dt)
+   const fireFade=1-ease(.32,1.65,dt)
+   core.scale.setScalar(.8+flash*3.4)
+   coreMat.opacity=Math.max(0,1-ease(.08,.55,dt))
+   fireGroup.visible=fireFade>.01
+   fireGroup.scale.setScalar(.6+ease(0,.55,dt)*2.1+dt*.45)
+   fireMat.opacity=fireFade*.98
+   // Shockwave ring expands aggressively then fades
+   const sw=ease(0,.68,dt)
+   shock.scale.setScalar(.9+sw*7.5)
+   shock.rotation.set(pi*.42,.15,0)
+   shockMat.opacity=Math.max(0,(1-sw)*.88)
+   // Billowing black smoke erupts fast and keeps growing as soot trail
+   for(const d of smokeData){
+    const u=Math.max(0,dt-d.delay)
+    d.m.visible=u>0
+    if(!d.m.visible)continue
+    const grow=d.sc*(.45+ease(0,.65,u)*1.8+u*.55)
+    d.m.scale.setScalar(grow)
+    d.m.position.set(d.vx*u,d.vy*u-.55*u*u,d.vz*u)
+    d.m.rotation.z+=0.0
+    d.m.rotation.z=d.rot*u
+   }
+   smokeMat.opacity=Math.min(.96,ease(0,.22,dt)*1.05)
+   // Shards & hot orange sparks fly wildly outward
+   for(const b of debris){
+    b.sh.position.set(b.vx*dt,b.vy*dt-2.8*dt*dt,b.vz*dt)
+    b.sh.rotation.set(b.rx*dt,b.ry*dt,b.rz*dt)
+    b.sp.position.set(b.vx*dt*1.35,b.vy*dt*1.35-1.9*dt*dt,b.vz*dt*1.35)
+    b.sp.rotation.set(0,0,Math.atan2(b.vy-3.8*dt,b.vx))
+    b.sp.visible=dt<1.3
+   }
+  }
+  return {root,update}
  }
- breakupPlume.visible=false
+
+ const jetA=makeFlyingComet(.48),jetB=makeFlyingComet(.38)
+ jetB.position.set(6.4,4.0,-13.5)
+ const expA=makeExplosionRig(9101)
+ const expB=makeExplosionRig(9202)
+ const expOriginA=V(),expOriginB=V()
 
  // --- ZONE 3: FACTORY STATIC PROOF BENCH (x=-16.5, z=4.6) ---
  const factoryBench=group(cast,-16.5,0,4.6)
@@ -322,8 +412,8 @@ export function buildAirfield(room,cast){
  box(shard,redMat,.12,.044,.16,.24,.025,.05).rotation.y=.72
  for(let r=0;r<3;r++)ring(wreckTable,new T.MeshStandardMaterial({color:0xb59b6d,roughness:.92}),.88,1.19+r*.04,.24,.18,.025)
 
- // --- ZONE 4A: 3D PRESSURIZED COMET CABIN CUTAWAY (B892.jpg style!) + BALLOON PUMP ---
- const cabinGroup=group(cast,18.8,2.25,1.8)
+ // --- ZONE 4A: 3D PRESSURIZED COMET CABIN CUTAWAY (x=19.4 keeps x=16.5 aisle clear for chief!) ---
+ const cabinGroup=group(cast,19.4,2.25,1.8)
  cabinGroup.name='cabinCutaway'
  // Curved half-barrel riveted fuselage shell open toward +Z camera!
  const cabGeo=new T.CylinderGeometry(2.55,2.55,3.2,40,1,true,pi*.35,pi*1.3)
@@ -446,16 +536,25 @@ export function buildAirfield(room,cast){
 
  function drive(t){
   radarDish.rotation.y=t*.72
-  // Flying swept-wing Comets cruising high above clouds (Zone 2)
-  const fly=t-8.0
-  jetA.position.set(-3.2+Math.sin(t*.16)*1.8+Math.max(0,fly)*.16,0,0)
-  jetA.rotation.z=Math.sin(t*.68)*.048
-  jetB.position.set(5.4-Math.max(0,fly)*.12,3.4,-9.5)
-  const breakT=ease(14.42,15.65,t)
-  breakupShard.position.set(.6+breakT*2.8,1.55+breakT*4.2,.7+breakT*3.2)
-  breakupShard.rotation.set(breakT*4,breakT*2.5,breakT*3)
-  breakupPlume.visible=t>14.38&&t<16.8
-  if(breakupPlume.visible)breakupPlume.scale.setScalar(.85+breakT*1.6)
+  // Distant high-altitude twin Comets cruising -> violent fiery black-smoke explosions & smoky dives!
+  const fly=Math.max(0,t-8.0)
+  const dtA=t-14.10
+  const dtB=t-14.72
+  const diveA=Math.max(0,dtA)
+  const diveB=Math.max(0,dtB)
+  const baseAX=-3.8+Math.sin(t*.32)*1.2+fly*.36
+  const baseBX=6.4-fly*.24
+  jetA.position.set(baseAX,-1.2*diveA*diveA,-1.5)
+  jetA.rotation.z=Math.sin(t*.85)*.055+ease(0,1.2,diveA)*.68
+  jetA.rotation.x=ease(0,1.2,diveA)*.24
+  jetB.position.set(baseBX,4.0-1.05*diveB*diveB,-13.5)
+  jetB.rotation.z=Math.cos(t*.78)*.048-ease(0,1.2,diveB)*.62
+  jetB.rotation.x=ease(0,1.2,diveB)*.20
+  // Freeze explosion origins at exact detonation moments so thick black smoke trails behind!
+  expOriginA.set(-3.8+Math.sin(14.10*.32)*1.2+(14.10-8.0)*.36,0,-1.5)
+  expOriginB.set(6.4-(14.72-8.0)*.24,4.0,-13.5)
+  expA.update(dtA,expOriginA)
+  expB.update(dtB,expOriginB)
 
   // Factory proof gauge needle smoothly hits 16,000 OK during 18.5–22.7s
   const facDial=ease(18.6,21.5,t)
