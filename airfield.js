@@ -286,27 +286,27 @@ export function buildAirfield(room,cast){
   const fireMat=new T.MeshBasicMaterial({map:fireTex,transparent:true,opacity:.96,depthWrite:false,side:T.DoubleSide})
   const fireGroup=group(root)
   for(let i=0;i<6;i++){
-   const p=mesh(fireGroup,new T.PlaneGeometry(5.8+er()*3.6,5.8+er()*3.6),fireMat,(er()-.5)*1.8,(er()-.5)*1.5,(er()-.5)*1.5)
+   const p=mesh(fireGroup,new T.PlaneGeometry(3.2+er()*2.0,3.2+er()*2.0),fireMat,(er()-.5)*1.1,(er()-.5)*.9,(er()-.5)*.9)
    p.rotation.set((er()-.5)*.5,(er()-.5)*pi*.6,er()*tau)
   }
   // 2. Expanding fiery shockwave blast ring
   const shockMat=new T.MeshBasicMaterial({color:0xffd890,transparent:true,opacity:.85,depthWrite:false,side:T.DoubleSide})
-  const shock=ring(root,shockMat,0,0,0,1.2,.18)
-  // 3. 24 billowing thick soot-BLACK & charcoal smoke clouds
-  const smokeMat=new T.MeshBasicMaterial({map:smokeTex,transparent:true,opacity:.95,depthWrite:false,side:T.DoubleSide})
+  const shock=ring(root,shockMat,0,0,0,.9,.12)
+  // 3. 24 billowing thick soot-BLACK & charcoal smoke clouds (sized crisp against blue stratosphere!)
+  const smokeMat=new T.MeshBasicMaterial({map:smokeTex,transparent:true,opacity:.94,depthWrite:false,side:T.DoubleSide})
   const smokeGroup=group(root)
   const smokeData=[]
   for(let i=0;i<24;i++){
-   const sm=mesh(smokeGroup,new T.PlaneGeometry(5.0+er()*4.2,4.4+er()*3.8),smokeMat,0,0,0)
+   const sm=mesh(smokeGroup,new T.PlaneGeometry(2.8+er()*2.2,2.5+er()*2.0),smokeMat,0,0,0)
    sm.rotation.z=er()*tau
-   const ang=er()*tau,rad=.5+er()*3.6
+   const ang=er()*tau,rad=.4+er()*2.0
    smokeData.push({
     m:sm,
-    vx:Math.cos(ang)*rad+2.6+er()*4.2, // trails back right behind disintegrating jet
-    vy:Math.sin(ang)*rad*.75+1.8+er()*3.2, // billows dramatically upward
-    vz:(er()-.5)*2.4,
-    rot:(er()-.5)*2.2,
-    sc:.55+er()*.95,
+    vx:Math.cos(ang)*rad+2.2+er()*3.2,
+    vy:Math.sin(ang)*rad*.65+1.2+er()*2.2,
+    vz:(er()-.5)*1.6,
+    rot:(er()-.5)*2.0,
+    sc:.45+er()*.62,
     delay:er()*.22
    })
   }
@@ -333,25 +333,24 @@ export function buildAirfield(room,cast){
    // Rapid blinding flash -> expanding orange fireball -> dark thick smoke takeover
    const flash=ease(0,.16,dt)
    const fireFade=1-ease(.32,1.65,dt)
-   core.scale.setScalar(.8+flash*3.4)
+   core.scale.setScalar(.5+flash*1.85)
    coreMat.opacity=Math.max(0,1-ease(.08,.55,dt))
    fireGroup.visible=fireFade>.01
-   fireGroup.scale.setScalar(.6+ease(0,.55,dt)*2.1+dt*.45)
+   fireGroup.scale.setScalar(.45+ease(0,.50,dt)*1.05+dt*.22)
    fireMat.opacity=fireFade*.98
    // Shockwave ring expands aggressively then fades
    const sw=ease(0,.68,dt)
-   shock.scale.setScalar(.9+sw*7.5)
+   shock.scale.setScalar(.7+sw*4.4)
    shock.rotation.set(pi*.42,.15,0)
    shockMat.opacity=Math.max(0,(1-sw)*.88)
-   // Billowing black smoke erupts fast and keeps growing as soot trail
+   // Billowing black smoke erupts fast and keeps growing as crisp dark soot trail
    for(const d of smokeData){
     const u=Math.max(0,dt-d.delay)
     d.m.visible=u>0
     if(!d.m.visible)continue
-    const grow=d.sc*(.45+ease(0,.65,u)*1.8+u*.55)
+    const grow=d.sc*(.40+ease(0,.58,u)*1.15+u*.32)
     d.m.scale.setScalar(grow)
-    d.m.position.set(d.vx*u,d.vy*u-.55*u*u,d.vz*u)
-    d.m.rotation.z+=0.0
+    d.m.position.set(d.vx*u,d.vy*u-.45*u*u,d.vz*u)
     d.m.rotation.z=d.rot*u
    }
    smokeMat.opacity=Math.min(.96,ease(0,.22,dt)*1.05)
