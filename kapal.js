@@ -107,7 +107,7 @@ export function galley(parent,m,{s=1,side='red',raised=true,detail=false,oars=fa
 export function fleet(room,cast,m){
  const boats=[]
  for(let row=0;row<5;row++)for(let j=0;j<3;j++){
-  const x=-14+j*9+S(j+row)*1.48,z=-24.5-row*5.38+.86*C(j)
+  const x=-14+j*9+S(j+row)*1.48,z=-19.77-row*4.11+.57*C(j)
   const r=galley(room,m,{s:.64+.11*C(j+row)})
   boats.push({r,x,z,yaw:-.28+.3*C(j),p:j+2*row})
  }
@@ -119,11 +119,10 @@ export function fleet(room,cast,m){
  const invader=galley(cast,m,{s:1.025,raised:true,oars:true,detail:true})
  const other=galley(room,m,{s:.91,oars:true})
  function animation(t){
-  const earlier=ease(7.8,12.2,t)-ease(32.21,39.63,t)
   for(let {r,x,z,yaw,p} of boats){
    const h=r.hull,s=h.scale.x
-   h.visible=earlier<.998
-   h.position.set(x-.54*S(.34*t+p),-.368*s+.04*S(t*1.81+p),z+.39*C(.31*t+p)-earlier*53)
+   h.visible=t<7.8||t>=42.966
+   h.position.set(x-.54*S(.34*t+p),-.368*s+.04*S(t*1.81+p),z+.32*C(.31*t+p))
    h.rotation.y=yaw+.05*S(t*.26+p);r.waterline(t,p)
   }
   for(const {r,x,z,s} of guards){

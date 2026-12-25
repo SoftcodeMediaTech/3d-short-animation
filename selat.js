@@ -1,9 +1,10 @@
+import {landscape} from './bukit.js'
 import {T,V,mesh,group,ball,rod,ring,cyl,box,basic,pi,tau,random,art,clip} from './king/studio.js'
 import {maps,tile} from './textures.js'
 import {finishLighting} from './studio/surfaces.js'
 import {lightSet} from './src/finishes.js'
 import {M,C,S,pack,barrel} from './bahan.js'
-export const Z=-17,slope=.132,level=x=>(x-11.6)*slope
+export const Z=-39,slope=.132,level=x=>(x-11.6)*slope
 function water(room){
  const W=384,data=new Uint8Array(W*W*4),r=random(998)
  const waves=Array.from({length:18},(_,i)=>[Math.round(r()*7-3),1+Math.floor(r()*14),r()*tau,.062/(1+i*.12)])
@@ -100,23 +101,23 @@ export function world(room,cast,m){
   const a=i*tau/40
   profile(hills,green[(i+2)%4],72*S(a),-3,70*C(a)-12,rr(13,24),rr(8,19),rr(12,24))
  }
- box(hills,m.grass,0,1,-58,90,2,16)
- for(let j=-8;j<=8;j++)house(hills,j*4.6,2,-52.5,rr(.72,1.05))
- for(let j=0;j<61;j++)tree(hills,rr(-34,33),1.45,rr(-60,-53),rr(2,7))
+ box(hills,m.grass,-16,1,-65,52,2,16)
+ for(let j=-9;j<=1;j++)house(hills,j*4.6,2,-60.5,rr(.72,1.05))
+ for(let j=0;j<61;j++)tree(hills,rr(-36,7),1.45,rr(-66,-58),rr(2,7))
  const land=group(room)
  const hill=group(land,11.6,0,Z);hill.rotation.z=Math.atan(slope)
- box(hill,m.grass,23,-1.562,0,54,3.1,91)
- box(hill,m.soil,18.92,-.082,0,43.8,.164,6.4)
+ landscape(room,m)
+ box(hill,m.soil,23.92,-.082,0,53.8,.164,6.4)
  for(let j=0;j<210;j++){
-  const x=rr(.4,28),side=j%2?1:-1
-  profile(hill,rock[j%4],x,0,side*rr(2.72,4.91),rr(.04,.38),rr(.05,.36),rr(.04,.26))
-  if(j%4===1)profile(hill,green[j%5],x,.16,side*rr(3.5,6),rr(.25,.87),rr(.31,.81))
+  const x=rr(.4,40),side=j%2?1:-1
+  profile(hill,rock[j%4],x,0,side*rr(2.78,3.79),rr(.04,.38),rr(.05,.36),rr(.04,.26))
+  if(j%4===1)profile(hill,green[j%5],x,.16,side*rr(3.19,3.85),rr(.25,.87),rr(.31,.81))
  }
- for(let i=0;i<100;i++)profile(land,rock[i%4],rr(10.87,12.55),.066,rr(-43,19),rr(.17,.91),rr(.13,.63))
+ for(let i=0;i<100;i++)profile(land,rock[i%4],rr(10.87,12.55),.066,rr(-57,19),rr(.17,.91),rr(.13,.63))
  // Keep the ramp free of shoreline boulders.
  land.children.filter(o=>o.isMesh&&Math.abs(o.position.z-Z)<2.64).forEach(o=>land.remove(o))
  for(let i=0;i<64;i++){
-  const x=rr(13.9,51),z=i%4===0?rr(3,14):rr(-47,-24)
+  const x=rr(13.9,51),z=rr(3,20)
   tree(land,x,level(x),z,rr(1.75,5.9))
  }
  wall(land,13.8,3.4,14.4,3.92)
@@ -125,18 +126,13 @@ export function world(room,cast,m){
   const x=23.8+j*5,z=i*4.93
   house(land,x,level(x)-.31,z,rr(.79,1.15))
  }
- for(let j=0;j<11;j++)house(land,16+j*4.71,level(16+j*4.71)-.31,-31+S(j)*1.9,.91)
- for(let i=0;i<27;i++){
-  const x=rr(13,39),z=rr(-27.8,-21.4)
-  tree(land,x,level(x),z,rr(1.25,4.6))
- }
  for(let i=0;i<10;i++){
-  const x=15.5+2.7*i,z=Z-3.6-.38*C(i)
+  const x=19.5+2.7*i,z=Z-3.19-.124*C(i)
   barrel(land,m,x,level(x),z,rr(.71,1.18))
   if(i%2===0)for(let n=0;n<4;n++)box(land,m.wood,x-.79,level(x)+.075+n*.131,z,1.13,.124,.62)
  }
  for(let i=0;i<760;i++){
-  const x=rr(12.4,33.2),z=Z+rr(-3.3,3.3)
+  const x=rr(12.4,45.2),z=Z+rr(-3.3,3.3)
   if(Math.abs(z-Z)>1.04)profile(land,rock[i%4],x,level(x),z,.02+rand()*.075,.012+rand()*.035)
  }
  pack(hills);pack(land)
@@ -148,16 +144,16 @@ export function world(room,cast,m){
  room.fog=new T.FogExp2(0xe6dccb,.0167);cast.fog=new T.FogExp2(0xe6dccb,.0165)
  const sun=room.getObjectByName('Sunlight')
  sun.target.position.set(5,0,-12);sun.position.set(-18,27,2);sun.color.set(0xffdea3);sun.intensity=3.31
- Object.assign(sun.shadow.camera,{left:-41,right:41,bottom:-37,top:37,near:.1,far:107});sun.shadow.camera.updateProjectionMatrix()
+ Object.assign(sun.shadow.camera,{left:-57,right:57,bottom:-49,top:52,near:.1,far:107});sun.shadow.camera.updateProjectionMatrix();sun.shadow.mapSize.set(2048,2048)
  const key=cast.getObjectByName('Sunlight');key.position.set(-16,19,9);key.target.position.set(4,0,-6);key.intensity=2.8;key.color.set(0xffe2aa)
  Object.assign(key.shadow.camera,{left:-17,right:17,bottom:-17,top:17,far:76});key.shadow.camera.updateProjectionMatrix()
  key.shadow.mapSize.set(1536,1536);key.shadow.normalBias=.005
  cast.getObjectByName('Warm rim').intensity=1.32
- const receiver=mesh(cast,new T.PlaneGeometry(40,6.26),new T.ShadowMaterial({opacity:.36,color:0x20172a,depthWrite:false}),31.49,level(31.49)+.012,Z)
+ const receiver=mesh(cast,new T.PlaneGeometry(47,6.26),new T.ShadowMaterial({opacity:.36,color:0x20172a,depthWrite:false}),31.49,level(31.49)+.012,Z)
  receiver.rotation.order='ZXY';receiver.rotation.z=Math.atan(slope);receiver.rotation.x=-pi/2;receiver.receiveShadow=true
  return t=>{
   animate(t)
   const a=clip((t-24.6)/3.8)-clip((t-41)/2.45)
-  key.position.set(-16+20*a,19+2*a,9-11*a);key.target.position.set(4+20*a,2*a,-6-11*a)
+  key.position.set(-16+28*a,19+2*a,9-33*a);key.target.position.set(4+28*a,2*a,-6-33*a)
  }
 }
