@@ -97,9 +97,9 @@ K(55.9, 9.02, 2.02, 0.85, 8.4, 0.0, 0.38)
 K(58.8, 9.02, 2.04, 0.85, 8.6, 0.0, 0.40)
 K(60.4, 7.35, 2.18, -3.45, 7.2, 0.02, 0.34)
 B('Airplane windows are never square','Sweep back to sunlit hangar bay','Modern oval fuselage gleans','Continuous return into Bay 5')
-K(63.0, 7.05, 2.26, -3.35, 6.6, -0.02, 0.30)
-K(66.2, 7.25, 2.24, -3.45, 6.4, 0.0, 0.28)
-K(duration, 7.45, 2.22, -3.45, 7.0, 0.02, 0.34)
+K(63.0, 7.12, 2.22, -3.95, 4.25, -0.03, 0.24)
+K(66.2, 7.24, 2.20, -3.95, 4.15, 0.0, 0.22)
+K(duration, 7.35, 2.20, -3.95, 4.45, 0.02, 0.26)
 
 export const shots=beats.map((b,i)=>{
  const short=k.filter(q=>q[0]>=b.at&&q[0]<=(beats[i+1]?.at??duration))
@@ -275,7 +275,7 @@ export function build(wide=false){
   }
 
   // --- EVERYDAY ANALOGY TESTERS (`testerA` square vs `testerB` oval!) ---
-  const showTesters=t>50.5&&t<61.2
+  const showTesters=t>50.5&&t<60.1
   testerA.root.visible=showTesters
   testerB.root.visible=showTesters
   if(showTesters){
