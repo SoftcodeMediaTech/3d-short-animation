@@ -1,0 +1,13 @@
+{
+  "visualStandard": "rickclips-1.14",
+  "mode": "story",
+  "formats": [
+    "short"
+  ],
+  "audio": null,
+  "offset": 0,
+  "music": false,
+  "sfx": false,
+  "sfxGain": 1.73,
+  "requireContacts": true
+}
