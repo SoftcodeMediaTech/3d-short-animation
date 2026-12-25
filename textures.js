@@ -4,6 +4,35 @@ import {relief} from './studio/environment.js'
 
 export const maps={}
 const cached=new Map()
+const reflectiveMats=new Set()
+
+export function applyHdr(mat,intensity=1.25){
+ reflectiveMats.add(mat)
+ mat.envMapIntensity=intensity
+ if(maps.hdr){
+  mat.envMap=maps.hdr
+  mat.envMapRotation.y=1.6
+  mat.needsUpdate=true
+ }
+ return mat
+}
+
+export function bindHdrToMetals(){
+ if(!maps.hdr)return
+ for(const mat of reflectiveMats){
+  mat.envMap=maps.hdr
+  mat.envMapRotation.y=1.6
+  mat.needsUpdate=true
+ }
+}
+
+export function enamelMat(color,roughness=.26,metalness=.72){
+ const m=new T.MeshStandardMaterial({
+  color,metalness,roughness,...relief('steel',2,2)
+ })
+ m.normalScale.setScalar(.28)
+ return applyHdr(m,1.2)
+}
 
 export async function preload(){
  const load=new T.TextureLoader()
@@ -17,11 +46,11 @@ export async function preload(){
  for(let j=0;j<h;j++)for(let i=0;i<w;i++){
   const k=(j*w+i)*4
   for(let ch=0;ch<3;ch++){
-   const u=data[k+ch]*[1.06,1.08,1.14][ch]
-   rgb[k+ch]=255*Math.pow(u/([1.55,.85,.35][ch]+u),.52)
+   const u=data[k+ch]*[1.12,1.13,1.16][ch]
+   rgb[k+ch]=255*Math.pow(u/([1.78,.89,.30][ch]+u),.50)
    if(!(j%4||i%4)){
     const a=(j/4*w/4+i/4)*4
-    env[a+ch]=T.DataUtils.toHalfFloat(j<h/2?Math.min(14,u):[.13,.14,.11][ch]);env[a+3]=15360
+    env[a+ch]=T.DataUtils.toHalfFloat(j<h/2?Math.min(16,u):[.11,.132,.075][ch]);env[a+3]=15360
    }
   }
   rgb[k+3]=255
@@ -31,6 +60,7 @@ export async function preload(){
   t.flipY=true;t.mapping=T.EquirectangularReflectionMapping;t.magFilter=t.minFilter=T.LinearFilter;t.needsUpdate=true
  }
  sky.colorSpace=T.SRGBColorSpace;maps.sky=sky;maps.hdr=hdr
+ bindHdrToMetals()
 }
 
 export function tile(key,x=1,y=x){
@@ -41,7 +71,7 @@ export function tile(key,x=1,y=x){
 export function pbrMat(key,color=0xffffff,rx=1,ry=rx,opts={}){
  const map=tile(key,rx,ry)
  const base=opts.reliefType?relief(opts.reliefType,rx,ry):{}
- return new T.MeshStandardMaterial({
+ const m=new T.MeshStandardMaterial({
   color,
   ...(map?{map,bumpMap:opts.bump?map:undefined,bumpScale:opts.bump??0}:{}),
   ...base,
@@ -49,54 +79,102 @@ export function pbrMat(key,color=0xffffff,rx=1,ry=rx,opts={}){
   metalness:opts.metalness??0,
   ...(opts.side?{side:opts.side}:{})
  })
+ if((opts.metalness??0)>=.35)applyHdr(m,opts.envIntensity??1.15)
+ return m
 }
 
-// Brushed riveted aluminum skin with panel seams, subtle weathering and airline stripe.
+// High-resolution soft radial cumulus cloud puff texture (feathered edges, warm top, cool underside).
+export function softCloudTexture(){
+ if(cached.has('softCloud'))return cached.get('softCloud')
+ const rnd=random(9021)
+ const tex=art(256,256,(g,w,h)=>{
+  g.clearRect(0,0,w,h)
+  for(let i=0;i<26;i++){
+   const a=rnd()*Math.PI*2,r=rnd()*54
+   const x=128+Math.cos(a)*r*1.15,y=130+Math.sin(a)*r*.68
+   const rad=34+rnd()*48
+   const top=y<132
+   const grad=g.createRadialGradient(x,y-rad*.16,rad*.06,x,y,rad)
+   if(top){
+    grad.addColorStop(0,'rgba(255,253,246,0.62)')
+    grad.addColorStop(.52,'rgba(232,240,248,0.34)')
+   }else{
+    grad.addColorStop(0,'rgba(202,216,232,0.52)')
+    grad.addColorStop(.55,'rgba(176,198,222,0.25)')
+   }
+   grad.addColorStop(1,'rgba(210,224,240,0)')
+   g.fillStyle=grad;g.beginPath();g.arc(x,y,rad,0,Math.PI*2);g.fill()
+  }
+ })
+ cached.set('softCloud',tex);return tex
+}
+
+// Alpha-tested overlapping irregular leaf-cluster canopy texture (modeled after assets/comet/outdoors.js grove()).
+export function leafCanopyTexture(){
+ if(cached.has('leafCanopy'))return cached.get('leafCanopy')
+ const rnd=random(4471)
+ const tex=art(384,384,g=>{
+  g.clearRect(0,0,384,384)
+  for(let q=0;q<165;q++){
+   const a=rnd()*Math.PI*2,r=158*Math.sqrt(rnd()),x=192+Math.cos(a)*r,y=192+Math.sin(a)*r
+   const l=Math.min(248,Math.floor(108+84*rnd()+52*(1-y/380)))
+   for(let j=0;j<32;j++){
+    const z=rnd()*Math.PI*2,s=30*rnd(),v=l-42*rnd()
+    g.fillStyle=`rgb(${v},${v},${v})`
+    g.beginPath();g.ellipse(x+Math.cos(z)*s,y+Math.sin(z)*s,2.2+rnd()*5,1.8+rnd()*2.8,z,0,Math.PI*2);g.fill()
+   }
+  }
+ })
+ cached.set('leafCanopy',tex);return tex
+}
+
+// Brushed riveted aluminum skin with panel seams, subtle weathering, rivet rows & airline cheatline.
 export function aluminumSkin(withStripe=false,weathered=false){
- const id='alu-'+withStripe+'-'+weathered
+ const id='alu-v2-'+withStripe+'-'+weathered
  if(cached.has(id))return cached.get(id)
  const rnd=random(weathered?8821:4419)
  const tex=art(1024,512,(g,w,h)=>{
   const grad=g.createLinearGradient(0,0,0,h)
-  grad.addColorStop(0,weathered?'#9ea5a6':'#eef2f6')
-  grad.addColorStop(.45,weathered?'#899394':'#cfd7df')
-  grad.addColorStop(.78,weathered?'#7c8682':'#b4c0ca')
-  grad.addColorStop(1,weathered?'#6b736e':'#99a5b0')
+  grad.addColorStop(0,weathered?'#a0a6a5':'#f4f7fa')
+  grad.addColorStop(.40,weathered?'#8b9495':'#d8e0e8')
+  grad.addColorStop(.72,weathered?'#7c8682':'#bac6d1')
+  grad.addColorStop(1,weathered?'#666e69':'#98a5b2')
   g.fillStyle=grad;g.fillRect(0,0,w,h)
-  // Subtle brushed streaks
-  for(let i=0;i<600;i++){
-   g.fillStyle=i%2?'rgba(255,255,255,0.08)':'rgba(40,55,70,0.05)'
-   g.fillRect(rnd()*w,rnd()*h,40+rnd()*140,1+rnd()*1.5)
+  // Anisotropic brushed metal grain
+  for(let i=0;i<900;i++){
+   g.fillStyle=i%2?'rgba(255,255,255,0.10)':'rgba(32,48,64,0.06)'
+   g.fillRect(rnd()*w,rnd()*h,50+rnd()*180,1+rnd()*1.4)
   }
-  // Panel grid seams
-  g.strokeStyle=weathered?'#3e4644':'#5e6c79'
+  // Varied sheet panel sheen
+  for(let x=0;x<w;x+=128)for(let y=0;y<h;y+=128){
+   g.fillStyle=rnd()>.5?'rgba(255,255,255,0.055)':'rgba(24,36,48,0.055)'
+   g.fillRect(x,y,128,128)
+  }
+  // Panel grid seams + crisp rivet rows
+  g.strokeStyle=weathered?'#3c4442':'#566370'
   g.lineWidth=2
   for(let x=0;x<w;x+=128){
    g.beginPath();g.moveTo(x,0);g.lineTo(x,h);g.stroke()
-   for(let y=12;y<h;y+=22){
-    g.fillStyle='#46525c';g.fillRect(x+6,y,2.5,2.5);g.fillRect(x-9,y,2.5,2.5)
+   for(let y=10;y<h;y+=20){
+    g.fillStyle='#f8fbff';g.fillRect(x+6,y,2,2)
+    g.fillStyle='#3b4652';g.fillRect(x+7,y+1,2,2);g.fillRect(x-9,y+1,2,2)
    }
   }
   for(let y=0;y<h;y+=128){
    g.beginPath();g.moveTo(0,y);g.lineTo(w,y);g.stroke()
-   for(let x=10;x<w;x+=20){
-    g.fillStyle='#4d5964';g.fillRect(x,y+6,2.5,2.5);g.fillRect(x,y-8,2.5,2.5)
+   for(let x=10;x<w;x+=18){
+    g.fillStyle='#3f4b56';g.fillRect(x,y+6,2.2,2.2);g.fillRect(x,y-8,2.2,2.2)
    }
   }
-  // Panel tone variation
-  for(let i=0;i<24;i++){
-   g.fillStyle=rnd()>.5?'rgba(255,255,255,0.045)':'rgba(25,38,50,0.045)'
-   g.fillRect(Math.floor(rnd()*8)*128,Math.floor(rnd()*4)*128,128,128)
-  }
   if(withStripe){
-   g.fillStyle='#16345d';g.fillRect(0,224,w,36)
-   g.fillStyle='#d4a63a';g.fillRect(0,217,w,7);g.fillRect(0,260,w,6)
-   g.fillStyle='#b82a2c';g.fillRect(0,266,w,10)
+   g.fillStyle='#14325c';g.fillRect(0,224,w,36)
+   g.fillStyle='#e0b03b';g.fillRect(0,217,w,7);g.fillRect(0,260,w,6)
+   g.fillStyle='#c4282b';g.fillRect(0,266,w,10)
   }
   if(weathered){
-   for(let i=0;i<80;i++){
-    g.fillStyle=i%3?'rgba(95,78,52,0.18)':'rgba(182,190,174,0.22)'
-    g.beginPath();g.arc(rnd()*w,rnd()*h,4+rnd()*18,0,Math.PI*2);g.fill()
+   for(let i=0;i<110;i++){
+    g.fillStyle=i%3?'rgba(95,76,48,0.22)':'rgba(182,190,174,0.26)'
+    g.beginPath();g.arc(rnd()*w,rnd()*h,4+rnd()*19,0,Math.PI*2);g.fill()
    }
   }
  })
@@ -104,108 +182,106 @@ export function aluminumSkin(withStripe=false,weathered=false){
  const mat=new T.MeshStandardMaterial({
   map:tex,
   ...relief('steel',2,1),
-  roughness:weathered?.64:.32,
-  metalness:weathered?.52:.78,
-  envMapIntensity:1.15
+  roughness:weathered?.62:.24,
+  metalness:weathered?.54:.84
  })
- cached.set(id,mat);return mat
+ mat.normalScale.setScalar(.26)
+ return applyHdr(mat,weathered?.9:1.35)
 }
 
 // Corrugated galvanized industrial hangar wall cladding
 export function corrugatedSteel(tint='#6c7a82'){
- const id='corr-'+tint
+ const id='corr-v2-'+tint
  if(cached.has(id))return cached.get(id)
  const rnd=random(733)
  const tex=art(512,512,(g,w,h)=>{
   g.fillStyle=tint;g.fillRect(0,0,w,h)
   for(let x=0;x<w;x+=16){
    const grad=g.createLinearGradient(x,0,x+16,0)
-   grad.addColorStop(0,'rgba(0,0,0,0.22)')
-   grad.addColorStop(.35,'rgba(255,255,255,0.16)')
-   grad.addColorStop(.7,'rgba(0,0,0,0.10)')
-   grad.addColorStop(1,'rgba(0,0,0,0.24)')
+   grad.addColorStop(0,'rgba(0,0,0,0.26)')
+   grad.addColorStop(.32,'rgba(255,255,255,0.20)')
+   grad.addColorStop(.68,'rgba(0,0,0,0.12)')
+   grad.addColorStop(1,'rgba(0,0,0,0.28)')
    g.fillStyle=grad;g.fillRect(x,0,16,h)
   }
   for(let y=0;y<h;y+=128){
-   g.fillStyle='rgba(20,25,30,0.28)';g.fillRect(0,y,w,3)
-   for(let x=8;x<w;x+=32){g.fillStyle='rgba(30,30,30,0.5)';g.fillRect(x,y+6,3,3)}
+   g.fillStyle='rgba(20,25,30,0.34)';g.fillRect(0,y,w,4)
+   for(let x=8;x<w;x+=32){g.fillStyle='rgba(25,25,28,0.58)';g.fillRect(x,y+6,3.5,3.5)}
   }
-  for(let i=0;i<180;i++){
-   g.fillStyle=i%3?'rgba(60,44,30,0.08)':'rgba(255,255,255,0.06)'
-   g.fillRect(rnd()*w,rnd()*h,4+rnd()*14,8+rnd()*40)
+  // Rust streaks near bottom and seams
+  for(let i=0;i<240;i++){
+   g.fillStyle=i%3?'rgba(92,58,34,0.14)':'rgba(255,255,255,0.06)'
+   g.fillRect(rnd()*w,rnd()*h,4+rnd()*14,10+rnd()*52)
   }
  })
  tex.wrapS=tex.wrapT=T.RepeatWrapping;tex.repeat.set(3,2)
  const mat=new T.MeshStandardMaterial({
-  map:tex,bumpMap:tex,bumpScale:.035,roughness:.58,metalness:.55
+  map:tex,bumpMap:tex,bumpScale:.042,roughness:.52,metalness:.62
  })
- cached.set(id,mat);return mat
+ return applyHdr(mat,.95)
 }
 
 // Painted yellow-black industrial hazard stripe for gantry crane & safety edges
 export function hazardStripe(){
  if(cached.has('hazard'))return cached.get('hazard')
  const tex=art(256,64,(g,w,h)=>{
-  g.fillStyle='#e5ad22';g.fillRect(0,0,w,h)
+  g.fillStyle='#ebb224';g.fillRect(0,0,w,h)
   g.fillStyle='#1f2226'
   for(let x=-64;x<w+64;x+=48){
    g.beginPath();g.moveTo(x,h);g.lineTo(x+24,h);g.lineTo(x+54,0);g.lineTo(x+30,0);g.closePath();g.fill()
   }
-  g.fillStyle='rgba(40,32,20,0.12)';g.fillRect(0,0,w,h)
+  g.fillStyle='rgba(40,32,20,0.14)';g.fillRect(0,0,w,h)
  })
  tex.wrapS=tex.wrapT=T.RepeatWrapping;tex.repeat.set(4,1)
- const mat=new T.MeshStandardMaterial({map:tex,roughness:.56,metalness:.18})
+ const mat=new T.MeshStandardMaterial({map:tex,roughness:.52,metalness:.22})
  cached.set('hazard',mat);return mat
 }
 
-// Industrial slate-blue riveted steel tank plates with realistic waterline staining
+// Industrial slate-blue riveted steel tank plates with realistic rust & waterline staining
 export function tankSteel(){
  if(cached.has('tankSteel'))return cached.get('tankSteel')
  const rnd=random(1954)
  const tex=art(512,512,(g,w,h)=>{
-  g.fillStyle='#3d5364';g.fillRect(0,0,w,h)
+  g.fillStyle='#3c5568';g.fillRect(0,0,w,h)
   const stain=g.createLinearGradient(0,0,0,h)
-  stain.addColorStop(0,'rgba(22,30,38,0.15)')
-  stain.addColorStop(.65,'rgba(36,64,74,0.08)')
-  stain.addColorStop(1,'rgba(18,28,32,0.42)')
+  stain.addColorStop(0,'rgba(20,28,36,0.14)')
+  stain.addColorStop(.55,'rgba(36,64,74,0.06)')
+  stain.addColorStop(1,'rgba(16,26,30,0.48)')
   g.fillStyle=stain;g.fillRect(0,0,w,h)
-  g.strokeStyle='#22303c';g.lineWidth=3
+  g.strokeStyle='#1f2c36';g.lineWidth=3.5
   for(let x=0;x<w;x+=128)g.strokeRect(x,0,128,h)
   for(let y=0;y<h;y+=128){
    g.beginPath();g.moveTo(0,y);g.lineTo(w,y);g.stroke()
    for(let x=10;x<w;x+=18){
-    g.fillStyle='#556f82';g.beginPath();g.arc(x,y+7,2.4,0,Math.PI*2);g.fill()
-    g.fillStyle='#1f2c36';g.beginPath();g.arc(x,y+8,1.5,0,Math.PI*2);g.fill()
+    g.fillStyle='#627e92';g.beginPath();g.arc(x,y+7,2.6,0,Math.PI*2);g.fill()
+    g.fillStyle='#1b2730';g.beginPath();g.arc(x,y+8,1.6,0,Math.PI*2);g.fill()
    }
   }
-  for(let i=0;i<90;i++){
-   g.fillStyle=i%2?'rgba(128,74,40,0.14)':'rgba(210,224,232,0.06)'
-   g.fillRect(rnd()*w,rnd()*h,3+rnd()*10,8+rnd()*44)
+  for(let i=0;i<140;i++){
+   g.fillStyle=i%2?'rgba(136,72,34,0.20)':'rgba(210,224,232,0.07)'
+   g.fillRect(rnd()*w,rnd()*h,3+rnd()*10,12+rnd()*56)
   }
  })
  tex.wrapS=tex.wrapT=T.RepeatWrapping;tex.repeat.set(3,1)
  const mat=new T.MeshStandardMaterial({
-  map:tex,...relief('steel',3,1),roughness:.54,metalness:.58
+  map:tex,...relief('steel',3,1),roughness:.44,metalness:.66
  })
- cached.set('tankSteel',mat);return mat
+ return applyHdr(mat,1.1)
 }
 
 // Technical 1954 de Havilland Comet engineering blueprint sheet
 export function blueprintSheet(){
  if(cached.has('blueprint'))return cached.get('blueprint')
  const tex=art(512,384,(g,w,h)=>{
-  g.fillStyle='#184573';g.fillRect(0,0,w,h)
-  g.strokeStyle='rgba(205,232,255,0.18)';g.lineWidth=1
+  g.fillStyle='#164473';g.fillRect(0,0,w,h)
+  g.strokeStyle='rgba(205,232,255,0.20)';g.lineWidth=1
   for(let x=0;x<w;x+=24){g.beginPath();g.moveTo(x,0);g.lineTo(x,h);g.stroke()}
   for(let y=0;y<h;y+=24){g.beginPath();g.moveTo(0,y);g.lineTo(w,y);g.stroke()}
   g.strokeStyle='#eef7ff';g.lineWidth=3;g.strokeRect(12,12,w-24,h-24)
-  // Fuselage cross-section
   g.beginPath();g.arc(140,175,78,0,Math.PI*2);g.stroke()
   g.lineWidth=1.5;g.beginPath();g.arc(140,175,68,0,Math.PI*2);g.stroke()
-  // Square window detail callout
   g.lineWidth=2.5;g.strokeRect(275,95,120,105)
   g.strokeStyle='#ffde7b';g.setLineDash([6,4]);g.strokeRect(285,105,100,85);g.setLineDash([])
-  // Side jet profile sketch
   g.strokeStyle='#eef7ff';g.lineWidth=2
   g.beginPath();g.moveTo(45,305);g.lineTo(310,305);g.lineTo(365,288);g.lineTo(310,275);g.lineTo(45,275);g.closePath();g.stroke()
   for(let x=90;x<280;x+=32)g.strokeRect(x,283,16,13)
@@ -219,16 +295,14 @@ export function blueprintSheet(){
  return tex
 }
 
-// Industrial mechanical gauge dial (reusable for factory & tank gauges)
+// Industrial mechanical gauge dial
 export function gaugeDial(label,maxLabel,redStart=.72){
  return art(256,256,(g,w,h)=>{
   const c=w/2
   g.fillStyle='#f4efe0';g.beginPath();g.arc(c,c,118,0,Math.PI*2);g.fill()
   g.strokeStyle='#2a2c30';g.lineWidth=8;g.stroke()
-  // Red danger arc
   g.strokeStyle='#c92d26';g.lineWidth=14
   g.beginPath();g.arc(c,c,94,Math.PI*.75+Math.PI*1.5*redStart,Math.PI*2.25);g.stroke()
-  // Tick marks
   for(let i=0;i<=12;i++){
    const a=Math.PI*.75+i/12*Math.PI*1.5
    const inner=i%3===0?74:84
@@ -284,35 +358,32 @@ export function createStressSheet(isSquare){
   if(step===lastStep)return
   lastStep=step
   const w=512,h=512,cx=256,cy=256,hw=92,hh=92
-  ctx.fillStyle='#d5ccb9';ctx.fillRect(0,0,w,h)
-  // Subtle canvas weave
-  ctx.fillStyle='rgba(80,70,56,0.06)'
+  ctx.fillStyle='#dfd5c0';ctx.fillRect(0,0,w,h)
+  ctx.fillStyle='rgba(80,70,56,0.08)'
   for(let y=0;y<h;y+=8)ctx.fillRect(0,y,w,2)
   for(let x=0;x<w;x+=8)ctx.fillRect(x,0,2,h)
-  // Stress heat glow at corners (square) or mild even rim (oval)
   if(isSquare&&stress>.08){
    for(const sx of [-1,1])for(const sy of [-1,1]){
     const gx=cx+sx*hw,gy=cy+sy*hh
-    const grad=ctx.createRadialGradient(gx,gy,4,gx,gy,58+56*stress)
-    grad.addColorStop(0,`rgba(235,34,26,${Math.min(.95,stress*1.15)})`)
-    grad.addColorStop(.5,`rgba(255,126,34,${Math.min(.55,stress*.68)})`)
+    const grad=ctx.createRadialGradient(gx,gy,4,gx,gy,62+60*stress)
+    grad.addColorStop(0,`rgba(235,34,26,${Math.min(.95,stress*1.18)})`)
+    grad.addColorStop(.5,`rgba(255,126,34,${Math.min(.58,stress*.70)})`)
     grad.addColorStop(1,'rgba(255,180,50,0)')
     ctx.fillStyle=grad;ctx.fillRect(gx-130,gy-130,260,260)
    }
   }else if(!isSquare&&stress>.08){
-   const grad=ctx.createRadialGradient(cx,cy,75,cx,cy,138)
-   grad.addColorStop(0,`rgba(28,175,205,${stress*.32})`)
+   const grad=ctx.createRadialGradient(cx,cy,75,cx,cy,140)
+   grad.addColorStop(0,`rgba(28,175,205,${stress*.35})`)
    grad.addColorStop(1,'rgba(28,175,205,0)')
    ctx.fillStyle=grad;ctx.fillRect(0,0,w,h)
   }
-  // Flow lines bending around the cutout
   for(let i=-7;i<=7;i++){
    if(Math.abs(i)===0)continue
    const yBase=cy+i*30
    ctx.strokeStyle=isSquare
-    ?(Math.abs(i)<=3&&stress>.35?`rgb(${Math.round(50+200*stress)},${Math.round(130*(1-stress*.7))},35)`:'#21597a')
-    :'#1b7b95'
-   ctx.lineWidth=isSquare&&Math.abs(i)<=3?5+3*stress:4.5
+    ?(Math.abs(i)<=3&&stress>.32?`rgb(${Math.round(50+202*stress)},${Math.round(130*(1-stress*.72))},30)`:'#21597a')
+    :'#157f9a'
+   ctx.lineWidth=isSquare&&Math.abs(i)<=3?5+3.2*stress:4.5
    ctx.lineCap='round'
    ctx.beginPath()
    for(let x=0;x<=w;x+=8){
@@ -335,7 +406,6 @@ export function createStressSheet(isSquare){
    }
    ctx.stroke()
   }
-  // Cutout window hole
   ctx.fillStyle='#1f252b'
   ctx.strokeStyle=isSquare?'#332524':'#1c4e5e'
   ctx.lineWidth=10
@@ -343,18 +413,16 @@ export function createStressSheet(isSquare){
   if(isSquare)ctx.roundRect(cx-hw,cy-hh,hw*2,hh*2,6)
   else ctx.ellipse(cx,cy,hw+4,hh+12,0,0,Math.PI*2)
   ctx.fill();ctx.stroke()
-  // Crack lines spreading from sharp square corners when torn
   if(isSquare&&torn){
-   ctx.strokeStyle='#151216';ctx.lineWidth=7
+   ctx.strokeStyle='#151216';ctx.lineWidth=8
    for(const [sx,sy] of [[-1,-1],[1,-1],[1,1],[-1,1]]){
     ctx.beginPath()
     ctx.moveTo(cx+sx*hw,cy+sy*hh)
-    ctx.lineTo(cx+sx*(hw+38),cy+sy*(hh+26))
-    ctx.lineTo(cx+sx*(hw+78),cy+sy*(hh+70))
+    ctx.lineTo(cx+sx*(hw+40),cy+sy*(hh+28))
+    ctx.lineTo(cx+sx*(hw+84),cy+sy*(hh+76))
     ctx.stroke()
    }
   }
-  // Label at bottom
   ctx.fillStyle=isSquare?'#9e1f1c':'#14667d'
   ctx.font='bold 34px "DejaVu Sans",sans-serif';ctx.textAlign='center'
   ctx.fillText(isSquare?'SQUARE · 90°':'OVAL · ROUNDED',cx,472)
@@ -364,29 +432,34 @@ export function createStressSheet(isSquare){
  return {tex,update}
 }
 
-// Airfield concrete apron markings texture (taxiway yellow line, subtle oil stains)
+// Weathered British concrete/tarmac apron texture with tar seams, aggregate speckles & oil stains.
 export function apronTexture(){
  if(cached.has('apron'))return cached.get('apron')
  const rnd=random(2217)
  const tex=art(1024,1024,(g,w,h)=>{
-  g.fillStyle='#b3b5b2';g.fillRect(0,0,w,h)
-  // Concrete slab expansion joints
-  g.strokeStyle='rgba(54,58,60,0.45)';g.lineWidth=4
+  g.fillStyle='#9ea29f';g.fillRect(0,0,w,h)
+  // Slab tone variation
   for(let x=0;x<w;x+=256)for(let y=0;y<h;y+=256){
-   g.fillStyle=rnd()>.5?'rgba(255,255,255,0.035)':'rgba(40,44,48,0.04)'
+   const v=142+Math.floor(rnd()*28)
+   g.fillStyle=`rgb(${v+2},${v+2},${v-2})`
    g.fillRect(x,y,256,256)
-   g.strokeRect(x,y,256,256)
+   // Dark tar expansion seams
+   g.strokeStyle='rgba(36,38,40,0.68)';g.lineWidth=5
+   g.strokeRect(x+2,y+2,252,252)
+   g.strokeStyle='rgba(235,232,222,0.16)';g.lineWidth=2
+   g.strokeRect(x+6,y+6,244,244)
   }
-  // Subtle weathered speckles & oil drips
-  for(let i=0;i<600;i++){
-   g.fillStyle=i%4?'rgba(62,64,60,0.07)':'rgba(235,235,228,0.06)'
-   g.fillRect(rnd()*w,rnd()*h,2+rnd()*6,2+rnd()*6)
+  // Fine aggregate grit
+  for(let i=0;i<2200;i++){
+   g.fillStyle=i%3?'rgba(42,44,42,0.11)':'rgba(238,236,228,0.09)'
+   g.fillRect(rnd()*w,rnd()*h,1.5+rnd()*4.5,1.5+rnd()*4.5)
   }
-  for(let i=0;i<18;i++){
-   g.fillStyle='rgba(44,40,34,0.12)'
-   g.beginPath();g.ellipse(rnd()*w,rnd()*h,14+rnd()*28,10+rnd()*22,rnd()*3,0,Math.PI*2);g.fill()
+  // Subtle oil stains & tire scuffs
+  for(let i=0;i<28;i++){
+   g.fillStyle=i%2?'rgba(34,30,24,0.14)':'rgba(54,48,38,0.10)'
+   g.beginPath();g.ellipse(rnd()*w,rnd()*h,12+rnd()*36,8+rnd()*26,rnd()*3,0,Math.PI*2);g.fill()
   }
  })
- tex.wrapS=tex.wrapT=T.RepeatWrapping;tex.repeat.set(6,5)
+ tex.wrapS=tex.wrapT=T.RepeatWrapping;tex.repeat.set(7,5)
  return tex
 }
