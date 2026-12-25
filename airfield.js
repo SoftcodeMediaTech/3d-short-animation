@@ -217,8 +217,8 @@ export function buildAirfield(room,cast){
  // Shared reference ruler bar underneath showing equal pull scale
  box(analogyBench,darkSteel,.65,.995,.36,2.7,.035,.06)
 
- // --- ZONE 5: MODERN OVAL-WINDOW FUSELAGE BAY (x=7.8, z=-4.7, completely clear of tank gantry!) ---
- const modernBay=group(cast,7.8,0,-4.7)
+ // --- ZONE 5: MODERN OVAL-WINDOW FUSELAGE BAY (x=7.8, z=-5.9, completely clear of tank gantry & analogy bench!) ---
+ const modernBay=group(cast,7.8,0,-5.9)
  modernBay.name='modernBay'
  // Steel industrial assembly cradles
  for(const cx of [-1.8,1.8]){

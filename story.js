@@ -95,11 +95,11 @@ K(53.0, 9.02, 2.02, 0.85, 8.6, 0.0, 0.42)
 B('Tension flows around every opening','Both testers pull square vs oval clamps','Square corners glow red then rip','Centered comparison frame')
 K(55.9, 9.02, 2.02, 0.85, 8.4, 0.0, 0.38)
 K(58.8, 9.02, 2.04, 0.85, 8.6, 0.0, 0.40)
-K(60.4, 7.35, 2.18, -3.45, 7.2, 0.02, 0.34)
+K(60.4, 7.35, 2.18, -4.45, 7.2, 0.02, 0.34)
 B('Airplane windows are never square','Sweep back to sunlit hangar bay','Modern oval fuselage gleans','Continuous return into Bay 5')
-K(63.0, 7.12, 2.22, -3.95, 4.25, -0.03, 0.24)
-K(66.2, 7.24, 2.20, -3.95, 4.15, 0.0, 0.22)
-K(duration, 7.35, 2.20, -3.95, 4.45, 0.02, 0.26)
+K(63.0, 7.28, 2.24, -5.25, 5.55, 0.0, 0.28)
+K(66.2, 7.32, 2.22, -5.25, 5.45, 0.0, 0.26)
+K(duration, 7.38, 2.22, -5.25, 5.65, 0.02, 0.28)
 
 export const shots=beats.map((b,i)=>{
  const short=k.filter(q=>q[0]>=b.at&&q[0]<=(beats[i+1]?.at??duration))
@@ -245,14 +245,14 @@ export function build(wide=false){
     L:[-0.48,1.72,0.38,'point']
    })
   }else{
-   // Zone 5 finale: inspecting redesigned modern oval window (clear of gantry!)
+   // Zone 5 finale: inspecting redesigned modern oval window (full smiling face visible!)
    const calPt=world(air.ovalWindow,0,0.32,0.04)
    const calW=ease(61.5,62.4,t)*(1-ease(68.2,69.2,t))
-   const x=6.35,z=-2.55
+   const x=6.78,z=-3.65
    const rTarget=V(x+0.45,1.88,z+0.32).lerp(calPt,calW)
    chief(t,x,z,t<63.5?'smirk':'grin',{
-    yaw:-0.16,turn:0.20*md.head-.10,nod:-0.10*md.head,
-    look:0.22*md.eyes,lookY:-0.08,
+    yaw:-0.06,turn:0.08*md.head-.04,nod:-0.06*md.head,
+    look:0.15*md.eyes,lookY:-0.06,
     R:reach(rTarget,V(x+0.55,2.25,z+0.35),calW)
    })
    if(calW===1)anchors.push([chiefR,calPt,'oval caliper'])
