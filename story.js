@@ -54,11 +54,11 @@ const k=[],beats=[]
 function K(t,x,y,z,r,a=0,h=0,l=0){k.push([t,x,y,z,r,a,h,l])}
 function B(line,action,reaction,camera){beats.push({at:k.at(-1)[0],line,action,reaction,camera})}
 
-K(0.0, 0.2, 2.55, -0.6, 9.6, -0.10, 0.85)
+K(0.0, 0.55, 2.35, -0.5, 11.4, -0.06, 0.85)
 B('In 1954, British engineers sank a jet','Gantry crane lowers Comet fuselage into water tank','Chief looks up and directs hoist','Wide establishing view of RAE tank')
-K(2.2, 0.1, 2.15, -0.9, 8.8, -0.05, 0.55)
-K(5.2, 0.0, 1.85, -1.0, 7.6, 0.04, 0.38)
-K(7.8, -0.1, 2.05, -0.9, 7.8, 0.08, 0.42)
+K(2.2, 0.45, 2.15, -0.7, 10.6, -0.03, 0.55)
+K(5.2, 0.35, 1.92, -0.8, 9.6, 0.01, 0.40)
+K(7.8, 0.25, 2.05, -0.8, 9.4, 0.04, 0.42)
 B('They were not throwing it away','Comet settles beneath glass wall','Chief smiles reassuringly','Smooth hold before tilting to sky')
 K(8.1, -0.2, 2.25, -1.2, 8.2, 0.06, 0.48)
 K(10.6, -1.6, 9.2, -16.2, 9.2, 0.08, 0.2)
@@ -78,16 +78,16 @@ K(28.4, -2.3, 2.05, 1.40, 5.9, 0.02, 0.38)
 K(30.4, -0.4, 1.98, -0.5, 7.2, -0.04, 0.32)
 B('Hundreds passed, metal spotless','Counter climbs past 400','Water bubbles calmly','Pan onto submerged fuselage')
 K(34.2, -0.2, 2.02, -0.6, 6.9, 0.02, 0.28)
-K(36.9, 0.45, 2.08, -0.4, 6.6, 0.06, 0.25)
-K(37.4, 0.95, 2.18, 0.55, 6.4, 0.08, 0.32)
+K(36.9, 0.85, 2.12, -0.3, 7.6, 0.04, 0.30)
+K(37.4, 1.15, 2.18, 0.35, 7.4, 0.05, 0.34)
 B('Aluminum wall ripped wide open','Square cutout flaps burst open','Chief recoils gripping safety rail','Hold rupture and shocked reaction together')
-K(38.5, 0.92, 2.22, 0.65, 6.2, 0.04, 0.34)
-K(40.1, 0.85, 2.15, 0.45, 6.7, 0.05, 0.36)
-K(42.8, 0.75, 2.02, -0.4, 6.5, 0.08, 0.34)
+K(38.5, 1.15, 2.22, 0.45, 7.2, 0.03, 0.34)
+K(40.1, 1.12, 2.15, 0.35, 7.5, 0.04, 0.36)
+K(42.8, 1.15, 2.02, -0.2, 7.6, 0.06, 0.38)
 B('Once drained, culprit obvious','Water drops revealing jagged hole','Chief leans in surprised','Track drain down to torn panel')
-K(45.2, 1.65, 1.85, 0.65, 6.4, 0.14, 0.52)
+K(45.2, 2.05, 1.92, 0.65, 7.8, 0.09, 0.52)
 B('Tank tear and seabed wreckage','Shows matching square corner tear on table','Chief compares both holes','Pan from tank tear to seabed table')
-K(48.6, 2.45, 1.88, 1.15, 6.6, 0.12, 0.55)
+K(48.6, 2.65, 1.88, 1.15, 7.6, 0.08, 0.52)
 K(49.2, 6.75, 1.72, 1.25, 4.9, 0.04, 0.32)
 B('Cabin air inflates like balloon','Red latex balloon inflates beside pump','Rhythmic expansion visual','Glide across apron to analogy bench')
 K(52.2, 6.85, 1.75, 1.25, 5.1, 0.02, 0.34)
@@ -95,11 +95,11 @@ K(53.0, 9.02, 2.02, 0.85, 8.6, 0.0, 0.42)
 B('Tension flows around every opening','Both testers pull square vs oval clamps','Square corners glow red then rip','Centered comparison frame')
 K(55.9, 9.02, 2.02, 0.85, 8.4, 0.0, 0.38)
 K(58.8, 9.02, 2.04, 0.85, 8.6, 0.0, 0.40)
-K(60.4, 5.15, 2.15, -3.45, 6.9, 0.05, 0.35)
+K(60.4, 7.35, 2.18, -3.45, 7.2, 0.02, 0.34)
 B('Airplane windows are never square','Sweep back to sunlit hangar bay','Modern oval fuselage gleans','Continuous return into Bay 5')
-K(63.0, 4.35, 2.28, -3.35, 6.2, -0.06, 0.32)
-K(66.2, 4.65, 2.25, -3.45, 6.0, -0.02, 0.28)
-K(duration, 4.85, 2.22, -3.45, 6.8, 0.02, 0.36)
+K(63.0, 7.05, 2.26, -3.35, 6.6, -0.02, 0.30)
+K(66.2, 7.25, 2.24, -3.45, 6.4, 0.0, 0.28)
+K(duration, 7.45, 2.22, -3.45, 7.0, 0.02, 0.34)
 
 export const shots=beats.map((b,i)=>{
  const short=k.filter(q=>q[0]>=b.at&&q[0]<=(beats[i+1]?.at??duration))
@@ -245,13 +245,13 @@ export function build(wide=false){
     L:[-0.48,1.72,0.38,'point']
    })
   }else{
-   // Zone 5 finale: inspecting redesigned modern oval window!
+   // Zone 5 finale: inspecting redesigned modern oval window (clear of gantry!)
    const calPt=world(air.ovalWindow,0,0.32,0.04)
    const calW=ease(61.5,62.4,t)*(1-ease(68.2,69.2,t))
-   const x=3.65,z=-2.55
+   const x=6.35,z=-2.55
    const rTarget=V(x+0.45,1.88,z+0.32).lerp(calPt,calW)
    chief(t,x,z,t<63.5?'smirk':'grin',{
-    yaw:-0.22,turn:0.20*md.head-.12,nod:-0.10*md.head,
+    yaw:-0.16,turn:0.20*md.head-.10,nod:-0.10*md.head,
     look:0.22*md.eyes,lookY:-0.08,
     R:reach(rTarget,V(x+0.55,2.25,z+0.35),calW)
    })
@@ -304,8 +304,8 @@ export function build(wide=false){
    }
   }
 
-  // Distant airfield crew walking across tarmac behind tank
-  crewA.root.visible=t<14.0||t>59.0
+  // Distant airfield crew walking across tarmac behind tank (hidden when Zone 5 bay is active)
+  crewA.root.visible=t<14.0
   crewA(t,-6.5+t*.18,-5.8,'smirk',{yaw:1.35,run:.48,scale:.88})
 
   camera.focus=t>9.5&&t<16.8?17.5:Math.max(.5,(camera.position.z+1.2)/Math.max(.35,-camera.getWorldDirection(V()).z))

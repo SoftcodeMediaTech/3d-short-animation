@@ -61,15 +61,15 @@ export function buildAirfield(room,cast){
  // Concrete lower dado wall + corrugated steel upper facade
  box(hangar,plaster,-8.5,1.6,0,15,3.2,.45)
  box(hangar,hangarWall,-8.5,5.3,0,15,4.2,.38)
- // Right wall flanking the wide open oval-window bay (x ∈ [2.2, 8.2])
- box(hangar,plaster,1.2,1.6,0,2.0,3.2,.45)
- box(hangar,hangarWall,1.2,5.3,0,2.0,4.2,.38)
- box(hangar,plaster,12.2,1.6,0,7.2,3.2,.45)
- box(hangar,hangarWall,12.2,5.3,0,7.2,4.2,.38)
+ // Right wall flanking the wide open oval-window bay (x ∈ [5.0, 11.2])
+ box(hangar,plaster,2.4,1.6,0,4.8,3.2,.45)
+ box(hangar,hangarWall,2.4,5.3,0,4.8,4.2,.38)
+ box(hangar,plaster,13.8,1.6,0,5.2,3.2,.45)
+ box(hangar,hangarWall,13.8,5.3,0,5.2,4.2,.38)
  // Lintels & back interior bay wall behind modern oval fuselage
- box(hangar,hangarWall,5.2,6.2,0,6.2,2.4,.42)
- box(hangar,plaster,5.2,3.6,-5.8,8.5,7.2,.35)
- box(hangar,roofSteel,5.2,7.25,-2.9,8.5,.25,6.2)
+ box(hangar,hangarWall,8.1,6.2,0,6.6,2.4,.42)
+ box(hangar,plaster,8.1,3.6,-5.8,8.8,7.2,.35)
+ box(hangar,roofSteel,8.1,7.25,-2.9,8.8,.25,6.2)
  // Hangar side walls & arched roof truss silhouette
  for(const sx of [-16,16])box(hangar,hangarWall,sx,3.6,-3.2,.4,7.2,6.8)
  box(hangar,roofSteel,0,7.6,0,32.8,.35,7.6)
@@ -80,26 +80,26 @@ export function buildAirfield(room,cast){
   for(const dx of [-.73,0,.73])box(hangar,darkSteel,wx+dx,4.8,.26,.07,2.18,.08)
   for(const dy of [-.7,0,.7])box(hangar,darkSteel,wx,4.8+dy,.26,2.28,.07,.08)
  }
- // RAE Farnborough painted sign board over main bay
+ // RAE Farnborough painted sign board over main bay (fits cleanly in frame!)
  const signTex=document.createElement('canvas');signTex.width=512;signTex.height=96
  const sg=signTex.getContext('2d')
  sg.fillStyle='#1f3348';sg.fillRect(0,0,512,96)
  sg.strokeStyle='#d4a63a';sg.lineWidth=6;sg.strokeRect(5,5,502,86)
- sg.fillStyle='#f4f0e2';sg.font='bold 34px "DejaVu Sans",sans-serif';sg.textAlign='center'
- sg.fillText('R.A.E. FARNBOROUGH · 1954',256,60)
+ sg.fillStyle='#f4f0e2';sg.font='bold 27px "DejaVu Sans",sans-serif';sg.textAlign='center'
+ sg.fillText('R.A.E. FARNBOROUGH · 1954',256,57)
  const signMat=new T.MeshStandardMaterial({map:new T.CanvasTexture(signTex),roughness:.55})
  signMat.map.colorSpace=T.SRGBColorSpace
- box(hangar,signMat,5.2,5.65,.28,5.0,.9,.08)
+ box(hangar,signMat,8.0,5.65,.28,5.2,.92,.08)
  // Sliding steel hangar doors parked open flanking Bay 5
- for(const dx of [1.85,8.55])box(hangar,corrugatedSteel('#4f5c66'),dx,2.55,.28,1.0,5.1,.16)
+ for(const dx of [4.65,11.55])box(hangar,corrugatedSteel('#4f5c66'),dx,2.55,.28,1.0,5.1,.16)
 
  // --- ZONE 2: HIGH-ALTITUDE COMET 1 FLIGHT SKY (visible above hangar) ---
  const skyZone=group(cast,-2.2,10.8,-17.5)
- // Fluffy layered sunlit cloud banks floating behind flying Comets
- const cloudMat=new T.MeshStandardMaterial({color:0xf8f9fc,roughness:.95,metalness:0})
- for(let c=0;c<14;c++){
-  const cl=group(skyZone,(rng()-.5)*24,(rng()-.5)*3.5-1.5,-3-rng()*5)
-  for(let p=0;p<4;p++)ball(cl,cloudMat,(p-1.5)*.9,rng()*.4,0,1.1+rng()*.6,.55+rng()*.3,.75)
+ // Soft airy layered high-altitude clouds floating behind flying Comets
+ const cloudMat=new T.MeshStandardMaterial({color:0xf2f7fc,emissive:0xd4e6f8,emissiveIntensity:.22,roughness:.98,metalness:0,transparent:true,opacity:.72})
+ for(let c=0;c<12;c++){
+  const cl=group(skyZone,(rng()-.5)*26,(rng()-.5)*3.2-1.8,-4-rng()*6)
+  for(let p=0;p<5;p++)ball(cl,cloudMat,(p-2)*1.05,rng()*.28,0,1.35+rng()*.65,.28+rng()*.18,.7)
  }
  function makeFlyingComet(scale=1){
   const jet=group(skyZone);jet.scale.setScalar(scale)
@@ -123,8 +123,9 @@ export function buildAirfield(room,cast){
  jetB.position.set(4.5,1.2,-3.8)
  // Detaching roof/window fragment & pressurized mist plume for 14.45s breakup!
  const breakupShard=box(jetA,aluminumSkin(false,false),.18,.48,.22,.46,.32,.04)
- const breakupPlume=group(jetA,.15,.45,.3)
- for(let i=0;i<10;i++)ball(breakupPlume,new T.MeshStandardMaterial({color:0xffffff,transparent:true,opacity:.72,roughness:.9}),(rng()-.5)*.8,rng()*.7,.2+rng()*.5,.22+rng()*.18)
+ const breakupPlume=group(jetA,.15,.42,.28)
+ const pMat=new T.MeshStandardMaterial({color:0xe8f6ff,transparent:true,opacity:.44,roughness:.95})
+ for(let i=0;i<14;i++)ball(breakupPlume,pMat,(rng()-.5)*.95,rng()*.85,.15+rng()*.55,.11+rng()*.12,.09+rng()*.09,.12)
  breakupPlume.visible=false
 
  // --- ZONE 3: FACTORY STATIC TEST BENCH (x=-7.4, z=1.2) ---
@@ -216,8 +217,8 @@ export function buildAirfield(room,cast){
  // Shared reference ruler bar underneath showing equal pull scale
  box(analogyBench,darkSteel,.65,.995,.36,2.7,.035,.06)
 
- // --- ZONE 5: MODERN OVAL-WINDOW FUSELAGE BAY (x=4.8, z=-4.8) ---
- const modernBay=group(cast,5.1,0,-4.7)
+ // --- ZONE 5: MODERN OVAL-WINDOW FUSELAGE BAY (x=7.8, z=-4.7, completely clear of tank gantry!) ---
+ const modernBay=group(cast,7.8,0,-4.7)
  modernBay.name='modernBay'
  // Steel industrial assembly cradles
  for(const cx of [-1.8,1.8]){

@@ -101,15 +101,13 @@ export function buildTankAndComet(room,cast){
   const pane=box(cockpit,glassDark,.06+Math.abs(ang)*.18,0,Math.sin(ang)*.55,.26,.22,.22,.02)
   pane.rotation.y=-ang
  }
- // Wing roots with iconic Comet Ghost jet intakes & short stub wings entering rubber tank seals
+ // Wing roots with iconic Comet Ghost jet intakes & recessed fairing (no giant black disc!)
  for(const sz of [-1,1]){
-  const wing=box(comet,aluminumSkin(false,false),-.15,-.22,sz*1.28,1.95,.14,1.15,.03)
+  const wing=box(comet,aluminumSkin(false,false),-.15,-.22,sz*1.12,1.88,.11,.92,.03)
   wing.rotation.y=-sz*.18
   for(const ix of [-.32,.18]){
-   cyl(comet,darkSteel,-1.08,-.22,sz*(.98+ix*.42),.16,.28,.14,18).rotation.z=pi/2
-   cyl(comet,rubberMat,-1.22,-.22,sz*(.98+ix*.42),.12,.06,.12,16).rotation.z=pi/2
+   cyl(comet,darkSteel,-1.04,-.22,sz*(.92+ix*.34),.13,.26,.11,18).rotation.z=pi/2
   }
-  cyl(comet,rubberMat,-.15,-.22,sz*1.58,.32,.12,.32,16).rotation.x=pi/2
  }
  // Vertical tailfin
  const fin=box(comet,aluminumSkin(false,false),2.55,.95,0,.85,1.25,.09,.02)
@@ -143,9 +141,13 @@ export function buildTankAndComet(room,cast){
  box(flapL,flapMat,.13,0,0,.28,.34,.02)
  const flapR=group(tearPanel,.26,0,0)
  box(flapR,flapMat,-.13,0,0,.28,.34,.02)
- // Jagged red/dark crack highlight lines visible around sharp square corner
- const crackGlow=box(tearAnchor,new T.MeshStandardMaterial({color:0xd82b24,emissive:0xff3c28,emissiveIntensity:0,roughness:.35}),.21,.16,.032,.14,.14,.012)
- crackGlow.rotation.z=.78
+ // Jagged red-orange hairline fatigue cracks spreading from sharp square corners
+ const crackGlow=group(tearAnchor,0,0,.032)
+ const crackMat=new T.MeshStandardMaterial({color:0x1b1214,emissive:0xff3c28,emissiveIntensity:0,roughness:.35})
+ for(const [sx,sy] of [[1,1],[-1,1],[1,-1],[-1,-1]]){
+  const seg=box(crackGlow,crackMat,sx*.22,sy*.17,0,.18,.024,.012)
+  seg.rotation.z=sx*sy*.72
+ }
 
  // Hoist chains & yellow lifting sling straps connecting gantry trolley to Comet fuselage
  const slingL=group(cast,-1.05,0,-1.6),slingR=group(cast,1.05,0,-1.6)
@@ -164,12 +166,13 @@ export function buildTankAndComet(room,cast){
  const bSeeds=Array.from({length:bubbleCount},()=>[(rng()-.5)*4.6,rng(),(rng()-.5)*1.4+.3,.5+rng()*.8])
  root.add(bubbles)
 
- // Pump burst spray jet at tear origin during 37.8–40.3s
- const spray=group(tearAnchor,0,0,.08)
- for(let i=0;i<14;i++){
-  const a=i*tau/14
-  ball(spray,new T.MeshStandardMaterial({color:0xd9f5ff,transparent:true,opacity:.78,roughness:.15}),
-   Math.cos(a)*.12,Math.sin(a)*.10,.08+rng()*.24,.065+rng()*.045,.045,.09)
+ // Fine translucent water-jet spray cone bursting out at tear origin (37.8–40.3s)
+ const spray=group(tearAnchor,0,0,.06)
+ const sprayMat=new T.MeshStandardMaterial({color:0xd6f4ff,transparent:true,opacity:.48,roughness:.12})
+ for(let i=0;i<28;i++){
+  const a=i*tau/28+(rng()-.5)*.2,rad=.06+rng()*.38,zOut=.08+rng()*.68
+  const drop=ball(spray,sprayMat,Math.cos(a)*rad,Math.sin(a)*rad*.8,zOut,.026+rng()*.022,.024,.055+rng()*.04)
+  drop.rotation.y=Math.cos(a)*.25
  }
  spray.visible=false
 
@@ -264,8 +267,8 @@ export function buildTankAndComet(room,cast){
   const rip=ease(37.85,38.45,t)
   flapL.rotation.y=-rip*1.38
   flapR.rotation.y=rip*1.48
-  crackGlow.material.emissiveIntensity=crackBuild*(1.4-rip*.8)
-  crackGlow.visible=t>35.2&&t<41.5
+  crackMat.emissiveIntensity=crackBuild*(1.8-rip*.9)
+  crackGlow.visible=t>35.2&&t<44.5
   spray.visible=t>37.85&&t<40.25
   if(spray.visible){
    const su=(t-37.85)/.8
