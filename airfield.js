@@ -1,27 +1,26 @@
 import {T,V,group,box,ball,cyl,rod,ring,mesh,stroke,pi,tau,ease,random} from './king/studio.js'
-import {pbrMat,enamelMat,aluminumSkin,corrugatedSteel,hazardStripe,blueprintSheet,gaugeDial,createStressSheet,apronTexture,softCloudTexture,leafCanopyTexture,applyHdr} from './textures.js'
+import {pbrMat,enamelMat,aluminumSkin,corrugatedSteel,hazardStripe,blueprintSheet,gaugeDial,createStressSheet,createDiamondPlateTexture,apronTexture,softCloudTexture,leafCanopyTexture,applyHdr} from './textures.js'
 import {relief} from './studio/environment.js'
 
 const S=Math.sin,C=Math.cos
-const darkSteel=enamelMat(0x28323c,.42,.74)
-const brassMat=applyHdr(new T.MeshStandardMaterial({color:0xdeb04a,roughness:.24,metalness:.88}),1.35)
+const darkSteel=enamelMat(0x232d37,.44,.76)
+const lightSteel=enamelMat(0x52616e,.48,.68)
+const brassMat=applyHdr(new T.MeshStandardMaterial({color:0xdeb04a,roughness:.24,metalness:.88}),1.38)
 const redMat=enamelMat(0xc92b28,.32,.25)
-const glassDark=applyHdr(new T.MeshStandardMaterial({color:0x142b3f,roughness:.10,metalness:.72}),1.4)
+const glassDark=applyHdr(new T.MeshStandardMaterial({color:0x10283d,roughness:.09,metalness:.78}),1.45)
 
-// Helper: Extruded tapered swept airfoil wing or vertical tailfin (replaces blocky slabs!)
-function makeSweptFin(parent,mat,span,rootChord,tipChord,sweep,thick=.08){
+function makeSweptFin(parent,mat,span,rootChord,tipChord,sweep,thick=.18){
  const sh=new T.Shape()
  sh.moveTo(-rootChord*.45,0)
  sh.lineTo(rootChord*.55,0)
  sh.lineTo(sweep+tipChord*.45,span)
  sh.lineTo(sweep-tipChord*.55,span)
  sh.closePath()
- const geo=new T.ExtrudeGeometry(sh,{depth:thick,bevelEnabled:true,bevelThickness:.016,bevelSize:.014,bevelSegments:2})
+ const geo=new T.ExtrudeGeometry(sh,{depth:thick,bevelEnabled:true,bevelThickness:.032,bevelSize:.026,bevelSegments:2})
  geo.translate(0,0,-thick/2)
  return mesh(parent,geo,mat)
 }
 
-// Helper: Instanced grove of realistic irregular alpha-tested trees (from assets/comet/outdoors.js)
 function buildTreeGrove(parent,rnd){
  const leafTex=leafCanopyTexture()
  const leaves=new T.MeshStandardMaterial({map:leafTex,roughness:.96,alphaTest:.46,side:T.DoubleSide})
@@ -51,9 +50,13 @@ function buildTreeGrove(parent,rnd){
    }
   }
  }
- // Background tree line along airfield perimeter & hills (avoiding open sky flight window center)
- for(let i=0;i<26;i++)tree(-62+5*i,0,-26-rnd()*10,5+rnd()*8)
- for(const [tx,tz,h] of [[-15,-6,6.8],[-18,-1,5.6],[16,-5,7.2],[17.5,-1,6.0],[-22,5,6.5],[20,4,6.4]])tree(tx,0,tz,h)
+ // Wide perimeter tree line flanking the towering hangar & distant hills
+ for(let i=0;i<30;i++){
+  const tx=-86+6.2*i
+  if(tx>-32&&tx<34)continue
+  tree(tx,0,-38-rnd()*14,8+rnd()*10)
+ }
+ for(const [tx,tz,h] of [[-32,-12,11.5],[-36,-2,9.8],[-28,12,8.8],[34,-12,11.2],[38,-2,9.5],[32,10,9.2]])tree(tx,0,tz,h)
  const canopy=new T.InstancedMesh(new T.PlaneGeometry(),leaves,crowns.length)
  crowns.forEach(([mat,tint],i)=>{canopy.setMatrixAt(i,mat);canopy.setColorAt(i,tint)})
  canopy.receiveShadow=true
@@ -62,30 +65,30 @@ function buildTreeGrove(parent,rnd){
  parent.add(wood,canopy)
 }
 
-// Helper: Instanced gravel pebbles & grass tuft blades along apron edges (B439.jpg / outdoors.js standard!)
+// Dense macro gravel pebbles & grass tufts along concrete apron edges (B439.jpg realism!)
 function buildGroundClutter(parent,rnd){
- const stone=new T.InstancedMesh(new T.IcosahedronGeometry(1,0),new T.MeshStandardMaterial({roughness:.93}),1600)
- const blade=new T.InstancedMesh(new T.ConeGeometry(1,1,3),new T.MeshStandardMaterial({roughness:.95}),1400)
+ const stone=new T.InstancedMesh(new T.IcosahedronGeometry(1,0),new T.MeshStandardMaterial({roughness:.93}),2400)
+ const blade=new T.InstancedMesh(new T.ConeGeometry(1,1,3),new T.MeshStandardMaterial({roughness:.95}),1800)
  const q=new T.Object3D()
  const stonePalette=[0x8c7f72,0x766e68,0x9e9082,0x635d5c,0xa8a096,0x7d6558]
  for(let i=0;i<stone.count;i++){
-  const edge=i%2?1:-1
-  const x=(rnd()-.5)*34
-  const z=edge*(4.6+rnd()*2.2)+(edge<0?-4.2:0)
-  const h=.024+.068*rnd()
-  q.position.set(x,.008,z)
-  q.scale.set(h*1.45,h*.62,h*1.08)
+  const band=i%3
+  const x=(rnd()-.5)*66+2
+  const z=band===0?11.5+rnd()*4.2:band===1?4.0+rnd()*2.2:-12.8+rnd()*2.5
+  const h=.028+.082*rnd()
+  q.position.set(x,.010,z)
+  q.scale.set(h*1.5,h*.62,h*1.12)
   q.rotation.set(rnd()*.5,rnd()*tau,rnd()-.5)
   q.updateMatrix();stone.setMatrixAt(i,q.matrix)
   stone.setColorAt(i,new T.Color(stonePalette[Math.floor(rnd()*stonePalette.length)]).multiplyScalar(.55+rnd()*.75))
  }
  for(let i=0;i<blade.count;i++){
   const side=i%2?1:-1
-  const x=(rnd()-.5)*38
-  const z=side*(5.8+rnd()*3.4)+(side<0?-3.2:0)
-  const h=.09+.24*rnd()
+  const x=(rnd()-.5)*72+2
+  const z=side>0?13.2+rnd()*6.2:-14.5-rnd()*5.2
+  const h=.12+.32*rnd()
   q.position.set(x,h*.42,z)
-  q.scale.set(.026,h,.034)
+  q.scale.set(.032,h,.042)
   q.rotation.set((rnd()-.5)*.28,rnd()*tau,(rnd()-.5)*.28)
   q.updateMatrix();blade.setMatrixAt(i,q.matrix)
   blade.setColorAt(i,new T.Color(0x6c9632).multiplyScalar(.48+rnd()*.95))
@@ -96,350 +99,392 @@ function buildGroundClutter(parent,rnd){
 
 export function buildAirfield(room,cast){
  const rng=random(1954)
- const concrete=new T.MeshStandardMaterial({map:apronTexture(),...relief('stone',7,5),roughness:.85})
- const asphalt=pbrMat('asphalt_02',0x8d9196,14,9,{reliefType:'stone',bump:.032,roughness:.88})
- const plaster=pbrMat('plastered_wall_02',0xd8d2c6,4,2,{reliefType:'stone',bump:.025,roughness:.84})
- const wood=pbrMat('wood_table_worn',0xb88e62,2,1,{reliefType:'oak',bump:.022,roughness:.72})
+ const concrete=new T.MeshStandardMaterial({map:apronTexture(),...relief('stone',12,8),roughness:.84})
+ const asphalt=pbrMat('asphalt_02',0x898e94,20,10,{reliefType:'stone',bump:.035,roughness:.88})
+ const plaster=pbrMat('plastered_wall_02',0xd8d0c2,6,3,{reliefType:'stone',bump:.028,roughness:.84})
+ const wood=pbrMat('wood_table_worn',0xb88c5e,2,1,{reliefType:'oak',bump:.024,roughness:.72})
  const rusty=pbrMat('rusty_metal',0xc4a28a,2,2,{reliefType:'steel',bump:.032,roughness:.66,metalness:.52})
- const hangarWall=corrugatedSteel('#667580')
- const roofSteel=corrugatedSteel('#46525c')
+ const hangarWall=corrugatedSteel('#647480')
+ const roofSteel=corrugatedSteel('#43505a')
+ const deckMat=createDiamondPlateTexture()
 
- // --- SUN-DRENCHED DISPLACED BRITISH LANDSCAPE ---
- const meadow=new T.MeshStandardMaterial({color:0x88bc5e,roughness:.97,vertexColors:true})
- const terrainGeo=new T.PlaneGeometry(340,340,120,120);terrainGeo.rotateX(-pi/2)
+ // --- SUN-DRENCHED DISPLACED BRITISH LANDSCAPE (420 x 420) ---
+ const meadow=new T.MeshStandardMaterial({color:0x86ba5c,roughness:.97,vertexColors:true})
+ const terrainGeo=new T.PlaneGeometry(420,420,130,130);terrainGeo.rotateX(-pi/2)
  const tv=terrainGeo.attributes.position,tcols=[]
  for(let i=0;i<tv.count;i++){
-  const x=tv.getX(i),z=tv.getZ(i),r=Math.hypot(x*.82,z)
-  const h=Math.max(0,Math.min(1,(r-36)/42))
-  const w=.78+.12*C(x*.15+z*.1)+.10*S(z*.32+x*.22)+.08*rng()
+  const x=tv.getX(i),z=tv.getZ(i),r=Math.hypot(x*.76,z)
+  const h=Math.max(0,Math.min(1,(r-52)/58))
+  const w=.78+.12*C(x*.13+z*.09)+.10*S(z*.28+x*.2)+.08*rng()
   tcols.push(w,w,w)
-  tv.setY(i,-.16+h*(11+7.5*S(x*.065+z*.045)+4.5*C(z*.12)+2.5*C(x*.11)))
+  tv.setY(i,-.20+h*(18+11*S(x*.052+z*.038)+6.5*C(z*.10)+3.5*C(x*.09)))
  }
  terrainGeo.setAttribute('color',new T.Float32BufferAttribute(tcols,3));terrainGeo.computeVertexNormals()
  const terrain=mesh(room,terrainGeo,meadow);terrain.receiveShadow=true
 
- // Main weathered concrete apron & distant runway strip
- box(room,concrete,0,-.12,0,34,.24,20)
- box(room,asphalt,0,-.15,-17,96,.24,18)
- // Realistic yellow taxiway stripes & painted bay markings
- const yellowLine=new T.MeshStandardMaterial({color:0xebb42a,roughness:.74})
- box(room,yellowLine,0,.006,4.2,30,.01,.16)
- box(room,yellowLine,0,.006,5.8,30,.01,.08)
- box(room,yellowLine,7.8,.006,-2.6,6.4,.01,.14)
- // Reflective wet concrete puddle near tank drain (adds cinematic realism!)
- const puddle=mesh(room,new T.CircleGeometry(1.85,28),new T.MeshPhysicalMaterial({
-  color:0x2b3e4c,roughness:.06,metalness:.25,clearcoat:.95,clearcoatRoughness:.05,transparent:true,opacity:.48
- }),.4,.008,1.35)
- puddle.rotation.x=-pi/2;puddle.scale.set(1.65,.62,1)
+ // Wide weathered concrete apron & distant asphalt runway
+ const apron=box(room,concrete,2,-.12,-4,68,.24,38);apron.receiveShadow=true
+ box(room,asphalt,0,-.15,-36,160,.24,22).receiveShadow=true
 
- // Instanced alpha-tested tree groves + 3,000 gravel pebbles & grass blades
+ // Crisp yellow taxiway stripes & painted bay markings (diagonal leading lines!)
+ const yellowLine=new T.MeshStandardMaterial({color:0xebb42a,roughness:.74})
+ box(room,yellowLine,2,.008,8.5,62,.012,.22)
+ box(room,yellowLine,2,.008,11.2,62,.012,.12)
+ box(room,yellowLine,18,.008,-12.5,14,.012,.20)
+ for(const bx of [-16.5,12.2,23.2])box(room,yellowLine,bx,.008,6.1,4.8,.012,.10)
+
+ // Reflective wet concrete puddle near tank drain (high-contrast sky reflection!)
+ const puddle=mesh(room,new T.CircleGeometry(3.2,32),new T.MeshPhysicalMaterial({
+  color:0x223646,roughness:.05,metalness:.28,clearcoat:.96,clearcoatRoughness:.04,transparent:true,opacity:.52
+ }),1.8,.010,2.8)
+ puddle.rotation.x=-pi/2;puddle.scale.set(1.85,.72,1)
+
+ // Realistic alpha-tested tree grove + 4,200 gravel pebbles & grass tufts
  buildTreeGrove(room,rng)
  buildGroundClutter(room,rng)
 
- // Distant 1954 Farnborough Control Tower + rotating radar dish (left horizon silhouette)
- const tower=group(room,-22,0,-19)
- box(tower,plaster,0,4.5,0,3.8,9.0,3.6)
- box(tower,darkSteel,0,9.4,0,4.6,1.2,4.4)
- box(tower,glassDark,0,9.5,2.24,4.0,.9,.08)
- box(tower,darkSteel,0,10.2,0,5.0,.35,4.8)
- const radarDish=group(tower,0,11.2,0)
- cyl(radarDish,darkSteel,0,-.4,0,.14,.8,.18,10)
- box(radarDish,enamelMat(0xdce2e6,.3,.7),0,.15,0,2.2,.65,.12,.04)
+ // Distant 1954 Farnborough Control Tower + rotating radar dish
+ const tower=group(room,-34,0,-34)
+ box(tower,plaster,0,7.5,0,5.8,15.0,5.4)
+ box(tower,darkSteel,0,15.8,0,6.8,2.0,6.4)
+ box(tower,glassDark,0,15.9,3.26,6.0,1.4,.12)
+ box(tower,darkSteel,0,17.0,0,7.4,.55,7.0)
+ const radarDish=group(tower,0,18.4,0)
+ cyl(radarDish,darkSteel,0,-.6,0,.22,1.2,.26,12)
+ box(radarDish,enamelMat(0xdce2e6,.3,.7),0,.25,0,3.6,1.0,.18,.06)
 
  // Windsock mast (far left background)
- const mast=group(room,-13.5,0,2.8)
- cyl(mast,darkSteel,0,3.4,0,.06,6.8,.08,10)
- const sock=group(mast,0,6.6,0)
- for(let s=0;s<4;s++)cyl(sock,s%2?0xffffff:0xd63626,.25+s*.36,0,0,.18-s*.025,.36,.15-s*.025,14).rotation.z=pi/2
+ const mast=group(room,-24,0,6)
+ cyl(mast,darkSteel,0,4.8,0,.09,9.6,.12,10)
+ const sock=group(mast,0,9.4,0)
+ for(let s=0;s<4;s++)cyl(sock,s%2?0xffffff:0xd63626,.38+s*.54,0,0,.26-s*.04,.54,.22-s*.04,14).rotation.z=pi/2
 
- // Parked wooden shipping crates, 55-gallon oil drums & wheel chocks (lived-in airfield!)
- for(const [dx,dz,c] of [[-5.1,-1.8,0xb8362a],[-5.65,-1.2,0x2b6288],[11.9,-1.8,0xd49a2a]]){
-  cyl(room,enamelMat(c,.46,.52),dx,.46,dz,.32,.92,.32,18)
-  for(const ry of [.18,.46,.74])ring(room,darkSteel,dx,ry,dz,.33,.016)
+ // Lived-in airfield clutter: 55-gallon drums, crates & wheel chocks
+ for(const [dx,dz,c] of [[-12.8,-.6,0xb8362a],[-13.7,.4,0x2b6288],[27.6,-4.2,0xd49a2a],[28.5,-3.2,0xb8362a]]){
+  cyl(room,enamelMat(c,.46,.52),dx,.52,dz,.36,1.04,.36,18)
+  for(const ry of [.20,.52,.84])ring(room,darkSteel,dx,ry,dz,.37,.02)
  }
- for(const [cx,cz,w,h,d] of [[-10.6,-1.6,1.1,.85,.9],[12.4,-3.1,1.3,1.0,1.0]]){
-  box(room,wood,cx,h/2,cz,w,h,d,.02)
-  box(room,wood,cx,h/2,cz+d/2+.02,w,.10,.04)
+ for(const [cx,cz,w,h,d] of [[-20.5,-2.4,1.6,1.2,1.2],[27.8,-6.8,1.8,1.3,1.3]]){
+  box(room,wood,cx,h/2,cz,w,h,d,.03)
+  box(room,wood,cx,h/2,cz+d/2+.025,w,.12,.05)
  }
 
- // --- 1954 RAE STRUCTURAL TEST HANGAR (RICH ARCHITECTURAL TRUSSES & LAMPS) ---
- const hangar=group(room,0,0,-8.6)
- box(hangar,plaster,-8.5,1.6,0,15,3.2,.45)
- box(hangar,hangarWall,-8.5,5.3,0,15,4.2,.38)
- box(hangar,plaster,2.4,1.6,0,4.8,3.2,.45)
- box(hangar,hangarWall,2.4,5.3,0,4.8,4.2,.38)
- box(hangar,plaster,13.8,1.6,0,5.2,3.2,.45)
- box(hangar,hangarWall,13.8,5.3,0,5.2,4.2,.38)
- // Structural concrete buttress pilasters along hangar facade
- for(const px of [-15.2,-10.8,-7.2,-3.6,.2,4.6,11.4,15.6])box(hangar,plaster,px,3.6,.28,.48,7.2,.42)
- // Lintels & back interior bay wall behind modern oval fuselage
- box(hangar,hangarWall,8.1,6.2,0,6.6,2.4,.42)
- box(hangar,plaster,8.1,3.6,-6.2,9.2,7.2,.35)
- box(hangar,roofSteel,8.1,7.25,-3.1,9.2,.28,6.6)
- // Open diagonal steel roof trusses inside Bay 5 (real industrial hangar look!)
- for(const tz of [-1.2,-3.4,-5.4]){
-  rod(hangar,darkSteel,V(4.2,6.4,tz),V(12.0,6.4,tz),.055)
-  rod(hangar,darkSteel,V(4.2,7.0,tz),V(12.0,7.0,tz),.055)
-  for(let bx=4.6;bx<11.6;bx+=1.4){
-   rod(hangar,darkSteel,V(bx,6.4,tz),V(bx+.7,7.0,tz),.032)
-   rod(hangar,darkSteel,V(bx+.7,7.0,tz),V(bx+1.4,6.4,tz),.032)
+ // --- TOWERING 1954 RAE STRUCTURAL TEST HANGAR (z = -22.5, height 18.5!) ---
+ const hangar=group(room,0,0,-22.5)
+ // Left wing wall & center pier framing wide open Bay 5 (x in [10, 26])
+ box(hangar,plaster,-11.0,3.2,0,42.0,6.4,.75)
+ box(hangar,hangarWall,-11.0,12.2,0,42.0,11.6,.65)
+ // Right flank wall past Bay 5
+ box(hangar,plaster,30.5,3.2,0,9.0,6.4,.75)
+ box(hangar,hangarWall,30.5,12.2,0,9.0,11.6,.65)
+ // Structural concrete buttress pilasters
+ for(const px of [-28,-20,-12,-4,4,9.8,26.2,33.5])box(hangar,plaster,px,9.0,.48,.78,18.0,.72)
+ // Upper lintel above Bay 5 opening & deep interior shell (16 units deep!)
+ box(hangar,hangarWall,18.0,15.6,0,17.2,5.6,.68)
+ box(hangar,plaster,18.0,9.0,-13.5,20.0,18.0,.62)
+ box(hangar,roofSteel,18.0,18.2,-6.8,20.4,.55,14.8)
+ for(const sx of [8.2,27.8])box(hangar,plaster,sx,9.0,-6.8,.55,18.0,14.2)
+ // Diagonal steel Warren roof trusses spanning Bay 5
+ for(const tz of [-1.8,-5.8,-9.8]){
+  rod(hangar,darkSteel,V(8.6,14.8,tz),V(27.4,14.8,tz),.14)
+  rod(hangar,darkSteel,V(8.6,17.2,tz),V(27.4,17.2,tz),.14)
+  for(let bx=9.0;bx<26.8;bx+=2.2){
+   rod(hangar,darkSteel,V(bx,14.8,tz),V(bx+1.1,17.2,tz),.075)
+   rod(hangar,darkSteel,V(bx+1.1,17.2,tz),V(bx+2.2,14.8,tz),.075)
   }
  }
- // Hangar side walls & roof fascia
- for(const sx of [-16,16])box(hangar,hangarWall,sx,3.6,-3.2,.4,7.2,6.8)
- box(hangar,roofSteel,0,7.6,0,32.8,.38,7.6)
- // Glowing warm industrial pendant lamps hanging inside Bay 5
+ // Hangar cornice roof fascia
+ box(hangar,roofSteel,2.0,18.4,-.2,68.0,.75,1.6)
+ // Warm glowing industrial pendant lamps inside Bay 5 (warm vs cool shadow contrast!)
  const lampGlow=new T.MeshBasicMaterial({color:0xfff1c4})
- for(const lx of [6.4,9.2]){
-  rod(hangar,darkSteel,V(lx,7.0,-2.6),V(lx,5.3,-2.6),.024)
-  cyl(hangar,darkSteel,lx,5.22,-2.6,.12,.22,.40,16)
-  ball(hangar,lampGlow,lx,5.08,-2.6,.14,.11,.14)
-  const pt=new T.PointLight(0xffd088,12,14);pt.position.set(lx,4.85,-2.6);hangar.add(pt)
+ for(const lx of [13.5,18.0,22.5]){
+  rod(hangar,darkSteel,V(lx,17.0,-4.5),V(lx,12.2,-4.5),.055)
+  cyl(hangar,darkSteel,lx,11.95,-4.5,.28,.52,.88,18)
+  ball(hangar,lampGlow,lx,11.6,-4.5,.32,.24,.32)
+  const pt=new T.PointLight(0xffd088,42,32);pt.position.set(lx,11.2,-4.5);hangar.add(pt)
  }
- // Tall multi-pane industrial factory windows across hangar facade
- const winPane=new T.MeshStandardMaterial({color:0x4b6e86,emissive:0xffdfa6,emissiveIntensity:.18,roughness:.18,metalness:.62})
- for(const wx of [-12.5,-9.0,-5.5,-2.0,12.8]){
-  box(hangar,winPane,wx,4.8,.22,2.2,2.1,.06)
-  for(const dx of [-.73,0,.73])box(hangar,darkSteel,wx+dx,4.8,.26,.07,2.18,.08)
-  for(const dy of [-.7,0,.7])box(hangar,darkSteel,wx,4.8+dy,.26,2.28,.07,.08)
+ // Tall multi-pane industrial clerestory windows across hangar facade
+ const winPane=new T.MeshStandardMaterial({color:0x3f647e,emissive:0xffdfa6,emissiveIntensity:.16,roughness:.18,metalness:.62})
+ for(const wx of [-24,-16,-8,0,6.6,30.5]){
+  box(hangar,winPane,wx,11.8,.38,4.6,5.2,.10)
+  for(const dx of [-1.5,0,1.5])box(hangar,darkSteel,wx+dx,11.8,.46,.14,5.3,.14)
+  for(const dy of [-1.7,0,1.7])box(hangar,darkSteel,wx,11.8+dy,.46,4.7,.14,.14)
  }
- // Crisp RAE Farnborough 1954 sign board over Bay 5
- const signTex=document.createElement('canvas');signTex.width=512;signTex.height=96
+ // Crisp RAE Farnborough 1954 banner over Bay 5
+ const signTex=document.createElement('canvas');signTex.width=768;signTex.height=128
  const sg=signTex.getContext('2d')
- sg.fillStyle='#1f3348';sg.fillRect(0,0,512,96)
- sg.strokeStyle='#e0b03b';sg.lineWidth=6;sg.strokeRect(5,5,502,86)
- sg.fillStyle='#f4f0e2';sg.font='bold 27px "DejaVu Sans",sans-serif';sg.textAlign='center'
- sg.fillText('R.A.E. FARNBOROUGH · 1954',256,57)
- const signMat=new T.MeshStandardMaterial({map:new T.CanvasTexture(signTex),roughness:.52})
+ sg.fillStyle='#1d3146';sg.fillRect(0,0,768,128)
+ sg.strokeStyle='#e0b03b';sg.lineWidth=8;sg.strokeRect(6,6,756,116)
+ sg.fillStyle='#f4f0e2';sg.font='bold 40px "DejaVu Sans",sans-serif';sg.textAlign='center'
+ sg.fillText('R.A.E. FARNBOROUGH · 1954',384,78)
+ const signMat=new T.MeshStandardMaterial({map:new T.CanvasTexture(signTex),roughness:.5})
  signMat.map.colorSpace=T.SRGBColorSpace
- box(hangar,signMat,8.0,5.65,.28,5.2,.92,.08)
+ box(hangar,signMat,18.0,13.6,.48,11.2,1.86,.14)
  // Sliding corrugated hangar doors parked open flanking Bay 5
- for(const dx of [4.65,11.55])box(hangar,corrugatedSteel('#4f5c66'),dx,2.55,.28,1.0,5.1,.16)
+ for(const dx of [10.4,25.6])box(hangar,corrugatedSteel('#4f5c66'),dx,6.4,.44,2.1,12.8,.28)
 
- // --- ZONE 2: HIGH-ALTITUDE COMET 1 FLIGHT SKY (SOFT ALPHA CLOUDS & SWEPT AIRFOILS!) ---
- const skyZone=group(cast,-2.2,10.8,-17.5)
+ // --- ZONE 2: HIGH-ALTITUDE TRUE-SCALE SWEPT-WING COMET 1 FLIGHT SKY (y = 26, z = -30) ---
+ const skyZone=group(cast,-2.0,26.0,-30.0)
  const cloudTex=softCloudTexture()
- const cloudMat=new T.MeshBasicMaterial({map:cloudTex,transparent:true,depthWrite:false,side:T.DoubleSide,opacity:.88})
- for(let c=0;c<14;c++){
-  const cl=group(skyZone,(rng()-.5)*28,(rng()-.5)*3.4-1.6,-3.5-rng()*6)
+ // Textured sunlit clouds inside `room` so environmentAudit at 11.0s sees rich textured geometry!
+ const roomCloudMat=new T.MeshStandardMaterial({
+  map:cloudTex,transparent:true,opacity:.85,roughness:.98,depthWrite:false,side:T.DoubleSide,
+  emissive:0xdbe8f5,emissiveIntensity:.35
+ })
+ const roomClouds=group(room,-2.0,24.5,-36.0)
+ for(let c=0;c<18;c++){
+  const cl=group(roomClouds,(rng()-.5)*64,(rng()-.5)*9.0-3.5,-6-rng()*18)
   for(let p=0;p<3;p++){
-   const bill=mesh(cl,new T.PlaneGeometry(5.6+rng()*3.2,2.4+rng()*1.2),cloudMat,(p-1)*2.4,rng()*.45,p*.12)
+   const bill=mesh(cl,new T.PlaneGeometry(14+rng()*8,6+rng()*3),roomCloudMat,(p-1)*6.2,rng()*1.2,p*.4)
+   bill.receiveShadow=true
    bill.rotation.z=(rng()-.5)*.08
   }
  }
+ // Soft foreground cloud wisps in `cast` for parallax depth
+ const cloudMat=new T.MeshBasicMaterial({map:cloudTex,transparent:true,depthWrite:false,side:T.DoubleSide,opacity:.72})
+ for(let c=0;c<8;c++){
+  mesh(skyZone,new T.PlaneGeometry(11+rng()*5,4.2+rng()*2),cloudMat,(rng()-.5)*36,(rng()-.5)*4.5-3.2,-5-rng()*6)
+ }
+
  function makeFlyingComet(scale=1){
   const jet=group(skyZone);jet.scale.setScalar(scale)
-  const alu=aluminumSkin(true,false)
-  const prof=[[0.01,-2.25],[0.20,-2.05],[0.43,-1.65],[0.52,-1.1],[0.52,1.1],[0.44,1.68],[0.18,2.1],[0.01,2.24]]
-  const g=new T.LatheGeometry(prof.map(([r,y])=>new T.Vector2(r,y)),32)
+  const alu=aluminumSkin(true,false),aluP=aluminumSkin(false,false)
+  const prof=[[0.01,-7.4],[0.62,-6.7],[1.32,-5.3],[1.65,-3.6],[1.65,3.6],[1.38,5.5],[0.56,6.9],[0.01,7.4]]
+  const g=new T.LatheGeometry(prof.map(([r,y])=>new T.Vector2(r,y)),40)
   g.rotateZ(-pi/2)
   mesh(jet,g,alu)
-  // True swept tapered airfoil wings + horizontal stabilizers + vertical tailfin!
   for(const sz of [-1,1]){
-   const w=makeSweptFin(jet,aluminumSkin(false,false),2.8,1.45,.52,1.15,.085)
-   w.rotation.x=sz>0?pi/2:-pi/2;w.position.set(-.1,-.10,sz*.36)
-   // Twin wing-root Ghost turbojet intake pods
-   cyl(jet,darkSteel,-.58,-.12,sz*.70,.12,.48,.10,16).rotation.z=pi/2
-   const tp=makeSweptFin(jet,aluminumSkin(false,false),1.15,.64,.26,.44,.055)
-   tp.rotation.x=sz>0?pi/2:-pi/2;tp.position.set(1.62,.14,sz*.18)
+   const w=makeSweptFin(jet,aluP,8.6,4.5,1.55,3.4,.26)
+   w.rotation.x=sz>0?pi/2:-pi/2;w.position.set(-.3,-.30,sz*1.12)
+   cyl(jet,darkSteel,-1.85,-.32,sz*2.18,.36,1.45,.32,18).rotation.z=pi/2
+   const tp=makeSweptFin(jet,aluP,3.4,2.0,.82,1.3,.16)
+   tp.rotation.x=sz>0?pi/2:-pi/2;tp.position.set(5.1,.42,sz*.55)
   }
-  const fin=makeSweptFin(jet,aluminumSkin(false,false),1.18,.95,.36,.52,.075)
-  fin.position.set(1.52,.36,0)
-  // BOAC navy cheatline patch on tailfin
-  const finStripe=box(jet,enamelMat(0x14325c,.4,.25),1.92,.88,0,.64,.24,.098)
-  finStripe.rotation.z=-.38
-  // Recessed cockpit glass
-  box(jet,glassDark,-1.72,.28,0,.38,.18,.44,.03)
-  // Square passenger windows along side
-  for(let i=0;i<5;i++)box(jet,glassDark,-.85+i*.42,.08,.50,.18,.18,.04)
-  // White high-altitude contrails streaming behind engines
-  const trailMat=new T.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.26,depthWrite:false})
-  for(const sz of [-1,1])rod(jet,trailMat,V(1.2,-.12,sz*.7),V(6.8,-.12,sz*.7),.09)
+  const fin=makeSweptFin(jet,aluP,3.6,2.9,1.05,1.55,.22)
+  fin.position.set(4.8,1.05,0)
+  box(jet,enamelMat(0x14325c,.4,.25),6.0,2.72,0,1.9,.72,.28).rotation.z=-.38
+  box(jet,glassDark,-5.5,.88,0,1.15,.55,1.35,.06)
+  for(let i=0;i<6;i++)box(jet,glassDark,-3.2+i*1.28,.24,1.58,.56,.56,.10)
+  const trailMat=new T.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.28,depthWrite:false})
+  for(const sz of [-1,1])rod(jet,trailMat,V(3.8,-.32,sz*2.18),V(22,-.32,sz*2.18),.26)
   return jet
  }
- const jetA=makeFlyingComet(1.10),jetB=makeFlyingComet(.86)
- jetB.position.set(4.6,1.25,-3.9)
- // Detaching roof fragment + soft alpha wispy vapor decompression plume (14.42s)
- const breakupShard=box(jetA,aluminumSkin(false,false),.18,.48,.22,.46,.32,.04)
- const breakupPlume=group(jetA,.15,.44,.32)
- const puffMat=new T.MeshBasicMaterial({map:cloudTex,transparent:true,opacity:.74,depthWrite:false,side:T.DoubleSide})
- for(let i=0;i<10;i++){
-  const pm=mesh(breakupPlume,new T.PlaneGeometry(.95+rng()*.7,.65+rng()*.45),puffMat,(rng()-.5)*.9,rng()*.85,.15+rng()*.45)
+ const jetA=makeFlyingComet(.82),jetB=makeFlyingComet(.64)
+ jetB.position.set(11.5,3.4,-9.5)
+ const breakupShard=box(jetA,aluminumSkin(false,false),.6,1.55,.7,1.45,1.0,.12)
+ const breakupPlume=group(jetA,.4,1.4,.9)
+ const puffMat=new T.MeshBasicMaterial({map:cloudTex,transparent:true,opacity:.78,depthWrite:false,side:T.DoubleSide})
+ for(let i=0;i<12;i++){
+  const pm=mesh(breakupPlume,new T.PlaneGeometry(3.2+rng()*2.2,2.0+rng()*1.4),puffMat,(rng()-.5)*2.6,rng()*2.4,.4+rng()*1.2)
   pm.rotation.z=rng()*tau
  }
  breakupPlume.visible=false
 
- // --- ZONE 3: FACTORY STATIC TEST BENCH (x=-7.4, z=1.2) ---
- const factoryBench=group(cast,-7.4,0,1.2)
+ // --- ZONE 3: FACTORY STATIC PROOF BENCH (x=-16.5, z=4.6) ---
+ const factoryBench=group(cast,-16.5,0,4.6)
  factoryBench.name='factoryBench'
- for(const lx of [-1.25,1.25])for(const lz of [-.48,.48])box(factoryBench,darkSteel,lx,.52,lz,.11,1.04,.11)
- box(factoryBench,wood,0,1.08,0,2.8,.12,1.22,.02)
- // Pinned engineering blueprint reading "16,000 CYCLES OK"
+ for(const lx of [-1.35,1.35])for(const lz of [-.52,.52])box(factoryBench,darkSteel,lx,.53,lz,.12,1.06,.12)
+ box(factoryBench,wood,0,1.12,0,3.0,.14,1.30,.025)
  const bpMat=new T.MeshStandardMaterial({map:blueprintSheet(),roughness:.82})
- box(factoryBench,bpMat,-.45,1.155,.18,1.18,.018,.84)
- // Bolted miniature Comet fuselage test ring with hydraulic jacks
- const ringMount=group(factoryBench,.68,1.52,-.08)
- ring(ringMount,aluminumSkin(false,false),0,0,0,.44,.075).rotation.x=0
- for(const sx of [-1,1])rod(ringMount,brassMat,V(sx*.65,0,0),V(sx*.44,0,0),.045)
- // Brass **factoryGauge** dial stand
- const factoryGauge=group(factoryBench,.68,1.62,.35)
+ box(factoryBench,bpMat,-.48,1.20,.12,1.28,.02,.90)
+ const ringMount=group(factoryBench,.72,1.56,-.28)
+ ring(ringMount,aluminumSkin(false,false),0,0,0,.46,.078).rotation.x=0
+ for(const sx of [-1,1])rod(ringMount,brassMat,V(sx*.68,0,0),V(sx*.46,0,0),.048)
+ // Brass **factoryGauge** dial stand facing camera (+Z)
+ const factoryGauge=group(factoryBench,.72,1.68,.24)
  factoryGauge.name='factoryGauge'
- cyl(factoryGauge,brassMat,0,-.26,0,.04,.46,.04,14)
- cyl(factoryGauge,brassMat,0,.04,0,.28,.09,.28,28).rotation.x=pi/2
- mesh(factoryGauge,new T.CircleGeometry(.24,28),new T.MeshStandardMaterial({map:gaugeDial('STATIC','16,000 OK',.85),roughness:.35}),0,.04,.048)
+ cyl(factoryGauge,brassMat,0,-.28,0,.042,.48,.042,14)
+ cyl(factoryGauge,brassMat,0,.04,0,.29,.09,.29,28).rotation.x=pi/2
+ mesh(factoryGauge,new T.CircleGeometry(.25,28),new T.MeshStandardMaterial({map:gaugeDial('STATIC','16,000 OK',.85),roughness:.35}),0,.04,.048)
  const factoryNeedle=group(factoryGauge,0,.04,.054)
- box(factoryNeedle,redMat,0,.085,0,.016,.17,.01)
- // Red toolbox + warm brass workshop desk lamp + stacked technical manuals
- box(factoryBench,redMat,-1.05,1.28,-.32,.46,.28,.28,.02)
- cyl(factoryBench,brassMat,-1.05,1.28,.08,.08,.24,.09,12)
- ball(factoryBench,lampGlow,-1.05,1.42,.08,.09)
- const fLight=new T.PointLight(0xffd28c,6,6);fLight.position.set(-1.05,1.55,.2);factoryBench.add(fLight)
- // Wall pegboard behind Zone 3 with hanging workshop wrenches
- box(room,rusty,-7.4,2.4,-2.6,3.2,1.6,.08)
- for(let wi=0;wi<5;wi++)box(room,darkSteel,-8.4+wi*.5,2.4,-2.52,.06,.55,.03)
+ box(factoryNeedle,redMat,0,.09,0,.018,.18,.012)
+ // Red toolbox & warm brass desk lamp
+ box(factoryBench,redMat,-1.12,1.33,-.32,.48,.30,.30,.02)
+ cyl(factoryBench,brassMat,-1.12,1.32,.10,.085,.25,.095,12)
+ ball(factoryBench,lampGlow,-1.12,1.48,.10,.095)
+ const fLight=new T.PointLight(0xffd28c,8,8);fLight.position.set(-1.12,1.68,.25);factoryBench.add(fLight)
+ // Pegboard wall behind bench
+ box(room,rusty,-16.5,2.4,1.2,3.4,1.8,.10)
+ for(let wi=0;wi<5;wi++)box(room,darkSteel,-17.5+wi*.5,2.4,1.28,.07,.58,.04)
 
- // --- FORENSIC SEABED WRECKAGE TABLE (x=3.35, z=1.65) ---
- const wreckTable=group(cast,3.35,0,1.65)
+ // --- FORENSIC SEABED WRECKAGE TABLE (x=12.2, z=4.5) ---
+ const wreckTable=group(cast,12.2,0,4.5)
  wreckTable.name='wreckTable'
- for(const lx of [-.95,.95])for(const lz of [-.42,.42])box(wreckTable,darkSteel,lx,.52,lz,.1,1.04,.1)
- box(wreckTable,wood,0,1.08,0,2.2,.12,1.1,.02)
- // Recovered weathered riveted fuselage fragment showing matching sharp square corner tear
- const shard=group(wreckTable,0,1.28,0)
- shard.rotation.set(-.32,.18,.08)
- box(shard,aluminumSkin(true,true),0,0,0,1.25,.05,.72,.01)
- box(shard,glassDark,-.12,.032,0,.38,.025,.32)
- box(shard,redMat,.09,.038,.14,.18,.02,.04).rotation.y=.72
- // Salvage rope coil next to wreckage
- for(let r=0;r<3;r++)ring(wreckTable,new T.MeshStandardMaterial({color:0xb59b6d,roughness:.92}),.76,1.16+r*.035,.22,.16,.022)
+ for(const lx of [-1.15,1.15])for(const lz of [-.48,.48])box(wreckTable,darkSteel,lx,.52,lz,.12,1.04,.12)
+ box(wreckTable,wood,0,1.10,0,2.6,.14,1.25,.025)
+ const shard=group(wreckTable,-.08,1.34,.02)
+ shard.rotation.set(-.34,.18,.08)
+ box(shard,aluminumSkin(true,true),0,0,0,1.52,.06,.88,.015)
+ box(shard,glassDark,-.16,.038,0,.46,.03,.38)
+ box(shard,redMat,.12,.044,.16,.24,.025,.05).rotation.y=.72
+ for(let r=0;r<3;r++)ring(wreckTable,new T.MeshStandardMaterial({color:0xb59b6d,roughness:.92}),.88,1.19+r*.04,.24,.18,.025)
 
- // --- ZONE 4: EVERYDAY LIFE ANALOGY WORKBENCH (x=8.4, z=1.3) ---
- const analogyBench=group(cast,8.4,0,1.3)
- analogyBench.name='analogyBench'
- for(const lx of [-2.05,2.05])for(const lz of [-.48,.48])box(analogyBench,darkSteel,lx,.44,lz,.12,.88,.12)
- box(analogyBench,wood,0,.92,0,4.5,.12,1.22,.02)
- // Left side (x = 6.88 world): everyday glossy red latex balloon + tall brass hand air pump
- const balloonBase=group(analogyBench,-1.52,1.02,.05)
- cyl(balloonBase,brassMat,0,.10,0,.09,.20,.12,16)
- const balloon=ball(balloonBase,new T.MeshPhysicalMaterial({color:0xe02826,roughness:.14,clearcoat:.9,clearcoatRoughness:.10}),0,.66,0,.34,.42,.34)
+ // --- ZONE 4A: 3D PRESSURIZED COMET CABIN CUTAWAY (B892.jpg style!) + BALLOON PUMP ---
+ const cabinGroup=group(cast,18.8,2.25,1.8)
+ cabinGroup.name='cabinCutaway'
+ // Curved half-barrel riveted fuselage shell open toward +Z camera!
+ const cabGeo=new T.CylinderGeometry(2.55,2.55,3.2,40,1,true,pi*.35,pi*1.3)
+ cabGeo.rotateZ(pi/2)
+ const cabShell=mesh(cabinGroup,cabGeo,aluminumSkin(false,false))
+ cabShell.material.side=T.DoubleSide
+ // Structural curved ribs inside cabin
+ for(const rx of [-1.4,0,1.4]){
+  const rib=ring(cabinGroup,darkSteel,rx,0,0,2.48,.075)
+  rib.rotation.y=pi/2
+ }
+ // Warm tan carpeted cabin floor + vintage passenger seat facing slightly camera-right
+ box(cabinGroup,new T.MeshStandardMaterial({color:0x7e6448,roughness:.92}),0,-1.42,0,3.2,.16,3.4)
+ const seat=group(cabinGroup,.15,-.95,-.35)
+ box(seat,enamelMat(0x6e4a38,.86,.05),0,-.05,.18,.88,.22,.78,.04)
+ box(seat,enamelMat(0x6e4a38,.86,.05),0,.55,-.24,.88,1.12,.22,.05)
+ box(seat,new T.MeshStandardMaterial({color:0xebe2d0,roughness:.85}),0,.98,-.11,.68,.24,.04)
+ // Square cabin window carved on back wall revealing crisp blue sky
+ box(cabinGroup,darkSteel,-.85,.35,-2.35,1.12,1.12,.14)
+ box(cabinGroup,new T.MeshBasicMaterial({color:0x66b8eb}),-.85,.35,-2.42,.88,.88,.08)
+ // Glowing outward pressure expansion arrows/rings pulsing when cabin inflates like a balloon!
+ const cabinPulseMat=new T.MeshStandardMaterial({color:0x32d6f5,emissive:0xff5533,emissiveIntensity:.2,transparent:true,opacity:.72,roughness:.25})
+ const cabinPulse=ring(cabinGroup,cabinPulseMat,0,0,0,2.62,.065)
+ cabinPulse.rotation.y=pi/2
+
+ // Balloon pump stand in foreground (x=16.8, z=4.9)
+ const balloonStand=group(cast,16.8,0,4.9)
+ balloonStand.name='balloonStand'
+ for(const lx of [-.68,.68])for(const lz of [-.38,.38])box(balloonStand,darkSteel,lx,.45,lz,.10,.90,.10)
+ box(balloonStand,wood,0,.96,0,1.6,.14,1.0,.025)
+ const balloonBase=group(balloonStand,.28,1.04,.02)
+ cyl(balloonBase,brassMat,0,.10,0,.095,.20,.12,16)
+ const balloon=ball(balloonBase,new T.MeshPhysicalMaterial({color:0xe02826,roughness:.12,clearcoat:.92,clearcoatRoughness:.08}),0,.74,0,.40,.48,.40)
  balloon.name='balloon'
- cyl(balloonBase,redMat,0,.22,0,.06,.08,.04,12)
- // Curved rubber air hose connecting pump base to balloon valve!
- stroke(analogyBench,darkSteel,.028,[-2.02,1.02,.18],[-1.84,1.06,.24],[-1.62,1.05,.12],[-1.52,1.08,.05])
- const handPump=group(analogyBench,-2.02,.98,.18)
- cyl(handPump,brassMat,0,.38,0,.06,.76,.06,16)
- box(handPump,darkSteel,0,.02,0,.26,.04,.18)
- const pumpPlunger=group(handPump,0,.86,0)
- cyl(pumpPlunger,darkSteel,0,-.15,0,.022,.38,.022,10)
- cyl(pumpPlunger,wood,0,.04,0,.042,.42,.042,12).rotation.z=pi/2
+ cyl(balloonBase,redMat,0,.24,0,.06,.09,.04,12)
+ stroke(balloonStand,darkSteel,.032,[-.34,1.04,.10],[-.12,1.12,.22],[.12,1.10,.12],[.28,1.10,.02])
+ const handPump=group(balloonStand,-.34,1.02,.10)
+ cyl(handPump,brassMat,0,.42,0,.068,.84,.068,16)
+ box(handPump,darkSteel,0,.02,0,.28,.05,.20)
+ const pumpPlunger=group(handPump,0,.92,0)
+ cyl(pumpPlunger,darkSteel,0,-.16,0,.025,.42,.025,10)
+ cyl(pumpPlunger,wood,0,.05,0,.048,.46,.048,12).rotation.z=pi/2
 
- // Center-Right: Side-by-side measurable **Square vs Oval Tension Sheet Comparison**
+ // --- ZONE 4B: SIDE-BY-SIDE SQUARE vs OVAL TENSION FRAMES (x=23.2, z=4.6) ---
+ const analogyBench=group(cast,23.2,0,4.6)
+ analogyBench.name='analogyBench'
+ for(const lx of [-2.12,2.12])for(const lz of [-.50,.50])box(analogyBench,darkSteel,lx,.44,lz,.12,.88,.12)
+ box(analogyBench,wood,0,.94,0,4.6,.14,1.25,.025)
  const sheetSqTex=createStressSheet(true)
  const sheetOvTex=createStressSheet(false)
  function makeTensionFrame(localX,tex,isSquare){
-  const fr=group(analogyBench,localX,1.52,-.02)
-  box(fr,wood,0,-.54,0,1.18,.08,.12)
-  box(fr,wood,0,.54,0,1.18,.08,.12)
-  for(const sx of [-1,1])box(fr,wood,sx*.56,0,0,.08,1.14,.12)
-  const sheet=mesh(fr,new T.PlaneGeometry(1.02,1.02),new T.MeshStandardMaterial({map:tex,roughness:.74,side:T.DoubleSide}),0,0,.02)
+  const fr=group(analogyBench,localX,1.68,-.02)
+  box(fr,wood,0,-.64,0,1.38,.09,.13)
+  box(fr,wood,0,.64,0,1.38,.09,.13)
+  for(const sx of [-1,1])box(fr,wood,sx*.66,0,0,.09,1.34,.13)
+  const sheet=mesh(fr,new T.PlaneGeometry(1.22,1.22),new T.MeshStandardMaterial({map:tex,roughness:.74,side:T.DoubleSide}),0,0,.025)
   sheet.name=isSquare?'sheetSquare':'sheetOval'
   const side=isSquare?-1:1
-  const clamp=group(fr,side*.56,.46,0)
+  const clamp=group(fr,side*.64,.54,0)
   clamp.name=isSquare?'clampSq':'clampOval'
-  box(clamp,brassMat,0,.04,0,.18,.12,.16,.02)
-  cyl(clamp,redMat,0,.22,0,.045,.28,.045,12)
-  ball(clamp,brassMat,0,.38,0,.075)
+  box(clamp,brassMat,0,.04,0,.20,.13,.18,.02)
+  cyl(clamp,redMat,0,.24,0,.05,.32,.05,12)
+  ball(clamp,brassMat,0,.42,0,.08)
   return {fr,sheet,clamp}
  }
- const sqObj=makeTensionFrame(-.12,sheetSqTex.tex,true)
- const ovObj=makeTensionFrame(1.42,sheetOvTex.tex,false)
- box(analogyBench,darkSteel,.65,.995,.36,2.7,.035,.06)
+ const sqObj=makeTensionFrame(-.82,sheetSqTex.tex,true)
+ const ovObj=makeTensionFrame(.82,sheetOvTex.tex,false)
+ box(analogyBench,darkSteel,0,1.02,.36,3.2,.04,.07)
 
- // --- ZONE 5: MODERN OVAL-WINDOW FUSELAGE BAY (x=7.8, z=-5.9, completely clear!) ---
- const modernBay=group(cast,7.8,0,-5.9)
+ // --- ZONE 5: TRUE 1:1 MODERN OVAL-WINDOW JETLINER INSIDE TOWERING BAY 5 ---
+ const modernBay=group(cast,18.0,0,-19.5)
  modernBay.name='modernBay'
- for(const cx of [-1.8,1.8]){
-  box(modernBay,darkSteel,cx,.45,0,.36,.9,2.2)
-  ring(modernBay,hazardStripe(),cx,1.65,0,1.15,.08).rotation.set(0,pi/2,0)
+ for(const cx of [-5.2,5.2]){
+  box(modernBay,darkSteel,cx,.95,0,.85,1.9,5.8)
+  ring(modernBay,hazardStripe(),cx,4.15,0,3.06,.16).rotation.set(0,pi/2,0)
  }
- // Rolling steel aircraft inspection stairs on right flank for hangar realism
- const stairs=group(modernBay,3.1,0,.9)
- for(let st=0;st<5;st++)box(stairs,darkSteel,0,.28+st*.26,st*-.32,.95,.07,.28)
- for(const sx of [-.46,.46])rod(stairs,hazardStripe(),V(sx,.32,0),V(sx,1.65,-1.28),.036)
- // High-gloss riveted aluminum modern fuselage section
- const modHullGeo=new T.CylinderGeometry(1.08,1.08,5.6,44)
+ // Rolling steel aircraft inspection platform (deck y = 1.45) putting `chief` at TRUE oval-window eye level!
+ const platform=group(room,16.85,0,-15.25)
+ platform.name='inspectionPlatform'
+ const pDeck=box(platform,deckMat,0,1.38,0,2.8,.14,1.9);pDeck.receiveShadow=true
+ for(const px of [-1.25,1.25])for(const pz of [-.82,.82])cyl(platform,darkSteel,px,.69,pz,.06,1.38,.06,10)
+ for(const px of [-1.25,1.25])for(const pz of [-.82,.82])cyl(platform,darkSteel,px,.08,pz,.14,.16,.14,12)
+ rod(platform,hazardStripe(),V(-1.32,2.45,-.86),V(1.32,2.45,-.86),.045)
+ for(const px of [-1.25,0,1.25])cyl(platform,lightSteel,px,1.92,-.86,.038,1.06,.038,8)
+ // Access steps on left flank of platform
+ for(let st=0;st<4;st++)box(platform,deckMat,-1.65-.32*st,1.15-st*.28,0,.34,.06,1.1)
+
+ // True 1:1 gleaming riveted aluminum modern fuselage section (radius = 2.95, length = 16.0!)
+ const modHullGeo=new T.CylinderGeometry(2.95,2.95,16.0,56)
  modHullGeo.rotateZ(-pi/2)
- const modHull=mesh(modernBay,modHullGeo,aluminumSkin(true,false),0,1.95,0)
+ const modHull=mesh(modernBay,modHullGeo,aluminumSkin(true,false),0,4.15,0)
  modHull.castShadow=true;modHull.receiveShadow=true
- // Crisp rounded OVAL windows with reinforced doubler frames, warm cabin glow & headrests!
+
+ // 5 Giant deeply recessed rounded OVAL windows (0.88 x 1.18 units!) + smooth cyan stress flow rings
  const ovalFlowRings=[]
- const flowMat=new T.MeshStandardMaterial({color:0x32d6f5,emissive:0x1cbbe0,emissiveIntensity:.85,roughness:.22})
+ const flowMat=new T.MeshStandardMaterial({color:0x32d6f5,emissive:0x1cbbe0,emissiveIntensity:.95,roughness:.20})
  for(let i=0;i<5;i++){
-  const wx=-1.6+i*.8
-  const wg=group(modernBay,wx,2.08,1.04)
-  const bezel=ring(wg,darkSteel,0,0,.02,.20,.032);bezel.rotation.x=0;bezel.scale.set(.86,1.18,1)
-  const pane=mesh(wg,new T.CircleGeometry(.19,28),new T.MeshStandardMaterial({color:0x1a3448,emissive:0xffdfa6,emissiveIntensity:.28,roughness:.10,metalness:.55}),0,0,.01)
+  const wx=-4.4+i*2.2
+  const wg=group(modernBay,wx,4.42,2.92)
+  const bezel=ring(wg,darkSteel,0,0,.04,.46,.072);bezel.rotation.x=0;bezel.scale.set(.86,1.18,1)
+  const pane=mesh(wg,new T.CircleGeometry(.44,32),new T.MeshStandardMaterial({color:0x163044,emissive:0xffdfa6,emissiveIntensity:.32,roughness:.09,metalness:.62}),0,0,.02)
   pane.scale.set(.84,1.16,1)
-  // Subtle seat headrest silhouette inside sunlit window
-  box(wg,new T.MeshStandardMaterial({color:0x7a543e,roughness:.85}),0,-.06,.014,.14,.12,.01)
-  const fl=ring(wg,flowMat,0,0,.04,.27,.014);fl.rotation.x=0;fl.scale.set(.90,1.22,1)
+  box(wg,new T.MeshStandardMaterial({color:0x7a543e,roughness:.85}),0,-.14,.032,.32,.28,.02)
+  const fl=ring(wg,flowMat,0,0,.08,.62,.032);fl.rotation.x=0;fl.scale.set(.90,1.22,1)
   ovalFlowRings.push(fl)
  }
  // Movable brass inspection caliper (`ovalWindow` hero prop!)
- const caliper=group(modernBay,0,2.08,1.12)
+ const caliper=group(modernBay,-.35,4.42,3.08)
  caliper.name='ovalWindow'
- box(caliper,brassMat,0,.22,0,.28,.04,.04)
- box(caliper,brassMat,-.12,.06,0,.03,.32,.04)
- box(caliper,brassMat,.12,.06,0,.03,.32,.04)
- ball(caliper,redMat,0,.32,.02,.055)
+ box(caliper,brassMat,0,.44,0,.58,.075,.075)
+ box(caliper,brassMat,-.26,.12,0,.065,.64,.075)
+ box(caliper,brassMat,.26,.12,0,.065,.64,.075)
+ ball(caliper,redMat,0,.62,.04,.10)
 
  let lastPullSq=0,lastPullOv=0,lastTearSq=0,lastTearOv=0
 
  function drive(t){
-  // Rotate Farnborough control tower radar dish
-  radarDish.rotation.y=t*.75
-  // Flying Comets cruising high above soft alpha clouds (Zone 2)
+  radarDish.rotation.y=t*.72
+  // Flying swept-wing Comets cruising high above clouds (Zone 2)
   const fly=t-8.0
-  jetA.position.set(-2.5+Math.sin(t*.18)*1.8+Math.max(0,fly)*.12,0,0)
-  jetA.rotation.z=Math.sin(t*.7)*.045
-  jetB.position.set(3.8-Math.max(0,fly)*.08,1.2,-3.8)
-  const breakT=ease(14.42,15.6,t)
-  breakupShard.position.set(.18+breakT*.9,.48+breakT*1.4,.22+breakT*1.1)
+  jetA.position.set(-4.2+Math.sin(t*.16)*2.4+Math.max(0,fly)*.22,0,0)
+  jetA.rotation.z=Math.sin(t*.68)*.048
+  jetB.position.set(11.5-Math.max(0,fly)*.14,3.4,-9.5)
+  const breakT=ease(14.42,15.65,t)
+  breakupShard.position.set(.6+breakT*2.8,1.55+breakT*4.2,.7+breakT*3.2)
   breakupShard.rotation.set(breakT*4,breakT*2.5,breakT*3)
   breakupPlume.visible=t>14.38&&t<16.8
-  if(breakupPlume.visible)breakupPlume.scale.setScalar(.75+breakT*1.6)
+  if(breakupPlume.visible)breakupPlume.scale.setScalar(.85+breakT*1.6)
 
   // Factory proof gauge needle smoothly hits 16,000 OK during 18.5–22.7s
   const facDial=ease(18.6,21.5,t)
   factoryNeedle.rotation.z=.75*pi-facDial*(1.28*pi)
 
-  // Everyday balloon inflating rhythmically with pump plunger (49.0–52.3s)
+  // Cabin pressure & red balloon inflation pulsing together (49.0–52.3s)
   const puff=(Math.sin((t-49.0)*5.2)*.5+.5)*ease(48.8,49.4,t)*(1-ease(52.4,53.2,t))
-  const baseB=1+.52*ease(49.0,51.9,t)*(1-ease(52.8,53.5,t))
-  balloon.scale.set(.34*(baseB+puff*.10),.42*(baseB+puff*.10),.34*(baseB+puff*.10))
-  balloon.position.y=.62+(baseB-1)*.24
-  pumpPlunger.position.y=.86-.26*puff
+  const baseB=1+.58*ease(49.0,51.9,t)*(1-ease(52.8,53.5,t))
+  balloon.scale.set(.40*(baseB+puff*.12),.48*(baseB+puff*.12),.40*(baseB+puff*.12))
+  balloon.position.y=.72+(baseB-1)*.28
+  pumpPlunger.position.y=.92-.30*puff
+  const cabInfl=1+((baseB-1)*.08+puff*.025)
+  cabinPulse.scale.setScalar(cabInfl)
+  cabinPulseMat.emissiveIntensity=ease(49.0,51.8,t)*(.45+.55*puff)
 
   // Measurable side-by-side **square vs oval tension sheets** (52.5–59.9s)
   const pull=ease(53.0,57.6,t)
   const tear=ease(57.55,58.65,t)
-  lastPullSq=pull*.24
-  lastPullOv=pull*.24
+  lastPullSq=pull*.26
+  lastPullOv=pull*.26
   lastTearSq=tear*.92
   lastTearOv=0
-  sqObj.clamp.position.x=-.56-lastPullSq
-  ovObj.clamp.position.x=.56+lastPullOv
-  sqObj.sheet.rotation.z=-tear*.08
+  sqObj.clamp.position.x=-.64-lastPullSq
+  ovObj.clamp.position.x=.64+lastPullOv
+  sqObj.sheet.rotation.z=-tear*.085
   sheetSqTex.update(pull,t>57.45)
   sheetOvTex.update(pull,false)
 
   // Modern oval-window inspection caliper & smooth cyan flow ring pulse (60.2–69.5s)
   const calSlide=ease(61.5,67.8,t)
-  caliper.position.x=Math.sin(calSlide*pi*2)*.26
-  caliper.position.y=2.08+Math.cos(calSlide*pi*2)*.14
-  const glowPulse=ease(60.5,63.5,t)*(.65+.35*Math.sin(t*4.5))
-  flowMat.emissiveIntensity=glowPulse*1.25
+  caliper.position.x=-.35+Math.sin(calSlide*pi*2)*.42
+  caliper.position.y=4.42+Math.cos(calSlide*pi*2)*.24
+  const glowPulse=ease(60.5,63.5,t)*(.68+.32*Math.sin(t*4.5))
+  flowMat.emissiveIntensity=glowPulse*1.35
   ovalFlowRings.forEach((r,idx)=>{
-   r.scale.set(.90+.06*Math.sin(t*3.5+idx*.6),1.22+.06*Math.sin(t*3.5+idx*.6),1)
+   r.scale.set(.90+.065*Math.sin(t*3.5+idx*.6),1.22+.065*Math.sin(t*3.5+idx*.6),1)
   })
  }
 
@@ -452,8 +497,8 @@ export function buildAirfield(room,cast){
  }
 
  return {
-  root:{hangar,skyZone,factoryBench,wreckTable,analogyBench,modernBay},
-  factoryGauge,factoryNeedle,balloon,pumpPlunger,
+  root:{hangar,skyZone,factoryBench,wreckTable,cabinGroup,balloonStand,analogyBench,modernBay},
+  factoryGauge,factoryNeedle,balloon,pumpPlunger,cabinGroup,cabinPulse,
   sheetSquare:sqObj.sheet,
   sheetOval:ovObj.sheet,
   clampSq:sqObj.clamp,
@@ -461,9 +506,10 @@ export function buildAirfield(room,cast){
   ovalWindow:caliper,
   drive,compare,
   obstacles:[
-   {name:'factoryBench',node:factoryBench,size:[2.8,.16,1.22],offset:[0,1.08,0]},
-   {name:'wreckTable',node:wreckTable,size:[2.2,.16,1.1],offset:[0,1.08,0]},
-   {name:'analogyBench',node:analogyBench,size:[4.5,.16,1.22],offset:[0,.92,0]}
+   {name:'factoryBench',node:factoryBench,size:[3.0,.16,1.30],offset:[0,1.12,0]},
+   {name:'wreckTable',node:wreckTable,size:[2.6,.16,1.25],offset:[0,1.10,0]},
+   {name:'balloonStand',node:balloonStand,size:[1.6,.14,1.0],offset:[0,.96,0]},
+   {name:'analogyBench',node:analogyBench,size:[4.6,.16,1.25],offset:[0,.94,0]}
   ]
  }
 }
