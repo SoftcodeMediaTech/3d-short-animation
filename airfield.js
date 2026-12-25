@@ -273,7 +273,7 @@ export function buildAirfield(room,cast){
   return jet
  }
  const jetA=makeFlyingComet(.76),jetB=makeFlyingComet(.58)
- jetB.position.set(8.2,3.4,-9.5)
+ jetB.position.set(5.4,3.4,-9.5)
  const breakupShard=box(jetA,aluminumSkin(false,false),.6,1.55,.7,1.45,1.0,.12)
  const breakupPlume=group(jetA,.4,1.4,.9)
  const puffMat=new T.MeshBasicMaterial({map:cloudTex,transparent:true,opacity:.78,depthWrite:false,side:T.DoubleSide})
@@ -330,8 +330,8 @@ export function buildAirfield(room,cast){
  cabGeo.rotateZ(pi/2)
  const cabShell=mesh(cabinGroup,cabGeo,aluminumSkin(false,false))
  cabShell.material.side=T.DoubleSide
- // Structural curved ribs inside cabin
- for(const rx of [-1.4,0,1.4]){
+ // Structural curved ribs inside cabin (front/rear arches only — clear sightline to pax face!)
+ for(const rx of [-1.4,1.4]){
   const rib=ring(cabinGroup,darkSteel,rx,0,0,2.48,.075)
   rib.rotation.y=pi/2
  }
@@ -450,7 +450,7 @@ export function buildAirfield(room,cast){
   const fly=t-8.0
   jetA.position.set(-3.2+Math.sin(t*.16)*1.8+Math.max(0,fly)*.16,0,0)
   jetA.rotation.z=Math.sin(t*.68)*.048
-  jetB.position.set(8.2-Math.max(0,fly)*.12,3.4,-9.5)
+  jetB.position.set(5.4-Math.max(0,fly)*.12,3.4,-9.5)
   const breakT=ease(14.42,15.65,t)
   breakupShard.position.set(.6+breakT*2.8,1.55+breakT*4.2,.7+breakT*3.2)
   breakupShard.rotation.set(breakT*4,breakT*2.5,breakT*3)
