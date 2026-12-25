@@ -124,30 +124,30 @@ export function buildTankAndComet(room,cast){
  ball(rail,hazardStripe(),0,1.40,0,.082)
  cyl(rail,brassMat,-.46,1.35,0,.038,.92,.038,12).rotation.z=pi/2
 
- // Clear thick glass front panel spanning the 28-unit inspection window
- const frontGlass=mesh(cast,new T.PlaneGeometry(27.8,7.4),new T.MeshPhysicalMaterial({
+ // Clear thick glass front panel spanning the 28-unit inspection window (parented to `root` at TZ=-5.2!)
+ const frontGlass=mesh(root,new T.PlaneGeometry(27.8,7.4),new T.MeshPhysicalMaterial({
   color:0xd8f1ff,transparent:true,opacity:.11,roughness:.06,metalness:.14,depthWrite:false,side:T.DoubleSide
  }),0,4.68,4.48)
  frontGlass.name='tankGlass'
 
- // Submerged animated water volume & rippling surface
+ // Submerged animated water volume & rippling surface (parented to `root` at TZ=-5.2!)
  const waterGeo=new T.BoxGeometry(28.3,1,8.6)
  const waterMat=new T.MeshPhysicalMaterial({
   color:0x217e9b,transparent:true,opacity:.26,roughness:.09,metalness:.06,depthWrite:false
  })
- const waterVol=mesh(cast,waterGeo,waterMat,0,.5,0)
+ const waterVol=mesh(root,waterGeo,waterMat,0,.5,0)
  waterVol.name='waterVolume'
  const surfGeo=new T.PlaneGeometry(28.3,8.6,34,12)
  surfGeo.rotateX(-pi/2)
  const surfBase=surfGeo.attributes.position.array.slice()
- const waterSurf=mesh(cast,surfGeo,new T.MeshPhysicalMaterial({
+ const waterSurf=mesh(root,surfGeo,new T.MeshPhysicalMaterial({
   color:0x6fdcf2,transparent:true,opacity:.48,roughness:.07,metalness:.16,depthWrite:false,side:T.DoubleSide
  }),0,1.0,0)
 
- // --- TRUE 1:1 DE HAVILLAND COMET 1 FUSELAGE (radius = 2.95, length = 26.0) ---
- const aluMat=aluminumSkin(true,false)
+ // --- TRUE 1:1 DE HAVILLAND COMET 1 FUSELAGE (radius = 2.95, length = 26.0, parented to `root`!) ---
+ const aluMat=aluminumSkin(false,false)
  const aluPlain=aluminumSkin(false,false)
- const comet=group(cast,0,4.35,0)
+ const comet=group(root,0,4.35,0)
  comet.name='cometFuselage'
  const profile=[
   [0.01,-13.0],[0.55,-12.5],[1.32,-11.4],[2.05,-9.8],[2.62,-7.8],
@@ -157,6 +157,12 @@ export function buildTankAndComet(room,cast){
  hullGeo.rotateZ(-pi/2)
  const hull=mesh(comet,hullGeo,aluMat)
  hull.castShadow=true;hull.receiveShadow=true
+ // Sleek horizontal nose-to-tail 1954 BOAC cheatline stripe along +Z side!
+ const navyMat=enamelMat(0x14325c,.38,.25)
+ const goldStripe=enamelMat(0xe0b03b,.35,.40)
+ box(comet,navyMat,0.4,.32,2.92,16.8,.42,.08)
+ box(comet,goldStripe,0.4,.56,2.91,16.8,.09,.08)
+ box(comet,goldStripe,0.4,.08,2.91,16.8,.09,.08)
 
  // Cockpit brow & multi-pane framed glass windows near nose (-X)
  const cockpit=group(comet,-9.9,1.58,0)
@@ -164,12 +170,12 @@ export function buildTankAndComet(room,cast){
   const pane=box(cockpit,glassDark,.14+Math.abs(ang)*.42,0,Math.sin(ang)*1.75,.52,.48,.48,.04)
   pane.rotation.y=-ang
  }
- // True swept tapered wing stubs + twin buried Ghost turbojet intakes
+ // True swept tapered wing stubs sized cleanly INSIDE tank glass (1.4 + 2.55 = 3.95 < 4.48)
  for(const sz of [-1,1]){
-  const wing=makeSweptFin(comet,aluPlain,3.8,6.8,3.6,1.65,.34)
+  const wing=makeSweptFin(comet,aluPlain,2.55,6.4,3.4,1.35,.32)
   wing.rotation.x=sz>0?pi/2:-pi/2;wing.position.set(-.6,-.78,sz*1.4)
-  for(const ix of [-.32,.22]){
-   cyl(comet,darkSteel,-3.85,-.75,sz*(3.1+ix*1.15),.38,.92,.34,20).rotation.z=pi/2
+  for(const ix of [-.28,.18]){
+   cyl(comet,darkSteel,-3.65,-.75,sz*(2.5+ix*.95),.34,.88,.30,20).rotation.z=pi/2
   }
  }
  // Towering swept vertical tailfin + BOAC stripe + horizontal stabilizers
@@ -242,12 +248,12 @@ export function buildTankAndComet(room,cast){
  const bSeeds=Array.from({length:bubbleCount},()=>[(rng()-.5)*21.0,rng(),(rng()-.5)*4.2+1.2,.45+rng()*.95])
  root.add(bubbles)
 
- // High-velocity translucent water-jet spray cone bursting out at tear origin (37.85–40.3s)
+ // Fine translucent high-pressure water-jet spray cone bursting out at tear origin (37.85–40.3s)
  const spray=group(tearAnchor,0,0,.18)
- const sprayMat=new T.MeshStandardMaterial({color:0xdaf6ff,transparent:true,opacity:.54,roughness:.10})
- for(let i=0;i<46;i++){
-  const a=i*tau/46+(rng()-.5)*.2,rad=.14+rng()*.88,zOut=.15+rng()*1.75
-  const drop=ball(spray,sprayMat,Math.cos(a)*rad,Math.sin(a)*rad*.85,zOut,.055+rng()*.048,.05,.12+rng()*.11)
+ const sprayMat=new T.MeshStandardMaterial({color:0xe2f9ff,transparent:true,opacity:.48,roughness:.08})
+ for(let i=0;i<72;i++){
+  const a=i*tau/72+(rng()-.5)*.22,rad=.10+rng()*.82,zOut=.12+rng()*2.1
+  const drop=ball(spray,sprayMat,Math.cos(a)*rad,Math.sin(a)*rad*.82,zOut,.018+rng()*.020,.018+rng()*.016,.075+rng()*.09)
   drop.rotation.y=Math.cos(a)*.25
  }
  spray.visible=false
@@ -271,8 +277,8 @@ export function buildTankAndComet(room,cast){
   sp.rotation.z=i*pi/4
  }
  cyl(valveWheel,brassMat,0,0,-.08,.065,.18,.065,14).rotation.x=pi/2
- // Brass PSI pressure gauge atop console
- const psiStand=group(pump,-.36,2.14,.12)
+ // Brass PSI pressure gauge atop console (shifted cleanly left so visible beside operator!)
+ const psiStand=group(pump,-.58,2.14,.18)
  cyl(psiStand,brassMat,0,-.22,0,.04,.38,.04,12)
  cyl(psiStand,brassMat,0,.04,0,.28,.10,.28,26).rotation.x=pi/2
  mesh(psiStand,new T.CircleGeometry(.24,26),new T.MeshStandardMaterial({map:gaugeDial('PSI','8.25 MAX',.75),roughness:.35}),0,.04,.052)

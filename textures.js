@@ -402,20 +402,28 @@ export function createCornerStressOverlay(){
   }
   // Crisp jagged dark fatigue cracks propagating outward diagonally from sharp corners
   if(intensity>0.28||ripped){
-   const len=ripped?142:22+105*Math.max(0,(intensity-.28)/.72)
+   const len=ripped?128:20+92*Math.max(0,(intensity-.28)/.72)
    ctx.lineCap='round';ctx.lineJoin='round'
    for(const [sx,sy] of [[-1,-1],[1,-1],[1,1],[-1,1]]){
-    ctx.strokeStyle='rgba(255,210,120,0.85)';ctx.lineWidth=ripped?10:6
+    ctx.strokeStyle='rgba(255,210,120,0.90)';ctx.lineWidth=ripped?9:6
     ctx.beginPath()
     ctx.moveTo(cx+sx*hx,cy+sy*hy)
     ctx.lineTo(cx+sx*(hx+len*.44),cy+sy*(hy+len*.31))
     ctx.lineTo(cx+sx*(hx+len*.74),cy+sy*(hy+len*.68))
     ctx.lineTo(cx+sx*(hx+len),cy+sy*(hy+len*.86))
     ctx.stroke()
-    ctx.strokeStyle='#140d12';ctx.lineWidth=ripped?7:4
+    ctx.strokeStyle='#140d12';ctx.lineWidth=ripped?6.5:4
     ctx.stroke()
    }
   }
+  // Soft radial edge feather so the stress field blends organically into curved aluminum (zero hard box edge!)
+  ctx.globalCompositeOperation='destination-in'
+  const mask=ctx.createRadialGradient(cx,cy,140,cx,cy,252)
+  mask.addColorStop(0,'rgba(255,255,255,1)')
+  mask.addColorStop(.78,'rgba(255,255,255,.92)')
+  mask.addColorStop(1,'rgba(255,255,255,0)')
+  ctx.fillStyle=mask;ctx.fillRect(0,0,w,h)
+  ctx.globalCompositeOperation='source-over'
   tex.needsUpdate=true
  }
  update(0,false)

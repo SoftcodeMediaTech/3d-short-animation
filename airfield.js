@@ -248,11 +248,14 @@ export function buildAirfield(room,cast){
 
  function makeFlyingComet(scale=1){
   const jet=group(skyZone);jet.scale.setScalar(scale)
-  const alu=aluminumSkin(true,false),aluP=aluminumSkin(false,false)
+  const alu=aluminumSkin(false,false),aluP=aluminumSkin(false,false)
   const prof=[[0.01,-7.4],[0.62,-6.7],[1.32,-5.3],[1.65,-3.6],[1.65,3.6],[1.38,5.5],[0.56,6.9],[0.01,7.4]]
   const g=new T.LatheGeometry(prof.map(([r,y])=>new T.Vector2(r,y)),40)
   g.rotateZ(-pi/2)
   mesh(jet,g,alu)
+  // Horizontal nose-to-tail BOAC cheatline stripe along +Z fuselage side
+  box(jet,enamelMat(0x14325c,.38,.25),0.2,.24,1.61,9.4,.26,.08)
+  box(jet,enamelMat(0xe0b03b,.35,.38),0.2,.40,1.60,9.4,.06,.08)
   for(const sz of [-1,1]){
    const w=makeSweptFin(jet,aluP,8.6,4.5,1.55,3.4,.26)
    w.rotation.x=sz>0?pi/2:-pi/2;w.position.set(-.3,-.30,sz*1.12)
@@ -264,13 +267,13 @@ export function buildAirfield(room,cast){
   fin.position.set(4.8,1.05,0)
   box(jet,enamelMat(0x14325c,.4,.25),6.0,2.72,0,1.9,.72,.28).rotation.z=-.38
   box(jet,glassDark,-5.5,.88,0,1.15,.55,1.35,.06)
-  for(let i=0;i<6;i++)box(jet,glassDark,-3.2+i*1.28,.24,1.58,.56,.56,.10)
+  for(let i=0;i<6;i++)box(jet,glassDark,-3.2+i*1.28,.24,1.62,.56,.56,.08)
   const trailMat=new T.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.28,depthWrite:false})
   for(const sz of [-1,1])rod(jet,trailMat,V(3.8,-.32,sz*2.18),V(22,-.32,sz*2.18),.26)
   return jet
  }
- const jetA=makeFlyingComet(.82),jetB=makeFlyingComet(.64)
- jetB.position.set(11.5,3.4,-9.5)
+ const jetA=makeFlyingComet(.76),jetB=makeFlyingComet(.58)
+ jetB.position.set(8.2,3.4,-9.5)
  const breakupShard=box(jetA,aluminumSkin(false,false),.6,1.55,.7,1.45,1.0,.12)
  const breakupPlume=group(jetA,.4,1.4,.9)
  const puffMat=new T.MeshBasicMaterial({map:cloudTex,transparent:true,opacity:.78,depthWrite:false,side:T.DoubleSide})
@@ -338,13 +341,13 @@ export function buildAirfield(room,cast){
  box(seat,enamelMat(0x6e4a38,.86,.05),0,-.05,.18,.88,.22,.78,.04)
  box(seat,enamelMat(0x6e4a38,.86,.05),0,.55,-.24,.88,1.12,.22,.05)
  box(seat,new T.MeshStandardMaterial({color:0xebe2d0,roughness:.85}),0,.98,-.11,.68,.24,.04)
- // Square cabin window carved on back wall revealing crisp blue sky
- box(cabinGroup,darkSteel,-.85,.35,-2.35,1.12,1.12,.14)
- box(cabinGroup,new T.MeshBasicMaterial({color:0x66b8eb}),-.85,.35,-2.42,.88,.88,.08)
- // Glowing outward pressure expansion arrows/rings pulsing when cabin inflates like a balloon!
- const cabinPulseMat=new T.MeshStandardMaterial({color:0x32d6f5,emissive:0xff5533,emissiveIntensity:.2,transparent:true,opacity:.72,roughness:.25})
- const cabinPulse=ring(cabinGroup,cabinPulseMat,0,0,0,2.62,.065)
- cabinPulse.rotation.y=pi/2
+ // Square cabin window carved on back wall revealing crisp bright blue sky!
+ box(cabinGroup,darkSteel,-.82,.35,-2.18,1.12,1.12,.14)
+ box(cabinGroup,new T.MeshBasicMaterial({color:0x66c4f5}),-.82,.35,-2.08,.88,.88,.06)
+ // Glowing outward pressure expansion ring placed cleanly at rear rib (zero obstruction across passenger face!)
+ const cabinPulseMat=new T.MeshStandardMaterial({color:0x32d6f5,emissive:0xff5533,emissiveIntensity:.2,transparent:true,opacity:.78,roughness:.25})
+ const cabinPulse=ring(cabinGroup,cabinPulseMat,-1.35,0,0,2.56,.065)
+ cabinPulse.rotation.set(0,pi/2,0)
 
  // Balloon pump stand in foreground (x=16.8, z=4.9)
  const balloonStand=group(cast,16.8,0,4.9)
@@ -411,8 +414,12 @@ export function buildAirfield(room,cast){
  // True 1:1 gleaming riveted aluminum modern fuselage section (radius = 2.95, length = 16.0!)
  const modHullGeo=new T.CylinderGeometry(2.95,2.95,16.0,56)
  modHullGeo.rotateZ(-pi/2)
- const modHull=mesh(modernBay,modHullGeo,aluminumSkin(true,false),0,4.15,0)
+ const modHull=mesh(modernBay,modHullGeo,aluminumSkin(false,false),0,4.15,0)
  modHull.castShadow=true;modHull.receiveShadow=true
+ // Sleek horizontal nose-to-tail BOAC cheatline stripe along oval window line
+ box(modernBay,enamelMat(0x14325c,.38,.25),0,4.42,2.92,15.8,.62,.08)
+ box(modernBay,enamelMat(0xe0b03b,.35,.38),0,4.78,2.91,15.8,.12,.08)
+ box(modernBay,enamelMat(0xe0b03b,.35,.38),0,4.06,2.91,15.8,.12,.08)
 
  // 5 Giant deeply recessed rounded OVAL windows (0.88 x 1.18 units!) + smooth cyan stress flow rings
  const ovalFlowRings=[]
@@ -441,9 +448,9 @@ export function buildAirfield(room,cast){
   radarDish.rotation.y=t*.72
   // Flying swept-wing Comets cruising high above clouds (Zone 2)
   const fly=t-8.0
-  jetA.position.set(-4.2+Math.sin(t*.16)*2.4+Math.max(0,fly)*.22,0,0)
+  jetA.position.set(-3.2+Math.sin(t*.16)*1.8+Math.max(0,fly)*.16,0,0)
   jetA.rotation.z=Math.sin(t*.68)*.048
-  jetB.position.set(11.5-Math.max(0,fly)*.14,3.4,-9.5)
+  jetB.position.set(8.2-Math.max(0,fly)*.12,3.4,-9.5)
   const breakT=ease(14.42,15.65,t)
   breakupShard.position.set(.6+breakT*2.8,1.55+breakT*4.2,.7+breakT*3.2)
   breakupShard.rotation.set(breakT*4,breakT*2.5,breakT*3)

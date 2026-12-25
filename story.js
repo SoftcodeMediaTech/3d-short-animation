@@ -56,18 +56,18 @@ function K(t,x,y,z,r,a=0,h=0,l=0){k.push([t,x,y,z,r,a,h,l])}
 function B(line,action,reaction,camera){beats.push({at:k.at(-1)[0],line,action,reaction,camera})}
 
 // 0–7.9s: Low-angle 1:1 hero reveal (B103 scale: tiny engineer on apron below colossal 26-unit Comet & 14.8m gantry!)
-K(0.0, 2.2, 5.8, -4.2, 23.5, 0.22, -2.2)
+K(0.0, 2.0, 5.8, -4.5, 25.5, 0.22, -2.4)
 B('In 1954, British engineers sank a jet','Gantry crane lowers 1:1 Comet fuselage into colossal water tank','Chief strides on apron looking skyward','Low-angle establishing view of 1:1 RAE tank')
-K(2.6, 1.8, 5.4, -4.2, 21.5, 0.12, -1.9)
-K(5.6, 1.4, 5.0, -4.0, 20.0, 0.02, -1.6)
-K(7.9, 1.2, 5.1, -4.0, 19.2, -0.05, -1.5)
+K(2.6, 1.8, 5.5, -4.5, 23.8, 0.12, -2.1)
+K(5.6, 1.4, 5.2, -4.2, 22.0, 0.02, -1.8)
+K(7.9, 1.2, 5.2, -4.2, 21.0, -0.04, -1.6)
 B('They were not throwing it away','Comet settles deep beneath clear glass wall','Chief waves playfully laughing on apron','Smooth low-angle hold before sweeping sky climb')
-K(10.6, -2.0, 26.0, -30.0, 21.5, 0.14, -0.8)
+K(10.6, -1.0, 26.0, -30.0, 27.5, 0.12, -0.8)
 B('World first commercial jetliner','Two swept-wing Comets cruise above sunlit cloud deck','Airframe banks smoothly','Sweep up into high-altitude sky')
-K(13.2, -2.4, 26.2, -30.0, 19.2, 0.06, -0.5)
-K(14.6, -2.5, 26.2, -30.0, 17.5, 0.0, -0.3)
+K(13.2, -1.4, 26.2, -30.0, 25.0, 0.06, -0.5)
+K(14.6, -1.6, 26.2, -30.0, 23.5, 0.0, -0.3)
 B('Two broke apart mid-flight','Square cutout tears with wispy vapor plume','Roof fragment tumbles upward','Hold mid-air breakup cleanly')
-K(16.4, -3.2, 24.5, -27.5, 19.0, -0.06, 0.4)
+K(16.4, -2.6, 24.5, -27.5, 24.0, -0.06, 0.4)
 // Midpoint arc knot keeping diagonal dive clear of tank & gantry
 K(17.6, -12.0, 9.5, -6.0, 11.5, 0.18, 1.2)
 K(18.7, -16.5, 2.15, 4.6, 5.9, 0.12, 0.42)
@@ -88,9 +88,9 @@ K(38.5, 2.65, 5.82, -0.85, 10.6, 0.04, 0.26)
 K(40.1, 2.65, 5.75, -0.85, 10.8, 0.04, 0.28)
 K(42.8, 2.65, 5.45, -1.0, 10.8, 0.08, 0.32)
 B('Once drained, culprit obvious','Water drops revealing jagged square hole','Chief inspects closely with brass magnifier','Track drain down to torn fuselage panel')
-K(45.4, 12.2, 1.98, 4.5, 6.8, 0.10, 0.45)
+K(45.4, 12.2, 2.02, 4.5, 7.6, 0.08, 0.45)
 B('Tank tear and seabed wreckage','Shows matching square corner tear on table','Chief inspects and points emphatically','Diagonal glide to seabed wreckage table')
-K(48.5, 12.4, 1.96, 4.5, 6.6, 0.08, 0.44)
+K(48.5, 12.4, 2.00, 4.5, 7.4, 0.06, 0.44)
 K(49.4, 17.6, 2.25, 3.4, 7.8, 0.06, 0.35)
 B('Cabin air inflates like balloon','Tester A pumps red balloon while passenger reacts in 3D cabin cutaway','Outward pressure ring pulses around cabin','Glide across apron to cabin cutaway')
 K(52.2, 17.8, 2.28, 3.4, 7.6, 0.04, 0.36)
@@ -99,11 +99,11 @@ B('Tension flows around every opening','Both testers pull square vs oval clamps 
 K(56.0, 23.2, 2.12, 4.6, 9.2, 0.0, 0.40)
 K(58.9, 23.2, 2.14, 4.6, 9.4, 0.0, 0.42)
 // Grand sweeping reverse-diagonal glide into towering sunlit Hangar Bay 5
-K(61.6, 17.6, 4.55, -16.6, 10.6, -0.14, -0.45)
+K(61.6, 17.6, 4.55, -16.6, 11.4, -0.14, -0.45)
 B('Airplane windows are never square','Sweep through open doors into towering sunlit hangar bay','Chief glides caliper around giant 1:1 oval window','Grand finale approach into Bay 5')
-K(63.0, 17.6, 4.52, -16.4, 8.6, 0.02, 0.12)
-K(66.2, 17.6, 4.48, -16.4, 8.2, 0.04, 0.14)
-K(duration, 17.8, 4.48, -16.4, 8.6, 0.06, 0.18)
+K(63.0, 17.6, 4.52, -16.4, 9.6, 0.02, 0.12)
+K(66.2, 17.6, 4.48, -16.4, 9.2, 0.04, 0.14)
+K(duration, 17.8, 4.48, -16.4, 9.6, 0.06, 0.18)
 
 export const shots=beats.map((b,i)=>{
  const short=k.filter(q=>q[0]>=b.at&&q[0]<=(beats[i+1]?.at??duration))
@@ -263,7 +263,7 @@ export function build(wide=false){
   if(t<16.8){
    // Zone 1 opening: brisk stride on concrete apron (y=0) looking way UP at the colossal 1:1 Comet & gantry!
    const stride=ease(0.0,1.8,t)
-   const cx=6.2-1.8*stride,cz=5.9-0.25*stride
+   const cx=5.2-1.6*stride,cz=6.6-0.25*stride
    const walking=t<1.8?.80:0
    const splashHop=bump(t,3.55,.42)*.26
    const laughBeat=t>6.35&&t<7.85
@@ -360,7 +360,7 @@ export function build(wide=false){
    const calPt=world(air.ovalWindow,0,0.62,0.04)
    const calW=ease(61.5,62.4,t)*(1-ease(67.2,68.0,t))
    const finaleOpen=ease(67.6,68.4,t)
-   const x=17.05,z=-15.45
+   const x=16.65,z=-15.45
    const rTarget=V(x+0.48,1.45+1.95,z+0.34).lerp(calPt,calW)
    chief(t,x,z,t<63.2?'smirk':t<67.8?'grin':'laugh',{
     y:1.45,
