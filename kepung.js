@@ -152,18 +152,41 @@ export function siege(room,m){
   cyl(field,m.red,x,1.14,z,1.97,.21,2.18,10)
   box(field,m.timber,x,.54,z-1.74,.77,1.075,.183)
  }
+ // Defenders are braced in the gaps between the parapet merlons.
+ for(let j=-32;j<32;j++){
+  if(Math.abs((j*1.37+.445)-10.5*Math.round((j*1.37+.445)/10.5))<2.34)continue
+  const x=-66+(j+48.5)*1.37
+  const z=-9.41
+  cyl(town,m.blue,x,10.46,z,.23,.61,.265,8)
+  mesh(town,new T.SphereGeometry(.282,10,7),m.cream,x,10.951,z)
+  cyl(town,m.metal,x,11.21,z,.033,.339,.324,9)
+  cyl(town,m.bronze,x,11.056,z,.306,.056,.31,9)
+  rod(town,m.timber,V(x+.31,9.89,z),V(x+.36,11.99,z+.31),.024)
+ }
+ // Crews stay in the lanes between the moving ranks, beside the bronze barrels.
+ const artillery=[]
+ for(let k=-3;k<=3;k++){
+  const x=k*10.5
+  for(let d of [-1,1])for(let j=0;j<2;j++)
+   artillery.push([x+d*.937,9.26+2.39*j,rr(0,tau),.947,0,d*1.54])
+  for(let d of [-1,1])for(let j=0;j<10;j++){
+   const z=7.21+j*.79
+   box(field,dirt,x+d*.77,-.02,z,.079,.071,.828)
+  }
+ }
+ const crews=soldiers(root,artillery,0x71312b,0x651e17)
  const units=[]
  for(let k=0;k<3;k++){
   const men=[]
   for(let col=-3;col<=3;col++)for(let row=0;row<3;row++){
    if((col+3+row*2)%3!==k)continue
-   const cx=col*10.5+5.25,z0=15+row*8.55
+   const cx=col*10.5+5.25+rr(-.23,.23),z0=15.79+row*8.55+rr(-.45,.84)
    for(let j=0;j<8;j++)for(let i=0;i<10;i++){
-    const x=cx+(i-4.5)*.887+rr(-.083,.083),z=z0+j*.905+rr(-.082,.082)
-    men.push([x,z,rr(0,2.6),rr(.883,1.029),rr(.91,1.08),rr(-.128,.128)])
+    const x=cx+(i-4.5)*.887+rr(-.115,.115),z=z0+j*.905+rr(-.123,.123)+.139*S(i*2.86+col)
+    men.push([x,z,rr(0,2.6),rr(.868,1.039),rr(.96,1.035),rr(-.205,.205)])
    }
    standard(cx-4.82,z0+1.15)
-   standard(cx+1.74,z0+6.77)
+   standard(cx+1.756,z0+6.77)
   }
   units.push(soldiers(root,men,[0x9d211d,0x08675b,0xb63c1f][k],[0xb21e1a,0x284338,0x762318][k]))
  }
@@ -183,7 +206,8 @@ export function siege(room,m){
  pack(field);pack(town);painted(field);painted(town)
  root.visible=false
  return {root,move(t){
-  const slide=(t-7.8)*.684
+  const slide=(t-7.8)*.461
+  crews(t,0)
   for(let fn of units)fn(t,slide)
   for(const {base,cloth,z,ph,size} of flags){
    base.position.z=z-(z>0?slide:0)

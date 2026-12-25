@@ -109,7 +109,7 @@ export function blockade(cast,m){
    link.visible=x>=-22.28&&x<13.64
    link.position.y=.383+wave(x)-(.21-lift*.195+.238*down)*S(x*pi/3.25)**2
    const run=ease(-11.42,-14.61,x)
-   link.position.y+=(1.167+.036*S(t*5.37+i*.09)-link.position.y)*run
+   link.position.y+=(1.167+ease(-14.53,-15.73,x)*(.112+.058*S(t*5.37))+.024*S(t*5.37+i*.09)-link.position.y)*run
    link.rotation.z=.065*C(x*.95+t*1.45)-.343*Math.sin(pi*run)
   }
   crew.move(t,contact)

@@ -28,23 +28,19 @@ export function build(){
  const room=new T.Scene(),cast=new T.Scene(),camera=new T.PerspectiveCamera(54,9/16,.036,162)
  const m=materials(),sky=world(room,cast,m),boats=fleet(room,cast,m),gate=blockade(cast,m),ramp=slipway(cast,m)
  const actors=[gate.guard,ramp.worker,ramp.helper,ramp.puller],lens=cameraPath(shots,false)
- const separate=scene=>{
-  const g=groupForHarbour(scene)
-  return g
- }
  function groupForHarbour(scene){
   const g=new T.Group()
   for(const obj of scene.children.slice())if(obj.isGroup||obj.isMesh)g.add(obj)
   scene.add(g);return g
  }
- const sea=separate(room),port=separate(cast),army=siege(room,m)
+ const sea=groupForHarbour(room),port=groupForHarbour(cast),army=siege(room,m)
  const sun=room.getObjectByName('Sunlight')
  let held=[]
  function pose(t,i=indexAt(t)){
   held=[]
   const attach=(hand,o,label)=>held.push([hand,o,label])
   const land=t>=234/30&&t<367/30
-  if(army.root.visible!==land)sun.shadow.needsUpdate=true
+  if(land||army.root.visible!==land)sun.shadow.needsUpdate=true
   army.root.visible=land;sea.visible=port.visible=!land
   room.fog.density=land?.0123:.0167
   if(land){
@@ -65,7 +61,7 @@ export function build(){
  function contacts(report,t){
   if(army.root.visible){
    report('camera','army',camera.position.y-4.24)
-   report('march','ditch',15-.082-(t-7.8)*.684*1.08-6.58)
+   report('march','ditch',15.79-.45-.123-.139-(t-7.8)*.461*1.035-6.58)
    return
   }
   if(t>=367/30&&t<485/30)for(let {actor,link,i} of gate.team){
