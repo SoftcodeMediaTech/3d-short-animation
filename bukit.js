@@ -33,8 +33,8 @@ export function landscape(parent,m){
   const x=p.getX(j),z=p.getZ(j),y=height(x,z)
   p.setY(j,y-.052)
   const slope=Math.hypot(height(x-.5,z)-height(x+.5,z),height(x,z-.5)-height(x,z+.5))
-  c.set(0x839849).lerp(new T.Color(0xb9b662),.46+.19*S(.59*x+.71*z)+.26*C(z*.47-x*.28))
-  c.lerp(rock,ease(.72,1.53,slope)*.89).multiplyScalar(rr(.91,1.06))
+  c.set(0x669340).lerp(new T.Color(0x9fb754),.46+.19*S(.59*x+.71*z)+.26*C(z*.47-x*.28))
+  c.lerp(rock,ease(1.16,2.36,slope)*.59).multiplyScalar(rr(.91,1.06))
   colors.setXYZ(j,c.r,c.g,c.b)
  }
  g.setAttribute('color',colors);g.computeVertexNormals()
@@ -42,6 +42,7 @@ export function landscape(parent,m){
  surface.receiveShadow=surface.castShadow=true
  const oak=[0x41572d,0x718340,0x395631,0x596a32,0x283f25,0x858434].map(c=>M(c))
  const stones=[0x998a75,0xb0a089,0x897866,0xbba886,0x73675a].map(c=>M(c))
+ const camp=(x,z)=>z>-47.36&&z<-42.21&&(Math.abs(x-30.68)<2.49||Math.abs(x-36.62)<2.49)
  const vegetation=group(parent),shrub=new T.IcosahedronGeometry(1,0)
  const lump=(material,x,y,z,w,h,d,angle)=>{
   const o=mesh(vegetation,shrub,material,x,y,z)
@@ -49,8 +50,9 @@ export function landscape(parent,m){
   return o
  }
  function pine(x,z,h,kind){
+  if(camp(x,z))return
   const y=height(x,z)
-  cyl(vegetation,m.timber,x,y+h*.179,z,h*.022,h*.95,h*.057,6)
+  cyl(vegetation,m.timber,x,y+h*.086,z,h*.022,h*1.19,h*.057,6)
   if(kind===0){
    for(let i=0;i<3;i++)lump(oak[4],x,y+(.48+.187*i)*h,z,h*(.151-.024*i),h*.357,h*(.15-.02*i),rr(0,pi))
   }else if(kind===1){
@@ -66,21 +68,38 @@ export function landscape(parent,m){
  for(let i=0;i<1390;i++){
   const x=rr(12.21,64),z=rr(-67,-6.2),y=height(x,z)
   const road=Math.abs(z+39)
-  if(road<3.8||y<.02||Math.hypot(x-19.3,z+2.61)<4.2)continue
+  if(camp(x,z)||road<3.8||y<.02||Math.hypot(x-19.3,z+2.61)<4.2)continue
   const pass=x>21&&x<33&&z>-31&&z<-7
   const near=z>-36&&z<-27&&x<44
   const side=z<-43&&z>-47
   const steep=Math.hypot(height(x+1,z)-y,height(x,z+1)-y)
-  if(steep>1.06||i%5===0){
-   const r=rr(.37,1.62)*(near||side?.61:1)
-   lump(stones[i%5],x,y-.33*r,z,r,r*rr(.73,1.38),r*rr(.56,1.35),rr(0,pi))
-  }else if(pass||near||i%6===0){
+  if(steep>1.81||i%6===0){
+   const r=rr(.34,1.41)*(near||side?.54:pass?.56:1)
+   lump(stones[i%5],x,y-.48*r,z,r,r*rr(.73,1.38),r*rr(.56,1.35),rr(0,pi))
+  }else if(near||i%6===0||(pass&&x>23.6&&x<28.5)){
    const q=rr(.23,.73)
    lump(oak[i%5],x,y+.07,z,q,.73*q,q*.89,rr(0,pi))
   }else pine(x,z,rr(1.31,side?3.53:4.46),i%4)
  }
+ // Shrub patches and wind-bent pines on both faces of the pass.
+ for(let j=0;j<150;j++){
+  const x=rr(16,42),z=rr(-24,-7.24)
+  if(x>24.2&&x<28.1&&z<-13.5)continue
+  if(j%4===0)pine(x,z,rr(1.76,3.32),j%5)
+  else{
+   const radius=rr(.42,1.23)
+   for(let i=0;i<3;i++){
+    const a=x+rr(-.45,.45),b=z+rr(-.45,.45)
+    lump(oak[(j+i)%5],a,height(a,b)-.16,b,radius*.9,radius*.88,radius*.87,i)
+   }
+  }
+ }
+ for(let j=0;j<122;j++){
+  const x=rr(12.6,56),z=rr(-59,-47.51)
+  pine(x,z,rr(1.42,4.26),j%4)
+ }
  // Tall silhouettes, off the camera's path, give the ridge a readable crest.
- for(let x of [16.9,18.1,19.65,20.6,32.8,34.2,34.99,36.32,38.6,42.5]){
+ for(let x of [16.9,18.1,19.65,20.6,22.55,23.32,29.1,30.3,32.8,34.2,34.99,36.32,38.6,42.5]){
   const z=-18.4+2.46*S(.242*x)+1.34*C(.49*x)
   pine(x,z,rr(2.13,4.27),0)
  }
@@ -105,7 +124,10 @@ export function landscape(parent,m){
   flag.computeVertexNormals();mesh(vegetation,flag,m.red,x,y+2.98,z)
  }
  for(let x of [30.68,36.62]){
-  const z=-44.67,y=height(x,z)
+  // Canvas sits on a graded earthen bed away from the trees.
+  const bed=height(x,-44.67)
+  box(vegetation,m.soil,x,bed-.344,-44.67,3.59,.92,3.28).rotation.z=.134
+  const z=-44.67,y=height(x,z)+.38
   for(let d of [-1,1])box(vegetation,m.sail,x,y+.642,z+.67*d,3.32,.117,2.27).rotation.x=d*.882
   for(let d of [-1,1])cyl(vegetation,m.wood,x+1.47*d,y+.614,z,.041,2.43,.057,9)
  }

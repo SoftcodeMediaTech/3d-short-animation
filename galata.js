@@ -7,7 +7,7 @@ import {galley,spray} from './kapal.js'
 export function slipway(cast,m){
  const timber=group(cast),grade=Math.atan(slope)
  for(let side of [-1,1]){
-  for(let j=-3;j<13;j++){
+  for(let j=-3;j<21;j++){
    const x=18.002+2.6*j
    if(side===1&&j===4)continue
    const o=box(timber,m.cherry,x,level(x)+.074,Z+side*.681,2.606,.145,.455)
@@ -16,7 +16,7 @@ export function slipway(cast,m){
   }
  }
  const rolls=[]
- for(let i=0;i<55;i++){
+ for(let i=0;i<75;i++){
   const x=9.52+.732*i,q=group(cast,x,level(x)+.302,Z),log=group(q)
   rod(log,i%2?m.wood:m.timber,V(0,0,-1.27),V(0,0,1.27),.154)
   for(let d of [-1,1]){

@@ -107,7 +107,7 @@ export function world(room,cast,m){
  const land=group(room)
  const hill=group(land,11.6,0,Z);hill.rotation.z=Math.atan(slope)
  landscape(room,m)
- box(hill,m.soil,23.92,-.082,0,53.8,.164,6.4)
+ box(hill,m.soil,27.51,-.082,0,61.02,.164,6.4)
  for(let j=0;j<210;j++){
   const x=rr(.4,40),side=j%2?1:-1
   profile(hill,rock[j%4],x,0,side*rr(2.78,3.79),rr(.04,.38),rr(.05,.36),rr(.04,.26))
