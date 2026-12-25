@@ -1,3 +1,4 @@
+import {finish,woodland,crown,boulder} from './lereng.js'
 import {landscape} from './bukit.js'
 import {T,V,mesh,group,ball,rod,ring,cyl,box,basic,pi,tau,random,art,clip} from './king/studio.js'
 import {maps,tile} from './textures.js'
@@ -33,14 +34,16 @@ function water(room){
 export function world(room,cast,m){
  const animate=water(room),rand=random(4473),rr=(a,b)=>a+rand()*(b-a)
  const green=[0x495627,0x334923,0x657328,0x213f2b,0x79904c].map(c=>M(c))
- const rock=[0x635a4a,0x8c7e69,0x988066,0xab9b87].map(c=>M(c))
+ const rock=[0xc5b79e,0xdbd2c8,0xeeeeef,0xffeedc].map(c=>M(c,finish("rock_face_03",2,1,.88)))
  const profile=(p,mat,x,y,z,r,h,d=r)=>{
-  const o=mesh(p,new T.IcosahedronGeometry(1,0),mat,x,y,z);o.scale.set(r,h,d);o.rotation.y=rand()*pi;return o}
+  const tone=green.indexOf(mat)
+  if(tone>=0&&r<3)return crown(p,x,y,z,r,h,d,rand()*pi,tone)
+  const o=mesh(p,boulder(x+y+z),mat,x,y,z)
+  o.scale.set(r,h,d);o.rotation.y=rand()*pi;return o}
  function tree(p,x,y,z,h){
-  cyl(p,m.timber,x,y+h*.3,z,.045*h,.64*h,.065*h,7)
-  if(rand()<.62){
-   for(let i=0;i<3;i++)profile(p,green[3],x,y+(.45+i*.21)*h,z,h*(.17-.035*i),h*.39)
-  }else for(let j=0;j<7;j++)profile(p,green[j%4],x+rr(-.28,.28)*h,y+rr(.53,.9)*h,z+rr(-.18,.18)*h,h*.26,h*.22)
+  const slim=rand()<.62
+  for(let i=0;i<(slim?3:28);i++)rand()
+  woodland(p,m,x,y,z,h,slim?0:2)
  }
  function house(p,x,y,z,s){
   const g=group(p,x,y,z);g.scale.setScalar(s);g.rotation.y=rr(-.21,.21)
@@ -107,7 +110,7 @@ export function world(room,cast,m){
  const land=group(room)
  const hill=group(land,11.6,0,Z);hill.rotation.z=Math.atan(slope)
  landscape(room,m)
- box(hill,m.soil,27.51,-.082,0,61.02,.164,6.4)
+ box(hill,M(0xfde5cb,finish("grass_path_2",19,2,.98)),27.51,-.082,0,61.02,.164,6.4)
  for(let j=0;j<210;j++){
   const x=rr(.4,40),side=j%2?1:-1
   profile(hill,rock[j%4],x,0,side*rr(2.78,3.79),rr(.04,.38),rr(.05,.36),rr(.04,.26))
@@ -136,6 +139,7 @@ export function world(room,cast,m){
   if(Math.abs(z-Z)>1.04)profile(land,rock[i%4],x,level(x),z,.02+rand()*.075,.012+rand()*.035)
  }
  pack(hills);pack(land)
+ for(const set of [hills,town,land])set.traverse(o=>{if(o.isMesh)o.receiveShadow=o.castShadow=true})
  lightSet(room,'room');lightSet(cast,'stage');finishLighting(room,cast,true)
  room.getObjectByName('shadow floor')?.removeFromParent()
  cast.getObjectByName('shadow floor')?.removeFromParent()
@@ -144,7 +148,7 @@ export function world(room,cast,m){
  room.fog=new T.FogExp2(0xe6dccb,.0167);cast.fog=new T.FogExp2(0xe6dccb,.0165)
  const sun=room.getObjectByName('Sunlight')
  sun.target.position.set(5,0,-12);sun.position.set(-18,27,2);sun.color.set(0xffdea3);sun.intensity=3.31
- Object.assign(sun.shadow.camera,{left:-57,right:57,bottom:-49,top:52,near:.1,far:107});sun.shadow.camera.updateProjectionMatrix();sun.shadow.mapSize.set(2048,2048)
+ Object.assign(sun.shadow.camera,{left:-57,right:57,bottom:-49,top:52,near:.1,far:107});sun.shadow.camera.updateProjectionMatrix();sun.shadow.mapSize.set(3072,3072);sun.shadow.normalBias=.033;sun.shadow.bias=-.00016
  const key=cast.getObjectByName('Sunlight');key.position.set(-16,19,9);key.target.position.set(4,0,-6);key.intensity=2.8;key.color.set(0xffe2aa)
  Object.assign(key.shadow.camera,{left:-17,right:17,bottom:-17,top:17,far:76});key.shadow.camera.updateProjectionMatrix()
  key.shadow.mapSize.set(1536,1536);key.shadow.normalBias=.005

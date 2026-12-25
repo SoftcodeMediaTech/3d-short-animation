@@ -1,3 +1,4 @@
+import {finish,woodland,crown,boulder,slopeMaterial,undergrowth} from './lereng.js'
 import {T,V,mesh,group,cyl,box,rod,random,art,clip,ease,pi,tau} from './king/studio.js'
 import {pack,M,S,C} from './bahan.js'
 const sq=x=>x*x
@@ -17,54 +18,40 @@ export function height(x,z){
 }
 export function landscape(parent,m){
  const rand=random(22553),rr=(a,b)=>a+rand()*(b-a)
- const terrain=art(512,512,g=>{
-  g.fillStyle='#e0dcb7';g.fillRect(0,0,512,512)
-  for(let j=0;j<18000;j++){
-   g.fillStyle=j%4?'#5150392b':'#faf2b536'
-   g.fillRect(rand()*512,rand()*512,rr(1,6),rr(1,5))
-  }
- })
- terrain.wrapS=terrain.wrapT=T.RepeatWrapping;terrain.repeat.set(13,19)
+ // Keep the previous terrain seed so the tree line stays in its place.
+ for(let i=0;i<72000;i++)rand()
  const g=new T.PlaneGeometry(66,114,152,228)
  g.rotateX(-pi/2);g.translate(42,0,-29)
  const p=g.attributes.position,colors=new T.BufferAttribute(new Float32Array(p.count*3),3)
- const c=new T.Color(),rock=new T.Color(0xcfb696)
+ const c=new T.Color(),rock=new T.Color(0xfaf6e5)
  for(let j=0;j<p.count;j++){
   const x=p.getX(j),z=p.getZ(j),y=height(x,z)
   p.setY(j,y-.052)
   const slope=Math.hypot(height(x-.5,z)-height(x+.5,z),height(x,z-.5)-height(x,z+.5))
-  c.set(0x669340).lerp(new T.Color(0x9fb754),.46+.19*S(.59*x+.71*z)+.26*C(z*.47-x*.28))
+  c.set(0xd5d6ca).lerp(new T.Color(0xfffff3),.46+.19*S(.59*x+.71*z)+.26*C(z*.47-x*.28))
   c.lerp(rock,ease(1.16,2.36,slope)*.59).multiplyScalar(rr(.91,1.06))
   colors.setXYZ(j,c.r,c.g,c.b)
  }
  g.setAttribute('color',colors);g.computeVertexNormals()
- const surface=mesh(parent,g,M(0xffffff,{map:terrain,vertexColors:true,roughness:.97}))
+ const surface=mesh(parent,g,slopeMaterial())
  surface.receiveShadow=surface.castShadow=true
  const oak=[0x41572d,0x718340,0x395631,0x596a32,0x283f25,0x858434].map(c=>M(c))
- const stones=[0x998a75,0xb0a089,0x897866,0xbba886,0x73675a].map(c=>M(c))
+ const stones=[0xe2dfce,0xf5eed6,0xded3bc,0xfff4e0,0xcac6bc].map(c=>M(c,finish("rock_face_03",2,1.3,.83)))
  const camp=(x,z)=>z>-47.36&&z<-42.21&&(Math.abs(x-30.68)<2.49||Math.abs(x-36.62)<2.49)
- const vegetation=group(parent),shrub=new T.IcosahedronGeometry(1,0)
+ const vegetation=group(parent)
  const lump=(material,x,y,z,w,h,d,angle)=>{
-  const o=mesh(vegetation,shrub,material,x,y,z)
+  const k=oak.indexOf(material)
+  if(k>=0)return crown(vegetation,x,y,z,w,h,d,angle,k)
+  const o=mesh(vegetation,boulder(x+z),material,x,y,z)
   o.scale.set(w,h,d);o.rotation.y=angle
   return o
  }
  function pine(x,z,h,kind){
   if(camp(x,z))return
-  const y=height(x,z)
-  cyl(vegetation,m.timber,x,y+h*.086,z,h*.022,h*1.19,h*.057,6)
-  if(kind===0){
-   for(let i=0;i<3;i++)lump(oak[4],x,y+(.48+.187*i)*h,z,h*(.151-.024*i),h*.357,h*(.15-.02*i),rr(0,pi))
-  }else if(kind===1){
-   for(let i=0;i<3;i++)cyl(vegetation,oak[(i+2)%5],x,y+h*(.45+.168*i),z,.012,h*.498,h*(.264-i*.042),8)
-  }else{
-   const tone=Math.floor(rand()*4)
-   for(let i=0;i<6;i++){
-    const a=i*tau/5,r=i===5?0:h*.176
-    lump(oak[(tone+(i===5?1:0))%4],x+r*C(a),y+(i===5?.89:.717)*h,z+r*S(a),.248*h,.251*h,.276*h,a)
-   }
-  }
+  if(kind===0){rand();rand();rand()}else if(kind>1)rand()
+  woodland(vegetation,m,x,height(x,z),z,h,kind)
  }
+ undergrowth(parent,height)
  for(let i=0;i<1390;i++){
   const x=rr(12.21,64),z=rr(-67,-6.2),y=height(x,z)
   const road=Math.abs(z+39)

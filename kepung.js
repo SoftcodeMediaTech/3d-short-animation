@@ -1,3 +1,4 @@
+import {finish} from './lereng.js'
 import {T,V,box,mesh,group,ball,cyl,rod,pi,tau,random,ease,art,basic} from './king/studio.js'
 import {S,C,pack,painted,M} from './bahan.js'
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
@@ -73,7 +74,7 @@ export function siege(room,m){
   }
  })
  terrain.wrapS=terrain.wrapT=T.RepeatWrapping;terrain.repeat.set(12,9)
- box(field,M(0xf4deb5,{map:terrain}),0,-.4,49,169,.8,85)
+ box(field,M(0xebddba,finish("grass_path_2",27,15,.51)),0,-.4,49,169,.8,85)
  box(field,m.grass,0,-.44,-44,169,.88,92)
  box(field,dirt,0,-1.81,4.25,161,1.15,5)
  for(let d of [-1,1])box(field,dirt,0,-1.04,4.25+d*1.9,161,1.03,2.2).rotation.x=-.77*d
