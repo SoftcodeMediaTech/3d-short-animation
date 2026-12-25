@@ -145,7 +145,7 @@ export function world(room,cast,m){
  cast.getObjectByName('shadow floor')?.removeFromParent()
  room.userData.exterior=true
  if(maps.sky){room.background=maps.sky;room.environment=maps.hdr;room.environmentIntensity=.58}
- room.fog=new T.FogExp2(0xe6dccb,.0215);cast.fog=new T.FogExp2(0xe6dccb,.019)
+ room.fog=new T.FogExp2(0xe6dccb,.0167);cast.fog=new T.FogExp2(0xe6dccb,.0165)
  const sun=room.getObjectByName('Sunlight')
  sun.target.position.set(5,0,-12);sun.position.set(-18,27,2);sun.color.set(0xffdea3);sun.intensity=3.31
  Object.assign(sun.shadow.camera,{left:-41,right:41,bottom:-37,top:37,near:.1,far:107});sun.shadow.camera.updateProjectionMatrix()

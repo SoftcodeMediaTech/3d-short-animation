@@ -1,4 +1,5 @@
 import {T,V,mesh,group,ball,rod,ring,cyl,box,basic,pi,tau,random,art,clip,ease,shadow} from './king/studio.js'
+import {sailor} from './awak.js'
 import {M,C,S,pack,painted,cable,barrel} from './bahan.js'
 // Long hull, locally pointing towards -X. The rocker and the sheer rise at the ends.
 function strake(root,material,side,lo,hi,flare=0){
@@ -12,7 +13,7 @@ function strake(root,material,side,lo,hi,flare=0){
  if(side<0){const a=g.index.array;for(let i=0;i<a.length;i+=3){let n=a[i];a[i]=a[i+1];a[i+1]=n}}
  g.computeVertexNormals();mesh(root,g,material)
 }
-function rigging(p,m,color,raised,detail){
+function rigging(p,m,color,raised,detail,canvas){
  const main=group(p)
  cyl(main,m.timber,.16,3.55,0,.055,5.04,.096,12)
  for(let y of [1.55,1.8,3.42,4.84,5.7,5.79])cyl(main,m.rope,.16,y,0,.099,.054,.099,10)
@@ -27,15 +28,15 @@ function rigging(p,m,color,raised,detail){
    p0.setXYZ(i,pt.x,pt.y,pt.z+.138+(raised?bulge:.039*d))
   }
   g.computeVertexNormals()
-  if(d===1)mesh(main,g,m.sail)
+  if(d===1)mesh(canvas||main,g,m.sail)
   cable(main,m.tar,[V(.16,5.59,0),V(1.21,3.31,d*.46),V(2.06,1.28,d*.81)],.019)
   if(detail)cable(main,m.rope,[V(.16,5.41,0),V(-.65,3.15,d*.53),V(-1.23,1.23,d*.89)],.014)
  }
  if(raised){
-  rod(main,m.rope,a,c,.018);rod(main,m.rope,b,c,.019)
+  rod(canvas||main,m.rope,a,c,.018);rod(canvas||main,m.rope,b,c,.019)
   for(let j=1;j<8;j++){
    const u=j/8,q=a.clone().lerp(b,u),r=q.clone().lerp(c,u)
-   cable(main,m.rope,[q.clone().add(V(0,0,.14)),q.clone().lerp(r,.5).add(V(0,0,.14+S(pi*u)*u*.78)),r.clone().add(V(0,0,.14))],.006)
+   cable(canvas||main,m.rope,[q.clone().add(V(0,0,.14)),q.clone().lerp(r,.5).add(V(0,0,.14+S(pi*u)*u*.78)),r.clone().add(V(0,0,.14))],.006)
   }
  }
  cable(main,m.tar,[V(-3.71,1.88,0),V(-2.09,3.33,0),V(.16,5.91,0)],.016)
@@ -44,7 +45,7 @@ function rigging(p,m,color,raised,detail){
  for(let i=0;i<v.count;i++){let q=v.getX(i)+.5;v.setXYZ(i,.15+q*1.54,5.89+.43*(1-q)*v.getY(i)+.06*S(8*q),.09*S(q*9))}
  banner.computeVertexNormals();mesh(main,banner,color)
 }
-export function galley(parent,m,{s=1,side='red',raised=true,detail=false,oars=false}={}){
+export function galley(parent,m,{s=1,side='red',raised=true,detail=false,oars=false,launching=false}={}){
  const hull=group(parent);hull.scale.setScalar(s)
  const body=group(hull),stripe=m[side],ribs=detail?10:5
  for(let d of [-1,1]){
@@ -75,7 +76,15 @@ export function galley(parent,m,{s=1,side='red',raised=true,detail=false,oars=fa
  box(body,m.timber,3.46,1.98,0,.157,1.04,.542).rotation.z=-.32
  for(let i=-4;i<5;i++)box(body,m.timber,i*.51,1.266,0,.122,.069,1.73-.042*i*i)
  if(detail){barrel(body,m,1.84,1.32,-.29,.64);barrel(body,m,2.3,1.4,.16,.56)}
- rigging(body,m,stripe,raised,detail)
+ const canvas=launching?group(hull):null
+ rigging(body,m,stripe,raised,detail,canvas)
+ function unfurl(f){
+  const slope=3.83/4.82
+  canvas.matrixAutoUpdate=false
+  canvas.matrix.set(1,0,0,0,slope*(1-f),f,0,(2.03+slope*2.69)*(1-f),0,0,.24+.76*f,0,0,0,0,1)
+  canvas.matrixWorldNeedsUpdate=true
+ }
+ const helm=detail?sailor(hull,m,side==='blue'?1:3,side==='blue'):null
  pack(body)
  const blades=[]
  if(oars)for(const d of [-1,1])for(let i=-3;i<4;i++){
@@ -87,12 +96,13 @@ export function galley(parent,m,{s=1,side='red',raised=true,detail=false,oars=fa
  if(detail)painted(hull)
  const wake=shadow(hull,0,0,9,3.16)
  function waterline(t,ph){
+  if(helm)helm(t,1.31,.347,'doubt',{scale:.244,y:1.235,turn:-.43+.2*S(t+ph),look:-.63,lookY:.14,nod:.059*S(3*t+ph),yaw:-.67,pitch:.11,lean:.045*C(2*t+ph)})
   wake.position.y=(-hull.position.y+.052)/s
   wake.visible=hull.position.y<.065
   hull.rotation.x=.028*S(1.48*t+ph)
   for(const [o,d] of blades){o.rotation.order='YXZ';o.rotation.x=d*(.388+.16*S(t*3+ph));o.rotation.y=d*(.29+.41*C(t*3+ph))}
  }
- return {hull,waterline}
+ return {hull,waterline,unfurl}
 }
 export function fleet(room,cast,m){
  const boats=[]
@@ -109,7 +119,7 @@ export function fleet(room,cast,m){
  const invader=galley(cast,m,{s:1.025,raised:true,oars:true,detail:true})
  const other=galley(room,m,{s:.91,oars:true})
  function animation(t){
-  const earlier=ease(6.9,13.7,t)-ease(38.61,46.22,t)
+  const earlier=ease(7.48,12.3,t)-ease(32.21,39.63,t)
   for(let {r,x,z,yaw,p} of boats){
    const h=r.hull,s=h.scale.x
    h.position.set(x-.54*S(.34*t+p),-.368*s+.04*S(t*1.81+p),z+.39*C(.31*t+p)-earlier*53)
