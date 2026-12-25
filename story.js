@@ -13,22 +13,22 @@ import {duration} from './timing.js'
 export * from './timing.js'
 export {preload} from './textures.js'
 
-// Story-specific visual plan audited by studio/visual.js & Review frames.
+// Story-specific visual plan synced to 1.25x VO (duration = 1670/30 = 55.667 s).
 export const visualPlan={
  locations:[
-  {name:'Tanki air RAE 1:1',at:2.2,detail:'Tanki baja 29m ber-rivet, Comet 1 skala 1:1, catwalk baja bertangga ganda, crane gantry 14.8m & genangan'},
-  {name:'Stratosfer Comet',at:11.0,detail:'Dua jet Comet jauh di angkasa tinggi di atas hamparan awan lalu meledak hebat berasap hitam'},
-  {name:'Meja uji pabrik',at:20.2,detail:'Blueprint uji statis 16.000 siklus, lampu meja hangat, perkakas & dial kuningan'},
-  {name:'Kabin & meja analogi',at:54.5,detail:'Potongan kabin 3D bertekanan, pompa balon merah & dua kanvas tegangan persegi vs oval'},
-  {name:'Hanggar jendela oval 1:1',at:63.5,detail:'Hanggar raksasa bertruss baja, lampu gantung, platform inspeksi & jet berjendela oval 1:1'}
+  {name:'Tanki air RAE 1:1',at:1.75,detail:'Tanki baja 29m ber-rivet, Comet 1 skala 1:1 di dalam kaca, catwalk baja bertangga ganda & crane 14.8m'},
+  {name:'Stratosfer Comet',at:8.8,detail:'Dua jet Comet jauh di angkasa tinggi di atas hamparan awan lalu meledak hebat berasap hitam'},
+  {name:'Meja uji pabrik',at:16.16,detail:'Blueprint uji statis 16.000 siklus, lampu meja hangat, perkakas & dial kuningan'},
+  {name:'Kabin & meja analogi',at:43.6,detail:'Kabin 3D bertekanan di atas penyangga baja, pompa balon & dua kanvas tegangan persegi vs oval'},
+  {name:'Hanggar jendela oval 1:1',at:50.8,detail:'Hanggar raksasa bertruss baja, lampu gantung, platform inspeksi & jet berjendela oval 1:1'}
  ],
  actions:[
-  {from:18.9,to:22.2,actor:'chief',prop:'factoryGauge',contact:'factory gauge',event:'Engineer bends deep checking 16,000-cycle factory gauge and reacts quickly'},
-  {from:23.8,to:27.8,actor:'tech',prop:'valveWheel',contact:'valve wheel',event:'Mechanic cranks red pump valve wheel rapidly watching pressure'},
-  {from:37.3,to:39.8,actor:'chief',prop:'tearPanel',contact:'safety rail',event:'Engineer leans in on catwalk, then jumps back purple with steam & flying cap as hull rips'}
+  {from:15.12,to:17.76,actor:'chief',prop:'factoryGauge',contact:'factory gauge',event:'Engineer bends deep checking 16,000-cycle factory gauge and reacts quickly'},
+  {from:19.04,to:22.24,actor:'tech',prop:'valveWheel',contact:'valve wheel',event:'Mechanic cranks red pump valve wheel rapidly watching pressure'},
+  {from:29.84,to:31.84,actor:'chief',prop:'tearPanel',contact:'safety rail',event:'Engineer leans in on catwalk, then jumps back purple with steam & flying cap as hull rips'}
  ],
  analogy:{
-  from:53.4,to:58.6,
+  from:42.72,to:46.88,
   objects:['sheetSquare','sheetOval'],
   actors:['testerA','testerB'],
   contacts:['clamp sq','clamp oval'],
@@ -36,18 +36,18 @@ export const visualPlan={
   fixed:'Clamp pull distance',
   changed:'Cutout corner radius (90° square vs smooth oval)',
   outcome:'Square cutout turns hot purple-red & tears while oval cutout glides intact',
-  returnAt:63.0,returnTo:'ovalWindow',
+  returnAt:50.40,returnTo:'ovalWindow',
   consequence:'Engineers round every airplane window corner into an oval'
  }
 }
 
 export const staticSun=true,agoraAssets=true
 export const reviewTimes=[
- 0.4, 2.2, 4.4, 6.9, 9.6, 11.0, 14.32, 14.95, 15.65, 17.5,
- 19.6, 21.8, 24.5, 27.2, 29.5, 31.2, 34.8, 36.8,
- 37.95, 38.45, 39.4, 42.8, 44.2, 46.6,
- 50.4, 52.45, 55.8, 57.9, 58.6,
- 61.8, 63.5, 66.2, 68.8
+ 0.35, 1.75, 3.5, 5.5, 7.68, 8.8, 11.45, 11.96, 12.52, 14.0,
+ 15.68, 17.44, 19.6, 21.76, 23.2, 24.8, 27.8, 29.4,
+ 30.36, 30.76, 31.52, 34.8, 35.4, 37.3,
+ 40.3, 41.95, 44.64, 46.32, 46.88,
+ 49.44, 50.8, 52.96, 55.04
 ]
 
 // Piecewise continuous waypoint walker — ZERO teleportation for every character!
@@ -71,105 +71,106 @@ function walkPath(t,wps){
  return {x:last[1],y:last[2],z:last[3],yaw:last[4]??0,moving:0}
 }
 
-// Single unbroken life-trajectory for `chief` (zero teleports, climbs real stairs up & down!).
+// Single unbroken penetration-free path for `chief` synced to 1.25x VO (55.667s).
 const chiefWalk=[
  [0.0, 6.2, 0, 6.6, -0.45],
- [1.2, 2.8, 0, 6.3, -0.35],
- [7.8, 2.8, 0, 6.3, -0.10],
+ [0.96, 2.8, 0, 6.3, -0.35],
+ [6.24, 2.8, 0, 6.3, -0.10],
  // Jog left along apron to factoryBench while camera visits stratosphere
- [13.2, -13.4, 0, 5.8, -1.55],
- [15.4, -13.4, 0, 3.3, -3.14],
- [17.9, -16.55, 0, 3.3, 0.22],
- [22.5, -16.55, 0, 3.3, 0.22],
- // Jog right around factoryBench & pump to foot of LEFT catwalk stairs
- [23.6, -13.4, 0, 3.3, 1.57],
- [24.4, -13.4, 0, 5.4, 0.0],
- [27.3, -4.0, 0, 5.4, 1.57],
- [28.2, -3.8, 0, 1.45, 3.05],
- // Climb UP the left steel catwalk staircase & sprint across deck (camera FOLLOWS!)
- [29.8, -1.2, 3.25, 1.45, 1.57],
- [32.0, 4.05, 3.25, 1.08, -0.26],
- [41.6, 4.05, 3.25, 1.08, -0.26],
- // Sprint RIGHT across catwalk, run DOWN right stairs & jog to wreckTable (camera FOLLOWS!)
- [42.8, 8.2, 3.25, 1.45, 1.57],
- [44.2, 10.7, 0, 1.45, 1.57],
- [45.2, 12.05, 0, 3.25, 0.28],
- [48.5, 12.05, 0, 3.25, 0.28],
- // Jog continuously through open sunlit aisle into Hangar Bay 5 & climb rolling platform steps
- [50.4, 17.0, 0, 2.4, 1.38],
- [56.8, 17.0, 0, -12.8, 3.14],
- [58.4, 13.9, 0, -15.25, -2.2],
- [59.8, 15.6, 1.45, -15.25, 1.57],
- [60.8, 16.65, 1.45, -15.45, 0.12],
+ [10.56, -13.4, 0, 5.8, -1.55],
+ [12.32, -13.4, 0, 3.3, -3.14],
+ [14.32, -16.55, 0, 3.3, 0.22],
+ [18.00, -16.55, 0, 3.3, 0.22],
+ // Jog right around factoryBench & clear of pumpConsole to foot of LEFT catwalk stairs
+ [18.88, -13.4, 0, 3.3, 1.57],
+ [19.52, -13.4, 0, 5.4, 0.0],
+ [21.84, -4.0, 0, 5.4, 1.57],
+ [22.56, -3.65, 0.05, 1.45, 3.05],
+ // Climb EXACT tread line UP left steel catwalk staircase & sprint across deck (camera FOLLOWS!)
+ [23.84, -1.25, 3.25, 1.45, 1.57],
+ [25.60, 4.05, 3.25, 1.20, -0.26],
+ [33.28, 4.05, 3.25, 1.20, -0.26],
+ // Sprint RIGHT across catwalk, run DOWN exact right tread line & jog to wreckTable (camera FOLLOWS!)
+ [34.24, 8.25, 3.25, 1.45, 1.57],
+ [35.36, 10.65, 0.05, 1.45, 1.57],
+ [36.16, 12.05, 0, 3.25, 0.28],
+ [38.80, 12.05, 0, 3.25, 0.28],
+ // Jog cleanly through wide open sunlit aisle (x=16.8, clear of cabinCutaway & gantry leg!) into Bay 5
+ [40.32, 16.8, 0, 2.5, 1.38],
+ [45.44, 16.8, 0, -12.8, 3.14],
+ [46.72, 13.9, 0, -15.25, -2.2],
+ [47.84, 15.6, 1.45, -15.25, 1.57],
+ [48.64, 16.65, 1.45, -15.45, 0.12],
  [duration, 16.65, 1.45, -15.45, 0.12]
 ]
 
-// Single-take FAST kinetic camera path across the 1:1 Farnborough airfield & high stratosphere.
+// Single-take FAST kinetic camera path synced to 1.25x VO (55.667s).
 const k=[],beats=[]
 function K(t,x,y,z,r,a=0,h=0,l=0){k.push([t,x,y,z,r,a,h,l])}
 function B(line,action,reaction,camera){beats.push({at:k.at(-1)[0],line,action,reaction,camera})}
 
-// 0–7.8s: Fast energetic push-in & low-angle orbit showing true 1:1 Comet/tank/gantry scale!
+// 0–6.24s: Fast energetic push-in & low-angle orbit showing true 1:1 Comet/tank/gantry scale!
 K(0.0, 3.2, 6.0, -3.6, 26.2, 0.26, -2.5)
 B('In 1954, British engineers sank a jet','Gantry lowers 1:1 Comet rapidly into colossal tank','Chief sprints in pointing skyward','Fast low-angle establishing push-in')
-K(1.5, 2.2, 5.6, -4.2, 23.2, 0.10, -2.0)
-K(5.2, 1.5, 5.2, -4.2, 21.8, -0.02, -1.7)
-K(6.3, 1.6, 5.1, -4.0, 21.2, -0.08, -1.5)
-K(7.8, 1.5, 5.2, -4.0, 21.0, -0.04, -1.5)
+K(1.2, 2.2, 5.6, -4.2, 23.2, 0.10, -2.0)
+K(4.16, 1.5, 5.2, -4.2, 21.8, -0.02, -1.7)
+K(5.04, 1.6, 5.1, -4.0, 21.2, -0.08, -1.5)
+K(6.24, 1.5, 5.2, -4.0, 21.0, -0.04, -1.5)
 B('They were not throwing it away','Comet settles deep beneath clear glass','Chief double-waves laughing energetically','Quick whip hold before sky rocket')
-// Fast 1.7s rocket climb high into the Stratosphere (y=64, zero hangar/ground visible!)
-K(9.5, 0.4, 65.0, -56.0, 38.0, 0.12, -0.8)
+// Fast 1.36s rocket climb high into the Stratosphere (y=65, distant twin Comets!)
+K(7.60, 0.4, 65.0, -56.0, 38.0, 0.12, -0.8)
 B('World first commercial jetliner','Two distant Comets streak across deep blue stratosphere','Contrails stream over cloud sea below','Rocket climb to high-altitude sky')
-K(12.8, 0.8, 65.2, -56.5, 36.5, 0.06, -0.6)
-K(14.05, 1.2, 65.4, -57.0, 36.0, 0.02, -0.4)
+K(10.24, 0.8, 65.2, -56.5, 36.5, 0.06, -0.6)
+K(11.24, 1.2, 65.4, -57.0, 36.0, 0.02, -0.4)
 B('Two broke apart mid-flight','Both Comets detonate in bright fireballs & thick black smoke','Shards fly as jets pitch into smoky dives','Distant blast view with shock-roll jolt')
-K(14.28, 1.4, 65.6, -57.2, 34.5, 0.0, -0.2, 0.032)
-K(14.88, 1.6, 65.8, -57.5, 34.2, -0.02, 0.1, -0.028)
-K(16.2, 1.4, 65.4, -57.0, 37.0, -0.04, 0.4, 0.0)
+K(11.42, 1.4, 65.6, -57.2, 34.5, 0.0, -0.2, 0.032)
+K(11.90, 1.6, 65.8, -57.5, 34.2, -0.02, 0.1, -0.028)
+K(12.96, 1.4, 65.4, -57.0, 37.0, -0.04, 0.4, 0.0)
 // Fast diagonal dive onto chief jogging into factoryBench
-K(17.3, -10.5, 19.0, -10.0, 14.5, 0.18, 1.4)
-K(18.2, -16.5, 2.15, 4.6, 6.2, 0.12, 0.44)
+K(13.84, -10.5, 19.0, -10.0, 14.5, 0.18, 1.4)
+K(14.56, -16.5, 2.15, 4.6, 6.2, 0.12, 0.44)
 B('Factory tests showed 16,000 cycles','Chief arrives briskly and bends deep checking gauge','Rapid double-take to confident grin','Fast swoop diving onto factory bench')
-K(20.6, -16.5, 2.18, 4.6, 5.2, 0.05, 0.36)
-K(22.6, -16.4, 2.15, 4.6, 5.5, 0.06, 0.38)
-// Snappy 0.8s whip-glide to tech frantically cranking valveWheel
-K(23.4, -9.6, 2.08, 2.9, 6.0, 0.18, 0.42)
+K(16.48, -16.5, 2.18, 4.6, 5.2, 0.05, 0.36)
+K(18.08, -16.4, 2.15, 4.6, 5.5, 0.06, 0.38)
+// Snappy 0.64s whip-glide to tech at pumpConsole (-10.95, 0, 2.95)
+K(18.72, -10.0, 2.08, 2.9, 6.6, 0.16, 0.42)
 B('Pumped water in and out','Tech spins red valve wheel furiously','Darting eyes between dial and tank','Fast lateral whip to pump console')
-K(25.8, -9.6, 2.05, 2.9, 5.3, 0.08, 0.36)
-K(28.0, -9.3, 2.10, 2.8, 5.8, 0.04, 0.38)
-// ACTIVE FOLLOW CAM: tracks `chief` running UP the left catwalk stairs & across deck!
-K(28.8, -3.5, 2.4, 1.8, 9.2, 0.08, 0.55)
+K(20.64, -10.0, 2.05, 2.9, 6.0, 0.08, 0.36)
+K(22.40, -9.8, 2.10, 2.8, 6.4, 0.04, 0.38)
+// ACTIVE FOLLOW CAM: tracks `chief` running UP left catwalk stairs & across deck!
+K(23.04, -3.5, 2.4, 1.8, 9.2, 0.08, 0.55)
 B('Hundreds passed, metal spotless','Chief sprints UP left catwalk staircase','Camera glides rapidly alongside him','Active fast stair-climb follow shot')
-K(30.0, -0.8, 4.6, 1.4, 9.8, 0.04, 0.45)
-K(32.1, 2.4, 5.55, -1.0, 10.6, -0.06, 0.30)
-K(35.0, 2.65, 5.75, -0.85, 10.4, 0.04, 0.28)
-K(37.2, 2.65, 5.82, -0.85, 10.6, 0.04, 0.26)
+K(24.00, -0.8, 4.6, 1.4, 9.8, 0.04, 0.45)
+K(25.68, 2.4, 5.55, -1.0, 10.6, -0.06, 0.30)
+K(28.00, 2.65, 5.75, -0.85, 10.4, 0.04, 0.28)
+K(29.76, 2.65, 5.82, -0.85, 10.6, 0.04, 0.26)
 B('Aluminum wall ripped wide open','Glowing corner stress flares then wall rips wide open','Chief jumps back purple with steam & flying cap','Locked punchy macro frame')
-K(38.5, 2.65, 5.82, -0.85, 10.6, 0.04, 0.26)
-K(40.1, 2.65, 5.75, -0.85, 10.8, 0.04, 0.28)
-K(41.6, 2.65, 5.55, -0.95, 10.6, 0.06, 0.30)
-// ACTIVE FOLLOW CAM: tracks `chief` sprinting RIGHT across catwalk & running DOWN right stairs to wreckTable!
-K(42.9, 7.6, 4.9, 1.2, 9.8, 0.08, 0.42)
+K(30.80, 2.65, 5.82, -0.85, 10.6, 0.04, 0.26)
+K(32.08, 2.65, 5.75, -0.85, 10.8, 0.04, 0.28)
+K(33.28, 2.65, 5.55, -0.95, 10.6, 0.06, 0.30)
+// ACTIVE FOLLOW CAM: tracks `chief` sprinting RIGHT across catwalk & DOWN right stairs to wreckTable!
+K(34.32, 7.6, 4.9, 1.2, 9.8, 0.08, 0.42)
 B('Once drained, culprit obvious','Chief runs right & races DOWN steel stairs','Camera tracks swiftly to seabed wreckage','Active fast stair-descent follow shot')
-K(44.2, 10.6, 2.4, 2.0, 8.8, 0.08, 0.45)
-K(45.3, 12.2, 2.02, 4.5, 7.4, 0.08, 0.45)
+K(35.36, 10.6, 2.4, 2.0, 8.8, 0.08, 0.45)
+K(36.24, 12.2, 2.02, 4.5, 7.4, 0.08, 0.45)
 B('Tank tear and seabed wreckage','Shows matching square corner tear on table','Chief inspects and points emphatically','Fast arrival settle on wreckage table')
-K(48.4, 12.4, 2.00, 4.5, 7.2, 0.06, 0.44)
-// Snappy 0.7s whip-glide to 3D cabin cutaway + balloon pump
-K(49.1, 18.0, 2.25, 3.4, 7.9, 0.05, 0.35)
+K(38.72, 12.4, 2.00, 4.5, 7.2, 0.06, 0.44)
+// Snappy 0.56s whip-glide to 3D cabin cutaway + balloon pump
+K(39.28, 17.9, 2.38, 2.2, 9.6, 0.05, 0.38)
 B('Cabin air inflates like balloon','Tester A pumps red balloon fast while pax reacts in 3D cabin','Outward pressure ring pulses around cabin','Fast whip to cabin cutaway')
-K(52.0, 18.2, 2.28, 3.4, 7.6, 0.04, 0.36)
-// ACTIVE FOLLOW CAM: tracks `testerA` sprinting from balloon pump to analogyBench!
-K(52.5, 19.8, 2.15, 4.0, 8.4, 0.02, 0.42)
-K(53.1, 23.2, 2.12, 4.6, 9.4, 0.0, 0.44)
+K(41.60, 18.0, 2.40, 2.2, 9.2, 0.04, 0.38)
+// ACTIVE FOLLOW CAM: tracks `testerA` sprinting along clear corridor (z=3.25) to analogyBench (x=24.0)!
+K(42.00, 20.4, 2.15, 3.8, 8.8, 0.02, 0.42)
+K(42.48, 24.0, 2.12, 4.6, 9.4, 0.0, 0.44)
 B('Tension flows around every opening','Tester A dashes to clamp; both pull equally','Square tester steams purple, cap flies; oval laughs','Centered comparison frame')
-K(56.0, 23.2, 2.12, 4.6, 9.2, 0.0, 0.40)
-K(58.9, 23.2, 2.14, 4.6, 9.4, 0.0, 0.42)
-// Fast 1.9s sweeping entry through open Hangar Bay 5 doors right as chief steps onto platform!
-K(60.8, 17.6, 4.55, -16.6, 11.4, -0.14, -0.45)
+K(44.80, 24.0, 2.12, 4.6, 9.2, 0.0, 0.40)
+K(47.12, 24.0, 2.14, 4.6, 9.4, 0.0, 0.42)
+// Fast 1.52s sweeping arc cleanly over & right of cabinCutaway into open Hangar Bay 5 doors!
+K(47.88, 23.0, 7.8, -2.5, 11.8, 0.22, 1.6)
+K(48.64, 17.6, 4.55, -16.6, 11.4, -0.14, -0.45)
 B('Airplane windows are never square','Sweep fast into towering sunlit hangar bay','Chief glides caliper briskly around 1:1 oval window','Fast grand finale sweep into Bay 5')
-K(62.8, 17.6, 4.52, -16.4, 9.6, 0.02, 0.12)
-K(66.2, 17.6, 4.48, -16.4, 9.2, 0.04, 0.14)
+K(50.24, 17.6, 4.52, -16.4, 9.6, 0.02, 0.12)
+K(52.96, 17.6, 4.48, -16.4, 9.2, 0.04, 0.14)
 K(duration, 17.8, 4.48, -16.4, 9.6, 0.06, 0.18)
 
 export const shots=beats.map((b,i)=>{
@@ -180,10 +181,12 @@ export const indexAt=t=>shots.findLastIndex(s=>s.at<=t)
 
 export const cameraObstacles=[
  {name:'tankBody',center:[0,4.45,-5.2],size:[29.2,8.4,9.4],margin:.2},
+ {name:'pumpConsole',center:[-9.6,1.2,2.9],size:[1.5,2.4,1.0],margin:.1},
  {name:'factoryBench',center:[-16.5,1.12,4.6],size:[3.0,.4,1.30],margin:.1},
  {name:'wreckTable',center:[12.2,1.10,4.5],size:[2.6,.4,1.25],margin:.1},
  {name:'balloonStand',center:[16.8,.96,4.9],size:[1.6,.4,1.0],margin:.1},
- {name:'analogyBench',center:[23.2,.94,4.6],size:[4.6,.4,1.25],margin:.1}
+ {name:'cabinCutaway',center:[19.2,2.60,-0.5],size:[2.8,2.8,2.8],margin:.1},
+ {name:'analogyBench',center:[24.0,.94,4.6],size:[4.6,.4,1.25],margin:.1}
 ]
 
 function rAeHeadwear(actor,capColor,goggles=false,hardhat=false){
@@ -272,10 +275,10 @@ export function build(wide=false){
   sun.shadow.camera.updateProjectionMatrix()
  }
 
- // Permanent 1954 cast — NEVER hidden or teleported!
+ // Permanent 1954 cast — NEVER hidden, NEVER teleported!
  const chief=person(cast,'foreman',1,{color:0x244260,robe:false})
  rAeHeadwear(chief,0x203042,true,false)
- const chiefSteam=steam(chief.head,37.92)
+ const chiefSteam=steam(chief.head,30.30)
 
  const tech=person(cast,'worker',2,{color:0x1a7866,robe:false})
  rAeHeadwear(tech,0xf2a81d,true,true)
@@ -284,7 +287,7 @@ export function build(wide=false){
 
  const testerA=person(cast,'worker',3,{color:0xb84824,robe:false})
  rAeHeadwear(testerA,0x8c3c1e,false,false)
- const testerASteam=steam(testerA.head,55.95)
+ const testerASteam=steam(testerA.head,44.76)
 
  const testerB=person(cast,'worker',4,{color:0x1e6692,robe:false})
  rAeHeadwear(testerB,0x1d4d6b,false,false)
@@ -301,15 +304,20 @@ export function build(wide=false){
   actorProbes('testerA',testerA),
   actorProbes('testerB',testerB)
  ]
- const solids=air.obstacles.map(o=>solid(o.name,o.node,o.size,o.offset))
+ // Expanded collision solids enforcing ZERO actor-vs-object penetration across EVERY major structure!
+ const solids=[
+  ...air.obstacles.map(o=>solid(o.name,o.node,o.size,o.offset)),
+  solid('pumpConsole',tank.pump,[1.42,2.2,.92],[0,1.1,0]),
+  solid('tankShell',tank.root,[29.2,8.6,9.5],[0,4.3,0])
+ ]
  const path=cameraPath(shots,wide)
 
- // Tight, punchy, FAST staggered gestures (eyes -> head -> body -> hands!)
- const gCheck=gesture(19.0,{eyes:2,head:3,body:4,hand:4,lead:1,hold:30,release:5})
- const gValve=gesture(23.9,{eyes:2,head:3,body:4,hand:4,lead:1,hold:48,release:5})
- const gShock=gesture(37.86,{eyes:2,head:3,body:4,hand:3,lead:1,hold:40,release:5})
- const gModern=gesture(61.8,{eyes:2,head:3,body:4,hand:4,lead:1,hold:42,release:5})
- const gRip=gesture(57.52,{eyes:2,head:3,body:4,hand:4,lead:1,hold:36,release:5})
+ // Tight, punchy, FAST staggered gestures synced to 1.25x VO!
+ const gCheck=gesture(15.20,{eyes:2,head:3,body:4,hand:4,lead:1,hold:24,release:5})
+ const gValve=gesture(19.12,{eyes:2,head:3,body:4,hand:4,lead:1,hold:38,release:5})
+ const gShock=gesture(30.28,{eyes:2,head:3,body:4,hand:3,lead:1,hold:32,release:5})
+ const gModern=gesture(49.44,{eyes:2,head:3,body:4,hand:4,lead:1,hold:34,release:5})
+ const gRip=gesture(46.02,{eyes:2,head:3,body:4,hand:4,lead:1,hold:28,release:5})
 
  const chiefR=chief.body.children.filter(o=>o.name==='hand')[1]
  const chiefL=chief.body.getObjectByName('hand')
@@ -326,65 +334,64 @@ export function build(wide=false){
   magnifier.visible=false
   coffeeCup.visible=true
 
-  // --- LEAD ENGINEER `chief` (100% continuous unbroken path — runs, climbs stairs, reacts!) ---
+  // --- LEAD ENGINEER `chief` (100% continuous unbroken path — controlled stair strides!) ---
   if(cw.moving){
-   const climbing=t>28.1&&t<30.0||t>58.3&&t<60.0
-   const fastRun=t>28.1&&t<32.0||t>41.6&&t<45.2
-   chief(t,cw.x,cw.z,climbing?'smirk':'talk',{
+   const onStairs=(t>22.5&&t<23.9)||(t>34.2&&t<35.4)||(t>46.7&&t<47.9)
+   chief(t,cw.x,cw.z,onStairs?'smirk':'talk',{
     y:cw.y,
-    run:fastRun?1.52:1.28,
+    run:onStairs?0.72:1.38,
     yaw:cw.yaw,
-    turn:0.18*Math.sin(t*12),
-    nod:climbing?-0.16:0.08*Math.sin(t*14),
-    pitch:climbing?0.18:0.14,
-    lean:0.10*Math.sin(t*10),
-    look:0.22*Math.sin(t*8),
-    lookY:climbing?-0.22:0.0
+    turn:0.16*Math.sin(t*13),
+    nod:onStairs?-0.14:0.08*Math.sin(t*15),
+    pitch:onStairs?0.16:0.14,
+    lean:0.09*Math.sin(t*11),
+    look:0.20*Math.sin(t*9),
+    lookY:onStairs?-0.20:0.0
    })
    chiefSteam(t,0)
-  }else if(t<8.0){
-   const splashHop=bump(t,3.55,.32)*.34
-   const laughBeat=t>6.25&&t<7.75
-   const wave=ease(0.3,0.75,t)*(1-ease(5.4,5.9,t))
-   chief(t,cw.x,cw.z,laughBeat?'laugh':t>3.5&&t<4.15?'shock':'smirk',{
+  }else if(t<6.4){
+   const splashHop=bump(t,2.84,.28)*.34
+   const laughBeat=t>5.00&&t<6.20
+   const wave=ease(0.24,0.62,t)*(1-ease(4.32,4.72,t))
+   chief(t,cw.x,cw.z,laughBeat?'laugh':t>2.8&&t<3.35?'shock':'smirk',{
     y:cw.y,jump:splashHop,
-    yaw:-0.36+0.28*ease(5.8,6.25,t),
-    turn:-0.28*ease(0,1.2,t)+0.28*ease(5.5,6.1,t)+0.22*Math.sin(t*10)*wave,
-    nod:-0.42*(1-ease(5.0,5.8,t))+0.18*Math.sin(t*18)*(laughBeat?1:0),
-    lean:0.16*Math.sin(t*8)*(laughBeat?1:.45),
-    look:-0.42*(1-ease(5.2,5.9,t)),
-    lookY:-0.74*(1-ease(5.0,5.9,t)),
-    R:[0.62+0.36*wave,1.94+0.88*wave+0.18*Math.sin(t*15)*wave,0.40,'point'],
-    L:laughBeat?[-0.70,2.38+0.32*Math.sin(t*18),0.32]:undefined
+    yaw:-0.36+0.28*ease(4.64,5.00,t),
+    turn:-0.28*ease(0,1.0,t)+0.28*ease(4.4,4.88,t)+0.22*Math.sin(t*12)*wave,
+    nod:-0.42*(1-ease(4.0,4.64,t))+0.18*Math.sin(t*20)*(laughBeat?1:0),
+    lean:0.16*Math.sin(t*9)*(laughBeat?1:.45),
+    look:-0.42*(1-ease(4.16,4.72,t)),
+    lookY:-0.74*(1-ease(4.0,4.72,t)),
+    R:[0.62+0.36*wave,1.94+0.88*wave+0.18*Math.sin(t*16)*wave,0.40,'point'],
+    L:laughBeat?[-0.70,2.38+0.32*Math.sin(t*20),0.32]:undefined
    })
    chiefSteam(t,0)
-  }else if(t<23.0){
+  }else if(t<18.4){
    const gPt=world(air.factoryGauge,0,0.04,0.06)
-   const actW=ease(18.7,19.1,t)*(1-ease(22.25,22.55,t))
-   const bend=ease(18.5,18.95,t)*(1-ease(20.9,21.35,t))
+   const actW=ease(14.96,15.28,t)*(1-ease(17.80,18.04,t))
+   const bend=ease(14.80,15.16,t)*(1-ease(16.72,17.08,t))
    const rTarget=V(cw.x+0.45,1.72,cw.z+0.32).lerp(gPt,actW)
-   chief(t,cw.x,cw.z,t<19.6?'doubt':t<20.7?'shock':'grin',{
+   chief(t,cw.x,cw.z,t<15.68?'doubt':t<16.56?'shock':'grin',{
     y:cw.y,yaw:0.22,
-    turn:0.28*ck.head+0.16*Math.sin(t*9),
+    turn:0.28*ck.head+0.16*Math.sin(t*10),
     nod:0.32*bend-0.18*(1-bend)*ck.head,
     pitch:0.40*bend,
     lean:-0.22*ck.body-0.14*bend,
     look:0.42*ck.eyes,lookY:0.28*bend,
     R:reach(rTarget,V(cw.x+0.68,2.05,cw.z+0.55),actW),
-    L:[-0.56-0.28*Math.sin(t*12)*ck.hand,1.75+0.62*ck.hand,0.34]
+    L:[-0.56-0.28*Math.sin(t*13)*ck.hand,1.75+0.62*ck.hand,0.34]
    })
    chiefSteam(t,0)
    if(actW===1)anchors.push([chiefR,gPt,'factory gauge'])
-  }else if(t<42.0){
+  }else if(t<33.6){
    const railPt=world(tank.rail,-0.32,1.35,0.0)
-   const holdW=ease(36.95,37.35,t)*(1-ease(39.85,40.25,t))
+   const holdW=ease(29.56,29.88,t)*(1-ease(31.88,32.20,t))
    const lTarget=V(cw.x-0.46,cw.y+1.65,cw.z+0.28).lerp(railPt,holdW)
-   const inspect=ease(34.6,36.8,t)*(1-ease(37.80,37.94,t))
-   const blow=t>37.85&&t<40.25
-   const flyT=Math.max(0,t-37.86)
+   const inspect=ease(27.68,29.44,t)*(1-ease(30.24,30.36,t))
+   const blow=t>30.28&&t<32.20
+   const flyT=Math.max(0,t-30.29)
    const hatOff=blow?[flyT*0.72,0.28+Math.max(0,2.5*flyT-1.5*flyT*flyT),-0.08,-flyT*1.8]:[0,0,0,0]
-   const face=t<37.85?'doubt':t<39.1?'shock':blow?'panic':'doubt'
-   const purple=blow?ease(37.86,38.05,t):0
+   const face=t<30.28?'doubt':t<31.28?'shock':blow?'panic':'doubt'
+   const purple=blow?ease(30.29,30.46,t):0
    chief(t,cw.x,cw.z,face,{
     y:cw.y,yaw:-0.26,
     turn:-0.32*sh.head+.10,
@@ -392,33 +399,33 @@ export function build(wide=false){
     pitch:0.38*inspect-0.20*sh.body,
     lean:-0.28*inspect+0.36*sh.body,
     look:-0.45*sh.eyes,lookY:inspect*.22-sh.eyes*.28,
-    jump:blow?bump(t,37.86,.36)*.40:0,
+    jump:blow?bump(t,30.29,.30)*.40:0,
     stance:blow?.24*sh.body:0,
     hatOffset:hatOff,
     flush:.92*purple,
     L:reach(lTarget,V(cw.x-0.38,cw.y+1.95,cw.z+0.42),holdW),
     R:[0.60+0.42*sh.hand,1.68+1.12*sh.hand,0.34]
    })
-   chiefSteam(t,purple*(1-ease(39.8,40.25,t)))
+   chiefSteam(t,purple*(1-ease(31.84,32.20,t)))
    if(holdW===1)anchors.push([chiefL,railPt,'safety rail'])
-   magnifier.visible=t>40.3&&t<41.6
+   magnifier.visible=t>32.24&&t<33.28
    if(magnifier.visible){
     magnifier.position.copy(world(chiefR,0,0.08,0.02))
     magnifier.rotation.set(0.35,-0.25,0.22)
    }
-  }else if(t<49.0){
-   const bend=ease(45.25,45.8,t)*(1-ease(46.9,47.3,t))
-   const pointBack=ease(46.8,47.3,t)
-   chief(t,cw.x,cw.z,t<45.9?'doubt':t<46.9?'shock':'talk',{
+  }else if(t<39.2){
+   const bend=ease(36.20,36.64,t)*(1-ease(37.52,37.84,t))
+   const pointBack=ease(37.44,37.84,t)
+   chief(t,cw.x,cw.z,t<36.72?'doubt':t<37.52?'shock':'talk',{
     y:cw.y,
     yaw:0.34-0.78*pointBack,
     turn:0.30*bend-0.36*pointBack,
     pitch:0.42*bend,
     nod:0.30*bend-0.14*pointBack,
-    lean:-0.22*bend+0.16*Math.sin(t*12)*pointBack,
+    lean:-0.22*bend+0.16*Math.sin(t*13)*pointBack,
     look:0.34-0.76*pointBack,lookY:0.36*bend,
     L:[-0.56,1.82+0.62*pointBack,0.42,'point'],
-    R:[0.48+0.16*Math.sin(t*10)*bend,1.82+0.28*bend,0.52]
+    R:[0.48+0.16*Math.sin(t*11)*bend,1.82+0.28*bend,0.52]
    })
    chiefSteam(t,0)
    magnifier.visible=true
@@ -426,90 +433,90 @@ export function build(wide=false){
    magnifier.rotation.set(0.35,-0.25,0.22)
   }else{
    const calPt=world(air.ovalWindow,0,0.62,0.04)
-   const calW=ease(61.1,61.65,t)*(1-ease(67.2,67.65,t))
-   const finaleOpen=ease(67.45,67.95,t)
+   const calW=ease(48.88,49.32,t)*(1-ease(53.76,54.12,t))
+   const finaleOpen=ease(53.96,54.36,t)
    const rTarget=V(cw.x+0.48,cw.y+1.95,cw.z+0.34).lerp(calPt,calW)
-   chief(t,cw.x,cw.z,t<63.0?'smirk':t<67.5?'grin':'laugh',{
+   chief(t,cw.x,cw.z,t<50.40?'smirk':t<54.00?'grin':'laugh',{
     y:cw.y,yaw:0.12,
-    turn:0.16*md.head-.04+0.18*Math.sin(t*10)*finaleOpen,
-    nod:-0.08*md.head+0.12*Math.sin(t*18)*finaleOpen,
-    lean:0.12*Math.sin(t*9)*finaleOpen,
+    turn:0.16*md.head-.04+0.18*Math.sin(t*11)*finaleOpen,
+    nod:-0.08*md.head+0.12*Math.sin(t*20)*finaleOpen,
+    lean:0.12*Math.sin(t*10)*finaleOpen,
     look:0.22*md.eyes,lookY:-0.06,
-    R:finaleOpen>.2?[0.70,2.40+0.24*Math.sin(t*16)*finaleOpen,0.34]:reach(rTarget,V(cw.x+0.55,cw.y+2.25,cw.z+0.35),calW),
-    L:finaleOpen>.2?[-0.70,2.40+0.24*Math.cos(t*16)*finaleOpen,0.34]:undefined
+    R:finaleOpen>.2?[0.70,2.40+0.24*Math.sin(t*18)*finaleOpen,0.34]:reach(rTarget,V(cw.x+0.55,cw.y+2.25,cw.z+0.35),calW),
+    L:finaleOpen>.2?[-0.70,2.40+0.24*Math.cos(t*18)*finaleOpen,0.34]:undefined
    })
    chiefSteam(t,0)
    if(calW===1)anchors.push([chiefR,calPt,'oval caliper'])
   }
 
-  // --- MECHANIC `tech` (permanently at pump console — zero pop-in!) ---
+  // --- MECHANIC `tech` (stands completely clear of pumpConsole at x=-10.95, zero clipping!) ---
   const wPt=world(tank.valveWheel,0,0.32,0.0)
-  const turnW=ease(23.3,23.75,t)*(1-ease(27.8,28.15,t))
-  const pumping=t>23.3&&t<28.2?Math.sin((t-23.3)*12.0):0
-  const proud=t>29.2&&t<35.2
-  const shockNow=t>37.85&&t<40.8
-  const tx=-10.35,tz=2.85
+  const turnW=ease(18.64,19.00,t)*(1-ease(22.24,22.52,t))
+  const pumping=t>18.64&&t<22.56?Math.sin((t-18.64)*13.5):0
+  const proud=t>23.36&&t<28.16
+  const shockNow=t>30.28&&t<32.64
+  const tx=-10.95,tz=2.95
   const rTarget=V(tx+0.44,1.62,tz+0.28).lerp(wPt,turnW)
-  tech(t,tx,tz,shockNow?'shock':proud?'laugh':t>23.0&&t<25.2?'smirk':'talk',{
-   yaw:0.46,
-   turn:0.36*vl.head+0.26*Math.sin(t*5.5)-0.12,
+  tech(t,tx,tz,shockNow?'shock':proud?'laugh':t>18.4&&t<20.16?'smirk':'talk',{
+   yaw:0.65,
+   turn:0.24*vl.head+0.18*Math.sin(t*6.0)-0.08,
    nod:0.18*vl.head+0.18*pumping,
-   pitch:0.24*turnW+0.12*pumping,
-   lean:-0.18*vl.body+0.18*pumping,
-   look:0.45*vl.eyes+0.4*Math.sin(t*8.0),
-   lookY:0.14-0.28*Math.sin(t*6.2),
-   jump:shockNow?bump(t,37.86,.34)*.34:0,
-   R:reach(rTarget,V(tx+0.52,1.98,tz+0.5),turnW),
-   L:proud?[-0.66,2.28+0.24*Math.sin(t*18),0.32]:undefined
+   pitch:0.20*turnW+0.12*pumping,
+   lean:-0.14*vl.body+0.16*pumping,
+   look:0.35*vl.eyes+0.32*Math.sin(t*9.0),
+   lookY:0.14-0.24*Math.sin(t*6.8),
+   jump:shockNow?bump(t,30.29,.30)*.34:0,
+   R:reach(rTarget,V(tx+0.20,1.98,tz+0.96),turnW),
+   L:proud?[-0.66,2.28+0.24*Math.sin(t*20),0.32]:undefined
   })
   if(turnW===1)anchors.push([techR,wPt,'valve wheel'])
 
-  // --- 1954 AIRLINE PASSENGER `pax` (permanently seated inside 3D pressurized cabin cutaway!) ---
-  const infl=t>48.6&&t<52.9?ease(49.1,51.6,t):0
-  pax(t,19.55,1.68,infl<.15?'smirk':infl<.65?'doubt':'shock',{
-   y:0.28,seated:true,seatMix:1,
+  // --- 1954 AIRLINE PASSENGER `pax` seated cleanly inside relocated 3D cabin cutaway (19.2, 2.60, -0.5)! ---
+  const infl=t>38.9&&t<42.3?ease(39.28,41.28,t):0
+  pax(t,19.35,-0.62,infl<.15?'smirk':infl<.65?'doubt':'shock',{
+   y:0.63,seated:true,seatMix:1,
    yaw:-0.18,
-   turn:-0.16+0.18*Math.sin(t*9)*infl,
+   turn:-0.16+0.18*Math.sin(t*10)*infl,
    nod:0.08-0.22*infl,
-   lean:0.12*Math.sin(t*14)*infl,
+   lean:0.12*Math.sin(t*16)*infl,
    look:-0.25,lookY:-0.14*infl,
-   R:[0.44,1.92+0.18*Math.sin(t*13)*infl,0.52],
+   R:[0.44,1.92+0.18*Math.sin(t*14)*infl,0.52],
    L:[-0.52,1.98+0.22*infl,0.44]
   })
   coffeeCup.position.copy(world(paxR,0,0.08,0.04))
-  coffeeCup.rotation.set(0.12*Math.sin(t*18)*infl,0,0.16*Math.cos(t*16)*infl)
+  coffeeCup.rotation.set(0.12*Math.sin(t*20)*infl,0,0.16*Math.cos(t*18)*infl)
 
-  // --- EVERYDAY ANALOGY TESTERS (permanently visible — `testerA` sprints fast between benches!) ---
-  const isPumping=t<52.10
-  const runOver=ease(52.10,52.75,t)
-  const ax=16.35+(21.75-16.35)*runOver,az=3.68+(3.25-3.68)*runOver
-  const pullW=ease(52.8,53.25,t)*(1-ease(58.7,59.1,t))
-  const pumpCycle=t>48.8&&t<52.10?(Math.sin((t-49.0)*10.5)*.5+.5):0
+  // --- EVERYDAY ANALOGY TESTERS (`testerA` sprints cleanly along z=3.25 to relocated analogyBench x=24.0!) ---
+  const isPumping=t<41.68
+  const runOver=ease(41.68,42.20,t)
+  const ax=16.35+(22.55-16.35)*runOver,az=3.68+(3.25-3.68)*runOver
+  const pullW=ease(42.24,42.60,t)*(1-ease(46.96,47.28,t))
+  const pumpCycle=t>39.04&&t<41.68?(Math.sin((t-39.2)*12.5)*.5+.5):0
   const sqPt=world(air.clampSq,0,0.38,0)
   const ovPt=world(air.clampOval,0,0.38,0)
   const pumpPt=world(air.pumpPlunger,0,0.05,0)
-  const bx=24.65,bz=3.25
-  const strain=ease(53.3,57.4,t)
-  const tore=t>57.45
-  const aFly=Math.max(0,t-57.46)
+  const bx=25.45,bz=3.25
+  const strain=ease(42.64,45.92,t)
+  const tore=t>45.96
+  const aFly=Math.max(0,t-45.97)
   const aHat=tore?[-aFly*0.72,0.24+Math.max(0,2.4*aFly-1.5*aFly*aFly),-0.06,aFly*2.2]:[0,0,0,0]
-  const aFlush=strain>0.48?ease(55.0,56.4,t):0
-  testerASteam(t,aFlush*(1-ease(59.2,59.9,t)))
+  const aFlush=strain>0.48?ease(44.00,45.12,t):0
+  testerASteam(t,aFlush*(1-ease(47.36,47.92,t)))
 
   if(isPumping){
-   testerA(t,ax,az,t<49.8?'smirk':t<51.2?'doubt':'shock',{
+   testerA(t,ax,az,t<39.84?'smirk':t<40.96?'doubt':'shock',{
     yaw:0.25,turn:0.25,nod:0.22-0.30*pumpCycle,
     pitch:0.30*(1-pumpCycle)+0.06,
-    lean:0.12*Math.sin(t*14),
+    lean:0.12*Math.sin(t*16),
     jump:0.06*pumpCycle,
     look:0.35,lookY:0.12-0.32*pumpCycle,
     L:reach(pumpPt,V(ax-0.35,2.05,az+0.42),1),
     R:reach(pumpPt,V(ax+0.35,2.05,az+0.42),1)
    })
   }else{
-   const dashing=t>=52.10&&t<=52.75
+   const dashing=t>=41.68&&t<=42.20
    const lA=V(ax-0.42,1.72,az+0.3).lerp(sqPt,pullW)
-   testerA(t,ax,az,tore?'cry':t>55.0?'panic':'doubt',{
+   testerA(t,ax,az,tore?'cry':t>44.0?'panic':'doubt',{
     run:dashing?1.55:0,
     yaw:dashing?1.45:0.16,
     turn:0.18*pullW+(tore?-.30:0),
@@ -517,23 +524,23 @@ export function build(wide=false){
     pitch:tore?-0.24:0.18*strain,
     lean:tore?-0.46*rp.body:-0.36*strain*pullW,
     stance:0.24*pullW,
-    jump:tore?bump(t,57.46,.36)*.38:0,
+    jump:tore?bump(t,45.97,.30)*.38:0,
     hatOffset:aHat,
     flush:aFlush*.88,
     look:0.25,lookY:tore?-0.22:0.22,
     L:dashing?undefined:reach(lA,V(ax-0.38,2.15,az+0.45),pullW),
-    R:tore?[0.70,2.68+0.28*Math.sin(t*18),0.32]:undefined
+    R:tore?[0.70,2.68+0.28*Math.sin(t*20),0.32]:undefined
    })
   }
   const rB=V(bx+0.42,1.72,bz+0.3).lerp(ovPt,pullW)
-  testerB(t,bx,bz,tore?'laugh':t>54.8?'grin':'smirk',{
-   yaw:-0.16,turn:-0.18*pullW+0.18*Math.sin(t*14)*(tore?1:0),
-   nod:0.12*pullW+0.14*Math.sin(t*18)*(tore?1:0),
-   lean:0.28*strain*pullW+0.16*Math.sin(t*12)*(tore?1:0),
+  testerB(t,bx,bz,tore?'laugh':t>43.84?'grin':'smirk',{
+   yaw:-0.16,turn:-0.18*pullW+0.18*Math.sin(t*16)*(tore?1:0),
+   nod:0.12*pullW+0.14*Math.sin(t*20)*(tore?1:0),
+   lean:0.28*strain*pullW+0.16*Math.sin(t*14)*(tore?1:0),
    stance:0.18*pullW,
    look:-0.25,lookY:0.16,
    R:reach(rB,V(bx+0.38,2.15,bz+0.45),pullW),
-   L:tore?[-0.68,2.30+0.28*Math.sin(t*16),0.3]:undefined
+   L:tore?[-0.68,2.30+0.28*Math.sin(t*18),0.3]:undefined
   })
   if(pullW===1){
    anchors.push([tAL,sqPt,'clamp sq'])
@@ -541,10 +548,10 @@ export function build(wide=false){
   }
 
   // Background airfield crew continuously patrolling left tarmac (never vanishes!)
-  const patrol=Math.sin(t*.16)
-  crewA(t,-20.0+patrol*8.0,-14.5,'smirk',{yaw:Math.cos(t*.16)>=0?1.57:-1.57,run:.95,scale:.95})
+  const patrol=Math.sin(t*.20)
+  crewA(t,-20.0+patrol*8.0,-14.5,'smirk',{yaw:Math.cos(t*.20)>=0?1.57:-1.57,run:1.05,scale:.95})
 
-  camera.focus=t>8.6&&t<16.8?28.0:Math.max(.5,(camera.position.z+2.2)/Math.max(.35,-camera.getWorldDirection(V()).z))
+  camera.focus=t>6.9&&t<13.4?36.0:Math.max(.5,(camera.position.z+2.2)/Math.max(.35,-camera.getWorldDirection(V()).z))
  }
 
  function contacts(report){

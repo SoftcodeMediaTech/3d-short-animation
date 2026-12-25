@@ -193,7 +193,7 @@ export function buildTankAndComet(room,cast){
  box(comet,enamelMat(0x14325c,.38,.25),10.2,4.35,0,2.8,1.05,.32).rotation.z=-.38
  box(comet,enamelMat(0xe0b03b,.38,.35),10.2,3.72,0,2.9,.18,.33).rotation.z=-.38
  for(const sz of [-1,1]){
-  const stab=makeSweptFin(comet,aluPlain,3.6,2.3,1.0,1.4,.18)
+  const stab=makeSweptFin(comet,aluPlain,2.55,2.3,1.0,1.4,.18)
   stab.rotation.x=sz>0?pi/2:-pi/2;stab.position.set(9.1,.55,sz*1.15)
  }
 
@@ -257,11 +257,11 @@ export function buildTankAndComet(room,cast){
  const bSeeds=Array.from({length:bubbleCount},()=>[(rng()-.5)*21.0,rng(),(rng()-.5)*4.2+1.2,.45+rng()*.95])
  root.add(bubbles)
 
- // Fine translucent high-pressure water-jet spray cone bursting out at tear origin (37.85–40.3s)
+ // Fine translucent high-pressure water-jet spray cone bursting out inside tank behind glass!
  const spray=group(tearAnchor,0,0,.18)
  const sprayMat=new T.MeshStandardMaterial({color:0xe2f9ff,transparent:true,opacity:.48,roughness:.08})
  for(let i=0;i<72;i++){
-  const a=i*tau/72+(rng()-.5)*.22,rad=.10+rng()*.82,zOut=.12+rng()*2.1
+  const a=i*tau/72+(rng()-.5)*.22,rad=.10+rng()*.78,zOut=.10+rng()*1.45
   const drop=ball(spray,sprayMat,Math.cos(a)*rad,Math.sin(a)*rad*.82,zOut,.018+rng()*.020,.018+rng()*.016,.075+rng()*.09)
   drop.rotation.y=Math.cos(a)*.25
  }
@@ -276,8 +276,8 @@ export function buildTankAndComet(room,cast){
  cyl(pump,darkSteel,0,.62,-1.85,.24,3.4,.24,18).rotation.x=pi/2
  for(const z of [-.52,-1.9,-3.3])cyl(pump,brassMat,0,.62,z,.34,.09,.34,18).rotation.x=pi/2
  stroke(pump,new T.MeshStandardMaterial({color:0x1b2024,roughness:.85}),.085,[.54,1.15,-.32],[1.05,.72,-1.35],[.82,.38,-2.55],[.38,.55,-3.48])
- // Rotating red cast-iron **valveWheel** positioned comfortably for `tech`
- const valveWheel=group(pump,-.28,1.42,.52)
+ // Rotating red cast-iron **valveWheel** projecting proudly in front of cabinet face (zero hand/cabinet clipping!)
+ const valveWheel=group(pump,-.52,1.42,.66)
  valveWheel.name='valveWheel'
  const rim=ring(valveWheel,redPaint,0,0,0,.34,.045)
  rim.rotation.x=0
@@ -285,9 +285,9 @@ export function buildTankAndComet(room,cast){
   const sp=cyl(valveWheel,redPaint,0,0,0,.026,.66,.026,8)
   sp.rotation.z=i*pi/4
  }
- cyl(valveWheel,brassMat,0,0,-.08,.065,.18,.065,14).rotation.x=pi/2
- // Brass PSI pressure gauge atop console (shifted cleanly left so visible beside operator!)
- const psiStand=group(pump,-.58,2.14,.18)
+ cyl(valveWheel,brassMat,0,0,-.14,.065,.30,.065,14).rotation.x=pi/2
+ // Brass PSI pressure gauge atop console (centered-left, unobstructed beside cycle display!)
+ const psiStand=group(pump,-.18,2.14,.14)
  cyl(psiStand,brassMat,0,-.22,0,.04,.38,.04,12)
  cyl(psiStand,brassMat,0,.04,0,.28,.10,.28,26).rotation.x=pi/2
  mesh(psiStand,new T.CircleGeometry(.24,26),new T.MeshStandardMaterial({map:gaugeDial('PSI','8.25 MAX',.75),roughness:.35}),0,.04,.052)
@@ -295,27 +295,26 @@ export function buildTankAndComet(room,cast){
  box(psiNeedle,redPaint,0,.09,0,.016,.18,.01)
  // Crisp 4-digit mechanical cycle counter (`0000` -> `3057`)
  const cycleDisplay=createCycleDisplay()
- box(pump,darkSteel,.30,2.08,.08,.76,.36,.16,.02)
- mesh(pump,new T.PlaneGeometry(.68,.29),new T.MeshBasicMaterial({map:cycleDisplay.tex}),.30,2.08,.165)
+ box(pump,darkSteel,.36,2.08,.08,.76,.36,.16,.02)
+ mesh(pump,new T.PlaneGeometry(.68,.29),new T.MeshBasicMaterial({map:cycleDisplay.tex}),.36,2.08,.165)
 
  const dummy=new T.Object3D()
  const tempColor=new T.Color()
 
  function drive(t){
-  // Colossal Comet lowers from gantry (y = 9.4) into water tank (y = 4.35) during 0.25–3.85s
-  const lower=ease(.25,3.85,t)
+  // 1.25x re-synced timeline (duration = 55.667s)
+  const lower=ease(.20,3.08,t)
   const hullY=9.4-5.05*lower
   comet.position.y=hullY
-  const pumpPhase=t>23.1&&t<37.9?Math.sin((t-23.1)*3.4)*.5+.5:0
+  const pumpPhase=t>18.5&&t<30.3?Math.sin((t-18.5)*4.25)*.5+.5:0
   const bulge=1+pumpPhase*.022
   comet.scale.set(1,bulge,bulge)
-  // Hoist chains adjust length dynamically from winch drums (y=13.5) to fuselage top
   const topY=13.45,hookY=hullY+2.98
   const len=Math.max(.3,topY-hookY)
   for(const c of [chainL,chainR]){c.position.y=hookY+len/2;c.scale.y=len}
 
-  // Rising/draining colossal water volume (up to 7.45 units deep!)
-  const drain=ease(40.1,42.8,t)
+  // Rising/draining colossal water volume (drains during 32.1–34.25s)
+  const drain=ease(32.1,34.25,t)
   const fill=(7.25+.35*pumpPhase)*(1-drain)+.35*drain
   waterVol.scale.y=Math.max(.12,fill)
   waterVol.position.y=.48+Math.max(.12,fill)/2
@@ -323,21 +322,21 @@ export function buildTankAndComet(room,cast){
   const pos=surfGeo.attributes.position
   for(let i=0;i<pos.count;i++){
    const x=surfBase[i*3],z=surfBase[i*3+2]
-   pos.setY(i,Math.sin(x*.55+t*3.1)*Math.cos(z*.78-t*2.4)*(.09+.14*pumpPhase))
+   pos.setY(i,Math.sin(x*.55+t*3.8)*Math.cos(z*.78-t*3.0)*(.09+.14*pumpPhase))
   }
   pos.needsUpdate=true;surfGeo.computeVertexNormals()
   waterSurf.visible=drain<.97
   waterVol.visible=drain<.97
 
   // Rising air bubbles
-  const bubbleActive=(t>3.4&&t<6.5)||(t>23.1&&t<40.0)
+  const bubbleActive=(t>2.7&&t<5.2)||(t>18.5&&t<32.0)
   bubbles.visible=bubbleActive
   if(bubbleActive){
-   const speed=t>37.8?1.45:.72
+   const speed=t>30.25?1.7:.88
    for(let i=0;i<bubbleCount;i++){
     const [bx,phase,bz,sc]=bSeeds[i]
     const u=(phase+t*speed)%1
-    dummy.position.set(bx,.8+u*Math.max(.5,fill-.6),bz+Math.sin(t*3.8+i)*.18)
+    dummy.position.set(bx,.8+u*Math.max(.5,fill-.6),bz+Math.sin(t*4.5+i)*.18)
     dummy.scale.setScalar(sc*(.55+u*.75))
     dummy.updateMatrix()
     bubbles.setMatrixAt(i,dummy.matrix)
@@ -345,39 +344,39 @@ export function buildTankAndComet(room,cast){
    bubbles.instanceMatrix.needsUpdate=true
   }
 
-  // Glowing purple -> magenta -> orange corner stress wave + jagged cracks + violent rip!
-  const stressBuild=ease(33.2,37.85,t)
-  const rip=ease(37.85,38.45,t)
+  // Glowing corner stress wave + jagged cracks + violent rip at 30.30s!
+  const stressBuild=ease(26.5,30.28,t)
+  const rip=ease(30.28,30.78,t)
   flapL.rotation.y=-rip*1.42
   flapR.rotation.y=rip*1.52
-  stressPlane.visible=t>33.0&&t<45.2
-  if(stressPlane.visible)stressOverlay.update(stressBuild,t>37.85)
-  spray.visible=t>37.85&&t<40.35
+  stressPlane.visible=t>26.4&&t<36.2
+  if(stressPlane.visible)stressOverlay.update(stressBuild,t>30.28)
+  spray.visible=t>30.28&&t<32.28
   if(spray.visible){
-   const su=(t-37.85)/.85
-   spray.scale.setScalar(.85+Math.min(1.65,su))
-   spray.rotation.z=t*2.1
+   const su=(t-30.28)/.68
+   spray.scale.setScalar(.85+Math.min(.95,su))
+   spray.rotation.z=t*2.6
   }
 
   // Pump valve wheel rotation + mechanical cycle counter (`0000` -> `3057`)
-  const valveTurn=ease(23.1,24.4,t)*4.0+ease(25.2,26.8,t)*2.8+ease(40.1,41.6,t)*-4.4
+  const valveTurn=ease(18.5,19.5,t)*4.0+ease(20.15,21.45,t)*2.8+ease(32.1,33.3,t)*-4.4
   valveWheel.rotation.z=valveTurn
   let cycles=0
-  if(t<23.1)cycles=0
-  else if(t<29.2)cycles=ease(23.1,29.2,t)*420
-  else if(t<32.5)cycles=420+ease(29.2,32.5,t)*580
-  else if(t<35.3)cycles=1000+ease(32.5,35.3,t)*1280
-  else if(t<37.9)cycles=2280+ease(35.3,37.9,t)*777
+  if(t<18.5)cycles=0
+  else if(t<23.4)cycles=ease(18.5,23.4,t)*420
+  else if(t<26.05)cycles=420+ease(23.4,26.05,t)*580
+  else if(t<28.26)cycles=1000+ease(26.05,28.26,t)*1280
+  else if(t<30.32)cycles=2280+ease(28.26,30.32,t)*777
   else cycles=3057
-  cycleDisplay.update(cycles,t>37.9?'FAILURE · RUPTURED':'PRESSURE CYCLES')
-  const psiAngle=t>40.1?.75*pi:.75*pi-(pumpPhase*.65+ease(35.3,37.9,t)*.28)*(1.5*pi)
+  cycleDisplay.update(cycles,t>30.32?'FAILURE · RUPTURED':'PRESSURE CYCLES')
+  const psiAngle=t>32.1?.75*pi:.75*pi-(pumpPhase*.65+ease(28.26,30.32,t)*.28)*(1.5*pi)
   psiNeedle.rotation.z=psiAngle
-  tempColor.setHex(t>37.9?0x4298ae:0x217e9b)
+  tempColor.setHex(t>30.32?0x4298ae:0x217e9b)
   waterMat.color.copy(tempColor)
  }
 
  return {
-  root,comet,waterSurf,valveWheel,tearPanel,flapL,tearAnchor,psiNeedle,frontGlass,rail,
+  root,comet,waterSurf,valveWheel,tearPanel,flapL,tearAnchor,psiNeedle,frontGlass,rail,pump,
   drive,
   bounds:{
    tankBack:[0,4.45,-9.8],

@@ -411,31 +411,33 @@ export function buildAirfield(room,cast){
  box(shard,redMat,.12,.044,.16,.24,.025,.05).rotation.y=.72
  for(let r=0;r<3;r++)ring(wreckTable,new T.MeshStandardMaterial({color:0xb59b6d,roughness:.92}),.88,1.19+r*.04,.24,.18,.025)
 
- // --- ZONE 4A: 3D PRESSURIZED COMET CABIN CUTAWAY (x=19.4 keeps x=16.5 aisle clear for chief!) ---
- const cabinGroup=group(cast,19.4,2.25,1.8)
+ // --- ZONE 4A: 3D PRESSURIZED COMET CABIN CUTAWAY (elevated cleanly on steel cradles, zero floor/bench overlap!) ---
+ const cabinGroup=group(cast,19.2,2.60,-0.5)
  cabinGroup.name='cabinCutaway'
- // Curved half-barrel riveted fuselage shell open toward +Z camera!
- const cabGeo=new T.CylinderGeometry(2.55,2.55,3.2,40,1,true,pi*.35,pi*1.3)
+ // Grounded dark-steel display cradles (from y = 0 up to barrel floor)
+ for(const cx of [-1.05,1.05])for(const cz of [-1.05,1.05])box(cabinGroup,darkSteel,cx,-2.02,cz,.16,1.16,.16)
+ // Curved half-barrel riveted fuselage shell open toward +Z camera (radius 2.42, length 2.8)
+ const cabGeo=new T.CylinderGeometry(2.42,2.42,2.8,40,1,true,pi*.35,pi*1.3)
  cabGeo.rotateZ(pi/2)
  const cabShell=mesh(cabinGroup,cabGeo,aluminumSkin(false,false))
  cabShell.material.side=T.DoubleSide
  // Structural curved ribs inside cabin (front/rear arches only — clear sightline to pax face!)
- for(const rx of [-1.4,1.4]){
-  const rib=ring(cabinGroup,darkSteel,rx,0,0,2.48,.075)
+ for(const rx of [-1.25,1.25]){
+  const rib=ring(cabinGroup,darkSteel,rx,0,0,2.36,.07)
   rib.rotation.y=pi/2
  }
  // Warm tan carpeted cabin floor + vintage passenger seat facing slightly camera-right
- box(cabinGroup,new T.MeshStandardMaterial({color:0x7e6448,roughness:.92}),0,-1.42,0,3.2,.16,3.4)
- const seat=group(cabinGroup,.15,-.95,-.35)
+ box(cabinGroup,new T.MeshStandardMaterial({color:0x7e6448,roughness:.92}),0,-1.40,0,2.8,.16,2.8)
+ const seat=group(cabinGroup,.15,-.95,-.32)
  box(seat,enamelMat(0x6e4a38,.86,.05),0,-.05,.18,.88,.22,.78,.04)
  box(seat,enamelMat(0x6e4a38,.86,.05),0,.55,-.24,.88,1.12,.22,.05)
  box(seat,new T.MeshStandardMaterial({color:0xebe2d0,roughness:.85}),0,.98,-.11,.68,.24,.04)
  // Square cabin window carved on back wall revealing crisp bright blue sky!
- box(cabinGroup,darkSteel,-.82,.35,-2.18,1.12,1.12,.14)
- box(cabinGroup,new T.MeshBasicMaterial({color:0x66c4f5}),-.82,.35,-2.08,.88,.88,.06)
+ box(cabinGroup,darkSteel,-.78,.35,-2.02,1.10,1.10,.14)
+ box(cabinGroup,new T.MeshBasicMaterial({color:0x66c4f5}),-.78,.35,-1.92,.86,.86,.06)
  // Glowing outward pressure expansion ring placed cleanly at rear rib (zero obstruction across passenger face!)
  const cabinPulseMat=new T.MeshStandardMaterial({color:0x32d6f5,emissive:0xff5533,emissiveIntensity:.2,transparent:true,opacity:.78,roughness:.25})
- const cabinPulse=ring(cabinGroup,cabinPulseMat,-1.35,0,0,2.56,.065)
+ const cabinPulse=ring(cabinGroup,cabinPulseMat,-1.22,0,0,2.44,.065)
  cabinPulse.rotation.set(0,pi/2,0)
 
  // Balloon pump stand in foreground (x=16.8, z=4.9)
@@ -456,8 +458,8 @@ export function buildAirfield(room,cast){
  cyl(pumpPlunger,darkSteel,0,-.16,0,.025,.42,.025,10)
  cyl(pumpPlunger,wood,0,.05,0,.048,.46,.048,12).rotation.z=pi/2
 
- // --- ZONE 4B: SIDE-BY-SIDE SQUARE vs OVAL TENSION FRAMES (x=23.2, z=4.6) ---
- const analogyBench=group(cast,23.2,0,4.6)
+ // --- ZONE 4B: SIDE-BY-SIDE SQUARE vs OVAL TENSION FRAMES (x=24.0, z=4.6 — wide corridor from cabinCutaway!) ---
+ const analogyBench=group(cast,24.0,0,4.6)
  analogyBench.name='analogyBench'
  for(const lx of [-2.12,2.12])for(const lz of [-.50,.50])box(analogyBench,darkSteel,lx,.44,lz,.12,.88,.12)
  box(analogyBench,wood,0,.94,0,4.6,.14,1.25,.025)
@@ -534,44 +536,43 @@ export function buildAirfield(room,cast){
  let lastPullSq=0,lastPullOv=0,lastTearSq=0,lastTearOv=0
 
  function drive(t){
-  radarDish.rotation.y=t*.72
-  // Distant high-altitude twin Comets cruising -> violent fiery black-smoke explosions & smoky dives!
-  const fly=Math.max(0,t-8.0)
-  const dtA=t-14.10
-  const dtB=t-14.72
+  radarDish.rotation.y=t*.88
+  // 1.25x re-synced timeline (duration = 55.667s)
+  const fly=Math.max(0,t-6.4)
+  const dtA=t-11.28
+  const dtB=t-11.78
   const diveA=Math.max(0,dtA)
   const diveB=Math.max(0,dtB)
-  const baseAX=-3.8+Math.sin(t*.32)*1.2+fly*.36
-  const baseBX=6.4-fly*.24
-  jetA.position.set(baseAX,-1.2*diveA*diveA,-1.5)
-  jetA.rotation.z=Math.sin(t*.85)*.055+ease(0,1.2,diveA)*.68
-  jetA.rotation.x=ease(0,1.2,diveA)*.24
-  jetB.position.set(baseBX,4.0-1.05*diveB*diveB,-13.5)
-  jetB.rotation.z=Math.cos(t*.78)*.048-ease(0,1.2,diveB)*.62
-  jetB.rotation.x=ease(0,1.2,diveB)*.20
-  // Freeze explosion origins at exact detonation moments so thick black smoke trails behind!
-  expOriginA.set(-3.8+Math.sin(14.10*.32)*1.2+(14.10-8.0)*.36,0,-1.5)
-  expOriginB.set(6.4-(14.72-8.0)*.24,4.0,-13.5)
+  const baseAX=-3.8+Math.sin(t*.40)*1.2+fly*.45
+  const baseBX=6.4-fly*.30
+  jetA.position.set(baseAX,-1.85*diveA*diveA,-1.5)
+  jetA.rotation.z=Math.sin(t*1.05)*.055+ease(0,.95,diveA)*.68
+  jetA.rotation.x=ease(0,.95,diveA)*.24
+  jetB.position.set(baseBX,4.0-1.60*diveB*diveB,-13.5)
+  jetB.rotation.z=Math.cos(t*.96)*.048-ease(0,.95,diveB)*.62
+  jetB.rotation.x=ease(0,.95,diveB)*.20
+  expOriginA.set(-3.8+Math.sin(11.28*.40)*1.2+(11.28-6.4)*.45,0,-1.5)
+  expOriginB.set(6.4-(11.78-6.4)*.30,4.0,-13.5)
   expA.update(dtA,expOriginA)
   expB.update(dtB,expOriginB)
 
-  // Factory proof gauge needle smoothly hits 16,000 OK during 18.5–22.7s
-  const facDial=ease(18.6,21.5,t)
+  // Factory proof gauge needle hits 16,000 OK during 14.9–17.2s
+  const facDial=ease(14.88,17.2,t)
   factoryNeedle.rotation.z=.75*pi-facDial*(1.28*pi)
 
-  // Cabin pressure & red balloon inflation pulsing together (49.0–52.3s)
-  const puff=(Math.sin((t-49.0)*5.2)*.5+.5)*ease(48.8,49.4,t)*(1-ease(52.4,53.2,t))
-  const baseB=1+.58*ease(49.0,51.9,t)*(1-ease(52.8,53.5,t))
+  // Cabin pressure & red balloon inflation pulsing together (39.2–41.9s)
+  const puff=(Math.sin((t-39.2)*6.5)*.5+.5)*ease(39.0,39.5,t)*(1-ease(41.9,42.5,t))
+  const baseB=1+.58*ease(39.2,41.5,t)*(1-ease(42.2,42.8,t))
   balloon.scale.set(.40*(baseB+puff*.12),.48*(baseB+puff*.12),.40*(baseB+puff*.12))
   balloon.position.y=.72+(baseB-1)*.28
   pumpPlunger.position.y=.92-.30*puff
   const cabInfl=1+((baseB-1)*.08+puff*.025)
   cabinPulse.scale.setScalar(cabInfl)
-  cabinPulseMat.emissiveIntensity=ease(49.0,51.8,t)*(.45+.55*puff)
+  cabinPulseMat.emissiveIntensity=ease(39.2,41.4,t)*(.45+.55*puff)
 
-  // Measurable side-by-side **square vs oval tension sheets** (52.5–59.9s)
-  const pull=ease(53.0,57.6,t)
-  const tear=ease(57.55,58.65,t)
+  // Measurable side-by-side **square vs oval tension sheets** (42.4–47.9s)
+  const pull=ease(42.4,46.08,t)
+  const tear=ease(46.04,46.92,t)
   lastPullSq=pull*.26
   lastPullOv=pull*.26
   lastTearSq=tear*.92
@@ -579,17 +580,17 @@ export function buildAirfield(room,cast){
   sqObj.clamp.position.x=-.64-lastPullSq
   ovObj.clamp.position.x=.64+lastPullOv
   sqObj.sheet.rotation.z=-tear*.085
-  sheetSqTex.update(pull,t>57.45)
+  sheetSqTex.update(pull,t>45.96)
   sheetOvTex.update(pull,false)
 
-  // Modern oval-window inspection caliper & smooth cyan flow ring pulse (60.2–69.5s)
-  const calSlide=ease(61.5,67.8,t)
+  // Modern oval-window inspection caliper & smooth cyan flow ring pulse (48.4–55.66s)
+  const calSlide=ease(49.2,54.24,t)
   caliper.position.x=-.35+Math.sin(calSlide*pi*2)*.42
   caliper.position.y=4.42+Math.cos(calSlide*pi*2)*.24
-  const glowPulse=ease(60.5,63.5,t)*(.68+.32*Math.sin(t*4.5))
+  const glowPulse=ease(48.4,50.8,t)*(.68+.32*Math.sin(t*5.6))
   flowMat.emissiveIntensity=glowPulse*1.35
   ovalFlowRings.forEach((r,idx)=>{
-   r.scale.set(.90+.065*Math.sin(t*3.5+idx*.6),1.22+.065*Math.sin(t*3.5+idx*.6),1)
+   r.scale.set(.90+.065*Math.sin(t*4.4+idx*.6),1.22+.065*Math.sin(t*4.4+idx*.6),1)
   })
  }
 
@@ -614,6 +615,7 @@ export function buildAirfield(room,cast){
    {name:'factoryBench',node:factoryBench,size:[3.0,.16,1.30],offset:[0,1.12,0]},
    {name:'wreckTable',node:wreckTable,size:[2.6,.16,1.25],offset:[0,1.10,0]},
    {name:'balloonStand',node:balloonStand,size:[1.6,.14,1.0],offset:[0,.96,0]},
+   {name:'cabinCutaway',node:cabinGroup,size:[2.8,2.8,4.0],offset:[0,-1.0,0]},
    {name:'analogyBench',node:analogyBench,size:[4.6,.16,1.25],offset:[0,.94,0]}
   ]
  }
