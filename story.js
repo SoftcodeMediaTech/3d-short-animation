@@ -1,3 +1,4 @@
+import {traffic} from './checks.js'
 import {T,V,group,box,ball,rod,ring,cyl,pi,ease,mix,shadow} from './king/studio.js'
 import {cameraPath,gesture} from './studio/direction.js'
 import {set,wood,gilt} from './nandana.js'
@@ -43,15 +44,16 @@ K(12.68,.19,2.48,.74,2.34,0,.07)
 K(13.73,.19,2.48,.74,2.17,0,0)
 K(14.49,-.52,2.39,.38,6.74,-.1,.64)
 B('Seribu tahun','Pembawa air melintas antara pengukuran dan pasar','Ilmuwan mengangkat patok ukur','Lewati teras')
-K(15.72,-4.39,1.98,-5.61,8.56,.08,1.42,-.038)
-K(16.81,-4.02,2.11,-4.55,8.76,.16,1.04)
-K(18.17,-1.12,2.16,.04,7.14,.13,.57,.026)
-K(19.71,-1.47,2.79,.24,3.83,.21,.16)
+K(15.28,-2.38,2.07,-.13,6.8,.17,1.06,-.022)
+K(15.93,-3.19,2.12,-1.31,8.8,.25,1.34,-.036)
+K(16.81,-3.03,2.09,-.72,8.02,.26,1.04)
+K(18.17,-2.58,2.16,.04,7.14,.13,.57,.026)
+K(19.71,-2.69,2.79,.24,3.83,.21,.16)
 B('Al-Biruni','Ilmuwan menunjuk ke dataran','Terlihat jarak dari benteng ke patok','Tarik jauh membuka tampak menara')
-K(20.34,-1.23,2.45,.12,5.58,.12,.57)
+K(20.34,-2.54,2.45,.12,5.58,.12,.57)
 K(21.47,-.81,5.16,-12.9,28.62,-.24,5.45,-.025)
 K(22.21,-.6,4.92,-11.45,26.36,-.27,6.02)
-K(22.85,-.87,2.13,-.52,8.61,-.65,3.8,-.04)
+K(22.85,-2.11,2.13,-.52,9.63,-.46,3.1,-.04)
 K(23.46,2.45,2.72,1.32,5.82,-1.665,1.09,-.018)
 K(23.99,2.82,2.62,1.42,5.71,-1.688,.99,0)
 K(24.53,.22,2.27,.65,6.43,-.81,1.64,.048)
@@ -59,7 +61,7 @@ K(25.19,-.47,2.43,.43,5.78,.18,.62)
 B('Sudut turun','Bandingkan arah dari patok','Ilmuwan menyelaraskan kembali alat','Menyapu di depan teras')
 K(25.59,-.45,2.46,.43,5.32,.47,.15)
 K(27.23,-.33,2.43,.62,5.37,.089,.13)
-K(28.29,1.44,2.31,.02,8.12,-.17,.74,-.051)
+K(28.29,1.34,2.15,-1.1,7.77,-.17,.74,-.037)
 B('Bumi dari samping','Murid menggerakkan peraga','Bola berputar','Ikuti arah bidik sampai roda')
 K(29.24,2.65,2.25,GZ,6.52,-.23,.78)
 K(30.28,3.14,2.29,GZ,7.27,-.095,.58,.022)
@@ -99,7 +101,7 @@ export function build(wide){
  const room=new T.Scene(),cast=new T.Scene(),camera=new T.PerspectiveCamera(54,9/16,.022,245)
  set(room,cast)
  const crowd=neighbours(cast),a=dress(cast,0,0x007378,0xffe7be),b=dress(cast,1,0xb63b20,0xecad37),dial=instrument(cast),globe=model(cast),path=cameraPath(shots,false)
- const staff=group(cast,-2.49,0,-.85)
+ const staff=group(cast,-3.57,0,.37)
  cyl(staff,wood,0,1.5,0,.043,3);for(let i=0;i<21;i++)cyl(staff,i%5?0xe1c07c:0xae3321,0,.21+i*.129,0,.046,i%5?.021:.066)
  ball(staff,gilt,0,3,0,.073)
  const anchors=[]
@@ -107,7 +109,8 @@ export function build(wide){
   return ({body})=>{
    const goal=world(node),local=body.worldToLocal(goal.clone())
    if(weight>.999999)anchors.push([actor.palms[index],goal,label])
-   return [...V(...rest).lerp(local,weight).toArray(),'grip']
+   const guide=label==='gagang'?body.worldToLocal(goal.clone().add(V(-.51,-.54,.16))):null
+   return [...V(...rest).lerp(local,weight).toArray(),'grip',0,0,0,guide,weight]
   }
  }
  function pose(t,i){
@@ -121,7 +124,7 @@ export function build(wide){
   dial.plumb.rotation.z=.093*Math.sin(8*t)*(.25+H(1.6,2.1,3.34,4.66)+H(5.5,6.02,6.33,7.74)+H(8.2,8.72,9.22,10.55))
   dial.ray.visible=t>3.3&&t<10.72||t>23.15&&t<28.12||t>59
   dial.ray.scale.x=.01+.99*(H(3.34,4.04,10.19,10.7)+H(23.15,23.82,27.26,28.12)+E(59,59.87))
-  const approach=E(0,1.41),move=H(14.17,15.28,23.29,24.5)
+  const approach=E(0,1.41),move=H(14.43,15.86,23.22,24.47)
   const grip=H(1.19,1.74,13.96,14.42)+H(24.23,24.91,27.64,28.17)+E(58,58.72)
   staff.rotation.z=-.055+.148*H(16.5,18.02,20.26,21.4)
   const holdStaff=H(15.9,16.52,22.71,23.22)
@@ -129,8 +132,9 @@ export function build(wide){
   const tilt=.106*Math.sin(3.69*t)+.13*point
   const state=t<1.4?'smirk':t<3.12?'doubt':t<4.61?'grin':t<6?'doubt':t<7.56?'shock':t<9.72?'doubt':t<10.79?'grin':t<13.91?'talk':t<16.81?'smirk':t<18.56?'doubt':t<20.81?'grin':t<24.6?'talk':t<26.52?'doubt':t<28?'grin':t<54?'smirk':t<58.73?'talk':t<60.13?'doubt':'grin'
   const left=[-.69-.28*alarm.hand-.21*w.hand,1.45+1.36*alarm.hand+1.15*w.hand+1.29*happy.hand+.13*Math.cos(t*5),.33]
-  const x=-1.372-1.38*(1-approach)-.21*move-.15*alarm.body
-  a(t,x,.067+.12*peek-.28*move,state,{run:.48*H(0,.07,1.17,1.51),yaw:.39+.58*peek+.46*(1-approach)-.3*w.body,stance:.09,
+  const x=-1.449-1.3*(1-approach)-1.173*move-.065*peek-.15*alarm.body
+  const depart=H(14.12,14.62,15.69,16.23),back=H(22.93,23.4,24.26,24.83)
+  a(t,x,-.001-.091*peek+.095*move,state,{run:.48*H(0,.07,1.17,1.41)+.51*(H(14.43,14.63,15.66,15.86)+H(23.22,23.42,24.27,24.47)),yaw:.39+.58*peek+.71*(1-approach)-.3*w.body-1.67*depart+.94*back-.39*move,stance:.09,
    lean:-.136*peek+.146*alarm.body-.058*Math.cos(t*3.45)+.079*j.body+.088*happy.body,pitch:.071+.095*peek-.12*alarm.body,
    turn:.14+.21*peek-.13*alarm.head-.57*j.head-.58*w.head-.75*happy.head+.12*Math.sin(t*2.69),
    look:.69-1.45*alarm.eyes-1.31*j.eyes-1.4*w.eyes-1.39*happy.eyes+.19*Math.cos(3.1*t+.35),lookY:.46-.48*peek-1.45*alarm.eyes-.96*w.eyes-.89*happy.eyes,
@@ -143,13 +147,16 @@ export function build(wide){
   globe.earth.rotation.set(-.28,-1.31-rot*1.75-.12*Math.sin(t*.4),.28)
   const up=H(30.18,30.64,31.4,32.2)+H(39.83,40.62,42.22,43.1)+H(55.15,55.63,57.68,58.38)
   const turn=H(27.73,28.54,30.01,30.58)+H(53.13,53.89,55,55.59)
-  b(t,1.96+.149*turn,GZ-.25,t<29.56?'doubt':t<30.28?'shock':up>.4?'grin':Math.sin(3*t)>.25?'talk':'smirk',{
-   yaw:.63*turn-.49+.22*Math.sin(t*1.44),look:turn*1.6-.75,lookY:.44-.89*up,turn:.44*turn+.2*Math.sin(t*2.9),tilt:.17*Math.cos(t*3.64),lean:-.16*crank+.089*Math.sin(t*3),pitch:.162*crank+.047,nod:.19*crank-.32*up+.064*Math.sin(t*4),
+  const travel=H(27.53,28.85,55.82,57.2),toward=H(27.28,27.72,28.59,29.05),returning=H(55.56,55.99,56.95,57.46)
+  b(t,1.11+.55*travel+.091*turn,GZ-.66+.41*travel,t<29.56?'doubt':t<30.28?'shock':up>.4?'grin':Math.sin(3*t)>.25?'talk':'smirk',{
+   run:.42*(H(27.53,27.75,28.65,28.85)+H(55.82,56.04,57,57.2)),yaw:.63*turn-.49+.22*Math.sin(t*1.44)+1.08*toward-.92*returning,look:turn*1.6-.75,lookY:.44-.89*up,turn:.44*turn+.2*Math.sin(t*2.9),tilt:.17*Math.cos(t*3.64),lean:-.121*crank+.089*Math.sin(t*3),pitch:.162*crank+.047,nod:.19*crank-.32*up+.064*Math.sin(t*4),
    R:reach(b,1,globe.handle,crank,[.58+.31*up,1.69+1.17*up+.12*Math.cos(t*2.6),.42],'engkol'),
    L:[-.64-.38*up,1.48+.37*Math.sin(t*3.9)+1.22*up,.31,up>.5?'point':'grip']})
   view={camera,dial,globe}
  }
+ const checkTraffic=traffic(a,b,crowd,camera,staff,dial,globe)
  function contacts(report,t){
+  checkTraffic(report,t)
   for(const [p,goal,k] of anchors)report('hand',k,.002-world(p).distanceTo(goal))
   for(const [name,actor]of [['ilmuwan',a],['murid',b]]){
    const head=world(actor.head)
@@ -160,13 +167,13 @@ export function build(wide){
   }
   report('lensa','lantai',camera.position.y-.21)
   report('tripod','pengamat',Math.hypot(a.root.position.x-sx,a.root.position.z-sz)-1.14)
-  report('murid','engkol',Math.hypot(b.root.position.x-GX+1.72,b.root.position.z-GZ)-.728)
+  report('murid','engkol',Math.hypot(b.root.position.x-GX+1.937,b.root.position.z-GZ)-.728)
  }
  function compare(){
   const tip=dial.pointer.position,ang=dial.rail.rotation.z
   return {fixed:[tip.length(),world(dial.pointer).distanceTo(world(dial.rail))],changed:[0,ang],outcome:[sy+tip.y,world(dial.pointer).y]}
  }
- return {room,cast,camera,pose,contacts,compare,subjects:{ilmuwan:a,murid:b,...dial,...globe}}
+ return {room,cast,camera,pose,contacts,compare,staff,crowd,subjects:{ilmuwan:a,murid:b,...dial,...globe}}
 }
 // Markup follows real world points through the same moving camera as the actors.
 export function overlay(g,t,{W,H}){

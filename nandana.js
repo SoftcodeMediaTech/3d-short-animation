@@ -122,9 +122,9 @@ export function set(room,cast){
  gilt.roughness=.19;gilt.metalness=.76;gilt.envMapIntensity=1.54
  for(let [x,z,tone]of [[-5.23,-9.36,'#a53c20'],[5.5,-9.8,'#1e7367'],[-10.42,-8.5,'#a77022'],[10,-10.8,'#bc4421']]){
   canopy(o,x,3.69,z,4.17,tone);baskets(o,x,z+1.49)
-  for(let i=0;i<4;i++)vase(o,x-1.87+i*.76,0,z+2.54,.6+.53*rng(),i%2?0xa14e32:0xd38342)
+  for(let i=0;i<4;i++)vase(o,x-1.36+i*.87,0,z+2.37,.5+.43*rng(),i%2?0xa14e32:0xd38342)
  }
- for(let [x,z] of [[-3.9,-1.5],[-3.55,-1.2],[6.74,-3.1],[6.14,-3.5],[-2.92,-2.21]])vase(o,x,0,z,.76+.79*rng())
+ for(let [x,z] of [[-4.52,-1.37],[-3.47,-1.61],[7.24,-1.64],[8.5,-2.81],[-2.49,-2.03]])vase(o,x,0,z,.76+.79*rng())
  batch(o);finishLighting(room,cast,true)
  if(maps.sky){room.background=maps.sky;room.backgroundRotation.y=2;room.environment=maps.hdr;room.environmentRotation.y=2}
  room.traverse(m=>{if(m.material?.alphaTest>.1)m.castShadow=true})

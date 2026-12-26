@@ -64,7 +64,7 @@ function orchard(o,rnd){
    }
   }
  }
- for(const pos of [[-9.17,-5.1,5.15],[9,-9,6],[-12.4,-11,6.25],[13,-1,5],[-13.5,6,5.3],[7,-14,4.7],[-8,-17,5],[11,8,6],[-14,-3,5.2],[11,-16,5]])tree(...pos)
+ for(const pos of [[-9.17,-4.9,5.15],[12.84,-8.1,5.4],[-14,-11,6.25],[13,-1,5],[-13.5,6,5.3],[7,-14,4.7],[-8,-17,5],[11,8,6],[-14,-3,5.2],[11,-16,5]])tree(...pos)
  return leaves
 }
 // A small tree in the middle distance has a connected trunk and a lit and shaded side.
@@ -120,7 +120,7 @@ export function hills(o){
  // The worn strip bends through the grass. Shared height function for roots and gravel.
  const height=(x,z)=>-.029-.48*Math.max(0,hypot(x,z*.68)-16)
  const border=(x,z)=>Math.min(1.53-.33*sin(x*1.31)+.12*cos(x*4)-z,z+2.29+.36*sin(x*1.4),x+3.52,5.74-x)
- const path=(x,z)=>Math.max(border(x,z),1.64-Math.abs(x+sin(z*.46)*.85),1.08-Math.abs(z+4.81))
+ const path=(x,z)=>Math.max(border(x,z),1.64-Math.abs(x+sin(z*.46)*.85),1.66-Math.abs(z+4.58))
  function floor(mat,w,d,n,func){
   const g=new T.PlaneGeometry(1,1,n,n),{position:a,uv}=g.attributes,colors=[]
   for(let j=0;j<a.count;j++){
@@ -151,7 +151,7 @@ export function hills(o){
  const chips=[0xffdbb1,0xe4ab79,0xb08771,0xa59470].map(c=>surface('sandstone_blocks_05',c,1.03,.15,.17,.84))
  for(let j=0;j<2430;j++){
   const x=rnd()*26-13,z=5-rnd()*22,d=path(x,z)
-  if(border(x,z)>.17&&rnd()<.93)continue
+  if((Math.abs(x)<7.2&&Math.abs(z+4.58)<1.61)||(z< -6.05&&Math.abs(x)>2.9&&z> -11.53)||border(x,z)>-.05||Math.hypot(x-4.63,z+1.63)<1.01)continue
   const r=.012+rnd()**4*(d>.14?.039:d>-.57?.105:.38)
   const m=mesh(o,rock,chips[j%4],x,height(x,z)+.019,z)
   m.scale.set(r,r*(.3+rnd()*.57),r*.82);m.rotation.y=j
@@ -160,7 +160,7 @@ export function hills(o){
  const verts=[],colors=[]
  for(let n=0;n<5300;n++){
   const x=rnd()*26-13,z=rnd()*20-15,d=path(x,z)
-  if(d>.28||d>0&&rnd()<.53||rnd()<.21*sin(2*x+z)+.14)continue
+  if(border(x,z)>-.04||(z< -6.05&&Math.abs(x)>2.9&&z> -11.53)||Math.hypot(x-4.63,z+1.63)<1.01||d>.1||d>0&&rnd()<.53||rnd()<.21*sin(2*x+z)+.14)continue
   const h=(.064+.25*rnd())*(d>-.32?.59:1),c=new T.Color().setHSL(.19+rnd()*.081,.69,.29+rnd()*.23)
   for(let j=0;j<13;j++){
    const t=rnd()*tau,v=rnd()*.132,u=x+v*cos(t),w=z+v*sin(t),y=height(u,w)-.006

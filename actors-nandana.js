@@ -28,6 +28,15 @@ export function dress(cast,i,color,cloth){
   }
   strip.computeVertexNormals();trim.side=T.DoubleSide;mesh(a.body,strip,trim)
  }
+ // A calf-length hem keeps the original rig's footfalls visible.
+ const skirt=a.root.getObjectByName('robe')
+ for(const child of skirt.children){
+  const height=.55
+  if(child.position.y>.4){
+   child.scale.y=(1.38-height)/(1.38-.083)
+   child.position.y=(1.38+height)/2
+  }else child.position.y=height+.027
+ }
  a.palms=a.body.children.filter(p=>p.name==='hand')
  return a
 }
@@ -43,20 +52,33 @@ export function neighbours(cast){
   }
   return {a,load}
  })
- return t=>{
+ // Arc-length parameterised circuit. The carriers walk continuously through
+ // both bends. The seam lies on a matched tangent and never teleports a root.
+ function lane(d){
+  const h=5.44,r=.87,span=h*2,arc=pi*r,loop=2*(span+arc)
+  d%=loop
+  if(d<span)return [-h+d,-3.71,pi/2]
+  if(d<span+arc){
+   const t=(d-span)/r
+   return [h+r*Math.sin(t),-4.58+r*Math.cos(t),pi/2+t]
+  }
+  if(d<2*span+arc)return [h-(d-span-arc),-5.45,1.5*pi]
+  const t=(d-2*span-arc)/r
+  return [-h-r*Math.sin(t),-4.58-r*Math.cos(t),pi*1.5+t]
+ }
+ const pose=t=>{
   for(let [i,{a,load}]of citizens.entries()){
-   const u=t+i*2.3,m=Math.sin(2*u),v=Math.sin(u*.76),vendor=i>4
-   const length=21,speed=1.6+.24*i
-   let f=((t*speed+[4,12,19,16,7][i])%(2*length))/length
-   let x=vendor?[-5.15,5.2,-9.87][i-5]:-10.5+length*(1-Math.abs(1-f))
-   let z=vendor?[-8.62,-9.04,-7.7][i-5]:[-4.32,-5.66,-6.89,-10.57,-12.1][i]
-   let wave=vendor?Math.max(0,v):0,lift=vendor?.39*wave:.053*m
-   load.position.set(0,1.79+lift,.63+.22*wave)
-   const w=i%2?.383:.274
-   a(t,x,z,v>.65?'talk':m>.1?'smirk':'grin',{scale:vendor?.93:.86+.022*i,run:vendor?0:.39+i*.046,yaw:vendor?.29*v:Math.atan2(Math.sin(pi*f)*12,3.3),turn:-.34*Math.sin(pi*f)+.23*m,look:v,nod:.11*m,pitch:.077+.15*wave,lean:.031*v,
-    L:[-w,1.8+lift,.63+.22*wave],R:[w,1.8+lift,.63+.22*wave]})
+   const u=t+i*2.3,m=Math.sin(2*u),v=Math.sin(u*.76),vendor=i>=4
+   let [x,z,yaw]=vendor?[[10,-10.44],[-5.23,-9],[5.5,-9.44],[-10.42,-8.14]][i-4]:lane(t*1.82+2.57+i*6.807)
+   let wave=vendor?Math.max(0,v):0,lift=vendor?.27*wave:.037*m
+   const height=vendor?2.02:1.73,forward=(i%2?.83:.748)+wave*.15
+   load.position.set(0,height+lift,forward)
+   const w=i%2?.411:.274
+   a(t,x,z,v>.65?'talk':m>.1?'smirk':'grin',{scale:vendor?.92:.84+.018*i,run:vendor?0:.53,yaw:vendor?.21*v:yaw,turn:vendor?.23*m:-.2*Math.sin(yaw)+.14*m,look:v,nod:.084*m,pitch:.021+.042*wave,lean:.023*v,
+    L:[-w,height+lift,forward],R:[w,height+lift,forward]})
   }
  }
+ return Object.assign(pose,{citizens})
 }
 export const sx=.19,sy=2.67,sz=.59
 export function instrument(cast){
@@ -89,13 +111,14 @@ export function instrument(cast){
  }
  cyl(rail,gilt,0,0,.087,.125,.122).rotation.x=pi/2
  ball(rail,black,0,0,.16,.065,.065,.032)
- const grip=group(rail,-.56,0,.165)
- cyl(grip,gilt,0,0,-.065,.046,.16).rotation.x=pi/2
+ const grip=group(rail,-.56,0,.327)
+ cyl(grip,gilt,0,0,-.129,.046,.26).rotation.x=pi/2
  ball(grip,burnt,0,0,0,.076)
  const pointer=group(rail,.825,.232,0)
  const ray=group(rail,.827,.231,0)
  const beam=basic(0xffd53a,{transparent:true,opacity:.85})
  box(ray,beam,2.5,0,0,5,.023,.023)
+ cyl(mount,gilt,0,0,.289,.027,.086).rotation.x=pi/2
  const plumb=group(mount,0,0,.33)
  rod(plumb,gilt,V(),V(0,-.68,0),.007)
  cyl(plumb,burnt,0,-.684,0,.063,.15,.002)
@@ -117,7 +140,10 @@ export function model(cast){
  cyl(base,wood,0,-1.993,0,.25,.52,.57)
  for(let [r,y] of [[.656,.068],[.52,.175],[.296,.476],[.279,.535]])cyl(base,gilt,0,y-GY,0,r,.062)
  shadow(cast,GX,GZ,2.92,1.55)
- const wheel=group(base,-1.72,-.26,.04)
+ // Offset the crank on a bracket outside the graduation ring.
+ box(base,burnt,-1.812,-.26,.053,.412,.152,.118)
+ cyl(base,gilt,-1.937,-.26,.127,.069,.191).rotation.x=pi/2
+ const wheel=group(base,-1.937,-.26,.162)
  cyl(wheel,navy,0,0,.05,.233,.113).rotation.x=pi/2
  ring(wheel,gilt,0,0,.115,.22,.024).rotation.x=0
  box(wheel,gilt,0,0,.131,.673,.071,.067)
