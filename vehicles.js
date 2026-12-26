@@ -144,7 +144,17 @@ export function schoolBus(cast){
  box(p,dark,0,.627,0,3.25,.438,10.11,.151)
  box(p,school,0,1.876,-.145,3.492,2.633,10.67,.213)
  box(p,school,0,2.646,-.13,3.977,.911,10.611,.14)
- box(p,edge,0,3.793,-.207,3.849,2.067,10.158,.22)
+ box(p,edge,0,3.793,-1.313,3.849,2.067,7.946,.175)
+ box(p,edge,0,3.799,2.737,3.787,1.894,.13)
+ box(p,dark,0,3.128,4.823,3.539,.127,.337,.05)
+ for(let d of [-1,1]){
+ box(p,dark,.894*d,3.53,2.978,1.047,1.067,.197,.076)
+ box(p,dark,.894*d,4.12,2.914,.627,.351,.232,.077)
+ }
+ const busRim=group(p,.894,3.33,4.271)
+ ring(busRim,dark,0,0,0,.345,.047).rotation.x=-.28
+ rod(p,steel,V(.894,3.098,4.57),busRim.position,.054)
+ for(let j=-1;j<2;j++)rod(busRim,dark,V(),V(.333*Math.sin(j*2.094),-.322*Math.cos(j*2.094),.095*Math.cos(j*2.094)),.034)
  box(p,school,0,4.976,-.237,3.949,.568,10.493,.211)
  box(p,0xffeed2,0,5.268,-.237,3.944,.184,10.39,.085)
  for(let d of [-1,1]){
@@ -176,7 +186,12 @@ export function schoolBus(cast){
  box(p,dark,0,.92,5.277*d-.118,3.974,.34,.316,.097)
  label(p,'SCHOOL BUS',0,4.989,d*5.27-.236,2.562,.456,'#ffb128','#101b27').rotation.y=d<0?pi:0
  }
- box(p,0x36576a,0,3.741,4.941,3.551,1.861,.078,.034)
+ const glass=screen.clone();glass.opacity=.285
+ flat(p,glass,0,3.878,4.958,3.601,1.64)
+ for(let d of [-1,1]){
+ box(p,dark,1.805*d,3.851,4.94,.096,1.789,.133)
+ box(p,steel,d*.911,4.65,4.971,1.734,.039,.038)
+ }
  box(p,edge,0,3.7,5.015,.118,1.997,.076)
  for(let d of [-1,1])rod(p,dark,V(d*1.593,2.921,5.021),V(d*.21,3.13,5.04),.031)
  grille(p,0,1.973,5.206,1.876,1.096)
@@ -186,5 +201,5 @@ export function schoolBus(cast){
  box(p,0xdbd6c3,0,5.425,z,1.854,.185,1.517,.08)
  for(let j=-5;j<=5;j++)box(p,edge,0,5.531,z+.113*j,1.376,.026,.054)
  }
- return {p,roll}
+ return {p,roll,busRim}
 }

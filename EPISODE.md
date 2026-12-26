@@ -1,4 +1,4 @@
-# The First Bend
+# The First Bend · Field revision
 
 A single moving perspective camera follows the engineer, the mayor and a school crossing. 1080 × 1920, 30 fps, 1,921 frames. The English subtitles are burned into the picture. Captions are also exported as SRT.
 
@@ -11,8 +11,13 @@ Run **Review frames** on the episode branch for the planned samples. Run **Rickc
 - `timing.js` contains subtitle onsets in seconds.
 - `route.js` defines the continuous camera path, the braking curve, and movement of the bus, the basketball and the child.
 - `village.js` and `outside.js` build the town on the same road spline used by both vehicles.
-- `props.js` contains the vehicles, hinged map, ruler, pencil and counter.
+- `survey.js` animates the survey crew, pegging, dust and alignment. The municipal office scene bridges the time jump from the survey to the paved road.
+- `farm.js` and `plant.js` stage the work site with an idle tandem drum roller, tracked asphalt paver and survey instrument.
+- `district.js` and `town.js` build the school, produce hall, town clerk's counter and courtyard.
+- `vehicles.js` models the sedan and school coach. `props.js` animates the car doors and contains the hinged map, ruler, pencil and counter.
 - `story.js` directs the performers and the scene-specific spatial and framing tests.
 - `sounds/crossing.flac` contains original procedural effects. No music or speech is in this stem.
 
 The studio downloads the CC0 Kloofendal partly cloudy pure sky HDRI, Leafy Grass, Asphalt 02 and Wood Table Worn from Poly Haven at render time. File integrity is checked by `studio/park-assets.mjs`.
+
+Contact tests cover selected collision risks, including the lens, cab roof, vehicle footprints, bollards and hand targets. They do not certify every mesh. The eight workers use absolute frame time, including during the transition from grass to asphalt while the camera faces the town hall.

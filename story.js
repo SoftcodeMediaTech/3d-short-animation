@@ -5,7 +5,7 @@ import {person} from './studio/actors.js'
 import {steam} from './studio/reactions.js'
 import {gesture,cameraPath} from './studio/direction.js'
 import {coupe,office,coach} from './props.js'
-import {village,label,road,bearing} from './village.js'
+import {village,label,road,bearing,markers} from './village.js'
 import {lumber,enamel} from './outside.js'
 import {carAt,busAt,cross,ballX,kidX,shots,indexAt,slot} from './route.js'
 export * from './timing.js'
@@ -93,6 +93,8 @@ export function build(wide){
  const track=cameraPath(shots,wide)
  const car=coupe(cast),bus=coach(cast),off=office(cast),game=play(cast)
  const eng=actor(cast,'worker',0,0xff8219),boss=actor(cast,'foreman',1,0x194572),driver=actor(cast,'worker',2,0x135b96),boy=actor(cast,'guest',3,0xf03521)
+ const operator=actor(bus.p,'worker',33,0x2d668f)
+ operator.ground.visible=false
  const crew=[eng,actor(cast,'worker',22,0xfada30),actor(cast,'worker',23,0xfb6814)]
  crew.forEach((p,i)=>{vest(p);if(i){p.hat.clear();line(ball(p.hat,0xffb71c,0,.42,0,.575,.31,.52));line(ball(p.hat,0xffb71c,0,.4,.12,.663,.055,.6))}})
  const site=survey(cast,crew)
@@ -132,7 +134,11 @@ export function build(wide){
  const steer=.258*w(40.86,41.61,41.86,42.49)+bank*1.64+.34*w(32,32.68,33.09,33.53)
  wheel.rotation.z=-steer
  car.roll(z-3,bank);car.fold(t);car.boarding(t)
- bus.p.position.set(bx-36*(1-e(12.47,16.69)),0,bz);bus.p.rotation.y=by;bus.roll(36*e(12.47,16.69)+bz-9+10*e(47.36,50.83),(bearing(bz+2)-bearing(bz-2))*.51)
+ bus.p.position.set(bx-1.2*(1-e(15.27,16.69)),0,bz-38*(1-e(12.47,16.69)));bus.p.rotation.y=by;bus.roll(36*e(12.47,16.69)+bz-9+10*e(47.36,50.83),(bearing(bz+2)-bearing(bz-2))*.51)
+ const curve=bearing(bz+1.7)-bearing(bz-1.7)
+ bus.busRim.rotation.z=-curve*.82
+ operator(t,.894,3.654,Math.abs(curve)>.32?'doubt':'smirk',{scale:.855,y:1.244,seated:true,turn:.366*curve+.1*C(2*t),lean:-.177*curve,nod:.074*S(6*t),L:grip(bus.busRim,-.345,0,0,1,-1),R:grip(bus.busRim,.345,0,0,1)})
+ operator.ground.visible=false
  game.animate(t)
  dateSite(t);site.pose(t)
  const slap=w(11.27,11.87,11.92,12.19)
@@ -143,8 +149,10 @@ export function build(wide){
  const seat=e(30.17,30.85),ride=e(31,31.3),drive=e(30.98,31.28)
  const stroll=w(4.21,4.49,6.34,6.71),exit=w(27.52,27.84,30.12,30.36)
  for(let d of [-1,1]){
- const m=d===1,p=m?boss:eng,dx=d*(.82+1.969*w(27.47,28.59,30.34,30.98)+1.63*w(29.16,29.65,30.04,30.54))
- let px=dx,pz=-3.39+6.39*e(28.48,30.17)-.324*w(30.15,30.56,30.78,31.07),Y=.126*b(30.02,.531)-.855*seat
+ const m=d===1,p=m?boss:eng,dx=d*(.82+1.969*w(27.47,28.59,30.34,30.98)+(m?1.14:1.37)*w(29.45,29.88,30.04,30.54))
+ const walk=m?e(28.44,30.17):e(29.24,30.17)
+ const approach=m?e(29.17,30.09):e(28.45,29.32)
+ let px=dx,pz=-3.39+6.39*walk-.324*w(30.15,30.56,30.78,31.07),Y=.126*b(30.02,.531)-.855*seat
  if(!m&&t<10.46)continue
  const run=exit+(m?0:stroll)
  let state=m?'doubt':'smirk',o={run,stance:.041,y:Y,seated:t>=30.17,seatDrop:.855,seatMix:seat}
@@ -164,11 +172,12 @@ export function build(wide){
  R:t<13.01?grip(ruler,.933,0,.037,1-e(12.43,13.01)):[.54+.55*s.hand,1.87+.49*s.hand+.16*S(13*t)*s.hand,.41+.16*s.hand],L:[-.564-.295*s.hand,2.07+.331*s.hand+.19*s.hand*C(9*t),.49+.087*s.hand,s.hand>.6?'point':'relax',-.6]})
  }
  }else{
- o.yaw=d*1.45*w(27.56,27.89,28.21,28.78)-d*.92*w(30,30.27,30.52,30.96)
+ o.yaw=d*1.45*w(27.56,27.89,28.21,28.78)-.73*w(28.53,28.89,29.18,29.56)-d*.92*w(30,30.27,30.52,30.96)
  state=t<29?'shock':'grin'
  }
  if(t>30.23){
  o.yaw*=1-seat
+ o.crouch=.216*w(30.33,30.55,30.83,31.11)
  o.lean=(m?1:-1)*.104*b(30.22,.8)-bank*.39+.079*S(4*t)+.091*r.body*(m?1:-1)
  o.pitch=lurch*1.02-.155*a.body+.069*S(t*5)*drive+.16*e(57.55,58.61)
  o.turn=m?-.284*w(31,31.68,32.37,32.92)+.52*a.head-.54*j.head-1.41*r.head+.139*C(4*t):.343*w(31,31.67,32.64,33.21)+.42*a.head+.55*j.head-.656*r.head
@@ -190,7 +199,7 @@ export function build(wide){
  }
  // Keep actors in the same world frame when boarding, independent of render order.
  p.root.rotation.y=yaw*ride
- p(t,px+x+d*.82*(Math.cos(yaw)-1)*ride,pz+z-3-d*.82*Math.sin(yaw)*ride,state,o)
+ p(t,px+x*approach+d*.82*(Math.cos(yaw)-1)*ride,pz+z-3-d*.82*Math.sin(yaw)*ride,state,o)
  p.ground.visible=t<30.61
  }
  const march=e(20.54,22.86),rant=w(27.51,28.07,29.54,30.28),fume=w(28.45,29.13,30.01,30.61)
@@ -223,6 +232,7 @@ export function build(wide){
  function contacts(report,t){
  const touch=(p,d,key,node,x=0,y=0,z=0)=>report('hand',key,.012-world(hand(p,d)).distanceTo(world(node,x,y,z)))
  site.check(report,t)
+ touch(operator,1,'bus wheel',bus.busRim,.345)
  if(t>11&&t<12.41)touch(boss,1,'rule',off.ruler,.933,0,.037)
  if(t>27&&t<30)touch(driver,1,'paper',ticket)
  if(t>31.28&&t<57.25)touch(boss,1,'rim',wheel,.432)
@@ -245,18 +255,47 @@ export function build(wide){
  }
  }
  }
+ if(t>=30.49){
+ for(const [role,p] of [['mayor',boss],['engineer',eng]]){
+ for(let i=-2;i<=2;i++)for(let j=-1;j<=1;j++){
+ const {x,y,z}=shell.worldToLocal(world(p.hat,i*.175,.802-.032*i*i-.069*j*j,.24*j))
+ if(Math.abs(x)<1.57&&z<.58&&z>-1.46)report(role,'roof',3.291-.133*(x/1.57)**6-y)
+ if(t>=31&&y>1.74&&y<3.25)report(role,'glass',1.92-.901*(y-1.74)-z)
+ }
+ }
+ }
+ if(t>=14.65)for(const [x,z] of markers){
+ for(const [id,node,width,nose,rear] of [['sedan',base,2,4.84,4.44],['bus',bus.p,2.09,5.53,5.65]]){
+ const q=node.worldToLocal(V(x,0,z))
+ report(id,'bollards',Math.max(Math.abs(q.x)-width,q.z-nose,-q.z-rear)-.14)
+ }
+ }
+ if(t<14.65)for(let [machine,x,z,w,h,l] of [['paver',-6.91,33.12,2.7,5.6,4.5],['roller',-7.59,19.4,2.6,4.5,2.8]]){
+ const a=camera.position
+ report('lens',machine,Math.max(Math.abs(a.x-x)-w,Math.abs(a.z-z)-l,a.y-h))
+ }
+ // Separating axis test for the two vehicle footprints, including overhang.
+ const [a,b]=[base,bus.p].map((o,k)=>{
+ const u=o.rotation.y
+ return {p:world(o,0,0,k?-.085:.235),s:[[V(Math.cos(u),0,-Math.sin(u)),k?2.09:2.01],[V(Math.sin(u),0,Math.cos(u)),k?5.62:4.675]]}
+ })
+ const delta=a.p.clone().sub(b.p)
+ const radius=(o,v)=>o.s.reduce((r,[n,l])=>r+l*Math.abs(v.dot(n)),0)
+ const gaps=[...a.s,...b.s].map(([v])=>Math.abs(v.dot(delta))-radius(a,v)-radius(b,v))
+ report('coupe','bus',Math.max(...gaps)-.085)
  const coachEye=bus.p.worldToLocal(camera.position.clone())
  report('lens','bus',Math.max(Math.abs(coachEye.z)-5.68,Math.abs(coachEye.x)-2.41,coachEye.y-5.67)-.12)
  const localEye=base.worldToLocal(camera.position.clone())
  report('lens','car body',Math.max(Math.abs(localEye.z)-4.91,Math.abs(localEye.x)-2.18,localEye.y-3.42)-.09)
  report('camera','street',camera.position.y-.13)
- for(let [n,obj,r] of [['ball',game.orb,.34],['boy',boy.root,.44],['bus',bus.p,5.51]]){
+ for(let [n,obj,r] of [['ball',game.orb,.34],['boy',boy.root,.44]]){
  const v=base.worldToLocal(world(obj));report('coupe',n,Math.max(Math.abs(v.x)-2,Math.abs(v.z)-4.92)-r)
  }
  report('boy','ball',world(game.orb).distanceTo(world(boy.root,0,1.5,0))-.76)
  for(const d of [-1,1])for(const e of [-1,1]){
  const v=world(base,d*1.935,.706,e>0?3.045:-2.84)
- report('tire','edge',3.91-Math.abs(v.x-road(v.z)))
+ const apron=Math.min(v.x+12, .01-v.x,v.z+8,11.46-v.z)
+ report('tire','edge',Math.max(apron,3.91-Math.abs(v.x-road(v.z))))
  }
  }
  return {room,cast,pose,camera,subjects,contacts}

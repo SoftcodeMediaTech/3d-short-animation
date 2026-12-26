@@ -16,6 +16,12 @@ export function label(p,text,x,y,z,w,h,bg='#154364',fg='#fff6db'){
  })
  return flat(p,m,x,y,z,w,h)
 }
+// Individual markers are omitted at the bus turnout and the crossing.
+export const markers=[]
+for(const d of [-1,1])for(let z=17;z<67;z+=3){
+ if(z>=50&&z<=56 || (d===1&&[17,35,38].includes(z)))continue
+ markers.push([road(z)+d*(z===20?5.93:z<39?5.51:4.61),z])
+}
 function paving(base,p){
  const stone=new T.MeshStandardMaterial({color:0xc3ad90,...relief('stone',15,12),map:art(768,768,(g,w)=>{
  g.fillStyle='#826b63';g.fillRect(0,0,w,w)
@@ -26,7 +32,7 @@ function paving(base,p){
  for(let i=0;i<30000;i++){g.fillStyle='#58352617';g.fillRect(r()*w,r()*w,1+r()*3,1)}
  })})
  stone.map.wrapS=stone.map.wrapT=T.RepeatWrapping;stone.map.repeat.set(2,2)
- for(let [x,z,w,h] of [[0,-1,24,14],[0,76,30,17],[11,53,10,18],[-5.35,10,10.61,8]])flat(z===10?p:base,stone,x,-.003,z,w,h).rotation.x=-pi/2
+ for(let [x,z,w,h] of [[0,-1,24,14],[0,76,30,17],[11,53,10,18],[-6.02,9.03,12.05,6.08]])flat(z===9.03?p:base,stone,x,-.003,z,w,h).rotation.x=-pi/2
  function strip(l,r,y,m,a=5.96,b=70){
   const geo=new T.BufferGeometry(),v=[],uv=[],idx=[]
   for(let j=0;j<=256;j++){
@@ -39,9 +45,7 @@ function paving(base,p){
  strip(-4.52,4.52,-.017,0xab8959);strip(-3.92,3.92,0,tar(1.5,12))
  for(let d of [-1,1]){
  strip(d*3.55-.07,d*3.55+.07,.007,cream)
- for(let z=8;z<67;z+=3){
- if(d<0&&z<=14)continue
- const x=road(z)+4.52*d
+ if(d>0)for(let [x,z] of markers){
  box(p,cream,x,.44,z,.15,.88,.15);box(p,navy,x,.67,z,.16,.25,.16);box(p,gold,x,.67,z+.083,.111,.13,.015)
  }
  }
@@ -131,7 +135,7 @@ export function village(room,cast){
  for(let y of [.37,1.23])box(p,cream,6.73,y,54+d*6.34,.14,.145,6.89)
  cyl(p,navy,6.55,1.24,54+3*d,.116,2.48);ball(p,gold,6.55,2.48,54+3*d,.222)
  }
- for(let [x,z] of [[-6,43],[7.5,47],[-7,60],[10,1],[-10,-2],[-9,68]]){
+ for(let [x,z] of [[-6.7,43],[7.5,47],[-7,60],[10,1],[-14,-2],[-9,68]]){
  const l=group(p,x,0,z)
  cyl(l,navy,0,2.66,0,.071,5.32);cyl(l,navy,0,.36,0,.118,.7,.23)
  cyl(l,navy,0,5.32,0,.38,.18);ball(l,cream,0,5.76,0,.42,.52,.42);cyl(l,navy,0,6.28,0,.08,.3,.51)

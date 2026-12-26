@@ -103,6 +103,7 @@ export function fields(room){
  a.scale.setScalar(.021+.069*rnd());a.scale.y*=.48
  }
  for(let d of [-1,1])for(let j=0;j<11;j++){
+ if(d<0&&j<3)continue
  const x=d*9.91,z=8+j*3.11
  box(p,lumber(),x,.551,z,.126,1.134,.14)
  if(j<10)for(let h of [.31,.89])box(p,lumber(),x,h,z+1.557,.136,.072,3.126)
