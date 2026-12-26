@@ -143,7 +143,8 @@ export function facialInk(cast,head,face,g){
    const by=y-(shock?78:rage?35:59)+(doubt||state==='smirk'?18*d:0)
    stroke(g,fill,[x-d*43,by+tilt],[x-d*4,by-18+d*2],[x+d*41,by-tilt],(rage?25:18)+d,.14,.32,.56)
    if(shy||smile||state==='cry')dot(g,x+d*33,282,34,12,'#ffafbf87')
-   if(smile||blink>.8)stroke(g,fill,[x-36,y+6],[x-3,y-28+d*3],[x+36,y+4],13,.3,.21)
+   if(opt.squint)stroke(g,fill,[x+d*36,y-22],[x-d*28,y],[x+d*36,y+18],15,.35,.2)
+   else if(smile||blink>.8)stroke(g,fill,[x-36,y+6],[x-3,y-28+d*3],[x+36,y+4],13,.3,.21)
    else{
     const w=(shock?54:doubt?41:state==='talk'?32:0)*(1-.032*d)
     const h=(shock?54:doubt?29:34)*(1-blink)*(1+.034*d)

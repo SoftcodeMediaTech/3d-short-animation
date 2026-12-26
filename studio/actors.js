@@ -249,13 +249,15 @@ export function person(scene,who='guest',index=0,style={}){
    const d=2*j-1
    const ankle=V(d*(.122+(opt.stance||0)),0,d*.46*wave).applyAxisAngle(V(0,1,0),opt.yaw||0)
    ankle.y=.035+(opt.jump||0)+.225*Math.max(0,d*wave)
+   // Optional world-space foot plants for walking and stepping out of sandals.
+   if(opt.plants)ankle.copy(opt.plants[j]).sub(root.position).divideScalar(root.scale.x)
    if(opt.seated){
     const s=opt.seatMix??1,impulse=opt.kick??0
     ankle.set(d*(.193+.113*impulse),.041+.438*s+.235*impulse,.91*s+impulse*(.141+.119*d))
    }
    ankle.sub(body.position).applyQuaternion(inverse)
    feet[j].position.copy(ankle)
-   const direction=(opt.yaw||0)+d*.93
+   const direction=opt.plants?d*.22:(opt.yaw||0)+d*.93
    feet[j].quaternion.setFromAxisAngle(V(0,1,0),direction).premultiply(inverse)
    const hip=V(d*.109,fit.hem+.06,0)
    const knee=hip.clone().lerp(ankle,.5)

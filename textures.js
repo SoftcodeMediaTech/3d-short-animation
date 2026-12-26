@@ -6,7 +6,7 @@ const S=Math.sin,C=Math.cos,make=opts=>new T.MeshStandardMaterial(opts)
 export const maps={}
 export async function preload(){
  const load=new T.TextureLoader()
- await Promise.all(['earth','wood_table_worn', ...surfaces.map(s=>s[0].slice(0,-4))].map(async key=>{
+ await Promise.all(['wood_table_worn', ...surfaces.map(s=>s[0].slice(0,-4))].map(async key=>{
   const tex=await load.loadAsync('/media/'+key+'.jpg')
   tex.wrapS=tex.wrapT=T.RepeatWrapping;tex.colorSpace=/_nor_gl|_Rough/.test(key)?T.NoColorSpace:T.SRGBColorSpace;tex.anisotropy=2;maps[key]=tex
  }))
