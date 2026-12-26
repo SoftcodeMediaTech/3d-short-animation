@@ -3,7 +3,7 @@ import {lumber,enamel} from './outside.js'
 import {label} from './village.js'
 import {relief} from './studio/environment.js'
 
-export const officeZ=-24, threshold=officeZ+11
+export const officeZ=-29.8, threshold=officeZ+11
 const limestone=0xffe9c6,green=0x125066,brass=0xdea33a,ink=0x173546
 // The facade is built around two real voids. The public line goes through
 // the side entrance. The main doors swing into the portico.

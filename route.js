@@ -1,4 +1,5 @@
 import {V,ease,clip,pi,mix} from './king/studio.js'
+import {bayX,bayZ} from './square.js'
 import {road,bearing} from './village.js'
 import {captions,duration} from './timing.js'
 export const slot=(t,a,b,c,d)=>ease(a,b,t)-ease(c,d,t)
@@ -11,15 +12,15 @@ export function carAt(t){
  let [a,u]=keys[i-1],[b,v]=keys[i],s=Math.min(b-a,Math.max(0,t-a))
  z+=s*(u+.5*(v-u)*s/(b-a))
  }
- z-=8.4*(1-ease(31.39,33.5,t))
+ z-=(3-bayZ)*(1-ease(31.39,33.49,t))
  z-=1.47*ease(35.94,40.65,t)
- const outlet=road
+ const outlet=v=>road(v)+bayX*(1-ease(-6.2,7.3,v))
  return [outlet(z),z,Math.atan((outlet(z+.051)-outlet(z-.051))/.102)]
 }
 export const stop=carAt(43)[1],cross=stop+6
 export function busAt(t){
- let a=ease(47.4,50.88,t),z=9+26.54*ease(49.1,58.45,t)
- return [mix(-10.28,road(z),a),z,bearing(z)*a+1.21*slot(t,47.4,48.8,49.91,51.07)]
+ let a=ease(47.4,50.88,t),z=9+3*(1-a)+26.54*ease(49.1,58.45,t)
+ return [mix(-16.37,road(z),a),z,bearing(z)*a+1.21*slot(t,47.4,48.8,49.91,51.07)]
 }
 export const ballX=t=>11.64-2.32*Math.min(3.46,Math.max(0,t-37.06))-1.19*Math.min(8.92,Math.max(0,t-40.52))
 export const kidX=t=>12.22-10.47*ease(38.92,42.74,t)+4.77*ease(44.25,47.46,t)
@@ -54,7 +55,7 @@ K(8.05,0,3.86,73,17.65,3.27,5.36)
 K(8.57,0,.85,50,17,3.12,27)
 K(8.97,-1.52,1,39,13.72,2.28,23.79)
 K(9.28,-11.88,1.844,32.11,12.87,1.53,6.58)
-K(9.72,-10.84,1.275,19.75,11.37,.621,5.46)
+K(9.72,-10.84,1.275,21.71,11.37,.621,5.46)
 fly(10.04,1.33,10.96,11.75,0,4.41,-13)
 fly(10.34,.38,6.72,1.86,0,3.126,-13.6)
 fly(10.65,0,4.16,-12.94,0,2.71,-25.18)
@@ -84,20 +85,26 @@ K(21.92,5.39,1.92,-19.98,5.48,-2.38,2.53)
 B('Bus driver marches to the public counter','The other drivers line up','Track his stride then crane over the queue')
 K(22.54,4.68,2.17,-2.17,5.53,-1.27,3.21)
 K(23.33,4.45,2.41,-2.48,6.4,-.74,1.24)
-K(24.44,5.87,1.98,1.63,8.26,-1.53,5.32)
-K(25.81,5.74,1.4,4.27,8.88,-2.97,6.68)
-K(26.54,5.76,1.54,4.67,8.46,-2.73,6.53)
-K(27.33,4.54,2.24,-2.53,5.87,-1.23,1.48)
-B('Brandish a ticket','Blow off steam','Punch into the driver then follow the mayor to his car')
-K(28.34,4.49,2.43,-2.46,5.47,-.14,1.41)
-K(29.4,4.44,2.54,-2.46,4.82,.056,.66,-.051)
-fly(29.67,0,4.61,-12.75,0,2.04,-21.54)
-fly(29.94,0,7.85,1.86,0,2.24,-8.84)
-fly(30.29,.22,7.624,2.1,0,1.847,-5.612)
-K(30.94,.16,2.02,-5.4,10.57,.2,4.58)
-D(31.55,0,1.73,.68,13.31,.42,3.56)
-B('Pull out of the square','Brace on the wheel','Lead the car along the chicane')
-D(32.81,.07,1.77,.41,12.54,.12,2.78)
+K(24.16,4.44,2.54,-2.46,4.92,.07,.66,-.03)
+K(24.68,5.87,1.98,1.63,8.26,-1.53,5.32)
+K(25.35,5.74,1.4,4.27,8.88,-2.97,6.68)
+B('Walk out beside the ticket queue','Cross the forecourt to the staff spaces','Lead both characters out through the main doors')
+fly(25.82,.11,7.58,-26.09,3.82,2.21,-25.02)
+fly(26.23,.36,5.86,-21.51,1.41,1.99,-27.45)
+fly(26.53,0,3.95,-18.83,0,1.96,-25.18)
+fly(27.14,0,3.48,-9.14,0,2.03,-18.31)
+fly(27.54,.46,6.19,-6.42,-.41,1.93,-17.02)
+fly(28.06,1.21,10.92,-4.72,-4.22,1.46,-16.531)
+fly(28.63,-1.42,12.64,-2.57,-6.135,1.22,-13.53)
+fly(29.28,-4.68,8.43,.42,-6.15,1.93,-11.57)
+B('Reach for the two handles','Duck into the seats','Stay above the door swing and descend to windshield height')
+fly(29.98,-5.97,8.49,1.08,-6.15,1.86,-10.92)
+fly(30.51,-5.59,7.56,1.32,-6.15,1.84,-10.64)
+D(31.09,.13,2.01,.36,11.82,.31,3.83)
+D(31.55,0,1.73,.68,14.61,.44,5.91)
+B('Use the access lane and turn across the town street','Brace on the wheel','Lead the car to the chicane')
+D(32.16,.13,1.67,.5,14.88,.653,13.28)
+D(32.81,.07,1.77,.41,14.49,.54,9.36)
 for(let t=33.05;t<=36.65;t+=.18){
  let [x,z,a]=carAt(t),v=slot(t,32.85,33.56,35.75,36.8)
  D(t,0,1.64,.26,11.41+4*v,.43*a+.1,1.3+12*v,-.11*a)
@@ -141,7 +148,8 @@ D(63.24,.51,2.57,.66,9.74,1.21,6.49)
 K(63.77,.45,3.28,71.86,17.32,3.08,4.61)
 K(duration,0,3.69,73.5,15.94,3.2,1.62)
 // The planning desk and complaint queue share the same interior origin.
-for(const row of keys)if((row[0]>=11.22&&row[0]<=17.75)||(row[0]>=22.54&&row[0]<=29.4))row[3]-=24
+for(const row of keys)if((row[0]>=11.22&&row[0]<=17.75)||(row[0]>=22.54&&row[0]<=25.35))row[3]-=24
+for(const row of keys)if(row[0]>=10.04&&row[0]<=18.26||row[0]>=20.91&&row[0]<=25.35||row[0]===6.98)row[3]-=5.8
 export const shots=beats.map((b,i)=>{
  const end=beats[i+1]?.at??duration
  return {...b,short:keys.filter(k=>k[0]>=b.at&&k[0]<=end),line:captions.filter(c=>c[0]>=b.at&&c[0]<end).map(c=>c[1]).join(' ')}

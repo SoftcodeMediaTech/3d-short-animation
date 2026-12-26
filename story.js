@@ -1,3 +1,4 @@
+import {bayX,bayZ} from './square.js'
 import {carry} from './town.js'
 import {survey,vest} from './survey.js'
 import {T,V,group,box,cyl,ball,rod,ring,pi,mesh,basic,art,shadow,flat,ease,mix,bump,clip,line,gold} from './king/studio.js'
@@ -17,7 +18,8 @@ locations:[
  {name:'Survey site',at:.48,detail:'Striped marker pegs and a hand mallet in unpaved open farmland'},
  {name:'Town clerk',at:12.33,detail:'The survey print, pencil cups and a timber trestle at the open counter'},
  {name:'Street',at:19.41,detail:'Blacktop, striped crossing, barriers and school gates'},
- {name:'Queue',at:25.85,detail:'Drivers carry their fare slips to town hall'},
+ {name:'Queue',at:25.35,detail:'Drivers carry their fare slips to town hall'},
+ {name:'Staff parking',at:29.42,detail:'The mayor and engineer walk from the hall to opposite doors of the car'},
  {name:'School',at:39.23,detail:'Painted fence, basketball and children after class'},
  {name:'Crossing',at:43.6,detail:'Brake dive and a ball still in motion at the bumper'},
  {name:'Market approach',at:58.94,detail:'The second map on the dashboard and the stopped coach behind'}],
@@ -25,19 +27,19 @@ actions:[
  {from:.13,to:1.04,event:'Yank up the marker',actor:'engineer',prop:'peg',contact:'pull'},
  {from:2.38,to:3.85,event:'Hammer the pegs',actor:'engineer',prop:'hammer',contact:'mallet'},
  {from:11.34,to:12.33,event:'Slap down a ruler',actor:'mayor',prop:'ruler',contact:'rule'},
- {from:27.58,to:29.45,event:'Wave the complaint',actor:'driver',prop:'ticket',contact:'paper'},
+ {from:22.83,to:24.12,event:'Wave the complaint',actor:'driver',prop:'ticket',contact:'paper'},
  {from:32.21,to:33.22,event:'Accelerate and turn',actor:'mayor',prop:'wheel',contact:'rim'},
  {from:59.65,to:60.79,event:'Slide the ruler away',actor:'mayor',prop:'measure',contact:'slide'}],
 analogy:{from:41.22,to:42.95,activity:'Watch the coasting basketball continue past the braking motorist',fixed:'Same car and crossing',changed:'Brake applied while turning, ahead of the boy',outcome:'The car is stationary while the ball keeps going',objects:['wheel','ball'],actors:['mayor'],contacts:['rim'],returnAt:59.14,returnTo:'map',consequence:'Make the market approach bend too'}
 }
 export const cameraObstacles=[
- ['back wall',[0,5,-30],[24,10,.4]],['ceiling',[0,9.79,-21.31],[24.92,.52,18.28]],
- ['left facade',[-7.76,3,-13],[8.48,6,.51]],['right facade',[7.76,3,-13],[8.48,6,.51]],['lintel',[0,8.02,-13],[24,4.04,.51]],['school',[20.45,5.2,54],[9.5,10.4,22.4]],['counter',[0,.88,-26.32],[3.69,1.76,1.42]],['market',[0,5.18,78.6],[28.9,10.36,11.47]],['school fence',[6.55,.86,60.4],[.3,1.72,6.5]]
+ ['back wall',[0,5,-35.8],[24,10,.4]],['ceiling',[0,9.79,-27.11],[24.92,.52,18.28]],
+ ['left facade',[-7.76,3,-18.8],[8.48,6,.51]],['right facade',[7.76,3,-18.8],[8.48,6,.51]],['lintel',[0,8.02,-18.8],[24,4.04,.51]],['school',[20.45,5.2,54],[9.5,10.4,22.4]],['counter',[0,.88,-32.12],[3.69,1.76,1.42]],['market',[0,5.18,78.6],[28.9,10.36,11.47]],['school fence',[6.55,.86,60.4],[.3,1.72,6.5]]
 ].map(([name,center,size])=>({name,center,size,margin:.08}))
-const passes=[[10.44,10.91,-1],[17.81,18.21,1],[20.98,21.37,-1],[29.54,29.87,1]]
-export const crossings=passes.map(([a,b,sign],k)=>['Hall doors '+(k+1),a,b,[0,3,-13],[3.36,2.96,.53],sign])
+const passes=[[10.44,10.91,-1],[17.81,18.21,1],[20.98,21.37,-1],[26.34,26.72,1]]
+export const crossings=passes.map(([a,b,sign],k)=>['Hall doors '+(k+1),a,b,[0,3,-18.8],[3.36,2.96,.53],sign])
 export const flights=passes.map(([from,to])=>({from,to}))
-export const reviewTimes=[0,.32,.67,1.29,1.49,1.68,2.05,2.63,3.1,3.61,3.91,4.16,4.44,4.68,4.99,5.55,5.91,6.13,6.46,7.13,7.85,8.11,8.68,9.28,9.72,10.04,10.34,10.51,10.65,10.85,11.08,12.83,13.96,15.21,16.41,17.59,18.02,18.22,18.34,19.87,20.69,20.91,21.23,21.48,21.64,21.84,21.92,22.68,23.5,24.4,26.63,27.23,29.63,29.73,29.91,30.17,30.39,30.58,30.79,30.95,31.76,33.61,34.66,35.66,36.91,37.67,37.9,38.18,38.43,39.4,39.91,40.83,41.77,42.48,43.58,44.32,45.36,46.83,47.88,49.53,50.56,51.63,53.47,54.99,56.36,57.68,61.58,62.72,63.15,63.47,63.74,64]
+export const reviewTimes=[0,.32,.67,1.29,1.49,1.68,2.05,2.63,3.1,3.61,3.91,4.16,4.44,4.68,4.99,5.55,5.91,6.13,6.46,7.13,7.85,8.11,8.68,9.28,9.72,10.04,10.34,10.51,10.65,10.85,11.08,12.83,13.96,15.21,16.41,17.59,18.02,18.22,18.34,19.87,20.69,20.91,21.23,21.48,21.64,21.84,21.92,22.68,23.5,24.4,24.68,25.35,25.82,26.23,26.53,26.95,27.23,27.54,27.88,28.06,28.39,28.63,28.95,29.28,29.63,29.73,29.91,30.17,30.39,30.58,30.79,30.95,31.76,32.16,32.81,33.61,34.66,35.66,36.91,37.67,37.9,38.18,38.43,39.4,39.91,40.83,41.77,42.48,43.58,44.32,45.36,46.83,47.88,49.53,50.56,51.63,53.47,54.99,56.36,57.68,61.58,62.72,63.15,63.47,63.74,64]
 const world=(node,x=0,y=0,z=0)=>node.localToWorld(V(x,y,z))
 const hand=(p,d)=>p.body.children.filter(o=>o.name==='hand')[d]
 const grip=(node,x=0,y=0,z=0,weight=1,d=1)=>({body})=>V(.54*d,1.87,.41).lerp(body.worldToLocal(world(node,x,y,z)),weight).toArray()
@@ -102,7 +104,7 @@ export function build(wide){
  const crew=[eng,actor(cast,'worker',22,0xfada30),actor(cast,'worker',23,0xfb6814)]
  crew.forEach((p,i)=>{vest(p);if(i){p.hat.clear();line(ball(p.hat,0xffb71c,0,.42,0,.575,.31,.52));line(ball(p.hat,0xffb71c,0,.4,.12,.663,.055,.6))}})
  const site=survey(cast,crew)
- const puff=steam(driver.head,28.56),queue=Array.from({length:7},(_,i)=>actor(cast,i%3?'guest':'worker',i+4,tints[(i+1)%7]))
+ const puff=steam(driver.head,23.51),queue=Array.from({length:7},(_,i)=>actor(cast,i%3?'guest':'worker',i+4,tints[(i+1)%7]))
  const vendors=[0,1,2].map(i=>actor(cast,'guest',i+31,tints[i+2]))
  const locals=Array.from({length:6},(_,i)=>actor(cast,'guest',i+12,tints[i]))
  carry(boy,0);locals.forEach(carry)
@@ -137,8 +139,8 @@ export function build(wide){
  shell.rotation.set(.031*brake-.013*b(42.32,.4),0,-bank*.058)
  const steer=.258*w(40.86,41.61,41.86,42.49)+bank*1.64+.34*w(32,32.68,33.09,33.53)
  wheel.rotation.z=-steer
- car.roll(z+5.4,bank);car.fold(t);car.boarding(t)
- bus.p.position.set(bx-1.2*(1-e(15.27,16.69)),0,bz-38*(1-e(12.47,16.69)));bus.p.rotation.y=by;bus.roll(36*e(12.47,16.69)+bz-9+10*e(47.36,50.83),(bearing(bz+2)-bearing(bz-2))*.51)
+ car.roll(z-bayZ,bank);car.fold(t);car.boarding(t)
+ bus.p.position.set(bx,0,bz);bus.p.rotation.y=by;bus.roll(bz-12+16.37*e(47.4,50.88),(bearing(bz+2)-bearing(bz-2))*.51)
  const curve=bearing(bz+1.7)-bearing(bz-1.7)
  bus.busRim.rotation.z=-curve*.82
  operator(t,.894,3.654,Math.abs(curve)>.32?'doubt':'smirk',{scale:.855,y:1.244,seated:true,turn:.366*curve+.1*C(2*t),lean:-.177*curve,nod:.074*S(6*t),L:grip(bus.busRim,-.345,0,0,1,-1),R:grip(bus.busRim,.345,0,0,1)})
@@ -151,16 +153,22 @@ export function build(wide){
  ruler.rotation.set(-1.27+.9*slap,0,.33*slap,'ZXY')
  ants.forEach((o,k)=>{o.position.set(-1.54-k*.236+3.8*e(12.91,16.63),.388+.036*S(t*32+k),.009);o.scale.setScalar(w(12.95+k*.14,13.34+k*.17,15.74+k*.15,16.23+k*.14))})
  const seat=e(30.17,30.85),ride=e(31,31.3),drive=e(30.98,31.28)
- const stroll=w(4.21,4.49,6.34,6.71),exit=w(27.52,27.84,28.49,28.81)+w(29.03,29.14,30.18,30.39)
+ const stroll=w(4.21,4.49,6.34,6.71),exit=w(23.51,23.74,29.42,29.72)+.5*w(29.8,29.99,30.15,30.33)
  for(let d of [-1,1]){
- const m=d===1,p=m?boss:eng,dx=d*(.82+1.969*w(27.47,28.59,30.34,30.98)+1.18*w(29.91,30.12,30.18,30.54))
- const walk=e(29.04,30.28)
- const approach=walk
- let px=dx,pz=-27.39+21.99*walk-.324*w(30.15,30.56,30.78,31.07),Y=.126*b(30.02,.531)-.855*seat
+ const m=d===1,p=m?boss:eng
+ const pace=(a,b)=>{const v=clip((t-a)/(b-a));return .74*v+.26*v*v*(3-2*v)}
+ const leave=pace(24.12,27.56),side=pace(27.44,28.59),along=pace(28.54,29.62)
+ const pull=e(29.6,30.06),enter=e(30.34,30.98)
+ // Move round the desk, through the doors, across the sidewalk behind
+ // the parked car, then forward to the handles. Enter from either side.
+ const half=.82+1.74*e(23.51,24.11)+.225*side+1.52*pull
+ const px=mix(d*half,d*.82,enter)
+ const pz=-33.19+16.16*leave+5.14*along+.773*pull-.55*w(29.61,29.77,29.94,30.16)-.307*w(30.15,30.56,30.78,31.07)
+ const Y=.126*b(30.02,.531)-.855*seat
  if(!m&&t<8.05)continue
  const run=exit+(m?0:stroll)
  let state=m?'doubt':'smirk',o={run,stance:.041,y:Y,seated:t>=30.17,seatDrop:.855,seatMix:seat}
- if(t<27.61){
+ if(t<23.51){
  if(!m){
  const show=w(15.84,16.33,17.48,18.17)
  const protest=w(16.02,16.33,16.7,17.09)
@@ -176,7 +184,14 @@ export function build(wide){
  R:t<13.01?grip(ruler,.933,0,.037,1-e(12.43,13.01)):[.54+.55*s.hand,1.87+.49*s.hand+.16*S(13*t)*s.hand,.41+.16*s.hand],L:[-.564-.295*s.hand,2.07+.331*s.hand+.19*s.hand*C(9*t),.49+.087*s.hand,s.hand>.6?'point':'relax',-.6]})
  }
  }else{
- o.yaw=d*1.45*w(27.56,27.89,28.21,28.78)-d*.92*w(30,30.27,30.52,30.96)
+ o.yaw=d*1.47*w(23.51,23.71,24.01,24.31)-1.48*w(27.22,27.59,28.36,28.82)-d*1.26*w(29.29,29.61,30.52,30.96)
+ o.turn=.28*S(t*5+d)*exit+.48*d*w(25.06,25.44,26.15,26.48)
+ o.nod=.09*C(t*9)*exit+.19*w(29.31,29.66,30.12,30.42)
+ o.lean=.052*S(t*7)*exit
+ if(t>29.41&&t<=30.26){
+ const node=car.doors.find(pair=>pair[1]===d)[0]
+ o[m?'L':'R']=grip(node,d*.104,1.394,-2.107,w(29.41,29.61,30.032,30.26),-d)
+ }
  state=t<29?'shock':'grin'
  }
  if(t>30.23){
@@ -203,19 +218,19 @@ export function build(wide){
  }
  // Keep actors in the same world frame when boarding, independent of render order.
  p.root.rotation.y=yaw*ride
- p(t,px+x*approach+d*.82*(Math.cos(yaw)-1)*ride,pz+z+5.4-d*.82*Math.sin(yaw)*ride,state,o)
+ p(t,px+x*side+d*.82*(Math.cos(yaw)-1)*ride,pz+z-bayZ-d*.82*Math.sin(yaw)*ride,state,o)
  p.ground.visible=t<30.61
  }
- const march=e(20.54,22.86),rant=w(27.51,28.07,29.54,30.28),fume=w(28.45,29.13,30.01,30.61)
- driver(t,5.88-1.447*e(21.46,22.86)+3.78*(1-e(17.78,20.66)), -7.56-18.99*march+56.77*(1-e(10.17,20.54)),t<22?'doubt':t<23.2?'rage':t<27.68?'doubt':t<28.66?'talk':t<30.75?'rage':'shock',{
- yaw:-2.98+2.13*e(21.9,22.92)+.58*w(27.54,28.43,29.76,30.64),run:w(10.17,10.63,22.55,22.94),turn:.27*S(t*6)*rant+.56*e(30.17,31.37),look:-rant,flush:.94*fume,lean:.206*S(t*8)*rant-.18*b(22.63,.48),crouch:.147*b(22.77,.34),pitch:.24*rant+.21*b(22.49,.59),nod:.149*C(11*t)*rant,hop:.081*fume,
+ const march=e(20.54,22.86),rant=w(22.61,23.07,24.19,24.54),fume=w(23.13,23.66,24.21,24.79)
+ driver(t,5.88-1.447*e(21.46,22.86)+3.78*(1-e(17.78,20.66)), -13.36-18.99*march+62.57*(1-e(10.17,20.54)),t<22?'doubt':t<22.97?'rage':t<23.58?'talk':t<24.41?'rage':t<27.55?'doubt':'shock',{
+ yaw:-2.98+2.13*e(21.9,22.92)+.58*w(22.54,23.43,24.18,24.64),run:w(10.17,10.63,22.55,22.94),turn:.27*S(t*6)*rant+.56*e(30.17,31.37),look:-rant,flush:.94*fume,lean:.206*S(t*8)*rant-.18*b(22.63,.48),crouch:.147*b(22.77,.34),pitch:.24*rant+.21*b(22.49,.59),nod:.149*C(11*t)*rant,hop:.081*fume,
  R:[.52,1.76+.413*rant+.18*S(15*t)*rant,.633,'relax',1.571,.03,.12],L:[-.55-.31*rant,1.66+.569*rant,.39,'point',-.23]})
  puff(t,fume)
  queue.forEach((p,k)=>{
  let u=e(21.05+k*.42,24.05+k*.42)
- const qz=-24.354+k*2.28+19.24*(1-u)+59*(1-e(10.51,21.04))
+ const qz=-30.154+k*2.28+19.24*(1-u)+64.8*(1-e(10.51,21.04))
  const wave=w(23.39+k*.298,23.69+k*.298,24.66+k*.301,24.99+k*.301)+w(26.21+k*.26,26.51+k*.26,27.21+k*.26,27.57+k*.26)
- p(t,5.84+.11*S(k*2)+3.98*ease(-7.22,3.67,qz),qz,wave>.48?(k%2?'talk':'rage'):['doubt','shock','smirk','talk'][k%4],{scale:.81+.067*(k%3),yaw:-2.91+.68*u,turn:.46*S(4*t+k),lean:.12*S(5*t+k),hop:.1*wave,run:w(10.51,10.89,23.81+k*.42,24.17+k*.42),nod:.175*C(5*t+k),R:[.537+.242*wave,1.76+.756*wave+.216*S(8*t+k),.482,"relax",1.571]})
+ p(t,5.84+.11*S(k*2)+3.98*ease(-13.02,-2.13,qz),qz,wave>.48?(k%2?'talk':'rage'):['doubt','shock','smirk','talk'][k%4],{scale:.81+.067*(k%3),yaw:-2.91+.68*u,turn:.46*S(4*t+k),lean:.12*S(5*t+k),hop:.1*wave,run:w(10.51,10.89,23.81+k*.42,24.17+k*.42),nod:.175*C(5*t+k),R:[.537+.242*wave,1.76+.756*wave+.216*S(8*t+k),.482,"relax",1.571]})
  })
  boy(t,kidX(t),cross+.42+.64*e(37.1,38.19),t<39?'grin':t<41.41?'talk':t<44.23?'shock':'shy',{scale:.659,yaw:-1.165+.744*e(41.1,42.27)+1.72*e(44.05,44.66),turn:-.63*w(41.21,42.29,44.19,44.93),run:.93*b(36.96,.34)+w(38.92,39.31,42.29,42.73)+w(44.11,44.49,47.08,47.53),lean:.27*b(42.08,.65),crouch:.26*b(42.33,.49),hop:.152*b(42.11,.5),pitch:.11+.213*b(41.3,.41)-.32*b(42.19,.49),look:-1})
  locals.forEach((p,k)=>{
@@ -234,7 +249,7 @@ export function build(wide){
  const wrist=weight>0?world(hand(eng,strike>0?1:0)):V()
  if(strike>0)wrist.lerp(world(site.staff[0].hammer,0,.745,.331),.385)
  track(camera,t,i,weight>0?{target:wrist.toArray(),weight}:null)
- camera.zoom=1-.211*w(3.64,4.26,5.37,5.96)-.147*w(6.36,6.79,10.38,10.97)-.176*w(17.7,18.48,19.73,20.83)-.164*w(32.93,33.74,35.53,36.69)-.186*w(50.37,51.12,56.47,57.64)+.46*w(45.5,46.32,49.53,50.21)+.46*w(57.34,58.45,62.79,63.23)+1.34*w(60.31,61.41,62.62,63.14)
+ camera.zoom=1-.211*w(3.64,4.26,5.37,5.96)-.147*w(6.36,6.79,10.38,10.97)-.176*w(17.7,18.48,19.73,20.83)-.164*w(32.93,33.74,35.53,36.69)-.224*w(25.44,25.96,30.56,31.27)-.175*w(31.42,31.98,32.47,32.91)-.186*w(50.37,51.12,56.47,57.64)+.46*w(45.5,46.32,49.53,50.21)+.46*w(57.34,58.45,62.79,63.23)+1.34*w(60.31,61.41,62.62,63.14)
  camera.updateProjectionMatrix();camera.focus=Math.max(3.65,Math.min(16,Math.abs(camera.position.y-2)*1.31+3.86))
  }
  const subjects={mayor:boss,engineer:eng,driver,peg:site.staff[0].peg,hammer:site.staff[0].hammer,ruler:off.ruler,wheel,mirror,ball:game.orb,ticket,map,measure:car.ruler}
@@ -243,7 +258,8 @@ export function build(wide){
  site.check(report,t)
  touch(operator,1,'bus wheel',bus.busRim,.345)
  if(t>11&&t<12.41)touch(boss,1,'rule',off.ruler,.933,0,.037)
- if(t>27&&t<30)touch(driver,1,'paper',ticket)
+ if(t>22.72&&t<24.45)touch(driver,1,'paper',ticket)
+ if(t>=29.62&&t<=30.03)for(const [door,d] of car.doors)touch(d>0?boss:eng,d>0?0:1,'door handle '+d,door,d*.104,1.394,-2.107)
  if(t>31.28&&t<57.25)touch(boss,1,'rim',wheel,.432)
  if(t>31.28)touch(eng,0,'mirror rim',mirror,0,0,-.078)
  if(t>59.48&&t<60.8)touch(boss,1,'slide',car.ruler,.674,0,.014)
@@ -254,7 +270,7 @@ export function build(wide){
  report('camera','face '+i,camera.position.distanceTo(faces[i])-.67*all[i].root.scale.x)
  for(let k=i+1;k<all.length;k++)report('head '+i,'head '+k,faces[i].distanceTo(faces[k])-.614*(all[i].root.scale.x+all[k].root.scale.x))
  }
- if(t>=28.43&&t<=31.52){
+ if(t>=27.31&&t<=31.52){
  for(const [door,d] of car.doors){
  const p=d>0?boss:eng
  for(const [key,pos,r] of [['hip',world(p.body,0,1.61,0),.405],['foot A',world(p.feet[0]),.059],['foot B',world(p.feet[1]),.059]]){
@@ -279,7 +295,7 @@ export function build(wide){
  report(id,'bollards',Math.max(Math.abs(q.x)-width,q.z-nose,-q.z-rear)-.14)
  }
  }
- if(t<14.65)for(let [machine,x,z,w,h,l] of [['paver',-12.31,33.12,2.7,5.6,4.5],['roller',-11.71,19.4,2.6,4.5,2.8]]){
+ if(t<14.65)for(let [machine,x,z,w,h,l] of [['paver',-12.31,33.12,2.7,5.6,4.5],['roller',-11.71,21.6,2.6,4.5,2.8]]){
  const a=camera.position
  report('lens',machine,Math.max(Math.abs(a.x-x)-w,Math.abs(a.z-z)-l,a.y-h))
  }
@@ -303,7 +319,9 @@ export function build(wide){
  report('boy','ball',world(game.orb).distanceTo(world(boy.root,0,1.5,0))-.76)
  for(const d of [-1,1])for(const e of [-1,1]){
  const v=world(base,d*1.935,.706,e>0?3.045:-2.84)
- const apron=Math.min(v.x+16.94,16.94-v.x,v.z+12.94,6.01-v.z)
+ const stall=Math.min(v.x+13.47,-2.15-v.x,v.z+16.38,-5.51-v.z)
+ const approach=Math.min(3.97-Math.abs(v.x-bayX),v.z+6.12,-1.91-v.z)
+ const apron=Math.max(stall,approach,Math.min(v.z+2.01,6.01-v.z))
  report('tire','edge',Math.max(apron,3.91-Math.abs(v.x-road(v.z))))
  }
  }

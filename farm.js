@@ -85,7 +85,7 @@ export function fields(room){
  const blades=[],colors=[]
  for(let i=0;i<11200;i++){
  const x=(rnd()-.5)*43.87,z=6.1+61*rnd()
- if(z>44&&x>5)continue
+ if(z>44&&x>5||z<17.62&&x<-8)continue
  const c=new T.Color([0x618222,0x8cac16,0x516d20,0xbca137,0xa69829,0x99ab21][i%6])
  const tall=.062+rnd()*.162
  for(let j=0;j<5;j++){
@@ -108,7 +108,7 @@ export function fields(room){
  box(p,lumber(),x,.551,z,.126,1.134,.14)
  if(j<10)for(let h of [.31,.89])box(p,lumber(),x,h,z+1.557,.136,.072,3.126)
  }
- yard(early,-11.71,19.4);finisher(early)
+ yard(early,-11.71,21.6);finisher(early)
  const glass=picture(256,512,(g,w,h)=>{
  g.fillStyle='#dbedf5';g.fillRect(0,0,w,h)
  for(let y=0;y<16;y++)for(let x=0;x<6;x++){
