@@ -1,4 +1,4 @@
-# The First Bend · Field revision
+# The First Bend · District revision
 
 A single moving perspective camera follows the engineer, the mayor and a school crossing. 1080 × 1920, 30 fps, 1,921 frames. The English subtitles are burned into the picture. Captions are also exported as SRT.
 
@@ -18,8 +18,10 @@ Run **Review frames** on the episode branch for the planned samples. Run **Rickc
 - `square.js` connects marked staff parking and a footpath to the through street. The school road branches off across from the office.
 - `vehicles.js` models the sedan and school coach. `props.js` animates the car doors and contains the hinged map, ruler, pencil and counter.
 - `story.js` directs the performers and the scene-specific spatial and framing tests.
-- `sounds/crossing.flac` contains original procedural effects. No music or speech is in this stem.
+- `sounds/crossing.flac` combines timed procedural Foley with synthesized wood impacts, crowd ambience, cartoon cues and vehicle recordings generated with Sound. This stem excludes narration and music.
 
 The studio downloads the CC0 Kloofendal partly cloudy pure sky HDRI, Leafy Grass, Asphalt 02 and Wood Table Worn from Poly Haven at render time. File integrity is checked by `studio/park-assets.mjs`.
 
 Contact tests cover selected collision risks, including the lens, cab roof, vehicle footprints, bollards and hand targets. They do not certify every mesh. The eight workers use absolute frame time, including during the transition from grass to asphalt while the camera faces the town hall.
+
+The civic entrance, school and market occupy separate blocks along the route. The final camera move starts on the two faces, passes through an open window and follows the ruler and pencil from between the front seats. The chart stays low on the dash. Frame checks cover both hand targets and visibility of the active tool.

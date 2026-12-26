@@ -49,8 +49,9 @@ export function office(cast){
 }
 export function coupe(cast){
  const {base,shell,doors,roll,wheel}=sedan(cast)
- const board=group(shell,0,1.749,1.138),map=chart(board,2.91,1.68)
- map.position.y=.84;board.scale.set(.747,.492,.71)
+ const board=group(shell,-.107,1.783,.992),map=chart(board,2.91,1.68)
+ map.position.y=.84;board.scale.set(.554,.388,.42)
+ board.rotation.order="YXZ";board.rotation.y=pi
  box(map,0x64331e,0,0,-.068,2.92,1.69,.035,.013)
  for(const d of [-1,1])box(map,0xbb7745,.988*d,0,-.094,.137,1.69,.021)
  box(map,0xf5b741,0,-.41,-.102,.368,.41,.029,.012)
@@ -60,8 +61,8 @@ export function coupe(cast){
  for(let i=0;i<32;i++)marks.push(rod(map,0xf02419,tip(i/32),tip((i+1)/32),.027))
  function tip(u){return V(.48+.78*u,-.01-.343*Math.sin(pi*u),.019)}
  function fold(t){
- const f=ease(57.43,58.97,t),q=ease(59.68,60.77,t),u=ease(61.06,62.57,t)
- board.rotation.x=mix(1.56,-.19,f)
+ const f=ease(57.35,58.39,t),q=ease(59.68,60.77,t),u=ease(61.06,62.57,t)
+ board.rotation.x=mix(1.563,1.274,f)
  ruler.position.set(-.136-.28*q,-.036-.564*q,.061);ruler.rotation.z=-.116*q
  pencil.position.copy(tip(u)).add(V(.254,-.536,.081).multiplyScalar(1-ease(60.52,61.07,t)))
  marks.forEach((m,i)=>m.visible=i+.5<32*u)

@@ -66,7 +66,7 @@ export function detailRoller(p){
 // A tracked finisher parked at the works boundary. The hopper faces the
 // supply end, with a levelling screed and two tow arms at the rear.
 export function finisher(root){
- const p=group(root,-12.31,0,33.12)
+ const p=group(root,-12.31,0,63.12)
  p.rotation.y=2.996
  box(p,track,0,.826,-.16,2.415,.946,5.024,.125)
  box(p,safety,0,1.797,-.479,2.931,1.468,4.489,.166)

@@ -9,7 +9,9 @@ import {lightSet} from './src/finishes.js'
 import {sunDirection,relief} from './studio/environment.js'
 import {lighting,lumber,land,tar,batch,enamel} from './outside.js'
 const navy=0x153652,cream=0xffefcf,red=0xcd4234,teal=0x047b87,gold=0xffbf38
-export const road=z=>3.4*ease(6,15,z)-6.8*ease(15,26,z)+5.85*ease(26,37,z)-2.45*ease(37,45,z)
+export const schoolOffset=30,marketOffset=66
+const bends=z=>3.4*ease(6,15,z)-6.8*ease(15,26,z)+5.85*ease(26,37,z)-2.45*ease(37,45,z)
+export const road=z=>bends(z-schoolOffset)
 export const bearing=z=>Math.atan((road(z+.1)-road(z-.1))*5)
 export function label(p,text,x,y,z,w,h,bg='#154364',fg='#fff6db'){
  const m=picture(1024,200,(g,a,b)=>{
@@ -20,9 +22,9 @@ export function label(p,text,x,y,z,w,h,bg='#154364',fg='#fff6db'){
 }
 // Individual markers are omitted at the bus turnout and the crossing.
 export const markers=[]
-for(const d of [-1,1])for(let z=17;z<67;z+=3){
- if(z>=50&&z<=56 || (d===1&&[17,35,38].includes(z)))continue
- markers.push([road(z)+d*(z===20?5.93:z<39?5.51:4.61),z])
+for(const d of [-1,1])for(let z=17;z<133;z+=3){
+ if(z>=80&&z<=86 || (d===1&&[47,65,68].includes(z)) || (d<0&&z<=23))continue
+ markers.push([road(z)+d*(z===50?5.93:z<69?5.51:4.61),z])
 }
 function paving(base,p){
  const stone=new T.MeshStandardMaterial({color:0xc3ad90,...relief('stone',15,12),map:art(768,768,(g,w)=>{
@@ -35,8 +37,8 @@ function paving(base,p){
  })})
  stone.map.wrapS=stone.map.wrapT=T.RepeatWrapping;stone.map.repeat.set(2,2)
  square(base,p,stone)
- for(let [x,z,w,h] of [[0,76,30,17],[11,53,10,18],[-14.14,11.786,12,11.62]])flat(base,stone,x,.001,z,w,h).rotation.x=-pi/2
- function strip(l,r,y,m,a=5.96,b=70){
+ for(let [x,z,w,h] of [[0,142,30,17],[11,83,10,18],[-14.14,11.786,12,11.62]])flat(base,stone,x,.001,z,w,h).rotation.x=-pi/2
+ function strip(l,r,y,m,a=5.96,b=136){
   const geo=new T.BufferGeometry(),v=[],uv=[],idx=[]
   for(let j=0;j<=256;j++){
    const z=a+(b-a)*j/256,x=road(z),k=j*2
@@ -45,20 +47,20 @@ function paving(base,p){
   }
   geo.setAttribute('position',new T.Float32BufferAttribute(v,3));geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2));geo.setIndex(idx);geo.computeVertexNormals();mesh(p,geo,m)
  }
- strip(-4.52,4.52,-.017,0xab8959);strip(-3.92,3.92,0,tar(1.5,12))
+ strip(-4.52,4.52,-.017,0xab8959);strip(-3.92,3.92,0,tar(1.5,24))
  for(let d of [-1,1]){
  strip(d*3.55-.07,d*3.55+.07,.007,cream)
  if(d>0)for(let [x,z] of markers){
  box(p,cream,x,.44,z,.15,.88,.15);box(p,navy,x,.67,z,.16,.25,.16);box(p,gold,x,.67,z+.083,.111,.13,.015)
  }
  }
- for(let z=7;z<68;z+=3.4){
- if(z>48&&z<57)continue
+ for(let z=7;z<134;z+=3.4){
+ if(z>78&&z<87)continue
  const m=box(p,0xffca51,road(z),.009,z,.124,.008,1.52);m.rotation.y=bearing(z)
  }
- for(let i=-4;i<=4;i++)box(p,0xfff7d9,i*.81,.009,53.85,.49,.009,2.74)
- for(let z of [16,22,33]){
- const d=z===16?-1:1,q=group(p,road(z)+5.1*d,0,z)
+ for(let i=-4;i<=4;i++)box(p,0xfff7d9,i*.81,.009,83.85,.49,.009,2.74)
+ for(let z of [46,52,63]){
+ const d=z===46?-1:1,q=group(p,road(z)+5.1*d,0,z)
  cyl(q,navy,0,1.36,0,.054,2.72)
  for(let j of [0,1]){
  let b=group(q,0,2.56,0);b.rotation.y=j*pi
@@ -124,35 +126,46 @@ function house(parent,x,z,yaw,title,tint,n=3){
 }
 export function village(room,cast){
  lightSet(room,'room');lightSet(cast,'stage')
- room.fog=new T.FogExp2(0xc8e1f4,.0096);cast.fog=new T.FogExp2(0xd3e5f4,.006)
+ room.fog=new T.FogExp2(0xc8e1f4,.0063);cast.fog=new T.FogExp2(0xd3e5f4,.0045)
  land(room)
  let p=group(room),paved=group(room),meadow=fields(room);paving(p,paved)
  const openHall=civicHall(p,cast)
- campus(p)
+ campus(group(p,0,0,schoolOffset))
+ for(let side of [-1,1]){
+ for(let j=0;j<4;j++){
+ const z=99+10.82*j+side*1.02
+ house(p,side*(16.2+1.06*Math.sin(j)),z,-side*pi/2,null,[0xf2ab73,0x9fcdcc,0xf8e0a2,0xcc7352][(j+side+1)%4])
+ }
+ for(let i=0;i<32;i++){
+ const z=95.6+1.21*i
+ box(p,0xccb9a1,side*11.12,.031,z,4.82,.079,1.191)
+ if(i%7===1)box(p,lumber(),side*8.46,.61,z,.155,1.22,.137)
+ }
+ }
  for(let d of [-1,1])for(let j=0;j<7;j++){
  if(j>=1&&j<=3||d>0&&[4,5].includes(j))continue
- house(p,d*(27.6+Math.sin(j*3.8)),j?j*12+1:-10,-d*pi/2,null,[0xed8251,0xffd395,0x87b6b2,0xffecbc,0xe69377][(j+d+5)%5])
+ house(p,d*(27.6+Math.sin(j*3.8)),j?j*12+31:-10,-d*pi/2,null,[0xed8251,0xffd395,0x87b6b2,0xffecbc,0xe69377][(j+d+5)%5])
  }
  for(let d of [-1,1]){
- for(let i=0;i<11;i++)box(p,[0xce3b32,0x1d78a3,gold,teal][i%4],6.56,.86,54+d*(3.36+.6*i),.47,1.72,.19)
- for(let y of [.37,1.23])box(p,cream,6.73,y,54+d*6.34,.14,.145,6.89)
- cyl(p,navy,6.55,1.24,54+3*d,.116,2.48);ball(p,gold,6.55,2.48,54+3*d,.222)
+ for(let i=0;i<11;i++)box(p,[0xce3b32,0x1d78a3,gold,teal][i%4],6.56,.86,84+d*(3.36+.6*i),.47,1.72,.19)
+ for(let y of [.37,1.23])box(p,cream,6.73,y,84+d*6.34,.14,.145,6.89)
+ cyl(p,navy,6.55,1.24,84+3*d,.116,2.48);ball(p,gold,6.55,2.48,84+3*d,.222)
  }
- for(let [x,z] of [[-6.7,43],[7.5,47],[-7,60],[13,-7],[-16.77,-6.5],[-9,68]]){
+ for(let [x,z] of [[-6.7,73],[7.5,77],[-7,90],[13,-7],[-16.77,-6.5],[-9,134],[-9,106],[9,114],[9,124],[-9,119],[-9,27],[9,37]]){
  const l=group(p,x,0,z)
  cyl(l,navy,0,2.66,0,.071,5.32);cyl(l,navy,0,.36,0,.118,.7,.23)
  cyl(l,navy,0,5.32,0,.38,.18);ball(l,cream,0,5.76,0,.42,.52,.42);cyl(l,navy,0,6.28,0,.08,.3,.51)
  }
- for(let d of [-1,1])for(let z of [46,60]){
+ for(let d of [-1,1])for(let z of [76,90]){
  for(let j=0;j<14;j++)ball(p,j%2?0x68992f:0x518231,d*11,.53,z-2+j*.31,.59,.58,.58)
  }
- neighborhood(p);bazaar(p)
+ neighborhood(p);bazaar(group(p,0,0,marketOffset))
  batch(p);batch(paved);finishLighting(room,cast,true);lighting(room,cast)
- const floor=cast.getObjectByName('shadow floor');floor.scale.set(4,8,1);floor.position.set(0,.019,25);floor.material.opacity=.51
+ const floor=cast.getObjectByName('shadow floor');floor.scale.set(4,8,1);floor.position.set(0,.019,56);floor.material.opacity=.51
  for(let s of [room,cast]){
- const sun=s.getObjectByName('Sunlight'),span=s===room?69:66
- sun.target.position.set(0,3,25);sun.position.copy(sun.target.position).addScaledVector(sunDirection,92)
- Object.assign(sun.shadow.camera,{left:-span,right:span,top:span,bottom:-span,near:.2,far:190})
+ const sun=s.getObjectByName('Sunlight'),span=s===room?106:96
+ sun.target.position.set(0,3,56);sun.position.copy(sun.target.position).addScaledVector(sunDirection,136)
+ Object.assign(sun.shadow.camera,{left:-span,right:span,top:span,bottom:-span,near:.2,far:282})
  sun.shadow.camera.updateProjectionMatrix();sun.shadow.normalBias=.024;sun.shadow.mapSize.set(2048,2048)
  }
  room.getObjectByName('tree crowns').castShadow=true

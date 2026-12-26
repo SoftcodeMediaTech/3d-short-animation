@@ -3,7 +3,7 @@ import {lumber,enamel} from './outside.js'
 import {road} from './village.js'
 const S=Math.sin,C=Math.cos,ink=0x182331,orange=0xff4610
 const grab=(target,offset,amt,sign)=>({body})=>V(sign*.54,1.64,.29).lerp(body.worldToLocal(target.localToWorld(V(...offset))),amt).toArray()
-export const rows=[15,26,37]
+export const rows=[45,56,67]
 export function vest(person){
  const coat=person.body.getObjectByName('jacket')
  const tape=new T.MeshStandardMaterial({color:0xffeb54,emissive:0xee9d08,emissiveIntensity:.18})
@@ -58,7 +58,10 @@ export function survey(cast,crew){
  const shadowPeg=shadow(lot,0,z,.81,.61)
  return {peg,flag,hammer,dirt,z,pit,shadowPeg}
  })
- const pins=[8.54,45.7,53.6,62,67].map(z=>{let s=stake(lot);s.peg.position.set(0,1.52,z);return s})
+ for(let z of [9,19,29]){
+ const {peg}=stake(lot);peg.position.set(0,1.52,z)
+ }
+ const pins=[38.54,75.7,83.6,92,103,114,125,133].map(z=>{let s=stake(lot);s.peg.position.set(0,1.52,z);return s})
  // A chalk snap line is stretched only after the final hammer blow.
  const seq=[pins[0],...staff,...pins.slice(1)]
  const tape=seq.slice(1).map(()=>box(lot,basic(0xfff3ae),0,0,0,.092,.032,1))

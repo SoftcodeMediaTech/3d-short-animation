@@ -88,9 +88,9 @@ function bike(p,x,z,tint){
 }
 export function neighborhood(p){
  counter(group(p,0,0,-29.8))
- for(let i=0;i<3;i++)bike(p,12.88,57.83+i*1.68,[0xc44122,0x3867b7,0x411e39][i])
+ for(let i=0;i<3;i++)bike(p,12.88,87.83+i*1.68,[0xc44122,0x3867b7,0x411e39][i])
  for(let d of [-1,1]){
- const bench=group(p,12.81,54+d*8.23);bench.rotation.y=-pi/2
+ const bench=group(p,12.81,84+d*8.23);bench.rotation.y=-pi/2
  if(d>0)bench.position.z+=1.39
  for(let j=-1;j<=1;j++)box(bench,lumber(),0,.618,j*.218,3.64,.142,.201)
  for(let j of [-1,1])box(bench,navy,j*1.368,.315,0,.159,.63,.55)
@@ -98,7 +98,7 @@ export function neighborhood(p){
  }
  // Patchwork bunting above the stalls with eyelets, guy wires and bell.
  for(let j=0;j<2;j++){
- const p0=group(p,0,0,69+j*3.6)
+ const p0=group(p,0,0,135+j*3.6)
  for(let d of [-1,1])cyl(p0,navy,10.65*d,4.353,0,.082,8.706)
  const pt=x=>V(x,7.32+1.36*x*x/113.4,0)
  for(let i=0;i<30;i++){
@@ -109,7 +109,7 @@ export function neighborhood(p){
  f.rotation.y=pi/4
  }
  }
- const bell=group(p,14.58,6.12,56.47)
+ const bell=group(p,14.58,6.12,86.47)
  cyl(bell,gold,0,0,0,.27,.65,.54)
  ring(bell,gold,0,-.321,0,.545,.061)
  ball(bell,black,0,-.414,0,.139)

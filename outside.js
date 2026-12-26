@@ -93,8 +93,8 @@ function grove(parent,rnd){
  }
  for(const d of [-1,1]){
   for(let i=0;i<27;i++)if(i<8||i>14)tree(d*(42+rnd()*14),0,-32+5*i,7+rnd()*12)
-  for(let i=0;i<16;i++)tree(-43+6*i,0,32+d*(81+rnd()*10),8+rnd()*8)
-  for(let z of [-9,40,66,83])tree(d*(24+rnd()*2),0,z,6+rnd()*3)
+  for(let i=0;i<16;i++)tree(-43+6*i,0,57+d*(111+rnd()*10),8+rnd()*8)
+  for(let z of [-9,23,40,66,97,139,155])tree(d*(24+rnd()*2),0,z,6+rnd()*3)
  }
  const canopy=new T.InstancedMesh(new T.PlaneGeometry(),leaves,crowns.length)
  crowns.forEach(([mat,tint],i)=>{canopy.setMatrixAt(i,mat);canopy.setColorAt(i,tint)})
@@ -125,12 +125,12 @@ export function land(p){
  ground.rotateX(-pi/2)
  const v=ground.attributes.position,cols=[]
  for(let i=0;i<v.count;i++){
-  let x=v.getX(i),z=v.getZ(i),r=Math.hypot(x,z),h=Math.max(0,Math.min(1,(r-75)/39))
+  let x=v.getX(i),z=v.getZ(i),r=Math.hypot(x,Math.max(0,Math.abs(z)-62)),h=Math.max(0,Math.min(1,(r-75)/39))
   const w=.82+.115*C(x*.17+z*.1)+.103*S(z*.35+x*.26)+.084*rnd()
   cols.push(w,w,w);v.setY(i,-.029+h*(12+8*S(x*.067+z*.046)+5*C(z*.13)+3*C(x*.124)+.85*rnd()))
  }
  ground.setAttribute('color',new T.Float32BufferAttribute(cols,3));ground.computeVertexNormals()
- mesh(p,ground,meadow,0,0,33);grove(p,rnd)
+ mesh(p,ground,meadow,0,0,55);grove(p,rnd)
 }
 export function tar(x,y){
  let m=make({color:0xffffff,roughness:.94,map:tile('asphalt_02',x,y)})

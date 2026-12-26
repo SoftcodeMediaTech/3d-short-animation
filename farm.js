@@ -81,11 +81,11 @@ export function fields(room){
  for(let j=0;j<166000;j++){g.fillStyle=['#34460c40','#f4da8084','#31310f3a','#fff09155'][j%4];g.fillRect(rnd()*w,rnd()*h,2+rnd()*3,1+rnd()*4)}
  })
  const field=new T.MeshStandardMaterial({map,roughness:1,bumpMap:map,bumpScale:.041})
- flat(early,field,0,-.008,37,44.1,61.94).rotation.x=-pi/2
+ flat(early,field,0,-.008,70,44.1,127.94).rotation.x=-pi/2
  const blades=[],colors=[]
- for(let i=0;i<11200;i++){
- const x=(rnd()-.5)*43.87,z=6.1+61*rnd()
- if(z>44&&x>5||z<17.62&&x<-8)continue
+ for(let i=0;i<18700;i++){
+ const x=(rnd()-.5)*43.87,z=6.1+127*rnd()
+ if(z>74&&x>5||z>94&&x<-7||z<17.62&&x<-8)continue
  const c=new T.Color([0x618222,0x8cac16,0x516d20,0xbca137,0xa69829,0x99ab21][i%6])
  const tall=.062+rnd()*.162
  for(let j=0;j<5;j++){
@@ -99,16 +99,16 @@ export function fields(room){
  mesh(early,geo,new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:1}))
  const stoneGeo=new T.DodecahedronGeometry(1,0)
  for(let j=0;j<480;j++){
- let a=mesh(early,stoneGeo,[0x937137,0xd1aa6b,0xb29265][j%3],rnd()*39-19.5,-.016,7+rnd()*37)
+ let a=mesh(early,stoneGeo,[0x937137,0xd1aa6b,0xb29265][j%3],rnd()*39-19.5,-.016,7+rnd()*67)
  a.scale.setScalar(.021+.069*rnd());a.scale.y*=.48
  }
- for(let d of [-1,1])for(let j=0;j<11;j++){
+ for(let d of [-1,1])for(let j=0;j<21;j++){
  if(d<0&&j<3)continue
  const x=d*22.52,z=8+j*3.11
  box(p,lumber(),x,.551,z,.126,1.134,.14)
- if(j<10)for(let h of [.31,.89])box(p,lumber(),x,h,z+1.557,.136,.072,3.126)
+ if(j<20)for(let h of [.31,.89])box(p,lumber(),x,h,z+1.557,.136,.072,3.126)
  }
- yard(early,-11.71,21.6);finisher(early)
+ yard(early,-11.71,51.6);finisher(early)
  const glass=picture(256,512,(g,w,h)=>{
  g.fillStyle='#dbedf5';g.fillRect(0,0,w,h)
  for(let y=0;y<16;y++)for(let x=0;x<6;x++){
@@ -117,7 +117,7 @@ export function fields(room){
  }
  })
  for(let j=0;j<43;j++){
- let x=j<21?-97+rnd()*25:-57+(j-21)*5.4,z=j<21?-35+j*5.52:103+rnd()*20
+ let x=j<21?-97+rnd()*25:-57+(j-21)*5.4,z=j<21?-35+j*5.52:165+rnd()*23
  let h=9+21*rnd()+10*Math.cos(j*.47)
  box(p,glass,x,h/2,z,4.9,h,4.81);box(p,0xfff8ed,x,h,z,5.1,.34,5.03)
  if(j%2)cyl(p,0xca5747,x,h+1.44,z,.099,3)

@@ -22,43 +22,28 @@ locations:[
  {name:'Staff parking',at:29.42,detail:'The mayor and engineer walk from the hall to opposite doors of the car'},
  {name:'School',at:39.23,detail:'Painted fence, basketball and children after class'},
  {name:'Crossing',at:43.6,detail:'Brake dive and a ball still in motion at the bumper'},
- {name:'Market approach',at:58.94,detail:'The second map on the dashboard and the stopped coach behind'}],
+ {name:'Market approach',at:58.94,detail:'The cabin from the open driver window, then their view of the map'}],
 actions:[
  {from:.13,to:1.04,event:'Yank up the marker',actor:'engineer',prop:'peg',contact:'pull'},
  {from:2.38,to:3.85,event:'Hammer the pegs',actor:'engineer',prop:'hammer',contact:'mallet'},
  {from:11.34,to:12.33,event:'Slap down a ruler',actor:'mayor',prop:'ruler',contact:'rule'},
  {from:22.83,to:24.12,event:'Wave the complaint',actor:'driver',prop:'ticket',contact:'paper'},
  {from:32.21,to:33.22,event:'Accelerate and turn',actor:'mayor',prop:'wheel',contact:'rim'},
- {from:59.65,to:60.79,event:'Slide the ruler away',actor:'mayor',prop:'measure',contact:'slide'}],
-analogy:{from:41.22,to:42.95,activity:'Watch the coasting basketball continue past the braking motorist',fixed:'Same car and crossing',changed:'Brake applied while turning, ahead of the boy',outcome:'The car is stationary while the ball keeps going',objects:['wheel','ball'],actors:['mayor'],contacts:['rim'],returnAt:59.14,returnTo:'map',consequence:'Make the market approach bend too'}
+ {from:57.31,to:58.28,event:'Open the plan',actor:'mayor',prop:'map',contact:'unfold'}],
+analogy:{from:41.22,to:42.95,activity:'Watch the coasting basketball continue past the braking motorist',fixed:'Same car and crossing',changed:'Brake applied while turning, ahead of the boy',outcome:'The car is stationary while the ball keeps going',objects:['wheel','ball'],actors:['mayor'],contacts:['rim'],returnAt:59.51,returnTo:'map',consequence:'Make the market approach bend too'}
 }
 export const cameraObstacles=[
  ['back wall',[0,5,-35.8],[24,10,.4]],['ceiling',[0,9.79,-27.11],[24.92,.52,18.28]],
- ['left facade',[-7.76,3,-18.8],[8.48,6,.51]],['right facade',[7.76,3,-18.8],[8.48,6,.51]],['lintel',[0,8.02,-18.8],[24,4.04,.51]],['school',[20.45,5.2,54],[9.5,10.4,22.4]],['counter',[0,.88,-32.12],[3.69,1.76,1.42]],['market',[0,5.18,78.6],[28.9,10.36,11.47]],['school fence',[6.55,.86,60.4],[.3,1.72,6.5]]
+ ['left facade',[-7.76,3,-18.8],[8.48,6,.51]],['right facade',[7.76,3,-18.8],[8.48,6,.51]],['lintel',[0,8.02,-18.8],[24,4.04,.51]],['school',[20.45,5.2,84],[9.5,10.4,22.4]],['counter',[0,.88,-32.12],[3.69,1.76,1.42]],['market',[0,5.18,144.6],[28.9,10.36,11.47]],['school fence',[6.55,.86,90.4],[.3,1.72,6.5]]
 ].map(([name,center,size])=>({name,center,size,margin:.08}))
 const passes=[[10.44,10.91,-1],[17.81,18.21,1],[20.98,21.37,-1],[26.09,26.75,1]]
 export const crossings=passes.map(([a,b,sign],k)=>['Hall doors '+(k+1),a,b,[0,3,-18.8],[3.36,2.96,.53],sign])
 export const flights=passes.map(([from,to])=>({from,to}))
-export const reviewTimes=[0,.32,.67,1.29,1.49,1.68,2.05,2.63,3.1,3.61,3.91,4.16,4.44,4.68,4.99,5.55,5.91,6.13,6.46,7.13,7.85,8.11,8.68,9.28,9.72,10.04,10.34,10.51,10.65,10.85,11.08,12.83,13.96,15.21,16.41,17.59,18.02,18.22,18.34,19.87,20.69,20.91,21.23,21.48,21.64,21.84,21.92,22.68,23.5,24.4,24.68,25.35,25.82,26.23,26.53,26.95,27.23,27.54,27.88,28.06,28.39,28.63,28.95,29.28,29.63,29.73,29.91,30.17,30.39,30.58,30.79,30.95,31.76,32.16,32.81,33.61,34.66,35.66,36.91,37.67,37.9,38.18,38.43,39.4,39.91,40.83,41.77,42.48,43.58,44.32,45.36,46.83,47.88,49.53,50.56,51.63,53.47,54.99,56.36,57.68,61.58,62.72,63.15,63.47,63.74,64]
+export const reviewTimes=[0,.32,.67,1.29,1.49,1.68,2.05,2.63,3.1,3.61,3.91,4.16,4.44,4.68,4.99,5.55,5.91,6.13,6.46,7.13,7.85,8.11,8.68,9.28,9.72,10.04,10.34,10.51,10.65,10.85,11.08,12.83,13.96,15.21,16.41,17.59,18.02,18.22,18.34,19.87,20.69,20.91,21.23,21.48,21.64,21.84,21.92,22.68,23.5,24.4,24.68,25.35,25.82,26.23,26.53,26.95,27.23,27.54,27.88,28.06,28.39,28.63,28.95,29.28,29.63,29.73,29.91,30.17,30.39,30.58,30.79,30.95,31.76,32.16,32.81,33.61,34.66,35.66,36.91,37.67,37.9,38.18,38.43,39.4,39.91,40.83,41.77,42.48,43.58,44.32,45.36,46.83,47.88,49.53,50.56,51.63,53.47,54.99,56.36,57.68,58.07,58.43,58.74,58.94,59.14,59.44,59.77,60.32,60.78,61.1,61.58,62.15,62.53,62.72,62.93,63.11,63.25,63.47,63.74,64]
 const world=(node,x=0,y=0,z=0)=>node.localToWorld(V(x,y,z))
 const hand=(p,d)=>p.body.children.filter(o=>o.name==='hand')[d]
 const grip=(node,x=0,y=0,z=0,weight=1,d=1)=>({body})=>V(.54*d,1.87,.41).lerp(body.worldToLocal(world(node,x,y,z)),weight).toArray()
 // Bring the writing arm around the exposed edge of the plan.
-function overEdge(map,point,x,y,z,u){
- return ({body})=>{
-  const a=V(.354*1.21,2.41,.11),b=body.worldToLocal(world(point,x,y,z))
-  const at=(x,y,z)=>body.worldToLocal(world(map,x,y,z))
-  const arm=[a,at(1.65,.28,-.37),at(1.64,.13,.19),b]
-  const pts=[...Array(10)].map((_,k)=>{
-   const i=k<4?0:k<6?1:2
-   const v=i===0?(k+1)/4:i===1?(k-3)/2:(k-5)/4
-   return arm[i].clone().lerp(arm[i+1],v)
-  })
-  const idle=V(.63,2,.49)
-  pts.forEach((q,k)=>q.lerp(a.clone().lerp(idle,(k+1)/10),1-u))
-  return [...pts[9].toArray(),'relax',0,0,0,null,0,pts]
- }
-}
 const alert=gesture(39.74,{hold:68}),scorn=gesture(13.47,{hold:46}),ask=gesture(45.71,{hold:57}),realise=gesture(48.48,{hold:61})
 const tints=[0x125892,0xe56330,0x13887d,0x7d4c94,0x43852f,0xf39329,0x992850]
 function actor(parent,who,i,color){
@@ -198,17 +183,17 @@ export function build(wide){
  o.yaw*=1-seat
  o.crouch=.216*w(30.33,30.55,30.83,31.11)
  o.lean=(m?1:-1)*.104*b(30.22,.8)-bank*.39+.079*S(4*t)+.091*r.body*(m?1:-1)
- o.pitch=lurch*1.02-.155*a.body+.069*S(t*5)*drive+.16*e(57.55,58.61)
+ o.pitch=lurch*1.02-.155*a.body+.069*S(t*5)*drive-.075*e(57.55,58.61)
  o.turn=m?-.284*w(31,31.68,32.37,32.92)+.52*a.head-.54*j.head-1.41*r.head+.139*C(4*t):.343*w(31,31.67,32.64,33.21)+.42*a.head+.55*j.head-.656*r.head
  o.look=m?a.eyes-.93*j.eyes-r.eyes:j.eyes+a.eyes
  o.nod=.15*C(t*4.1)+.135*brake+.243*e(57.5,58.5)-.24*e(62.57,63.44)
  o.hop=.33*a.hat+.056*b(42.27,.464)+.046*b(33.55,.36)+.048*b(34.78,.32)
- state=t<32.53?'grin':t<33.3?'doubt':t<34?'shock':t<34.77?'doubt':t<35.52?'shock':t<39.82?'smirk':t<40.74?'shock':t<42.68?'panic':t<45.55?'shock':m?(t<49?'doubt':t<51.06?'shock':t<57?'shy':t<60.06?'doubt':t<62.74?'smirk':'grin'):(t<46.63?'smirk':t<48.4?'talk':t<58.9?'smirk':'grin')
+ state=t>57.81&&t<58.65?'grin':t<32.53?'grin':t<33.3?'doubt':t<34?'shock':t<34.77?'doubt':t<35.52?'shock':t<39.82?'smirk':t<40.74?'shock':t<42.68?'panic':t<45.55?'shock':m?(t<49?'doubt':t<51.06?'shock':t<57?'shy':t<60.06?'doubt':t<62.74?'smirk':'grin'):(t<46.63?'smirk':t<48.4?'talk':t<58.9?'smirk':'grin')
  if(m){
  o.L=grip(wheel,-.432,0,0,drive,-1);o.R=grip(wheel,.432,0,0,drive)
  if(t>57.25){
- o.L=grip(map,.18,.09,-.104,w(57.28,58.28,59.22,59.65),-1)
- o.R=t<=60.91?overEdge(map,car.ruler,.674,0,.014,w(58.86,59.45,60.8,60.91)):overEdge(map,car.pencil,.129,.22,.15,w(60.92,61.08,62.63,63.09))
+ o.L=grip(map,-.51,-.714,.034,w(57.27,57.72,59.22,59.65),-1)
+ o.R=t<=60.91?grip(car.ruler,.674,0,.014,w(58.86,59.45,60.8,60.91)):grip(car.pencil,.129,.22,.15,w(60.92,61.08,62.63,63.09))
  }
  }else{
  o.L=grip(mirror,0,0,-.078,drive,-1)
@@ -236,12 +221,12 @@ export function build(wide){
  locals.forEach((p,k)=>{
  const school=k<2,shop=k>=4,h=.5-.5*C(t*.24+k)
  const X=school?7.66+k*.354:shop?-3.4+6.6*h:-7.12+1.48*(k-2)
- const Z=school?48.46+2.095*k+.27*S(2*t+k):shop?69.65+(k-4)*2.2:38.98+3.29*h
+ const Z=school?78.46+2.095*k+.27*S(2*t+k):shop?135.65+(k-4)*2.2:68.98+3.29*h
  p(t,X,Z,school&&t>39&&t<45?'shock':k%2?'grin':'smirk',{scale:school?.63:.83,run:school?.23:.5,yaw:school?-.78:shop?Math.tanh(9*S(t*.24+k))*1.4:pi*.5*(1-Math.tanh(8*S(t*.24+k))),turn:.19*S(t*4+k),lean:.047*C(t*3+k),L:school?[-.66,1.91+.52*w(39.33,39.64,42.48,43.31)+.21*C(7*t+k),.411]:[-.677,1.67+.089*C(5*t+k),.34+.18*S(4*t+k)]})
  })
  vendors.forEach((p,k)=>{
  const wave=.5+.5*S(5*t+k*1.64)
- p(t,(k-1)*5.15,76.46,wave>.69?'talk':'grin',{scale:.924,yaw:pi-.185*S(t*3+k),lean:.065*C(t*5+k),nod:.13*wave,turn:.28*S(3*t+k),R:[.68+.18*S(7*t+k),1.93+.85*wave,.53,'relax'],L:[-.52,2.14+.211*C(t*3+k),.56]})
+ p(t,(k-1)*5.15,142.46,wave>.69?'talk':'grin',{scale:.924,yaw:pi-.185*S(t*3+k),lean:.065*C(t*5+k),nod:.13*wave,turn:.28*S(3*t+k),R:[.68+.18*S(7*t+k),1.93+.85*wave,.53,'relax'],L:[-.52,2.14+.211*C(t*3+k),.56]})
  })
  // Track the rig's live wrist rather than the predicted screen position.
  const lift=w(0,.31,.96,1.79),strike=w(2.11,2.46,3.65,3.99)
@@ -249,7 +234,7 @@ export function build(wide){
  const wrist=weight>0?world(hand(eng,strike>0?1:0)):V()
  if(strike>0)wrist.lerp(world(site.staff[0].hammer,0,.745,.331),.385)
  track(camera,t,i,weight>0?{target:wrist.toArray(),weight}:null)
- camera.zoom=1-.211*w(3.64,4.26,5.37,5.96)-.147*w(6.36,6.79,10.38,10.97)-.176*w(17.7,18.48,19.73,20.83)-.164*w(32.93,33.74,35.53,36.69)-.224*w(25.44,25.96,30.56,31.27)-.302*w(25.87,26.37,26.56,27.21)-.175*w(31.42,31.98,32.47,32.91)-.186*w(50.37,51.12,56.47,57.64)+.46*w(45.5,46.32,49.53,50.21)+.46*w(57.34,58.45,62.79,63.23)+1.34*w(60.31,61.41,62.62,63.14)
+ camera.zoom=1-.211*w(3.64,4.26,5.37,5.96)-.147*w(6.36,6.79,10.38,10.97)-.176*w(17.7,18.48,19.73,20.83)-.164*w(32.93,33.74,35.53,36.69)-.224*w(25.44,25.96,30.56,31.27)-.302*w(25.87,26.37,26.56,27.21)-.175*w(31.42,31.98,32.47,32.91)-.186*w(50.37,51.12,56.47,57.64)+.46*w(45.5,46.32,49.53,50.21)+.211*w(57.34,57.91,58.14,58.64)-.637*w(58.32,59.22,60.52,61.26)-.443*w(60.52,61.26,62.54,63.15)-.423*w(62.54,62.98,63.13,63.72)
  camera.updateProjectionMatrix();camera.focus=Math.max(3.65,Math.min(16,Math.abs(camera.position.y-2)*1.31+3.86))
  }
  const subjects={mayor:boss,engineer:eng,driver,peg:site.staff[0].peg,hammer:site.staff[0].hammer,ruler:off.ruler,wheel,mirror,ball:game.orb,ticket,map,measure:car.ruler}
@@ -262,6 +247,12 @@ export function build(wide){
  if(t>=29.62&&t<=30.03)for(const [door,d] of car.doors)touch(d>0?boss:eng,d>0?0:1,'door handle '+d,door,d*.104,1.394,-2.107)
  if(t>31.28&&t<57.25)touch(boss,1,'rim',wheel,.432)
  if(t>31.28)touch(eng,0,'mirror rim',mirror,0,0,-.078)
+ if(t>=57.72&&t<=59.2)touch(boss,0,'unfold',map,-.51,-.714,.034)
+ if(t>=59.46&&t<=62.57){
+ const tip=t<60.8?car.ruler:car.pencil
+ const pt=world(tip).project(camera)
+ report('POV','active tool',.965-Math.max(Math.abs(pt.x),Math.abs(pt.y)))
+ }
  if(t>59.48&&t<60.8)touch(boss,1,'slide',car.ruler,.674,0,.014)
  if(t>61.08&&t<62.62)touch(boss,1,'pen',car.pencil,.129,.22,.15)
  let all=[boss,eng,driver,boy,...queue,...locals,...vendors,...crew.slice(1)]
@@ -295,7 +286,7 @@ export function build(wide){
  report(id,'bollards',Math.max(Math.abs(q.x)-width,q.z-nose,-q.z-rear)-.14)
  }
  }
- if(t<14.65)for(let [machine,x,z,w,h,l] of [['paver',-12.31,33.12,2.7,5.6,4.5],['roller',-11.71,21.6,2.6,4.5,2.8]]){
+ if(t<14.65)for(let [machine,x,z,w,h,l] of [['paver',-12.31,63.12,2.7,5.6,4.5],['roller',-11.71,51.6,2.6,4.5,2.8]]){
  const a=camera.position
  report('lens',machine,Math.max(Math.abs(a.x-x)-w,Math.abs(a.z-z)-l,a.y-h))
  }
@@ -311,7 +302,21 @@ export function build(wide){
  const coachEye=bus.p.worldToLocal(camera.position.clone())
  report('lens','bus',Math.max(Math.abs(coachEye.z)-5.68,Math.abs(coachEye.x)-2.41,coachEye.y-5.67)-.12)
  const localEye=base.worldToLocal(camera.position.clone())
- report('lens','car body',Math.max(Math.abs(localEye.z)-4.91,Math.abs(localEye.x)-2.18,localEye.y-3.42)-.09)
+ if(t>=58.59&&t<=63.23){
+ const {x,y,z}=localEye
+ // Clearance inside the car must be tested against actual surfaces.
+ if(Math.abs(x)<1.845){
+ report('POV','roof',3.147-y)
+ report('POV','dashboard',y-2.075)
+ report('POV','windshield',1.92-.901*(y-1.74)-z-.096)
+ report('POV','rear pillar',z+.67)
+ }
+ if(Math.abs(x)>1.36&&Math.abs(x)<2.27){
+ report('POV','side sill',y-1.92)
+ report('POV','window top',3.115-y)
+ report('POV','front pillar',1.868-.87*(y-1.73)-z-.153)
+ }
+ }else report('lens','car body',Math.max(Math.abs(localEye.z)-4.91,Math.abs(localEye.x)-2.18,localEye.y-3.42)-.09)
  report('camera','street',camera.position.y-.13)
  for(let [n,obj,r] of [['ball',game.orb,.34],['boy',boy.root,.44]]){
  const v=base.worldToLocal(world(obj));report('coupe',n,Math.max(Math.abs(v.x)-2,Math.abs(v.z)-4.92)-r)
