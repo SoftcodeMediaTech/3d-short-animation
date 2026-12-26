@@ -34,7 +34,7 @@ export function rule(parent,w){
  return p
 }
 export function office(cast){
- let desk=group(cast,0,0,-2.32)
+ let desk=group(cast,0,0,-26.32)
  for(let d of [-1,1])for(let e of [-1,1])box(desk,lumber(),d*1.56,.85,e*.47,.16,1.7,.16,.03)
  box(desk,lumber(),0,1.67,0,3.69,.17,1.42,.045)
  box(desk,0x124b59,0,1.17,.49,3.15,.83,.15,.04)

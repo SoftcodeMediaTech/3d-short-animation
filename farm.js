@@ -59,7 +59,7 @@ export function fields(room){
  grain.wrapS=grain.wrapT=T.RepeatWrapping;grain.repeat.set(5,6)
  const straw=new T.MeshStandardMaterial({map:grain,roughness:1}),maize=new T.MeshStandardMaterial({color:0x99be27})
  for(let d of [-1,1]){
- for(let [x,z,w,h,c] of [[21,23,21,27,1],[40,24,16,21,0],[37,52,19,31,1],[19,39,17,3,0],[64,28,27,39,1],[43,84,33,24,0]]){
+ for(let [x,z,w,h,c] of [[33,23,20,27,1],[53,24,16,21,0],[49,52,19,31,1],[32,39,16,3,0],[77,28,27,39,1],[43,84,33,24,0]]){
  const a=group(p,x*d,0,z)
  box(a,c?straw:maize,0,.245,0,w,.545,h)
  if(c){
@@ -81,10 +81,10 @@ export function fields(room){
  for(let j=0;j<166000;j++){g.fillStyle=['#34460c40','#f4da8084','#31310f3a','#fff09155'][j%4];g.fillRect(rnd()*w,rnd()*h,2+rnd()*3,1+rnd()*4)}
  })
  const field=new T.MeshStandardMaterial({map,roughness:1,bumpMap:map,bumpScale:.041})
- flat(early,field,0,-.008,37,20.94,61.94).rotation.x=-pi/2
+ flat(early,field,0,-.008,37,44.1,61.94).rotation.x=-pi/2
  const blades=[],colors=[]
- for(let i=0;i<6500;i++){
- const x=(rnd()-.5)*20.5,z=6.1+61*rnd()
+ for(let i=0;i<11200;i++){
+ const x=(rnd()-.5)*43.87,z=6.1+61*rnd()
  if(z>44&&x>5)continue
  const c=new T.Color([0x618222,0x8cac16,0x516d20,0xbca137,0xa69829,0x99ab21][i%6])
  const tall=.062+rnd()*.162
@@ -99,16 +99,16 @@ export function fields(room){
  mesh(early,geo,new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:1}))
  const stoneGeo=new T.DodecahedronGeometry(1,0)
  for(let j=0;j<480;j++){
- let a=mesh(early,stoneGeo,[0x937137,0xd1aa6b,0xb29265][j%3],rnd()*18-9,-.016,7+rnd()*37)
+ let a=mesh(early,stoneGeo,[0x937137,0xd1aa6b,0xb29265][j%3],rnd()*39-19.5,-.016,7+rnd()*37)
  a.scale.setScalar(.021+.069*rnd());a.scale.y*=.48
  }
  for(let d of [-1,1])for(let j=0;j<11;j++){
  if(d<0&&j<3)continue
- const x=d*9.91,z=8+j*3.11
+ const x=d*22.52,z=8+j*3.11
  box(p,lumber(),x,.551,z,.126,1.134,.14)
  if(j<10)for(let h of [.31,.89])box(p,lumber(),x,h,z+1.557,.136,.072,3.126)
  }
- yard(early,-7.59,19.4);finisher(early)
+ yard(early,-11.71,19.4);finisher(early)
  const glass=picture(256,512,(g,w,h)=>{
  g.fillStyle='#dbedf5';g.fillRect(0,0,w,h)
  for(let y=0;y<16;y++)for(let x=0;x<6;x++){

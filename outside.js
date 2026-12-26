@@ -92,9 +92,9 @@ function grove(parent,rnd){
   }
  }
  for(const d of [-1,1]){
-  for(let i=0;i<27;i++)if(i<8||i>14)tree(d*(29+rnd()*9),0,-32+5*i,7+rnd()*12)
-  for(let i=0;i<16;i++)tree(-43+6*i,0,32+d*(61+rnd()*8),8+rnd()*8)
-  for(let z of [-9,40,66,83])tree(d*(13+rnd()*2),0,z,6+rnd()*3)
+  for(let i=0;i<27;i++)if(i<8||i>14)tree(d*(42+rnd()*14),0,-32+5*i,7+rnd()*12)
+  for(let i=0;i<16;i++)tree(-43+6*i,0,32+d*(81+rnd()*10),8+rnd()*8)
+  for(let z of [-9,40,66,83])tree(d*(24+rnd()*2),0,z,6+rnd()*3)
  }
  const canopy=new T.InstancedMesh(new T.PlaneGeometry(),leaves,crowns.length)
  crowns.forEach(([mat,tint],i)=>{canopy.setMatrixAt(i,mat);canopy.setColorAt(i,tint)})

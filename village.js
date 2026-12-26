@@ -1,3 +1,4 @@
+import {civicHall} from './hall.js'
 import {campus,bazaar} from './district.js'
 import {neighborhood} from './town.js'
 import {fields} from './farm.js'
@@ -32,7 +33,7 @@ function paving(base,p){
  for(let i=0;i<30000;i++){g.fillStyle='#58352617';g.fillRect(r()*w,r()*w,1+r()*3,1)}
  })})
  stone.map.wrapS=stone.map.wrapT=T.RepeatWrapping;stone.map.repeat.set(2,2)
- for(let [x,z,w,h] of [[0,-1,24,14],[0,76,30,17],[11,53,10,18],[-6.02,9.03,12.05,6.08]])flat(z===9.03?p:base,stone,x,-.003,z,w,h).rotation.x=-pi/2
+ for(let [x,z,w,h] of [[0,-3.49,34,19.01],[0,76,30,17],[11,53,10,18],[-6.02,9.03,12.05,6.08]])flat(z===9.03?p:base,stone,x,-.003,z,w,h).rotation.x=-pi/2
  function strip(l,r,y,m,a=5.96,b=70){
   const geo=new T.BufferGeometry(),v=[],uv=[],idx=[]
   for(let j=0;j<=256;j++){
@@ -124,18 +125,18 @@ export function village(room,cast){
  room.fog=new T.FogExp2(0xc8e1f4,.0096);cast.fog=new T.FogExp2(0xd3e5f4,.006)
  land(room)
  let p=group(room),paved=group(room),meadow=fields(room);paving(p,paved)
- house(p,0,-6,0,'VILLAGE HALL',0xffcd82,5)
+ const openHall=civicHall(p,cast)
  campus(p)
  for(let d of [-1,1])for(let j=0;j<7;j++){
  if(j>=1&&j<=3||d>0&&[4,5].includes(j))continue
- house(p,d*(18.5+Math.sin(j*3.8)),j*12+1,-d*pi/2,null,[0xed8251,0xffd395,0x87b6b2,0xffecbc,0xe69377][(j+d+5)%5])
+ house(p,d*(27.6+Math.sin(j*3.8)),j*12+1,-d*pi/2,null,[0xed8251,0xffd395,0x87b6b2,0xffecbc,0xe69377][(j+d+5)%5])
  }
  for(let d of [-1,1]){
  for(let i=0;i<11;i++)box(p,[0xce3b32,0x1d78a3,gold,teal][i%4],6.56,.86,54+d*(3.36+.6*i),.47,1.72,.19)
  for(let y of [.37,1.23])box(p,cream,6.73,y,54+d*6.34,.14,.145,6.89)
  cyl(p,navy,6.55,1.24,54+3*d,.116,2.48);ball(p,gold,6.55,2.48,54+3*d,.222)
  }
- for(let [x,z] of [[-6.7,43],[7.5,47],[-7,60],[10,1],[-14,-2],[-9,68]]){
+ for(let [x,z] of [[-6.7,43],[7.5,47],[-7,60],[13,-7],[-14,-7],[-9,68]]){
  const l=group(p,x,0,z)
  cyl(l,navy,0,2.66,0,.071,5.32);cyl(l,navy,0,.36,0,.118,.7,.23)
  cyl(l,navy,0,5.32,0,.38,.18);ball(l,cream,0,5.76,0,.42,.52,.42);cyl(l,navy,0,6.28,0,.08,.3,.51)
@@ -145,15 +146,16 @@ export function village(room,cast){
  }
  neighborhood(p);bazaar(p)
  batch(p);batch(paved);finishLighting(room,cast,true);lighting(room,cast)
- const floor=cast.getObjectByName('shadow floor');floor.scale.set(4,8,1);floor.position.set(0,.019,32);floor.material.opacity=.51
+ const floor=cast.getObjectByName('shadow floor');floor.scale.set(4,8,1);floor.position.set(0,.019,25);floor.material.opacity=.51
  for(let s of [room,cast]){
- const sun=s.getObjectByName('Sunlight'),span=s===room?55:43
- sun.target.position.set(0,3,32);sun.position.copy(sun.target.position).addScaledVector(sunDirection,92)
+ const sun=s.getObjectByName('Sunlight'),span=s===room?65:61
+ sun.target.position.set(0,3,25);sun.position.copy(sun.target.position).addScaledVector(sunDirection,92)
  Object.assign(sun.shadow.camera,{left:-span,right:span,top:span,bottom:-span,near:.2,far:190})
  sun.shadow.camera.updateProjectionMatrix();sun.shadow.normalBias=.024;sun.shadow.mapSize.set(2048,2048)
  }
  room.getObjectByName('tree crowns').castShadow=true
  return t=>{
+  openHall(t)
   const done=t>=14.65
   paved.visible=done;meadow.visible=!done
   const sun=room.getObjectByName('Sunlight')

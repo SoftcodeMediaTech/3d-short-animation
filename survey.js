@@ -87,12 +87,12 @@ export function survey(cast,crew){
  hammer.position.set(advance-.49,2.06+.23*recoil+.72*S(phase*pi),z-1.24)
  hammer.position.lerp(aim,phase).lerp(V(advance-.43,.332,z-1.07),rest)
  const strain=W(0,.34,.48,.81),down=W(1.91,2.29,2.4,2.55),move=W(.89,1.16,1.95,2.24)
- const turnback=E(4.27,4.8),hike=i?W(4.78,5.09,8.81,9.38):W(4.8,5.09,9.83,10.49)
+ const turnback=E(4.27,4.8),hike=i?W(4.78,5.09,8.81,9.38):W(4.8,5.09,6.52,6.94)
  let ax=advance-.968,az=z-.302
  if(!i){
  ax-=5.55*E(4.75,6.35)
- ax=mix(ax,-.82,E(6.32,7.24))
- az=mix(az,-3.39,E(5.95,9.57))
+ ax-=.53*E(6.35,6.91)
+ az-=.43*E(5.87,6.91)
  }else{
  ax=mix(ax,i===1?-8.82:6.68,E(4.85,9.35))
  az+=2.45*E(5,8.67)
@@ -111,7 +111,7 @@ export function survey(cast,crew){
  opts.L=grab(peg,[0,-.185,.057],1-E(2.27,2.48),-1)
  opts.R=grab(hammer,[0,0,0],1-E(3.72,3.96),1)
  }
- if(i||t<10.46)crew[i](t,ax,az,face,opts)
+ if(i||t<8.05)crew[i](t,ax,az,face,opts)
  }
  tape.forEach((m,k)=>{
  const a=seq[k].peg.position,b=seq[k+1].peg.position

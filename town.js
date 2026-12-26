@@ -87,7 +87,7 @@ function bike(p,x,z,tint){
  rod(a,black,V(.041,.649,.013),V(-.11,0,-.31),.027)
 }
 export function neighborhood(p){
- counter(p)
+ counter(group(p,0,0,-24))
  for(let i=0;i<3;i++)bike(p,12.88,57.83+i*1.68,[0xc44122,0x3867b7,0x411e39][i])
  for(let d of [-1,1]){
  const bench=group(p,12.81,54+d*8.23);bench.rotation.y=-pi/2
