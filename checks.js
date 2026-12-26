@@ -45,6 +45,45 @@ export function audit(team,crowd,camera,g,anchors){
     }
    }
   }
+  for(let [i,a]of team.entries()){
+   const face=world(a.head)
+   for(let x of [-.41,-.205,0,.205,.41])for(let y of [-.143,0,.143]){
+    const l=a.head.worldToLocal(world(g,x,y,-.03))
+    report('bingkai','muka '+i,Math.hypot(l.x/.608,l.y/.554,l.z/.486)-1)
+    const v=a.hat.worldToLocal(world(g,x,y,-.03))
+    report('bingkai','pinggiran helm '+i,Math.max(Math.abs(v.y-.348)-.034,Math.hypot(v.x/.665,(v.z-.045)/.593)-1))
+   }
+   for(let [j,shoe]of a.shoes.entries()){
+    const f=a.feet[j]
+    for(let z of [0,.095,.19]){
+     const v=shoe.worldToLocal(world(f,0,0,z))
+     const sole=box(V(0,.035,.086),.242,.068,.433)
+     report('kaki '+i+'-'+j,'sol',sole.distanceToPoint(v)-.029)
+     for(let k=0;k<2;k++){
+      const radius=Math.hypot(v.x,(v.y-.071)/.886)
+      report('kaki '+i+'-'+j,'tali',Math.hypot(.886*(radius-.104),v.z-.114-k*.052)-.0521)
+     }
+    }
+    report('sandal '+i,'sandal satu pasang',world(shoe,0,0,.09).distanceTo(world(a.shoes[1-j],0,0,.09))-.254)
+    report('kaki '+i,'kaki satu pasang',world(f,0,0,.09).distanceTo(world(a.feet[1-j],0,0,.09))-.068)
+    report('lensa','sandal '+i,camera.position.distanceTo(world(shoe))-.33)
+   }
+   for(let q of crowd.people){
+    for(let f of q.body.children.filter(c=>c.name==='hand')){
+     report('warga','tukang '+i,world(f).distanceTo(world(a.body,0,2,0))-.562)
+    }
+   }
+  }
+  for(let [i,a]of crowd.people.entries()){
+   for(let [j,b]of crowd.people.entries())if(j>i){
+    for(let p of a.body.children.filter(c=>c.name==='hand')){
+     report('warga '+i,'badan '+j,world(p).distanceTo(world(b.body,0,1.8,0))-.57)
+    }
+   }
+   for(let d of [-1,1]){
+    for(let j=0;j<3;j++)report('warga '+i,'kurma '+d,Math.hypot(a.root.position.x-d*(4.16+j*7.5),a.root.position.z+11.53)-1.12)
+   }
+  }
   report('kamera','lantai',camera.position.y-.18)
  }
 }

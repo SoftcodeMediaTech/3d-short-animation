@@ -75,7 +75,7 @@ function palm(o,x,z,h){
  for(let d of [-1,1])ball(trunk,0xa35322,d*.31,h-.36,0,.18,.38,.23)
 }
 function clockTower(o){
- const q=group(o,-2.65,0,-65),glass=metal(0x22616b,.25,.43),trim=0xdeb479
+ const q=group(o,1.25,0,-65),glass=metal(0x22616b,.25,.43),trim=0xdeb479
  q.scale.set(.83,.72,.82)
  for(let a=-2;a<=2;a++){
   const x=6.4*a,h=29-8*Math.abs(a)
@@ -159,6 +159,15 @@ export function set(room,cast){
  lightSet(room,'room');lightSet(cast,'stage');room.userData.exterior=true
  const o=group(room);wood.map=tile('wood_table_worn');wood.bumpMap=wood.map;wood.bumpScale=.018;wood.color.set(0xf5c59c)
  ridge(o);souk(o);street(o);finishing(o)
+ box(o,surface('sandstone_blocks_05',0xffdfb6,1.26,22,12),0,-.224,-68.5,120,.44,80)
+ for(let i=-5;i<=5;i++){
+  const q=group(o,i*3.25,0,-44)
+  box(q,0xceb197,0,2.92,0,3.25,5.84,1.03)
+  box(q,0x425362,0,1.87,.6,2.51,3.74,.2)
+  for(let k=-1;k<=1;k++)box(q,0xe9c397,k*.89,1.89,.72,.076,3.78,.1)
+  box(q,0xffefd2,0,4.16,.65,3.255,.3,.73)
+  box(q,0xffeddd,0,5.88,.36,3.26,.28,1.91)
+ }
  for(let d of [-1,1])for(let i=0;i<3;i++)palm(o,d*(4.16+7.5*i),-11.53,7.2+rng()*2.6)
  const fields=[]
  box(o,surface('brown_mud_rocks_01',0xffdbad,2.45,18,15,.32),0,-.126,-2,66,.246,53)
