@@ -49,48 +49,33 @@ function spline(keys){
  }
 }
 export function cameraPath(shots,wide){
- const field=wide?'wide':'short',tracks=[]
- let keys=[],first=0
- function finish(last){
-  const path=spline(keys)
-  for(let i=first;i<last;i++)tracks[i]=path
-  keys=[];first=last
- }
+ const field=wide?'wide':'short',keys=[]
  for(let i=0;i<shots.length;i++){
   const s=shots[i],part=s[field]
   valid(part?.length>=2&&part.every(k=>k.length===8&&k.every(Number.isFinite)&&k[4]>0),'Kunci kamera '+field)
-  if(s.blendFrames!=null){
-   valid(i>0&&Number.isInteger(s.blendFrames)&&s.blendFrames>=4&&s.blendFrames<=8,'Bauran kamera 4–8 frame pada shot masuk')
-   finish(i)
-  }
+  valid(!s.blendFrames,'Satu kamera tanpa blendFrames')
   if(keys.length){
    const a=keys.at(-1),b=part[0]
-   valid(Math.abs(a[0]-s.at)<1e-7&&a.every((v,j)=>Math.abs(v-b[j])<1e-7),'Sambungkan kunci '+field+' di '+s.at+' atau beri blendFrames untuk set lain')
+   valid(Math.abs(a[0]-s.at)<1e-7&&a.every((v,j)=>Math.abs(v-b[j])<1e-7),'Sambungkan kunci '+field+' di '+s.at)
    keys.push(...part.slice(1))
   }else keys.push(...part)
  }
- finish(shots.length)
+ const path=spline(keys)
  return (camera,t,i=shots.findLastIndex(s=>s.at<=t),focus=null)=>{
-  const [,x,y,z,r,az,h,roll]=tracks[i](t)
+  const [,x,y,z,r,az,h,roll]=path(t)
   const w=focus?unit(focus.weight??1):0
   const center=[x,y,z].map((v,j)=>w?v+(focus.target[j]-v)*w:v)
   camera.position.set(center[0]+r*Math.sin(az),center[1]+h,center[2]+r*Math.cos(az))
   camera.lookAt(...center);camera.rotateZ(roll);camera.updateMatrixWorld(true)
  }
 }
-// Cross-set transition samples both actual 3D poses at absolute t. No prior-frame cache.
 export function views(shots,t,i){
- const s=shots[i],n=s.blendFrames
- if(!n||i===0)return [[i,1]]
- let start=Math.round(s.at*30)
- if(start/30<s.at)start++
- const f=Math.round(t*30)-start
- if(f>=n)return [[i,1]]
- return [[i-1,1],[i,smooth((f+1)/(n+1))]]
+ valid(!shots[i].blendFrames,'Satu kamera tanpa blendFrames')
+ return [[i,1]]
 }
 export function focusBlur(shots,t,i){
  const s=shots[i],v=s.blur??.52
- if(!i||s.blendFrames)return v
+ if(!i)return v
  const a=shots[i-1].blur??.52
  return a+(v-a)*smooth((t-s.at)*30/6)
 }
