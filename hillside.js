@@ -39,7 +39,7 @@ function crownTexture(rnd){
  })
 }
 function orchard(o,rnd){
- const shades=[0xa3bb7b,0xeeffaa,0xb6e97c,0xf5ffde].map(color=>new T.MeshLambertMaterial({map:crownTexture(rnd),color,side:T.DoubleSide,alphaTest:.44}))
+ const shades=[0xa3bb7b,0xeeffaa,0xb6e97c,0xf5ffde].map(color=>new T.MeshLambertMaterial({map:crownTexture(rnd),color,side:T.DoubleSide,alphaTest:.46,emissive:0x102009}))
  const bark=surface('brown_mud_rocks_01',0xf3b48b,1.62,1,2,.63)
  const branchGeo=new T.CylinderGeometry(.51,1,1,7)
  function limb(p,a,b,r){
@@ -48,7 +48,7 @@ function orchard(o,rnd){
  }
  function leaves(p,x,y,z,w,h,d){
   const k=mesh(p,card,shades[d],x,y,z)
-  k.rotation.set(-rnd()*.89,rnd()*tau,(rnd()-.5)*1.2,'YXZ');k.scale.set(w,h,1)
+  k.rotation.set(-.12-rnd()*.69,rnd()*pi-pi/2,(rnd()-.5)*.94,'YXZ');k.scale.set(w,h,1)
  }
  function tree(x,z,h){
   const t=group(o,x,-.04,z),base=V(.02,.37,.03)
@@ -64,27 +64,55 @@ function orchard(o,rnd){
    }
   }
  }
- for(const pos of [[-7.7,-5.6,5.55],[9,-9,6],[-11,-11,7],[13,-1,5],[-9,5,6],[7,-14,4.7],[-8,-17,5],[11,8,6],[-13,-3,5.7],[11,-16,5]])tree(...pos)
+ for(const pos of [[-9.17,-5.1,5.15],[9,-9,6],[-12.4,-11,6.25],[13,-1,5],[-13.5,6,5.3],[7,-14,4.7],[-8,-17,5],[11,8,6],[-14,-3,5.2],[11,-16,5]])tree(...pos)
  return leaves
 }
+// A small tree in the middle distance has a connected trunk and a lit and shaded side.
+// Its broad face points at the centre of the terrace, never edge-on along the sightline.
+function copses(o){
+ const rand=random(26343),styles=[]
+ for(let k=0;k<5;k++){
+  const map=art(256,256,g=>{
+   g.strokeStyle='#513e2c'
+   for(let i=0;i<9;i++){
+    const x=55+rand()*145,y=46+rand()*78
+    g.beginPath();g.moveTo(128,248);g.lineTo(129,170);g.lineTo(x,y);g.lineWidth=4;g.stroke()
+   }
+   for(let j=0;j<44;j++){
+    const a=rand()*tau,r=rand()**.64,cx=128+cos(a)*r*94,cy=93+sin(a)*r*63
+    const shade=.96-(cx+cy)*.00185+.24*rand()
+    for(let i=0;i<68;i++){
+     const b=rand()*tau,l=rand()**.6*29,u=shade*(.71+.43*rand()-.19*sin(b))
+     g.fillStyle='rgb('+Math.round(101*u)+','+Math.round(148*u)+','+Math.round(56*u)+')'
+     g.beginPath();g.arc(cx+l*cos(b),cy+l*sin(b),3+rand()*4,0,tau);g.fill()
+    }
+   }
+  })
+  styles.push(new T.MeshBasicMaterial({map,alphaTest:.45,color:k%2?0xc4e5c7:0xfcffd5}))
+ }
+ return (x,y,z,s,t)=>{
+  const b=mesh(o,card,styles[Math.floor(rand()*5)],x,y+s*.26,z)
+  b.rotation.y=-t
+  b.scale.set(s*(.66+.41*rand()),s*(.89+rand()*.39),1)
+ }
+}
 export function hills(o){
- const rnd=random(8912),leaves=orchard(o,rnd)
- const ridge=surface('rocky_terrain_02',0xb8ffcb,3.12,20,3,1.36)
+ const rnd=random(8912),leaves=orchard(o,rnd),distant=copses(o)
+ const ridge=surface('rocky_terrain_02',0xc5ffd5,2.68,13,1.6,1.45)
  ridge.vertexColors=true;ridge.side=T.DoubleSide
  for(let i=0;i<5;i++){
   const geo=new T.PlaneGeometry(1,1,i<2?394:262,i<2?41:22),a=geo.attributes.position,cols=[]
   for(let j=0;j<a.count;j++){
    const t=a.getX(j)*tau,v=a.getY(j)+.5,r=22+23*i+v*26
-   const spine=7+i*2.42+5.8*sin(t*6+2*i)+3.2*sin(t*13+7*i)+1.9*sin(t*21)-15*Math.exp(-(((t-1.70)/.39)**2))
+   const spine=7+i*2.42+4.06*sin(t*6+2*i)+2.35*sin(t*13+7*i)+1.18*sin(t*21)-15*Math.exp(-(((t-1.70)/.39)**2))
    const folds=sin(t*39+v*3)+.59*sin(t*57+v*5)+.3*sin(t*95-v*22)+.16*cos(t*141+v*32)
-   const y=-14+v*(14+spine)+1.65*sin(t*11+v*6)+1.13*cos(t*24-4*v)+folds+.43*rnd()
+   const y=-14+v*(14+spine)+1.65*sin(t*11+v*6)+1.13*cos(t*24-4*v)+folds*.69+.56*rnd()
    const x=r*sin(t),z=-r*cos(t)
    a.setXYZ(j,x,y,z)
-   const c=new T.Color([0xe7ffc4,0xc0e3c9,0x9eb5c9,0x9da5c5,0xa5becd][i]).lerp(new T.Color(0xffc998),Math.max(0,folds)*.39).multiplyScalar(.87+.27*rnd()+.11*sin(t*51))
+   const c=new T.Color([0xe7ffc4,0xc0e3c9,0x9eb5c9,0x9da5c5,0xa5becd][i]).lerp(new T.Color(0xffc998),Math.max(0,folds)*.39).multiplyScalar(.8+.34*rnd()+.16*sin(t*51)+.12*sin(t*86+v*11))
    cols.push(c.r,c.g,c.b)
-   if(i<2&&v>.23&&t>-.91&&t<2.86&&rnd()<.092+.06*sin(t*23+v*6)){
-    let s=.89+2*rnd()
-    for(let k=0;k<3;k++)leaves(o,x,y+s*.15,z,s,s*(.97+.42*rnd()),k===0?1:0)
+   if(i<2&&v>.23&&t>-.91&&t<2.86&&rnd()<.171+.134*sin(t*23+v*6)){
+    distant(x,y,z,.86+1.48*rnd(),t)
    }
   }
   geo.setAttribute('color',new T.Float32BufferAttribute(cols,3));geo.computeVertexNormals();mesh(o,geo,ridge)

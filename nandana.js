@@ -72,8 +72,8 @@ function recess(parent,x,y,z,w,h,trim){
  box(g,trim,0,.02,.09,w*1.25,.09,.19)
 }
 function fortress(o,leaves){
- const brick=surface('sandstone_blocks_05',0xf9b585,1.18,1,1,1.63)
- const trim=surface('sandstone_blocks_05',0xffd29a,1.21,1,1,1.47)
+ const brick=surface('sandstone_blocks_05',0xf9b585,1.18,1,1,1.34)
+ const trim=surface('sandstone_blocks_05',0xffd29a,1.21,1,1,1.26)
  const shade=surface('sandstone_blocks_05',0xbd7653,1.03,1,1,1.4)
  const fort=group(o,-1,0,-17);fort.rotation.y=.15;fort.scale.set(.91,1,.91)
  for(let j=0;j<4;j++){
@@ -129,7 +129,8 @@ export function set(room,cast){
  if(maps.sky){room.background=maps.sky;room.backgroundRotation.y=2;room.environment=maps.hdr;room.environmentRotation.y=2}
  room.traverse(m=>{if(m.material?.alphaTest>.1)m.castShadow=true})
  cast.getObjectByName('shadow floor').material.opacity=.55
- room.fog=new T.FogExp2(0x9ec6e7,.0094)
+ room.children.find(l=>l.isHemisphereLight).intensity=.85
+ room.fog=new T.FogExp2(0xa8cde5,.0102)
  for(let s of [room,cast]){
   const sun=s.getObjectByName('Sunlight'),r=s===room?23:8
   sun.target.position.set(0,0,s===room?-7:0);sun.position.copy(sun.target.position).add(V(-23,24,19))
