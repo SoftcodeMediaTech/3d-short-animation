@@ -23,7 +23,7 @@ function paving(p){
  for(let i=0;i<30000;i++){g.fillStyle='#58352617';g.fillRect(r()*w,r()*w,1+r()*3,1)}
  })})
  stone.map.wrapS=stone.map.wrapT=T.RepeatWrapping;stone.map.repeat.set(2,2)
- for(let [x,z,w,h] of [[0,-1,24,14],[0,75,28,15],[11,53,10,18],[-8,10,6,8]])flat(p,stone,x,-.012,z,w,h).rotation.x=-pi/2
+ for(let [x,z,w,h] of [[0,-1,24,14],[0,75,28,15],[11,53,10,18],[-5.35,10,10.61,8]])flat(p,stone,x,-.012,z,w,h).rotation.x=-pi/2
  function strip(l,r,y,m,a=5.96,b=70){
   const geo=new T.BufferGeometry(),v=[],uv=[],idx=[]
   for(let j=0;j<=256;j++){
@@ -37,7 +37,8 @@ function paving(p){
  for(let d of [-1,1]){
  strip(d*3.55-.07,d*3.55+.07,.007,cream)
  for(let z=8;z<67;z+=3){
- const x=road(z)+4.26*d
+ if(d<0&&z<=14)continue
+ const x=road(z)+4.52*d
  box(p,cream,x,.44,z,.15,.88,.15);box(p,navy,x,.67,z,.16,.25,.16);box(p,gold,x,.67,z+.083,.111,.13,.015)
  }
  }
@@ -46,8 +47,8 @@ function paving(p){
  const m=box(p,0xffca51,road(z),.009,z,.124,.008,1.52);m.rotation.y=bearing(z)
  }
  for(let i=-4;i<=4;i++)box(p,0xfff7d9,i*.81,.009,53.85,.49,.009,2.74)
- for(let z of [11,22,33]){
- const d=z===11?-1:1,q=group(p,road(z)+5.1*d,0,z)
+ for(let z of [16,22,33]){
+ const d=z===16?-1:1,q=group(p,road(z)+5.1*d,0,z)
  cyl(q,navy,0,1.36,0,.054,2.72)
  for(let j of [0,1]){
  let b=group(q,0,2.56,0);b.rotation.y=j*pi

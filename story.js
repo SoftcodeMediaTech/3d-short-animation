@@ -31,7 +31,7 @@ analogy:{from:41.22,to:42.95,activity:'Watch the coasting basketball continue pa
 export const cameraObstacles=[
  ['hall',[0,4,-9.1],[16.9,8,6.2]],['school',[18.8,4,54],[6.2,8,16.9]],['counter',[0,.88,-2.32],[3.69,1.76,1.42]],['market',[0,2.28,76],[26.5,4.56,4]],['school fence',[6.55,.86,60.4],[.3,1.72,6.5]]
 ].map(([name,center,size])=>({name,center,size,margin:.08}))
-export const reviewTimes=[0,1.68,3.1,4.68,5.71,6.46,7.85,9.51,10.51,12.83,13.96,15.21,16.41,17.59,18.34,19.87,20.69,21.64,22.68,23.5,24.4,26.63,27.23,30.17,30.95,31.76,33.61,34.66,35.66,36.91,37.67,38.43,39.91,40.83,41.77,42.48,44.32,45.36,49.53,50.56,51.63,53.47,54.99,56.36,57.68,61.58,62.72,63.89]
+export const reviewTimes=[0,1.68,2.63,3.1,4.68,4.99,5.71,6.46,7.85,9.51,10.51,12.83,13.96,15.21,16.41,17.59,18.34,19.87,20.69,21.64,22.68,23.5,24.4,26.63,27.23,29.73,30.17,30.58,30.95,31.76,33.61,34.66,35.66,36.91,37.67,38.43,39.91,40.83,41.77,42.48,43.58,44.32,45.36,49.53,50.56,51.63,53.47,54.99,56.36,57.68,61.58,62.72,63.89]
 const world=(node,x=0,y=0,z=0)=>node.localToWorld(V(x,y,z))
 const hand=(p,d)=>p.body.children.filter(o=>o.name==='hand')[d]
 const grip=(node,x=0,y=0,z=0,weight=1,d=1)=>({body})=>V(.54*d,1.87,.41).lerp(body.worldToLocal(world(node,x,y,z)),weight).toArray()
@@ -53,7 +53,7 @@ function actor(parent,who,i,color){
  return p
 }
 function work(cast){
- const hammer=group(cast),pegs=[]
+ const hammer=group(cast),pegs=[],ties=Array.from({length:4},()=>box(cast,lumber(),0,0,0,1,.089,.071,.021))
  cyl(hammer,lumber(),0,.261,0,.041,.91)
  box(hammer,0x282d3c,0,.741,0,.24,.251,.622,.037)
  for(let d of [-1,1])box(hammer,0xa6b8bd,0,.745,.291*d,.259,.26,.08,.023)
@@ -68,11 +68,16 @@ function work(cast){
  const strike=[2.63,3.13,3.63],q=strike.reduce((a,b)=>a+slot(t,b-.31,b,b+.051,b+.36),0)
  let h=1.67+up*1.226-strike.reduce((a,b)=>a+.078*ease(b-.021,b+.038,t),0)
  pegs.forEach((p,i)=>p.position.set(-4.28+(i-2)*.935,h,1.177+(i%2?-.59:.144)*move))
- let hit=pegs[2].position
+ ties.forEach((a,i)=>{
+   let q=pegs[i].position,r=pegs[i+1].position
+   a.position.copy(q).lerp(r,.5);a.position.y-=.556;a.scale.x=q.distanceTo(r)-.096
+   a.rotation.y=-Math.atan2(r.z-q.z,r.x-q.x)
+  })
+  let hit=pegs[2].position
  const stow=ease(3.84,4.32,t),angle=.09+1.48*q+.25*up
  hammer.rotation.x=mix(angle,pi/2,stow)
- hammer.position.set(mix(-3.57,-3.45,q),2.12+.34*up+.42*Math.sin(pi*q),.535)
- hammer.position.lerp(V(hit.x,h+.135,hit.z-.74),q).lerp(V(-3.91,.139,.63),stow)
+ hammer.position.set(mix(-3.43,-3.42,q),2.12+.34*up+.42*Math.sin(pi*q),.535)
+ hammer.position.lerp(V(hit.x,h+.135,hit.z-.74),q).lerp(V(-3.89,.139,.41),stow)
  return {up,q}
  }
  return {pose,pegs,hammer}
@@ -132,8 +137,8 @@ export function build(wide){
  game.animate(t)
  const {q,up}=site.pose(t),slap=w(11.27,11.87,11.92,12.19)
  const ruler=off.ruler
- ruler.position.set(.083+.28*slap,2.077+.872*slap,-2.36-.24*slap)
- ruler.rotation.set(-1.27+.9*slap,0,.66*slap,'ZXY')
+ ruler.position.set(.083+.28*slap,2.115+.872*slap,-.04-.11*slap)
+ ruler.rotation.set(-1.27+.9*slap,0,.33*slap,'ZXY')
  ants.forEach((o,k)=>{o.position.set(-1.54-k*.236+3.8*e(12.91,16.63),.388+.036*S(t*32+k),.009);o.scale.setScalar(w(12.95+k*.14,13.34+k*.17,15.74+k*.15,16.23+k*.14))})
  const climb=e(30.25,30.94),seat=e(30.51,31.12),ride=e(31,31.3),drive=e(30.98,31.28)
  const stroll=w(4.21,4.49,6.34,6.71),exit=w(27.52,27.84,30.12,30.36)
@@ -191,20 +196,21 @@ export function build(wide){
  p.ground.visible=t<30.61
  }
  const march=e(20.54,22.86),rant=w(27.51,28.07,29.54,30.28),fume=w(28.45,29.13,30.01,30.61)
- driver(t,5.6-1.167*march,9.21-11.76*march,t<22?'doubt':t<23.2?'rage':t<27.68?'doubt':t<28.66?'talk':t<30.75?'rage':'shock',{
- yaw:-2.98+2.13*e(21.9,22.92),run:w(20.5,20.74,22.55,22.94),turn:.27*S(t*6)*rant+.56*e(30.17,31.37),look:-rant,flush:.94*fume,lean:.179*S(t*8)*rant,pitch:.18*rant,nod:.149*C(11*t)*rant,hop:.081*fume,
+ driver(t,5.6-1.167*march+3.18*(1-e(20.52,21.49)),9.21-11.76*march,t<22?'doubt':t<23.2?'rage':t<27.68?'doubt':t<28.66?'talk':t<30.75?'rage':'shock',{
+ yaw:-2.98+2.13*e(21.9,22.92)+.58*w(27.54,28.43,29.76,30.64),run:w(20.5,20.74,22.55,22.94),turn:.27*S(t*6)*rant+.56*e(30.17,31.37),look:-rant,flush:.94*fume,lean:.179*S(t*8)*rant,pitch:.18*rant,nod:.149*C(11*t)*rant,hop:.081*fume,
  R:[.52,1.76+.413*rant+.18*S(15*t)*rant,.633,'relax',1.571,.03,.12],L:[-.55-.31*rant,1.66+.569*rant,.39,'point',-.23]})
  puff(t,fume)
  queue.forEach((p,k)=>{
  let u=e(21.05+k*.42,24.25+k*.48)
- p(t,5.59+.24*S(k*2),-.354+k*1.83+12.23*(1-u),['rage','doubt','shock','talk'][k%4],{scale:.81+.067*(k%3),yaw:-2.91+.68*u,turn:.29*S(3*t+k),lean:.081*S(4*t+k),run:u>0&&u<1?1:0,nod:.175*C(5*t+k),R:[.537,1.802+.32*S(5*t+k),.482]})
+ const qz=-.354+k*1.83+12.23*(1-u)
+ p(t,5.59+.24*S(k*2)+3.23*ease(2.8,8.67,qz),qz,['rage','doubt','shock','talk'][k%4],{scale:.81+.067*(k%3),yaw:-2.91+.68*u,turn:.29*S(3*t+k),lean:.081*S(4*t+k),run:u>0&&u<1?1:0,nod:.175*C(5*t+k),R:[.537,1.802+.32*S(5*t+k),.482]})
  })
- boy(t,kidX(t),cross+1.22,t<39?'grin':t<41.41?'talk':t<44.23?'shock':'shy',{scale:.659,yaw:-1.165+.744*e(41.1,42.27)+1.72*e(44.05,44.66),turn:-.63*w(41.21,42.29,44.19,44.93),run:w(38.92,39.31,42.29,42.73)+w(44.11,44.49,47.08,47.53),lean:.23*b(42.08,.65),hop:.152*b(42.11,.5),pitch:.11+.213*b(41.3,.41),look:-1})
+ boy(t,kidX(t),cross+1.06,t<39?'grin':t<41.41?'talk':t<44.23?'shock':'shy',{scale:.659,yaw:-1.165+.744*e(41.1,42.27)+1.72*e(44.05,44.66),turn:-.63*w(41.21,42.29,44.19,44.93),run:w(38.92,39.31,42.29,42.73)+w(44.11,44.49,47.08,47.53),lean:.23*b(42.08,.65),hop:.152*b(42.11,.5),pitch:.11+.213*b(41.3,.41),look:-1})
  locals.forEach((p,k)=>{
  const school=k<2,shop=k>=4,h=.5-.5*C(t*.24+k)
  const X=school?9.38+k*2.1:shop?-3.4+6.6*h:-9.4-1.53*(k-2)
  const Z=school?50.08+.51*S(2*t+k):shop?71.86+(k-4)*1.68:21+14*h
- p(t,X,Z,school&&t>39&&t<45?'shock':k%2?'grin':'smirk',{scale:school?.63:.83,run:school?.23:.5,yaw:school?-.78:shop?Math.sign(S(t*.24+k))*1.4:S(t*.24+k)>0?0:pi,turn:.19*S(t*4+k),lean:.047*C(t*3+k),L:[-.62,2.16+.32*C(4*t+k),.411]})
+ p(t,X,Z,school&&t>39&&t<45?'shock':k%2?'grin':'smirk',{scale:school?.63:.83,run:school?.23:.5,yaw:school?-.78:shop?Math.tanh(9*S(t*.24+k))*1.4:pi*.5*(1-Math.tanh(8*S(t*.24+k))),turn:.19*S(t*4+k),lean:.047*C(t*3+k),L:[-.62,2.16+.32*C(4*t+k),.411]})
  })
  track(camera,t,i);camera.focus=Math.max(3.65,Math.min(16,Math.abs(camera.position.y-2)*1.31+3.86))
  }
@@ -237,3 +243,4 @@ export function build(wide){
  }
  return {room,cast,pose,camera,subjects,contacts}
 }
+export const sfxStem={file:'sounds/crossing.flac',seconds:1921/30,gain:1}

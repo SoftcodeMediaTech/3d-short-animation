@@ -86,7 +86,7 @@ export function coupe(cast){
  for(let i=0;i<3;i++)rod(wheel,steel,V(),V(.43*Math.cos(i*2.094+.49),.43*Math.sin(i*2.094+.49),0),.039)
  ball(wheel,redLamp(),0,0,0,.11,.11,.065)
  const board=group(shell,0,1.731,1.177),map=chart(board,2.91,1.68)
- map.position.y=.84
+ map.position.y=.84;board.scale.set(.765,.565,.82)
  const ruler=rule(map,1.854),pencil=group(map)
  rod(pencil,0xb61e29,V(0,0,.018),V(.24,.41,.28),.037);ball(pencil,ink,0,0,0,.023)
  const marks=[]
@@ -94,7 +94,7 @@ export function coupe(cast){
  function tip(u){return V(.48+.78*u,-.01-.343*Math.sin(pi*u),.019)}
  function fold(t){
  const f=ease(57.43,58.97,t),q=ease(59.68,60.77,t),u=ease(61.06,62.57,t)
- board.rotation.x=mix(1.56,-.21,f)
+ board.rotation.x=mix(1.56,-.107,f)
  ruler.position.set(-.136-.28*q,-.036-.564*q,.061);ruler.rotation.z=-.116*q
  pencil.position.copy(tip(u)).add(V(.254,-.536,.081).multiplyScalar(1-ease(60.52,61.07,t)))
  marks.forEach((m,i)=>m.visible=i+.5<32*u)
@@ -107,6 +107,7 @@ export function coach(cast){
  const p=group(cast),roll=tires(p,2.48,1.665,.7)
  shadow(p,0,0,6,11)
  for(let [y,h,c] of [[.99,1.1,yellow],[1.72,.37,ink],[2,.22,yellow],[3.05,1.938,0x215068],[4.24,.53,yellow]])box(p,c,0,y,0,3.16,h,7.46,.113)
+ for(let z of [-1.96,1.96]){box(p,0xe39614,0,4.666,z,1.81,.13,1.267,.048);box(p,0x546269,0,4.742,z,1.6,.05,1.09);for(let j=-3;j<=3;j++)box(p,0xe4c679,0,4.779,z+j*.128,1.57,.032,.047)}
  box(p,ivory,0,4.548,0,3.52,.196,7.84,.092)
  for(let d of [-1,1]){
  for(let j=-3;j<=3;j++)box(p,yellow,d*1.589,3.01,j*1.119,.106,2.03,.116)
