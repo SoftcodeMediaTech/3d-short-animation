@@ -125,7 +125,7 @@ export function land(p){
  ground.rotateX(-pi/2)
  const v=ground.attributes.position,cols=[]
  for(let i=0;i<v.count;i++){
-  let x=v.getX(i),z=v.getZ(i),r=Math.hypot(x,z),h=Math.max(0,Math.min(1,(r-60)/46))
+  let x=v.getX(i),z=v.getZ(i),r=Math.hypot(x,z),h=Math.max(0,Math.min(1,(r-75)/39))
   const w=.82+.115*C(x*.17+z*.1)+.103*S(z*.35+x*.26)+.084*rnd()
   cols.push(w,w,w);v.setY(i,-.029+h*(12+8*S(x*.067+z*.046)+5*C(z*.13)+3*C(x*.124)+.85*rnd()))
  }

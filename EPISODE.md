@@ -14,6 +14,7 @@ Run **Review frames** on the episode branch for the planned samples. Run **Rickc
 - `survey.js` animates the survey crew, pegging, dust and alignment. The municipal office scene bridges the time jump from the survey to the paved road.
 - `farm.js` and `plant.js` stage the work site with an idle tandem drum roller, tracked asphalt paver and survey instrument.
 - `district.js` and `town.js` build the school, produce hall, town clerk's counter and courtyard.
+- `hall.js` contains the separate civic office. The camera follows the wrist in the survey sequence, then travels alone into the hall. The engineer is already at the desk when the doors open.
 - `vehicles.js` models the sedan and school coach. `props.js` animates the car doors and contains the hinged map, ruler, pencil and counter.
 - `story.js` directs the performers and the scene-specific spatial and framing tests.
 - `sounds/crossing.flac` contains original procedural effects. No music or speech is in this stem.

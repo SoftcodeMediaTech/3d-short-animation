@@ -25,6 +25,31 @@ export function civicHall(root,cast){
  })
  parquet.wrapS=parquet.wrapT=T.RepeatWrapping;parquet.repeat.set(3,2)
  flat(p,new T.MeshStandardMaterial({map:parquet,bumpMap:parquet,bumpScale:.011,roughness:.54}),0,.006,-8.4,23.8,16.8).rotation.x=-pi/2
+ // Woven runner and brass inlay below the municipal seal.
+ const rug=art(1024,512,(g,w,h)=>{
+ g.fillStyle='#7a2431';g.fillRect(0,0,w,h)
+ for(let n=0;n<30000;n++){
+ g.fillStyle=n%2?'#d3976044':'#3b173e4d';g.fillRect(rand()*w,rand()*h,4,1)
+ }
+ for(let inset of [10,18,53,60]){
+ g.strokeStyle='#edc279';g.lineWidth=4;g.strokeRect(inset,inset,w-2*inset,h-2*inset)
+ }
+ for(let i=0;i<30;i++)for(let y of [35,477]){
+ g.save();g.translate(47+32*i,y);g.rotate(.785);g.fillStyle='#eeae64';g.fillRect(-7,-7,14,14);g.restore()
+ }
+ })
+ flat(p,new T.MeshStandardMaterial({map:rug,roughness:.94}),0,.014,-13.36,9.218,5.623).rotation.x=-pi/2
+ const sign=group(p,0,5.253,-15.763)
+ box(sign,lumber(),0,0,0,8.934,1.7,.211)
+ box(sign,trim,0,0,.121,8.584,1.314,.064)
+ label(sign,'OFFICE OF THE MAYOR',0,0,.157,8.436,1.177,'#143845','#ffe7a6')
+ for(let d of [-1,1]){
+ box(p,lumber(),d*4.498,5.945,-16.21,.147,4.691,.365)
+ box(p,limestone,d*2.21,7.39,-16.629,4.238,2.109,.133)
+ for(let j=-1;j<=1;j++){
+ box(p,0x789aae,d*2.21+j*1.321,7.39,-16.53,1.245,1.855,.109)
+ }
+ }
  box(p,wall,0,5,-17,24,10,.4)
  box(p,wall,0,8.02,0,24,4.04,.51)
  box(p,wall,-7.76,3,0,8.48,6,.51)
