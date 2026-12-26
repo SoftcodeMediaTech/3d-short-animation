@@ -87,6 +87,9 @@ export function coupe(cast){
  ball(wheel,redLamp(),0,0,0,.11,.11,.065)
  const board=group(shell,0,1.731,1.177),map=chart(board,2.91,1.68)
  map.position.y=.84;board.scale.set(.765,.565,.82)
+ box(map,0x64331e,0,0,-.068,2.92,1.69,.035,.013)
+ for(const d of [-1,1])box(map,0xbb7745,.988*d,0,-.094,.137,1.69,.021)
+ box(map,0xf5b741,0,-.41,-.102,.368,.41,.029,.012)
  const ruler=rule(map,1.854),pencil=group(map)
  rod(pencil,0xb61e29,V(0,0,.018),V(.24,.41,.28),.037);ball(pencil,ink,0,0,0,.023)
  const marks=[]

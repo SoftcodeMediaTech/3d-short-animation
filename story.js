@@ -35,6 +35,22 @@ export const reviewTimes=[0,1.68,2.63,3.1,4.68,4.99,5.71,6.46,7.85,9.51,10.51,12
 const world=(node,x=0,y=0,z=0)=>node.localToWorld(V(x,y,z))
 const hand=(p,d)=>p.body.children.filter(o=>o.name==='hand')[d]
 const grip=(node,x=0,y=0,z=0,weight=1,d=1)=>({body})=>V(.54*d,1.87,.41).lerp(body.worldToLocal(world(node,x,y,z)),weight).toArray()
+// Bring the writing arm around the exposed edge of the plan.
+function overEdge(map,point,x,y,z,u){
+ return ({body})=>{
+  const a=V(.354*1.21,2.41,.11),b=body.worldToLocal(world(point,x,y,z))
+  const at=(x,y,z)=>body.worldToLocal(world(map,x,y,z))
+  const arm=[a,at(1.65,.28,-.37),at(1.64,.13,.19),b]
+  const pts=[...Array(10)].map((_,k)=>{
+   const i=k<4?0:k<6?1:2
+   const v=i===0?(k+1)/4:i===1?(k-3)/2:(k-5)/4
+   return arm[i].clone().lerp(arm[i+1],v)
+  })
+  const idle=V(.63,2,.49)
+  pts.forEach((q,k)=>q.lerp(a.clone().lerp(idle,(k+1)/10),1-u))
+  return [...pts[9].toArray(),'relax',0,0,0,null,0,pts]
+ }
+}
 const alert=gesture(39.74,{hold:68}),scorn=gesture(13.47,{hold:46}),ask=gesture(45.71,{hold:57}),realise=gesture(48.48,{hold:61})
 const tints=[0x125892,0xe56330,0x13887d,0x7d4c94,0x43852f,0xf39329,0x992850]
 function actor(parent,who,i,color){
@@ -77,7 +93,7 @@ function work(cast){
  const stow=ease(3.84,4.32,t),angle=.09+1.48*q+.25*up
  hammer.rotation.x=mix(angle,pi/2,stow)
  hammer.position.set(mix(-3.43,-3.42,q),2.12+.34*up+.42*Math.sin(pi*q),.535)
- hammer.position.lerp(V(hit.x,h+.135,hit.z-.74),q).lerp(V(-3.89,.139,.41),stow)
+ hammer.position.lerp(V(hit.x,h+.332,hit.z-.745),q).lerp(V(-3.89,.331,.41),stow)
  return {up,q}
  }
  return {pose,pegs,hammer}
@@ -90,10 +106,10 @@ function play(cast){
  let shade=shadow(cast,0,0,1.04,.67)
  const bounces=[37.09,38.4,39.63,40.76,41.79,42.74,43.6,44.36,45.02,45.59,46.08,46.51,46.84]
  function animate(t){
- let x=ballX(t),h=1.13*(1-ease(37.06,37.44,t))
+ let x=ballX(t),h=0
  for(let i=1;i<bounces.length;i++){
  const a=bounces[i-1],b=bounces[i]
- if(t>=a&&t<=b)h=i===1?1.18*(b-t)/(b-a)+3.3*(b-t)*(t-a):4.81*(b-t)*(t-a)
+ if(t>=a&&t<=b)h=(i===1?4.1:4.81)*(b-t)*(t-a)
  }
  orb.position.set(x,h+.34,cross);orb.rotation.z=-x*3.02
  shade.position.set(x,.024,cross);shade.scale.setScalar(1-.27*h)
@@ -140,11 +156,11 @@ export function build(wide){
  ruler.position.set(.083+.28*slap,2.115+.872*slap,-.04-.11*slap)
  ruler.rotation.set(-1.27+.9*slap,0,.33*slap,'ZXY')
  ants.forEach((o,k)=>{o.position.set(-1.54-k*.236+3.8*e(12.91,16.63),.388+.036*S(t*32+k),.009);o.scale.setScalar(w(12.95+k*.14,13.34+k*.17,15.74+k*.15,16.23+k*.14))})
- const climb=e(30.25,30.94),seat=e(30.51,31.12),ride=e(31,31.3),drive=e(30.98,31.28)
+ const seat=e(30.39,30.95),ride=e(31,31.3),drive=e(30.98,31.28)
  const stroll=w(4.21,4.49,6.34,6.71),exit=w(27.52,27.84,30.12,30.36)
  for(let d of [-1,1]){
  const m=d===1,p=m?boss:eng,dx=d*(.82+1.969*w(27.47,28.59,30.25,30.94))
- let px=dx,pz=-3.39+6.39*e(28.48,30.19),Y=1.717*b(30.21,.835)
+ let px=dx,pz=-3.39+6.39*e(28.48,30.19),Y=1.943*b(30.21,.835)
  if(!m){px-=3.46*(1-e(5.03,6.69));pz+=3.53*(1-e(4.21,5.22))}
  const run=exit+(m?0:stroll)
  let state=m?'doubt':'smirk',o={run,stance:.041,y:Y,seated:t>=30.51,seatMix:seat}
@@ -181,8 +197,8 @@ export function build(wide){
  if(m){
  o.L=grip(wheel,-.432,0,0,drive,-1);o.R=grip(wheel,.432,0,0,drive)
  if(t>57.25){
- o.L=grip(map,-.24,.09,0,w(57.28,58.28,59.22,59.65),-1)
- o.R=t<=60.91?grip(car.ruler,.674,0,.014,w(58.86,59.45,60.8,60.91)):grip(car.pencil,.129,.22,.15,w(60.92,61.08,62.63,63.09))
+ o.L=grip(map,.18,.09,-.104,w(57.28,58.28,59.22,59.65),-1)
+ o.R=t<=60.91?overEdge(map,car.ruler,.674,0,.014,w(58.86,59.45,60.8,60.91)):overEdge(map,car.pencil,.129,.22,.15,w(60.92,61.08,62.63,63.09))
  }
  }else{
  o.L=grip(mirror,0,0,-.078,drive,-1)
@@ -201,11 +217,11 @@ export function build(wide){
  R:[.52,1.76+.413*rant+.18*S(15*t)*rant,.633,'relax',1.571,.03,.12],L:[-.55-.31*rant,1.66+.569*rant,.39,'point',-.23]})
  puff(t,fume)
  queue.forEach((p,k)=>{
- let u=e(21.05+k*.42,24.25+k*.48)
+ let u=e(21.05+k*.42,24.05+k*.42)
  const qz=-.354+k*1.83+12.23*(1-u)
  p(t,5.59+.24*S(k*2)+3.23*ease(2.8,8.67,qz),qz,['rage','doubt','shock','talk'][k%4],{scale:.81+.067*(k%3),yaw:-2.91+.68*u,turn:.29*S(3*t+k),lean:.081*S(4*t+k),run:u>0&&u<1?1:0,nod:.175*C(5*t+k),R:[.537,1.802+.32*S(5*t+k),.482]})
  })
- boy(t,kidX(t),cross+1.06,t<39?'grin':t<41.41?'talk':t<44.23?'shock':'shy',{scale:.659,yaw:-1.165+.744*e(41.1,42.27)+1.72*e(44.05,44.66),turn:-.63*w(41.21,42.29,44.19,44.93),run:w(38.92,39.31,42.29,42.73)+w(44.11,44.49,47.08,47.53),lean:.23*b(42.08,.65),hop:.152*b(42.11,.5),pitch:.11+.213*b(41.3,.41),look:-1})
+ boy(t,kidX(t),cross+.42+.64*e(37.1,38.19),t<39?'grin':t<41.41?'talk':t<44.23?'shock':'shy',{scale:.659,yaw:-1.165+.744*e(41.1,42.27)+1.72*e(44.05,44.66),turn:-.63*w(41.21,42.29,44.19,44.93),run:.93*b(36.96,.34)+w(38.92,39.31,42.29,42.73)+w(44.11,44.49,47.08,47.53),lean:.23*b(42.08,.65),hop:.152*b(42.11,.5),pitch:.11+.213*b(41.3,.41),look:-1})
  locals.forEach((p,k)=>{
  const school=k<2,shop=k>=4,h=.5-.5*C(t*.24+k)
  const X=school?9.38+k*2.1:shop?-3.4+6.6*h:-9.4-1.53*(k-2)
@@ -231,6 +247,14 @@ export function build(wide){
  report('camera','face '+i,camera.position.distanceTo(faces[i])-.67*all[i].root.scale.x)
  for(let k=i+1;k<all.length;k++)report('head '+i,'head '+k,faces[i].distanceTo(faces[k])-.614*(all[i].root.scale.x+all[k].root.scale.x))
  }
+ const face=world(site.hammer,0,.745,.331)
+ report('mallet','paving',face.y)
+ if(t<3.82){
+ const delta=face.sub(world(site.pegs[2]))
+ report('mallet','marker',Math.max(Math.abs(delta.x)-.209,Math.abs(delta.z)-.211,delta.y))
+ }
+ const localEye=base.worldToLocal(camera.position.clone())
+ report('lens','car body',Math.max(Math.abs(localEye.z)-3.14,Math.abs(localEye.x)-2.03,localEye.y-1.7)-.09)
  report('camera','street',camera.position.y-.13)
  for(let [n,obj,r] of [['ball',game.orb,.34],['boy',boy.root,.44],['bus',bus.p,4]]){
  const v=base.worldToLocal(world(obj));report('coupe',n,Math.max(Math.abs(v.x)-2,Math.abs(v.z)-3.12)-r)
