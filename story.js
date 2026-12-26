@@ -33,7 +33,7 @@ K(4.63,-.39,2.58,.58,4.96,.04,.07)
 K(5.68,-.59,2.77,.45,4.41,.34,.04,-.024)
 K(6.25,-.88,2.89,.4,5.17,.31,.17)
 B('Kok langit','Tubuh tertarik mundur','Mata membesar ke langit','Lihat wajah dan lubang')
-K(7.21,-.84,3.28,.47,5.47,.29,-.77,.039)
+K(7.21,-1.06,3.14,.47,5.83,.29,-.77,.039)
 K(8.04,-.52,2.55,.47,5.74,.37,.06)
 B('Turunkan','Putar tuas','Alat turun ke arah dataran','Sejajarkan kamera dengan skala')
 K(9.43,-.39,2.56,.55,5.98,.17,.18)
@@ -131,14 +131,21 @@ export function build(wide){
   const staffGrip=world(staff,0,1.69,0)
   const tilt=.106*Math.sin(3.69*t)+.13*point
   const state=t<1.4?'smirk':t<3.12?'doubt':t<4.61?'grin':t<6?'doubt':t<7.56?'shock':t<9.72?'doubt':t<10.79?'grin':t<13.91?'talk':t<16.81?'smirk':t<18.56?'doubt':t<20.81?'grin':t<24.6?'talk':t<26.52?'doubt':t<28?'grin':t<54?'smirk':t<58.73?'talk':t<60.13?'doubt':'grin'
-  const left=[-.69-.28*alarm.hand-.21*w.hand,1.45+1.36*alarm.hand+1.15*w.hand+1.29*happy.hand+.13*Math.cos(t*5),.33]
+  // A double take, then a two-beat fist pump. The gripping hand stays on the pivot.
+  const pulse=(start,length)=>Math.sin(pi*Math.min(1,Math.max(0,(t-start)/length)))**2
+  const hop=(start,length)=>{const u=Math.max(0,Math.min(1,(t-start)/length));return 4*u*(1-u)}
+  const jump=.197*hop(6.036,.36)+.145*hop(10.17,.32)
+  const bob=pulse(6.19,.32)-.43*pulse(6.51,.23)
+  const check=pulse(6.42,.49),second=pulse(6.91,.54)
+  const cheer=H(9.71,9.99,10.48,10.79),pump=pulse(9.77,.36)+pulse(10.13,.47)
+  const left=[-.69-.28*alarm.hand-.21*w.hand-.19*cheer,1.45+1.36*alarm.hand+1.15*w.hand+1.29*happy.hand+.13*Math.cos(t*5)+.84*cheer+.69*pump,.33]
   const x=-1.449-1.3*(1-approach)-1.173*move-.065*peek-.15*alarm.body
   const depart=H(14.12,14.62,15.69,16.23),back=H(22.93,23.4,24.26,24.83)
-  a(t,x,-.001-.091*peek+.095*move,state,{run:.48*H(0,.07,1.17,1.41)+.51*(H(14.43,14.63,15.66,15.86)+H(23.22,23.42,24.27,24.47)),yaw:.39+.58*peek+.71*(1-approach)-.3*w.body-1.67*depart+.94*back-.39*move,stance:.09,
+  a(t,x,-.001-.091*peek+.095*move,state,{jump,hatOffset:[-.05*bob,.047*bob,0,.26*bob+.103*pump],run:.48*H(0,.07,1.17,1.41)+.51*(H(14.43,14.63,15.66,15.86)+H(23.22,23.42,24.27,24.47)),yaw:.39+.58*peek+.71*(1-approach)-.3*w.body-1.67*depart+.94*back-.39*move,stance:.09,
    lean:-.136*peek+.146*alarm.body-.058*Math.cos(t*3.45)+.079*j.body+.088*happy.body,pitch:.071+.095*peek-.12*alarm.body,
-   turn:.14+.21*peek-.13*alarm.head-.57*j.head-.58*w.head-.75*happy.head+.12*Math.sin(t*2.69),
+   turn:.14+.21*peek-.13*alarm.head-.57*j.head-.58*w.head-.75*happy.head+.52*check-.27*second+.12*Math.sin(t*2.69),
    look:.69-1.45*alarm.eyes-1.31*j.eyes-1.4*w.eyes-1.39*happy.eyes+.19*Math.cos(3.1*t+.35),lookY:.46-.48*peek-1.45*alarm.eyes-.96*w.eyes-.89*happy.eyes,
-   nod:.13-.19*peek-.26*alarm.head-.22*w.head+.09*Math.cos(4.31*t),tilt:tilt-.17*alarm.head,hop:alarm.hat*2+j.hat+happy.hat,flush:.34*alarm.body,
+   nod:.13-.19*peek-.26*alarm.head-.22*w.head+.09*Math.cos(4.31*t)+.25*check-.19*second,tilt:tilt-.17*alarm.head+.22*bob+.15*pump,hop:alarm.hat*2+j.hat+happy.hat,flush:.34*alarm.body,
    L:({body})=>{if(holdStaff===1)anchors.push([a.palms[0],staffGrip,'tongkat']);return [...V(...left).lerp(body.worldToLocal(staffGrip.clone()),holdStaff).toArray(),happy.hand>.61?'point':'grip']},
    R:reach(a,1,dial.grip,grip,[.65+.39*point+.26*w.hand,1.54+.25*Math.sin(t*3)+1.3*point+1.07*w.hand,.45],'gagang')})
   const crank=H(28.35,29.06,31,31.5)+H(53.29,53.97,55.47,55.83)
@@ -147,9 +154,10 @@ export function build(wide){
   globe.earth.rotation.set(-.28,-1.31-rot*1.75-.12*Math.sin(t*.4),.28)
   const up=H(30.18,30.64,31.4,32.2)+H(39.83,40.62,42.22,43.1)+H(55.15,55.63,57.68,58.38)
   const turn=H(27.73,28.54,30.01,30.58)+H(53.13,53.89,55,55.59)
+  const wobble=pulse(29.48,.36)-.68*pulse(29.84,.33)+.33*pulse(30.17,.29)
   const travel=H(27.53,28.85,55.82,57.2),toward=H(27.28,27.72,28.59,29.05),returning=H(55.56,55.99,56.95,57.46)
   b(t,1.11+.55*travel+.091*turn,GZ-.66+.41*travel,t<29.56?'doubt':t<30.28?'shock':up>.4?'grin':Math.sin(3*t)>.25?'talk':'smirk',{
-   run:.42*(H(27.53,27.75,28.65,28.85)+H(55.82,56.04,57,57.2)),yaw:.63*turn-.49+.22*Math.sin(t*1.44)+1.08*toward-.92*returning,look:turn*1.6-.75,lookY:.44-.89*up,turn:.44*turn+.2*Math.sin(t*2.9),tilt:.17*Math.cos(t*3.64),lean:-.121*crank+.089*Math.sin(t*3),pitch:.162*crank+.047,nod:.19*crank-.32*up+.064*Math.sin(t*4),
+   run:.42*(H(27.53,27.75,28.65,28.85)+H(55.82,56.04,57,57.2)),yaw:.63*turn-.49+.22*Math.sin(t*1.44)+1.08*toward-.92*returning,look:turn*1.6-.75,lookY:.44-.89*up,turn:.44*turn+.2*Math.sin(t*2.9),tilt:.17*Math.cos(t*3.64)+.32*wobble,hatOffset:[0,0,0,-.22*wobble],lean:-.121*crank+.089*Math.sin(t*3)+.091*wobble,pitch:.162*crank+.047,nod:.19*crank-.32*up+.064*Math.sin(t*4),
    R:reach(b,1,globe.handle,crank,[.58+.31*up,1.69+1.17*up+.12*Math.cos(t*2.6),.42],'engkol'),
    L:[-.64-.38*up,1.48+.37*Math.sin(t*3.9)+1.22*up,.31,up>.5?'point':'grip']})
   view={camera,dial,globe}
