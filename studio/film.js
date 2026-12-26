@@ -79,7 +79,7 @@ function scene(t,i){
  if(story.staticSun)room.getObjectByName('Sunlight').shadow.autoUpdate=false
  // The scenery shares the depth buffer with the coach, rails and riders.
  // Only the distant park softens when the lens moves in close.
- const radius=Math.max(0,Math.min(5.6,23/(camera.focus||Infinity)-1.09))
+ const radius=Math.max(0,Math.min(1.3,8/(camera.focus||Infinity)-.78))
  ctx.clearRect(0,0,W,H);ctx.save()
  if(radius>.35)ctx.filter='blur('+radius.toFixed(2)+'px)'
  ctx.drawImage(renderer.domElement,0,0)
