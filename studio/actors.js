@@ -251,7 +251,7 @@ export function person(scene,who='guest',index=0,style={}){
    ankle.y=.035+(opt.jump||0)+.225*Math.max(0,d*wave)
    if(opt.seated){
     const s=opt.seatMix??1,impulse=opt.kick??0
-    ankle.set(d*(.193+.113*impulse),.041+.438*s+.235*impulse,.91*s+impulse*(.141+.119*d))
+    ankle.set(d*(.193+.113*impulse),.041+(.438+(opt.seatDrop||0))*s+.235*impulse,.91*s+impulse*(.141+.119*d))
    }
    ankle.sub(body.position).applyQuaternion(inverse)
    feet[j].position.copy(ankle)

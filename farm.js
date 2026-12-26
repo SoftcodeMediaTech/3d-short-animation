@@ -1,11 +1,14 @@
+import {drum,detailRoller,finisher} from './plant.js'
 import {T,V,pi,random,group,box,cyl,rod,ball,ring,mesh,art,basic,picture,flat,shadow,ease} from './king/studio.js'
 import {lumber,enamel,batch} from './outside.js'
 const ink=0x112035,stone=0xfce3bf,red=0xdf391b,blue=0x045889,yellow=0xffb614
 function yard(parent,x,z){
  const p=group(parent,x,0,z);p.rotation.y=.43
+ const yellow=enamel(0xffb319,.365,.37),blue=enamel(0x07527b,.33,.42)
+ detailRoller(p)
  for(const a of [-1,1]){
  const w=group(p,0,.897,a*1.385)
- cyl(w,0x3c4a61,0,0,0,.897,2.29).rotation.z=pi/2
+ cyl(w,drum,0,0,0,.897,2.29,.897,64).rotation.z=pi/2
  for(let s of [-1,1]){
  cyl(w,blue,1.167*s,0,0,.656,.075).rotation.z=pi/2
  cyl(w,yellow,1.209*s,0,0,.301,.081).rotation.z=pi/2
@@ -104,7 +107,7 @@ export function fields(room){
  box(p,lumber(),x,.551,z,.126,1.134,.14)
  if(j<10)for(let h of [.31,.89])box(p,lumber(),x,h,z+1.557,.136,.072,3.126)
  }
- yard(early,-7.59,19.4)
+ yard(early,-7.59,19.4);finisher(early)
  const glass=picture(256,512,(g,w,h)=>{
  g.fillStyle='#dbedf5';g.fillRect(0,0,w,h)
  for(let y=0;y<16;y++)for(let x=0;x<6;x++){

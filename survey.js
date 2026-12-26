@@ -61,7 +61,7 @@ export function survey(cast,crew){
  const pins=[6.8,45.7,53.6,62,67].map(z=>{let s=stake(lot);s.peg.position.set(0,1.52,z);return s})
  // A chalk snap line is stretched only after the final hammer blow.
  const seq=[pins[0],...staff,...pins.slice(1)]
- const tape=seq.slice(1).map(()=>box(lot,0xfff4ce,0,0,0,.048,.012,1))
+ const tape=seq.slice(1).map(()=>box(lot,basic(0xfff3ae),0,0,0,.092,.032,1))
  function pose(t){
  lot.visible=t<14.65
  const e=(a,b)=>ease(a,b,t)
@@ -84,7 +84,7 @@ export function survey(cast,crew){
  const rest=E(3.79,4.22)
  hammer.rotation.set(mix(.09+.21*pull+1.271*phase-.49*B(2.05,.24),pi/2,rest),pi/2,0,'YXZ')
  const aim=V(advance-.745,top+.332,z)
- hammer.position.set(advance-.49,2.06+.23*recoil+.72*S(phase*pi),z-1.061)
+ hammer.position.set(advance-.49,2.06+.23*recoil+.72*S(phase*pi),z-1.24)
  hammer.position.lerp(aim,phase).lerp(V(advance-.43,.332,z-1.07),rest)
  const strain=W(0,.34,.48,.81),down=W(1.91,2.29,2.4,2.55),move=W(.89,1.16,1.95,2.24)
  const turnback=E(4.27,4.8),hike=i?W(4.78,5.09,8.81,9.38):W(4.8,5.09,9.83,10.49)
@@ -115,8 +115,8 @@ export function survey(cast,crew){
  }
  tape.forEach((m,k)=>{
  const a=seq[k].peg.position,b=seq[k+1].peg.position
- const u=e(3.79+.136*k,4.01+.136*k)
- m.position.copy(a).lerp(b,.5*u);m.position.y=.012;m.rotation.y=Math.atan2(b.x-a.x,b.z-a.z)
+ const u=e(3.52+.072*k,3.71+.072*k)
+ m.position.copy(a).lerp(b,.5*u);m.position.y=.32;m.rotation.y=Math.atan2(b.x-a.x,b.z-a.z)
  m.scale.z=Math.hypot(b.x-a.x,b.z-a.z)*u
  })
  }

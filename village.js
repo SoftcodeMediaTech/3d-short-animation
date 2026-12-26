@@ -1,3 +1,5 @@
+import {campus,bazaar} from './district.js'
+import {neighborhood} from './town.js'
 import {fields} from './farm.js'
 import {T,V,pi,random,group,box,cyl,rod,ball,ring,mesh,art,basic,picture,flat,shadow,ease} from './king/studio.js'
 import {finishLighting} from './studio/surfaces.js'
@@ -24,7 +26,7 @@ function paving(base,p){
  for(let i=0;i<30000;i++){g.fillStyle='#58352617';g.fillRect(r()*w,r()*w,1+r()*3,1)}
  })})
  stone.map.wrapS=stone.map.wrapT=T.RepeatWrapping;stone.map.repeat.set(2,2)
- for(let [x,z,w,h] of [[0,-1,24,14],[0,75,28,15],[11,53,10,18],[-5.35,10,10.61,8]])flat(z===10?p:base,stone,x,-.003,z,w,h).rotation.x=-pi/2
+ for(let [x,z,w,h] of [[0,-1,24,14],[0,76,30,17],[11,53,10,18],[-5.35,10,10.61,8]])flat(z===10?p:base,stone,x,-.003,z,w,h).rotation.x=-pi/2
  function strip(l,r,y,m,a=5.96,b=70){
   const geo=new T.BufferGeometry(),v=[],uv=[],idx=[]
   for(let j=0;j<=256;j++){
@@ -113,33 +115,13 @@ function house(parent,x,z,yaw,title,tint,n=3){
  for(let d of [-1,1])rod(clock,navy,V(0,0,.27),V(.61*d,.45,.27),.053)
  }
 }
-function stalls(p){
- for(let j=-2;j<=2;j++){
- const s=group(p,j*5.31,0,76+Math.abs(j)*.32);s.rotation.y=pi
- const c=[teal,red,0x137a49,red,teal][j+2]
- for(let d of [-1,1])for(let e of [-1,1])box(s,lumber(),d*2.27,2.12,e*1.42,.14,4.24,.14)
- for(let i=-5;i<=5;i++){
- const f=i%2?cream:c
- box(s,f,i*.462,4.3,0,.46,.11,4).rotation.x=.17
- box(s,f,i*.462,3.76,1.96,.462,.51,.085)
- }
- box(s,lumber(),0,.75,1,4.52,1.5,1.13)
- for(let i=-2;i<=2;i++){
- box(s,0xaa703c,i*.87,1.59,1,.85,.19,1)
- for(let k=0;k<8;k++)ball(s,[gold,red,0x83ad31][(i+j+6)%3],i*.87+(k%3-1)*.26,1.77+.15*(k>5),.68+.3*Math.floor(k/3),.14)
- }
- }
- for(let d of [-1,1])cyl(p,navy,d*6.29,3.69,71,.107,7.38)
- box(p,teal,0,6.65,71,12.69,1.65,.24)
- label(p,'MARKET',0,6.65,70.87,12.54,1.58,'#006861').rotation.y=pi
-}
 export function village(room,cast){
  lightSet(room,'room');lightSet(cast,'stage')
  room.fog=new T.FogExp2(0xc8e1f4,.0096);cast.fog=new T.FogExp2(0xd3e5f4,.006)
  land(room)
  let p=group(room),paved=group(room),meadow=fields(room);paving(p,paved)
  house(p,0,-6,0,'VILLAGE HALL',0xffcd82,5)
- house(p,15.71,54,-pi/2,'SCHOOL',0xf6ae58,5)
+ campus(p)
  for(let d of [-1,1])for(let j=0;j<7;j++){
  if(j>=1&&j<=3||d>0&&[4,5].includes(j))continue
  house(p,d*(18.5+Math.sin(j*3.8)),j*12+1,-d*pi/2,null,[0xed8251,0xffd395,0x87b6b2,0xffecbc,0xe69377][(j+d+5)%5])
@@ -154,10 +136,10 @@ export function village(room,cast){
  cyl(l,navy,0,2.66,0,.071,5.32);cyl(l,navy,0,.36,0,.118,.7,.23)
  cyl(l,navy,0,5.32,0,.38,.18);ball(l,cream,0,5.76,0,.42,.52,.42);cyl(l,navy,0,6.28,0,.08,.3,.51)
  }
- for(let d of [-1,1])for(let z of [4,46,60,74]){
+ for(let d of [-1,1])for(let z of [4,46,60]){
  for(let j=0;j<14;j++)ball(p,j%2?0x68992f:0x518231,d*11,.53,z-2+j*.31,.59,.58,.58)
  }
- stalls(p)
+ neighborhood(p);bazaar(p)
  batch(p);batch(paved);finishLighting(room,cast,true);lighting(room,cast)
  const floor=cast.getObjectByName('shadow floor');floor.scale.set(4,8,1);floor.position.set(0,.019,32);floor.material.opacity=.51
  for(let s of [room,cast]){

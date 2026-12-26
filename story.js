@@ -1,3 +1,4 @@
+import {carry} from './town.js'
 import {survey,vest} from './survey.js'
 import {T,V,group,box,cyl,ball,rod,ring,pi,mesh,basic,art,shadow,flat,ease,mix,bump,clip,line,gold} from './king/studio.js'
 import {person} from './studio/actors.js'
@@ -30,9 +31,9 @@ actions:[
 analogy:{from:41.22,to:42.95,activity:'Watch the coasting basketball continue past the braking motorist',fixed:'Same car and crossing',changed:'Brake applied while turning, ahead of the boy',outcome:'The car is stationary while the ball keeps going',objects:['wheel','ball'],actors:['mayor'],contacts:['rim'],returnAt:59.14,returnTo:'map',consequence:'Make the market approach bend too'}
 }
 export const cameraObstacles=[
- ['hall',[0,4,-9.1],[16.9,8,6.2]],['school',[18.8,4,54],[6.2,8,16.9]],['counter',[0,.88,-2.32],[3.69,1.76,1.42]],['market',[0,2.28,76],[26.5,4.56,4]],['school fence',[6.55,.86,60.4],[.3,1.72,6.5]]
+ ['hall',[0,4,-9.1],[16.9,8,6.2]],['school',[20.45,5.2,54],[9.5,10.4,22.4]],['counter',[0,.88,-2.32],[3.69,1.76,1.42]],['market',[0,5.18,78.6],[28.9,10.36,11.47]],['school fence',[6.55,.86,60.4],[.3,1.72,6.5]]
 ].map(([name,center,size])=>({name,center,size,margin:.08}))
-export const reviewTimes=[0,.32,.67,1.29,1.68,2.05,2.63,3.1,3.61,4.16,4.68,4.99,5.55,6.46,7.13,7.85,8.68,9.51,10.51,12.83,13.96,15.21,16.41,17.59,18.34,19.87,20.69,21.64,22.68,23.5,24.4,26.63,27.23,29.73,30.17,30.58,30.95,31.76,33.61,34.66,35.66,36.91,37.67,38.43,39.91,40.83,41.77,42.48,43.58,44.32,45.36,49.53,50.56,51.63,53.47,54.99,56.36,57.68,61.58,62.72,63.89]
+export const reviewTimes=[0,.32,.67,1.29,1.49,1.68,2.05,2.63,3.1,3.61,3.91,4.16,4.44,4.68,4.99,5.55,5.91,6.13,6.46,7.13,7.85,8.11,8.68,9.28,9.72,10.51,12.83,13.96,15.21,16.41,17.59,18.34,19.87,20.69,21.64,22.68,23.5,24.4,26.63,27.23,29.73,30.17,30.39,30.58,30.79,30.95,31.76,33.61,34.66,35.66,36.91,37.67,37.9,38.18,38.43,39.4,39.91,40.83,41.77,42.48,43.58,44.32,45.36,46.83,47.88,49.53,50.56,51.63,53.47,54.99,56.36,57.68,61.58,62.72,63.15,63.47,63.74,64]
 const world=(node,x=0,y=0,z=0)=>node.localToWorld(V(x,y,z))
 const hand=(p,d)=>p.body.children.filter(o=>o.name==='hand')[d]
 const grip=(node,x=0,y=0,z=0,weight=1,d=1)=>({body})=>V(.54*d,1.87,.41).lerp(body.worldToLocal(world(node,x,y,z)),weight).toArray()
@@ -96,14 +97,22 @@ export function build(wide){
  crew.forEach((p,i)=>{vest(p);if(i){p.hat.clear();line(ball(p.hat,0xffb71c,0,.42,0,.575,.31,.52));line(ball(p.hat,0xffb71c,0,.4,.12,.663,.055,.6))}})
  const site=survey(cast,crew)
  const puff=steam(driver.head,28.56),queue=Array.from({length:7},(_,i)=>actor(cast,i%3?'guest':'worker',i+4,tints[(i+1)%7]))
+ const vendors=[0,1,2].map(i=>actor(cast,'guest',i+31,tints[i+2]))
  const locals=Array.from({length:6},(_,i)=>actor(cast,'guest',i+12,tints[i]))
+ carry(boy,0);locals.forEach(carry)
+ queue.forEach((customer,k)=>{
+ const paper=group(hand(customer,1))
+ box(paper,0xffefce,0,.167,0,.384,.526,.026)
+ box(paper,[0x154f6c,0xff810e,0x2d7867][k%3],0,.322,.016,.302,.095,.009)
+ for(let i=0;i<3;i++)box(paper,0x382c2a,0,.156-i*.048,.016,.254,.015,.009)
+ })
  const ticket=group(hand(driver,1),0,0,0)
  box(ticket,0xfff7da,0,.205,0,.451,.63,.032,.013)
  label(ticket,'BUS',0,.383,.019,.39,.154,'#146b86')
  for(let i=0;i<4;i++)box(ticket,0x234663,0,.224-i*.058,.018,.316,.02,.012)
- const mirror=group(car.shell,-1.616,2.07,.74)
- rod(car.shell,0x363945,V(-1.54,1.645,.815),mirror.position,.04)
- ball(mirror,0x153856,0,0,0,.246,.149,.092);ball(mirror,0xb3d9e4,0,0,-.044,.215,.121,.064)
+ const mirror=group(car.shell,-1.477,1.679,.739)
+ rod(car.shell,0x363945,V(-1.466,1.432,.815),mirror.position,.04)
+ box(mirror,0x293041,0,0,0,.216,.073,.161,.03)
  const ants=Array.from({length:4},()=>{
  let a=group(off.sheet)
  for(let j=-1;j<=1;j++)ball(a,0x251724,j*.063,0,.04,j===-1?.051:.036)
@@ -122,8 +131,8 @@ export function build(wide){
  shell.rotation.set(.031*brake-.013*b(42.32,.4),0,-bank*.058)
  const steer=.258*w(40.86,41.61,41.86,42.49)+bank*1.64+.34*w(32,32.68,33.09,33.53)
  wheel.rotation.z=-steer
- car.roll(z-3,bank);car.fold(t)
- bus.p.position.set(bx,0,bz);bus.p.rotation.y=by;bus.roll(bz-9+10*e(47.36,50.83),(bearing(bz+2)-bearing(bz-2))*.51)
+ car.roll(z-3,bank);car.fold(t);car.boarding(t)
+ bus.p.position.set(bx-36*(1-e(12.47,16.69)),0,bz);bus.p.rotation.y=by;bus.roll(36*e(12.47,16.69)+bz-9+10*e(47.36,50.83),(bearing(bz+2)-bearing(bz-2))*.51)
  game.animate(t)
  dateSite(t);site.pose(t)
  const slap=w(11.27,11.87,11.92,12.19)
@@ -131,14 +140,14 @@ export function build(wide){
  ruler.position.set(.083+.28*slap,2.115+.872*slap,-.04-.11*slap)
  ruler.rotation.set(-1.27+.9*slap,0,.33*slap,'ZXY')
  ants.forEach((o,k)=>{o.position.set(-1.54-k*.236+3.8*e(12.91,16.63),.388+.036*S(t*32+k),.009);o.scale.setScalar(w(12.95+k*.14,13.34+k*.17,15.74+k*.15,16.23+k*.14))})
- const seat=e(30.39,30.95),ride=e(31,31.3),drive=e(30.98,31.28)
+ const seat=e(30.17,30.85),ride=e(31,31.3),drive=e(30.98,31.28)
  const stroll=w(4.21,4.49,6.34,6.71),exit=w(27.52,27.84,30.12,30.36)
  for(let d of [-1,1]){
- const m=d===1,p=m?boss:eng,dx=d*(.82+1.969*w(27.47,28.59,30.25,30.94))
- let px=dx,pz=-3.39+6.39*e(28.48,30.19),Y=1.943*b(30.21,.835)
+ const m=d===1,p=m?boss:eng,dx=d*(.82+1.969*w(27.47,28.59,30.34,30.98)+1.63*w(29.16,29.65,30.04,30.54))
+ let px=dx,pz=-3.39+6.39*e(28.48,30.17)-.324*w(30.15,30.56,30.78,31.07),Y=.126*b(30.02,.531)-.855*seat
  if(!m&&t<10.46)continue
  const run=exit+(m?0:stroll)
- let state=m?'doubt':'smirk',o={run,stance:.041,y:Y,seated:t>=30.51,seatMix:seat}
+ let state=m?'doubt':'smirk',o={run,stance:.041,y:Y,seated:t>=30.17,seatDrop:.855,seatMix:seat}
  if(t<27.61){
  if(!m){
  const show=w(15.84,16.33,17.48,18.17)
@@ -151,8 +160,8 @@ export function build(wide){
  }
  }else{
  state=t<11.62?'smirk':t<12.67?'rage':t<13.45?'doubt':t<14.88?'talk':t<15.69?'laugh':t<21?'doubt':'shock'
- Object.assign(o,{lean:.149*slap-.123*s.body+.037*C(3*t),pitch:.225*b(12,.56),turn:-.37*s.head+.156*slap+.51*e(20.56,21.84),look:-s.eyes+.82*e(20.54,20.91),nod:.276*w(11,11.58,13.04,13.6)+.27*b(15,.55),hop:.149*b(12.16,.47),
- R:grip(ruler,.933,0,.037,1-e(12.43,13.01)),L:[-.564-.177*s.hand,2.07+.394*s.hand,.49+.087*s.hand,s.hand>.6?'point':'relax',-.6]})
+ Object.assign(o,{lean:.149*slap-.192*s.body+.086*C(4*t)+.174*b(14.03,.46),pitch:.31*b(12,.56)+.134*s.body,turn:-.46*s.head+.156*slap+.19*S(11*t)*s.head+.51*e(20.56,21.84),look:-s.eyes+.82*e(20.54,20.91),nod:.276*w(11,11.58,13.04,13.6)+.27*b(15,.55),hop:.149*b(12.16,.47),
+ R:t<13.01?grip(ruler,.933,0,.037,1-e(12.43,13.01)):[.54+.55*s.hand,1.87+.49*s.hand+.16*S(13*t)*s.hand,.41+.16*s.hand],L:[-.564-.295*s.hand,2.07+.331*s.hand+.19*s.hand*C(9*t),.49+.087*s.hand,s.hand>.6?'point':'relax',-.6]})
  }
  }else{
  o.yaw=d*1.45*w(27.56,27.89,28.21,28.78)-d*.92*w(30,30.27,30.52,30.96)
@@ -160,12 +169,12 @@ export function build(wide){
  }
  if(t>30.23){
  o.yaw*=1-seat
- o.lean=(m?1:-1)*.104*b(30.22,.8)-bank*.284+.043*S(4*t)+.134*r.body*(m?1:-1)
- o.pitch=lurch-.094*a.body+.069*S(t*5)*drive+.16*e(57.55,58.61)
+ o.lean=(m?1:-1)*.104*b(30.22,.8)-bank*.39+.079*S(4*t)+.091*r.body*(m?1:-1)
+ o.pitch=lurch*1.02-.155*a.body+.069*S(t*5)*drive+.16*e(57.55,58.61)
  o.turn=m?-.284*w(31,31.68,32.37,32.92)+.52*a.head-.54*j.head-1.41*r.head+.139*C(4*t):.343*w(31,31.67,32.64,33.21)+.42*a.head+.55*j.head-.656*r.head
  o.look=m?a.eyes-.93*j.eyes-r.eyes:j.eyes+a.eyes
  o.nod=.15*C(t*4.1)+.135*brake+.243*e(57.5,58.5)-.24*e(62.57,63.44)
- o.hop=a.hat+.23*b(42.27,.464)
+ o.hop=.33*a.hat+.056*b(42.27,.464)+.046*b(33.55,.36)+.048*b(34.78,.32)
  state=t<32.53?'grin':t<33.3?'doubt':t<34?'shock':t<34.77?'doubt':t<35.52?'shock':t<39.82?'smirk':t<40.74?'shock':t<42.68?'panic':t<45.55?'shock':m?(t<49?'doubt':t<51.06?'shock':t<57?'shy':t<60.06?'doubt':t<62.74?'smirk':'grin'):(t<46.63?'smirk':t<48.4?'talk':t<58.9?'smirk':'grin')
  if(m){
  o.L=grip(wheel,-.432,0,0,drive,-1);o.R=grip(wheel,.432,0,0,drive)
@@ -175,7 +184,7 @@ export function build(wide){
  }
  }else{
  o.L=grip(mirror,0,0,-.078,drive,-1)
- o.R=[.487+.066*j.hand,1.866+.55*j.hand+.414*a.hand,.441+.225*j.hand,j.hand>.49?'point':'relax',.81]
+ o.R=[.487+.093*j.hand,1.866+.55*j.hand+.414*a.hand+.238*S(t*9)*j.hand+.29*w(33,33.4,35.52,36.07),.441+.225*j.hand,j.hand>.49?'point':'relax',.81]
  mirror.rotation.z=.32*j.hand
  }
  }
@@ -185,23 +194,30 @@ export function build(wide){
  p.ground.visible=t<30.61
  }
  const march=e(20.54,22.86),rant=w(27.51,28.07,29.54,30.28),fume=w(28.45,29.13,30.01,30.61)
- driver(t,5.6-1.167*march+3.18*(1-e(20.52,21.49)),9.21-11.76*march+24*(1-e(13.14,20.54)),t<22?'doubt':t<23.2?'rage':t<27.68?'doubt':t<28.66?'talk':t<30.75?'rage':'shock',{
- yaw:-2.98+2.13*e(21.9,22.92)+.58*w(27.54,28.43,29.76,30.64),run:w(13.14,13.49,22.55,22.94),turn:.27*S(t*6)*rant+.56*e(30.17,31.37),look:-rant,flush:.94*fume,lean:.179*S(t*8)*rant,pitch:.18*rant,nod:.149*C(11*t)*rant,hop:.081*fume,
+ driver(t,5.6-1.167*march+3.18*(1-e(20.52,21.49))+1.13*(1-e(13.8,15.08)),9.21-11.76*march+40*(1-e(10.17,20.54)),t<22?'doubt':t<23.2?'rage':t<27.68?'doubt':t<28.66?'talk':t<30.75?'rage':'shock',{
+ yaw:-2.98+2.13*e(21.9,22.92)+.58*w(27.54,28.43,29.76,30.64),run:w(10.17,10.63,22.55,22.94),turn:.27*S(t*6)*rant+.56*e(30.17,31.37),look:-rant,flush:.94*fume,lean:.206*S(t*8)*rant-.18*b(22.63,.48),crouch:.147*b(22.77,.34),pitch:.24*rant+.21*b(22.49,.59),nod:.149*C(11*t)*rant,hop:.081*fume,
  R:[.52,1.76+.413*rant+.18*S(15*t)*rant,.633,'relax',1.571,.03,.12],L:[-.55-.31*rant,1.66+.569*rant,.39,'point',-.23]})
  puff(t,fume)
  queue.forEach((p,k)=>{
  let u=e(21.05+k*.42,24.05+k*.42)
- const qz=-.354+k*1.83+12.23*(1-u)+24*(1-e(13.4,21.04))
- p(t,5.59+.24*S(k*2)+2.78*ease(2.8,8.67,qz),qz,['rage','doubt','shock','talk'][k%4],{scale:.81+.067*(k%3),yaw:-2.91+.68*u,turn:.29*S(3*t+k),lean:.081*S(4*t+k),run:w(13.4,13.78,23.81+k*.42,24.17+k*.42),nod:.175*C(5*t+k),R:[.537,1.802+.32*S(5*t+k),.482]})
+ const qz=-.354+k*1.83+12.23*(1-u)+42*(1-e(10.51,21.04))
+ const wave=w(23.39+k*.298,23.69+k*.298,24.66+k*.301,24.99+k*.301)+w(26.21+k*.26,26.51+k*.26,27.21+k*.26,27.57+k*.26)
+ p(t,5.59+.11*S(k*2)+2.78*ease(2.8,8.67,qz)+1.541*ease(41,46,qz),qz,wave>.48?(k%2?'talk':'rage'):['doubt','shock','smirk','talk'][k%4],{scale:.81+.067*(k%3),yaw:-2.91+.68*u,turn:.46*S(4*t+k),lean:.12*S(5*t+k),hop:.1*wave,run:w(10.51,10.89,23.81+k*.42,24.17+k*.42),nod:.175*C(5*t+k),R:[.537+.242*wave,1.76+.756*wave+.216*S(8*t+k),.482,"relax",1.571]})
  })
- boy(t,kidX(t),cross+.42+.64*e(37.1,38.19),t<39?'grin':t<41.41?'talk':t<44.23?'shock':'shy',{scale:.659,yaw:-1.165+.744*e(41.1,42.27)+1.72*e(44.05,44.66),turn:-.63*w(41.21,42.29,44.19,44.93),run:.93*b(36.96,.34)+w(38.92,39.31,42.29,42.73)+w(44.11,44.49,47.08,47.53),lean:.23*b(42.08,.65),hop:.152*b(42.11,.5),pitch:.11+.213*b(41.3,.41),look:-1})
+ boy(t,kidX(t),cross+.42+.64*e(37.1,38.19),t<39?'grin':t<41.41?'talk':t<44.23?'shock':'shy',{scale:.659,yaw:-1.165+.744*e(41.1,42.27)+1.72*e(44.05,44.66),turn:-.63*w(41.21,42.29,44.19,44.93),run:.93*b(36.96,.34)+w(38.92,39.31,42.29,42.73)+w(44.11,44.49,47.08,47.53),lean:.27*b(42.08,.65),crouch:.26*b(42.33,.49),hop:.152*b(42.11,.5),pitch:.11+.213*b(41.3,.41)-.32*b(42.19,.49),look:-1})
  locals.forEach((p,k)=>{
  const school=k<2,shop=k>=4,h=.5-.5*C(t*.24+k)
- const X=school?8.78+k*1.52:shop?-3.4+6.6*h:-7.12+1.48*(k-2)
- const Z=school?50.08+.51*S(2*t+k):shop?71.86+(k-4)*1.68:34.71+5.13*h
- p(t,X,Z,school&&t>39&&t<45?'shock':k%2?'grin':'smirk',{scale:school?.63:.83,run:school?.23:.5,yaw:school?-.78:shop?Math.tanh(9*S(t*.24+k))*1.4:pi*.5*(1-Math.tanh(8*S(t*.24+k))),turn:.19*S(t*4+k),lean:.047*C(t*3+k),L:[-.62,2.16+.32*C(4*t+k),.411]})
+ const X=school?7.66+k*.354:shop?-3.4+6.6*h:-7.12+1.48*(k-2)
+ const Z=school?48.46+2.095*k+.27*S(2*t+k):shop?69.65+(k-4)*2.2:38.98+3.29*h
+ p(t,X,Z,school&&t>39&&t<45?'shock':k%2?'grin':'smirk',{scale:school?.63:.83,run:school?.23:.5,yaw:school?-.78:shop?Math.tanh(9*S(t*.24+k))*1.4:pi*.5*(1-Math.tanh(8*S(t*.24+k))),turn:.19*S(t*4+k),lean:.047*C(t*3+k),L:school?[-.66,1.91+.52*w(39.33,39.64,42.48,43.31)+.21*C(7*t+k),.411]:[-.677,1.67+.089*C(5*t+k),.34+.18*S(4*t+k)]})
  })
- track(camera,t,i);camera.focus=Math.max(3.65,Math.min(16,Math.abs(camera.position.y-2)*1.31+3.86))
+ vendors.forEach((p,k)=>{
+ const wave=.5+.5*S(5*t+k*1.64)
+ p(t,(k-1)*5.15,76.46,wave>.69?'talk':'grin',{scale:.924,yaw:pi-.185*S(t*3+k),lean:.065*C(t*5+k),nod:.13*wave,turn:.28*S(3*t+k),R:[.68+.18*S(7*t+k),1.93+.85*wave,.53,'relax'],L:[-.52,2.14+.211*C(t*3+k),.56]})
+ })
+ track(camera,t,i)
+ camera.zoom=1+.46*w(45.5,46.32,49.53,50.21)+.46*w(57.34,58.45,62.79,63.23)+1.34*w(60.31,61.41,62.62,63.14)
+ camera.updateProjectionMatrix();camera.focus=Math.max(3.65,Math.min(16,Math.abs(camera.position.y-2)*1.31+3.86))
  }
  const subjects={mayor:boss,engineer:eng,driver,peg:site.staff[0].peg,hammer:site.staff[0].hammer,ruler:off.ruler,wheel,mirror,ball:game.orb,ticket,map,measure:car.ruler}
  function contacts(report,t){
@@ -213,21 +229,33 @@ export function build(wide){
  if(t>31.28)touch(eng,0,'mirror rim',mirror,0,0,-.078)
  if(t>59.48&&t<60.8)touch(boss,1,'slide',car.ruler,.674,0,.014)
  if(t>61.08&&t<62.62)touch(boss,1,'pen',car.pencil,.129,.22,.15)
- let all=[boss,eng,driver,boy,...queue,...locals,...crew.slice(1)]
+ let all=[boss,eng,driver,boy,...queue,...locals,...vendors,...crew.slice(1)]
  const faces=all.map(p=>world(p.head))
  for(let i=0;i<all.length;i++){
  report('camera','face '+i,camera.position.distanceTo(faces[i])-.67*all[i].root.scale.x)
  for(let k=i+1;k<all.length;k++)report('head '+i,'head '+k,faces[i].distanceTo(faces[k])-.614*(all[i].root.scale.x+all[k].root.scale.x))
  }
+ if(t>=28.43&&t<=31.52){
+ for(const [door,d] of car.doors){
+ const p=d>0?boss:eng
+ for(const [key,pos,r] of [['hip',world(p.body,0,1.61,0),.405],['foot A',world(p.feet[0]),.059],['foot B',world(p.feet[1]),.059]]){
+ const q=door.worldToLocal(pos)
+ const delta=V(Math.max(0,Math.abs(q.x)-.09),Math.max(0,Math.abs(q.y-1.01)-.65),Math.max(0,Math.abs(q.z+1.212)-1.212))
+ report('door '+d,key,delta.length()-r)
+ }
+ }
+ }
+ const coachEye=bus.p.worldToLocal(camera.position.clone())
+ report('lens','bus',Math.max(Math.abs(coachEye.z)-5.68,Math.abs(coachEye.x)-2.41,coachEye.y-5.67)-.12)
  const localEye=base.worldToLocal(camera.position.clone())
- report('lens','car body',Math.max(Math.abs(localEye.z)-3.14,Math.abs(localEye.x)-2.03,localEye.y-1.7)-.09)
+ report('lens','car body',Math.max(Math.abs(localEye.z)-4.91,Math.abs(localEye.x)-2.18,localEye.y-3.42)-.09)
  report('camera','street',camera.position.y-.13)
- for(let [n,obj,r] of [['ball',game.orb,.34],['boy',boy.root,.44],['bus',bus.p,4]]){
- const v=base.worldToLocal(world(obj));report('coupe',n,Math.max(Math.abs(v.x)-2,Math.abs(v.z)-3.12)-r)
+ for(let [n,obj,r] of [['ball',game.orb,.34],['boy',boy.root,.44],['bus',bus.p,5.51]]){
+ const v=base.worldToLocal(world(obj));report('coupe',n,Math.max(Math.abs(v.x)-2,Math.abs(v.z)-4.92)-r)
  }
  report('boy','ball',world(game.orb).distanceTo(world(boy.root,0,1.5,0))-.76)
  for(const d of [-1,1])for(const e of [-1,1]){
- const v=world(base,d*1.912,.63,e*1.91)
+ const v=world(base,d*1.935,.706,e>0?3.045:-2.84)
  report('tire','edge',3.91-Math.abs(v.x-road(v.z)))
  }
  }

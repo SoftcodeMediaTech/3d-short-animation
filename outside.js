@@ -37,6 +37,9 @@ export function lighting(room,cast){
  room.backgroundRotation.y=2.0
  room.environment=maps.hdr;room.environmentIntensity=.68;room.environmentRotation.y=2.0
  // Assign outdoor reflections only to the machinery, retaining the cast's lighting.
+ cast.traverse(o=>{
+  if(o.isMesh && (o.material.isMeshPhysicalMaterial || o.material.metalness>.7))reflective.add(o.material)
+ })
  for(let m of reflective){m.envMap=maps.hdr;m.envMapIntensity=1.15;m.envMapRotation.y=2}
 }
 const reflective=new Set()
