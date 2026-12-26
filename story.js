@@ -249,6 +249,8 @@ export function build(wide){
  if(t>31.28)touch(eng,0,'mirror rim',mirror,0,0,-.078)
  if(t>=57.72&&t<=59.2)touch(boss,0,'unfold',map,-.51,-.714,.034)
  if(t>=59.46&&t<=62.57){
+ const normal=world(map,0,0,1).sub(world(map)).normalize()
+ report("POV","printed side",normal.dot(camera.position.clone().sub(world(map)).normalize())-.46)
  const tip=t<60.8?car.ruler:car.pencil
  const pt=world(tip).project(camera)
  report('POV','active tool',.965-Math.max(Math.abs(pt.x),Math.abs(pt.y)))
