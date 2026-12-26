@@ -30,13 +30,13 @@ K(3.6,-.34,2.48,.52,5.11,.15,.25)
 B('Mendatar','Meluruskan lengan','Bandul tetap menggantung','Ikuti arah lengan')
 K(4.63,-.39,2.58,.58,4.96,.04,.07)
 K(5.68,-.59,2.77,.45,4.41,.34,.04,-.024)
-K(6.25,-.62,2.89,.4,4.57,.31,.17)
+K(6.25,-.88,2.89,.4,5.17,.31,.17)
 B('Kok langit','Tubuh tertarik mundur','Mata membesar ke langit','Lihat wajah dan lubang')
-K(7.21,-.67,3.28,.47,5.05,.29,-.77,.039)
+K(7.21,-.84,3.28,.47,5.47,.29,-.77,.039)
 K(8.04,-.52,2.55,.47,5.74,.37,.06)
 B('Turunkan','Putar tuas','Alat turun ke arah dataran','Sejajarkan kamera dengan skala')
 K(9.43,-.39,2.56,.55,5.98,.17,.18)
-K(10.43,-.45,2.54,.47,5.92,.18,.29)
+K(10.43,-.55,2.54,.47,6.15,.18,.29)
 K(11.25,-.02,2.45,.71,3.54,.05,.19)
 B('Setengah derajat','Jari mengikuti skala','Beda garis tampak','Dorong ke piringan')
 K(12.68,.19,2.48,.74,2.34,0,.07)
@@ -119,8 +119,8 @@ export function build(wide){
   const drop=E(8.22,9.64)-E(22.63,23.42)+E(25.5,26.96)-E(55.65,57.18)+E(59.07,60.15)
   dial.rail.rotation.z=.239*(1-E(1.68,3.59))-.126*drop
   dial.plumb.rotation.z=.093*Math.sin(8*t)*(.25+H(1.6,2.1,3.34,4.66)+H(5.5,6.02,6.33,7.74)+H(8.2,8.72,9.22,10.55))
-  dial.ray.visible=t>3.3&&t<10.72||t>23.15&&t<29.94||t>59
-  dial.ray.scale.x=.01+.99*(H(3.34,4.04,10.19,10.7)+H(23.15,23.82,28.9,29.94)+E(59,59.87))
+  dial.ray.visible=t>3.3&&t<10.72||t>23.15&&t<28.12||t>59
+  dial.ray.scale.x=.01+.99*(H(3.34,4.04,10.19,10.7)+H(23.15,23.82,27.26,28.12)+E(59,59.87))
   const approach=E(0,1.41),move=H(14.17,15.28,23.29,24.5)
   const grip=H(1.19,1.74,13.96,14.42)+H(24.23,24.91,27.64,28.17)+E(58,58.72)
   staff.rotation.z=-.055+.148*H(16.5,18.02,20.26,21.4)
@@ -223,7 +223,7 @@ export function overlay(g,t,{W,H}){
    arc(O,M,T,88+12*Math.sin(6*t),sun)
    if(t>43.48)arc(M,L,T,91+12*Math.sin(6*t),sun)
   }
-  if(t>43.56&&t<46.97)badge([540,1269],'Sudut sama',sun,42)
+  if(t>43.56&&t<46.97)badge([540,1310],'Sudut sama',sun,42)
   if(t>47.12){
    const u=mix2(O,T,.51)
    badge([u[0]+68,u[1]+34],'R',ice,50)
