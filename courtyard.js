@@ -75,9 +75,10 @@ function palm(o,x,z,h){
  for(let d of [-1,1])ball(trunk,0xa35322,d*.31,h-.36,0,.18,.38,.23)
 }
 function clockTower(o){
- const q=group(o,-4.7,0,-37),glass=metal(0x22616b,.25,.43),trim=0xdeb479
+ const q=group(o,-2.65,0,-65),glass=metal(0x22616b,.25,.43),trim=0xdeb479
+ q.scale.set(.83,.72,.82)
  for(let a=-2;a<=2;a++){
-  const x=6.4*a,h=29-5*Math.abs(a)
+  const x=6.4*a,h=29-8*Math.abs(a)
   box(q,0xb88760,x,h*.5,0,6.36,h,6)
   box(q,glass,x,h*.5,3,5.07,h-.5,.19)
   for(let i=-2;i<3;i++)box(q,trim,x+1.18*i,h*.5,3.12,.112,h,.21)
@@ -119,7 +120,7 @@ function souk(o){
  for(let i=0;i<3;i++)vase(q,2-.47*i,0,2.41,.56+.42*rng())
  }
  // White galleries and slender minarets behind the open street
- const q=group(o,d*4.22,0,-24)
+ const q=group(o,d*7.33,0,-28)
  for(let i=0;i<4;i++){
   let y=i*3.63,r=1.08-i*.145
   cyl(q,0xfff0d9,0,y+1.8,0,r,3.6,r+.06,12);cyl(q,trim,0,y+3.55,0,r+.39,.42,r+.07,12)
@@ -157,10 +158,10 @@ function work(o,materials,d){
 export function set(room,cast){
  lightSet(room,'room');lightSet(cast,'stage');room.userData.exterior=true
  const o=group(room);wood.map=tile('wood_table_worn');wood.bumpMap=wood.map;wood.bumpScale=.018;wood.color.set(0xf5c59c)
- ridge(o);souk(o)
- for(let d of [-1,1])for(let i=0;i<3;i++)palm(o,d*(4.62+7.5*i),-11.53,7.2+rng()*2.6)
+ ridge(o);souk(o);street(o);finishing(o)
+ for(let d of [-1,1])for(let i=0;i<3;i++)palm(o,d*(4.16+7.5*i),-11.53,7.2+rng()*2.6)
  const fields=[]
- box(o,surface('brown_mud_rocks_01',0xffd2a1,1.9,14,11,.48),0,-.126,-2,66,.246,53)
+ box(o,surface('brown_mud_rocks_01',0xffdbad,2.45,18,15,.32),0,-.126,-2,66,.246,53)
  box(o,0x867a69,0,-.032,5.6,7.22,.06,12)
  for(let d of [-1,1]){
   let mats=Array.from({length:4},(_,k)=>slab(d===1,k+4*(d+1)))
@@ -175,7 +176,7 @@ export function set(room,cast){
  if(maps.sky){room.background=maps.sky;room.backgroundRotation.y=2;room.environment=maps.hdr;room.environmentRotation.y=2}
  const floor=cast.getObjectByName('shadow floor');floor.scale.set(2,2,1);floor.material.opacity=.53
  room.children.find(l=>l.isHemisphereLight).intensity=.89
- room.fog=new T.FogExp2(0xffe9d7,.013)
+ room.fog=new T.FogExp2(0xb3d6f5,.0105)
  const lights=[]
  for(let s of [room,cast]){
   const sun=s.getObjectByName('Sunlight'),r=s===room?23:13
@@ -185,4 +186,75 @@ export function set(room,cast){
   Object.assign(sun.shadow.camera,{left:-r,right:r,top:r,bottom:-r,far:85});sun.shadow.camera.updateProjectionMatrix()
  }
  return {fields,lights}
+}
+function finishing(o){
+ // Tumbled gravel on fine dust at the boundary of the laid tiles.
+ const rand=random(72331),chip=new T.IcosahedronGeometry(1,0)
+ const stones=[0x8b6d58,0x695552,0xb59a80,0xdbbb9a,0xaf8771,0x634a3a]
+ for(let d of [-1,1]){
+  for(let i=0;i<820;i++){
+   let x=3.78+Math.pow(rand(),1.66)*2.25,z=rand()*11.7-.33
+   if((x>3.68&&x<5.79&&z<1.37)||[2.53,5.74,8.95].some(q=>Math.abs(z-q)<.48&&Math.abs(x-4.74)<.46))continue
+   const r=.013+rand()**3*.064
+   const b=mesh(o,chip,stones[i%6],x*d,r*.32-.004,z)
+   b.rotation.y=6*rand();b.scale.set(r*1.15,r*.49,r*(.54+rand()*.5))
+  }
+  // Cast metal drain grates run along the two outer kerbs.
+  for(let j=0;j<8;j++){
+   const z=.35+j*1.5
+   box(o,black,3.651*d,.001,z,.082,.008,1.482)
+   for(let n=-13;n<=13;n++)box(o,navy,3.651*d,.008,z+.054*n,.081,.008,.016)
+  }
+  // A pair of metal buckets with a wooden brush and a folded length of hose.
+  for(let i=0;i<2;i++){
+   const q=group(o,d*(4.67+i*1.04),0,-2.26)
+   const steel=metal(i?0x6b8488:0xbcc2bc,.26,.6)
+   const profile=[[.001,.002],[.318,.002],[.394,.716],[.371,.716],[.296,.046],[.001,.046]]
+   mesh(q,new T.LatheGeometry(profile.map(p=>new T.Vector2(...p)),28),steel)
+   ring(q,steel,0,.708,0,.391,.024)
+   for(let y of [.07,.51,.55])ring(q,steel,0,y,0,.315+.11*y,.012)
+   if(i){
+    let hand=rod(q,wood,V(.05,.28,0),V(-.365,1.45,.21),.045)
+    cyl(q,0x6d604e,0,.397,0,.331,.06)
+   }else{
+    const bail=mesh(q,new T.TorusGeometry(.406,.015,6,28,pi),steel,0,.64,0)
+    bail.rotation.x=-.71
+   }
+  }
+  for(let j=0;j<4;j++)ring(o,navy,d*5.82,.075+j*.105,3.51,.663+j*.032,.055)
+ }
+}
+function street(o){
+ const light=0xffedcd,cap=0xd8ac6a,shade=0x725442
+ // A colonnaded walk between the market and the distant towers.
+ for(let i=-4;i<=4;i++){
+  let q=group(o,i*2.86,0,-19.37)
+  const wall=box(q,0xdec497,0,5.36,0,2.86,2.14,1.23)
+  box(q,cap,0,6.45,0,2.861,.146,1.36)
+  box(q,light,0,6.58,0,2.861,.143,1.51)
+  for(let k=-2;k<=2;k++)box(q,shade,.46*k,5.79,.635,.318,.69,.077,.028)
+  for(let d of [-1,1]){
+   const p=group(q,d*1.287,0,0)
+   cyl(p,light,0,1.73,0,.137,3.46,.139,12)
+   for(let [y,r] of [[.16,.161],[.34,.159],[3.29,.148],[3.39,.152]])cyl(p,cap,0,y,0,r,.126,r,12)
+  }
+  const shape=new T.Shape()
+  shape.moveTo(-1.43,4.85);shape.lineTo(-1.43,3.45);shape.lineTo(-1.15,3.45);shape.bezierCurveTo(-1.153,4.11,-.73,4.5,0,4.81);shape.bezierCurveTo(.73,4.5,1.153,4.11,1.15,3.45);shape.lineTo(1.43,3.45);shape.lineTo(1.43,4.85)
+  mesh(q,new T.ExtrudeGeometry(shape,{depth:1.36,bevelEnabled:false}),light,0,0,-.68)
+  for(let j=0;j<14;j++){
+   let a=pi*(j+.5)/14
+   box(q,j%2?shade:cap,1.298*cos(a),3.45+1.503*sin(a),.712,.28,.251,.071).rotation.z=a
+  }
+  rod(q,black,V(0,4.76,.16),V(0,3.66,.16),.023)
+  cyl(q,gilt,0,3.53,.16,.205,.18,.32,8)
+  ball(q,basic(0xffe896),0,3.31,.16,.157,.211,.157)
+ }
+ for(let d of [-1,1])for(let i=0;i<4;i++){
+  let a=group(o,d*(9.8+7*i),0,-33-(i%2)*3)
+  let h=10+4*(i%3)
+  box(a,[0xb59c84,0xb78c68,0xf4cca3,0xd3b49b][i],0,h*.5,0,6.9,h,6)
+  for(let k=0;k<4;k++)for(let j=0;j<6;j++)box(a,0x374957,k*1.36-2,h-1.3-1.56*j,3.07,.85,1.21,.27)
+  box(a,light,0,h+.13,0,7.3,.32,6.28)
+  box(a,shade,1,h+.72,.24,2.1,1.22,1.88)
+ }
 }

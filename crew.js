@@ -21,11 +21,11 @@ function uniform(a,i){
   const geom=new T.PlaneGeometry(.087,.57,6,15),p=geom.attributes.position
   for(let j=0;j<p.count;j++){
    let r=p.getY(j)+.285,x=p.getX(j)+d*(.226-.081*r)
-   p.setXYZ(j,x,.805+r,.84*Math.sqrt(Math.max(.0001,(.44-.027*r-.508*r*r)**2-x*x))+.021)
+   p.setXYZ(j,x,.805+r,.84*Math.sqrt(Math.max(.0001,(.442-.035*r-.305*r*r)**2-x*x))+.026)
   }
   geom.computeVertexNormals();strip.side=T.DoubleSide;mesh(jacket,geom,strip)
  }
- cyl(jacket,strip,0,.815,0,.445,.074,.445).scale.z=.85
+ cyl(jacket,strip,0,.815,0,.45,.074,.45).scale.z=.85
  box(jacket,edge,.174,1.018,.352,.223,.138,.027,.009).rotation.y=.36
  for(let d of [-1,1])box(jacket,d>0?0xff4522:0xffedcf,.157+d*.039,1.134,.36,.022,.099,.025)
 }
@@ -79,10 +79,10 @@ export function neighbours(cast){
  })
  function walk(t){
   people.forEach((a,i)=>{
-   const u=.29*t+2*pi*i/6
-   const z=-8.38+1.98*C(u),busy=i%3===2
+   const u=.29*t+2*pi*i/6+.51
+   const z=-8.69+1.81*C(u),busy=i%3===2
    const speed=C(u)
-   a(t,10.4*S(u),z,Math.cos(t*2.4+i)>.38?'talk':'smirk',{scale:.81+(i%3)*.036,y:-.018,run:.16+.586*Math.abs(speed),yaw:Math.atan2(10.4*speed,-1.98*S(u)),lean:.049*S(t*4+i),nod:.112*S(t*3+i),turn:.21*S(t*1.83+i),look:C(t*2+i),L:busy?[-.535,1.94,.704]:[-.63,1.49+.28*S(7*t+i),.32+.24*C(7*t+i)],R:busy?[.535,1.94,.704]:[.66,1.59+.44*S(t*3+i),.27-.22*C(t*7+i)]})
+   a(t,10.4*S(u),z,Math.cos(t*2.4+i)>.38?'talk':'smirk',{scale:.81+(i%3)*.036,y:-.018,run:.16+.586*Math.abs(speed),yaw:Math.atan2(10.4*speed,-1.81*S(u)),lean:.049*S(t*4+i),nod:.112*S(t*3+i),turn:.21*S(t*1.83+i),look:C(t*2+i),L:busy?[-.535,1.94,.704]:[-.63,1.49+.28*S(7*t+i),.32+.24*C(7*t+i)],R:busy?[.535,1.94,.704]:[.66,1.59+.44*S(t*3+i),.27-.22*C(t*7+i)]})
   })
  }
  walk.people=people;return walk
@@ -108,6 +108,7 @@ export function track(t,i,a){
   let v=clip((u-.5+(d===foot?2*ease(.05,.97,s):1))/(n))
   if(d===foot&&u===0)v=1.5*ease(.05,.97,s)/n
   if(d!==foot&&u===0)v=0
+  if(d===foot&&u===1)v=2.5*ease(.05,.97,s)/n
   if(d===foot&&u===n-1)v=1-1.5*(1-ease(.05,.97,s))/n
   if(d!==foot&&u===n-1)v=1-.5/n+ease(.62,1,s)*.5/n
   const departure=1,at=remove+(d===departure?0:i?3.93/11:2.10/4)

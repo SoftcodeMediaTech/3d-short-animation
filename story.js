@@ -16,7 +16,7 @@ export const visualPlan={
  {from:15.42,to:17.49,actor:'putih',prop:'marmer',event:'Menaruh marmer putih',contact:'marmer'},
  {from:26.36,to:28.89,actor:'putih',prop:'kacamata',event:'Menarik kacamata dari helm',contact:'bingkai'},
  {from:69.41,to:70.95,actor:'gelap',prop:'kacamata',event:'Menerima kacamata temannya',contact:'pinjam'}],
- analogy:{from:48.5,to:51.88,actors:['gelap','putih'],objects:['kakiA','kakiB'],contacts:[],activity:'Berpijak di dua jalur yang terkena matahari',fixed:'Sudut datang sinar pada dua bidang sejajar',changed:'Kecerahan permukaan batu',outcome:'Tinggi loncatan tungkai kedua tukang',returnAt:66.41,returnTo:'kacamata',consequence:'Tukang pertama ikut berjalan di jalur putih.'}
+ analogy:{from:48.5,to:51.88,actors:['gelap','putih'],objects:['kakiA','kakiB'],contacts:[],activity:'Berpijak di dua jalur yang terkena matahari',fixed:'Sudut datang sinar pada dua bidang sejajar',changed:'Warna dasar tiap sampel',outcome:'Tinggi loncatan tungkai kedua tukang',returnAt:66.41,returnTo:'kacamata',consequence:'Tukang pertama ikut berjalan di jalur putih.'}
 }
 export const cameraObstacles=[{name:'Kios',center:[0,5,-16],size:[45,10,11],margin:.2,targetWindows:[[0,73.51]]},...[-1,1].flatMap(d=>[{name:'Meja '+d,center:[2.9*d,.615,-.57],size:[1.72,1.23,.68],margin:.06},{name:'Palet '+d,center:[4.72*d,.8,.28],size:[2,1.6,1.8],margin:.15},{name:'Pembatas '+d,center:[4.74*d,.55,5.73],size:[.78,1.1,7.4],margin:.1}])]
 const keys=[],beats=[]
@@ -27,20 +27,20 @@ B('Dia justru memilih','Angkat lempeng','Tersenyum melihat kilau','Ikuti sampel'
 K(1.55,1.23,2.66,-4.08,3.71,.09,.18)
 K(2.85,1.26,2.55,-4.08,3.89,-.12,.09)
 K(3.69,1.15,1.98,-4,6.2,-.24,1.2)
-K(4.94,.49,.62,.66,5.83,-.18,3.76)
+K(4.94,.49,.12,1.67,4.45,-.12,3.21)
 B('Tanpa alas kaki','Bandingkan lantai','Pantulan melintas di permukaan','Mundur di batas dua jalur')
-K(6.24,.04,.59,1.17,5.94,.11,4.42)
-K(7.34,0,1.97,-3.7,9.43,.139,1.05)
+K(6.24,.04,.22,1.22,4.84,.11,3.75)
+K(7.34,0,1.97,-3.7,9.92,.139,1.05)
 B('Dua tukang','Berjalan ke meja','Mencari letak sampel','Tracking mundur')
-K(8.69,-.12,1.99,-2.7,11.2,.016,.34)
-K(10.7,0,2.15,-.97,13.51,-.08,1.22)
-K(11.76,-1.32,2.84,-1.21,9.13,.12,-.82)
+K(8.69,-.12,1.99,-2.7,11.9,.016,.34)
+K(10.7,0,2.15,-.97,14.27,-.08,1.22)
+K(11.76,-.54,2.63,-1.21,12.32,.12,-.82)
 K(12.55,-2.88,2.47,-1.02,4.99,.27,.29)
 B('Batu gelap','Memeriksa permukaan','Menaruh batu dengan yakin','Mendekat ke sampel')
 K(13.7,-2.9,2.28,-1,4.38,.13,.64)
-K(14.65,-2.85,2.23,-.88,4.82,-.07,.75)
-K(15.03,.03,2.26,-.89,12.72,0,.95)
-K(15.51,2.9,2.39,-1,5.21,.09,.66)
+K(14.54,-2.85,2.23,-.88,5.48,-.07,.75)
+K(15.02,.03,2.26,-.89,9.6,0,.95)
+K(15.47,2.9,2.39,-1,5.38,.09,.66)
 B('Marmer putih','Angkat marmer','Letakkan di meja','Menyapu ke kanan')
 K(16.7,2.88,2.38,-1.04,4.25,-.21,.5)
 K(17.49,2.89,2.28,-.97,5.21,-.19,.78)
@@ -48,8 +48,8 @@ K(18.42,1.86,2.02,-1.02,7.32,.27,.53)
 K(19.95,.24,3.28,-1,9.45,.21,-1.69)
 B('Matahari terbit','Mendongak melihat langit','Keduanya melihat arah pantulan','Turun dari menara ke marmer')
 K(20.74,.24,3.34,-1.05,9.21,.16,-1.83)
-K(21.9,1.15,.27,.95,4.96,.16,2.89)
-K(22.91,1.14,.44,.65,5.44,-.014,2.07)
+K(21.9,1.15,.22,1.25,4.75,.16,3.73)
+K(22.91,1.14,.64,.65,6.39,-.014,3.64)
 K(23.63,0,2.09,-1.12,8.09,.05,.45)
 B('Menyipit','Kedua tangan terangkat','Menyipit dan menghindar','Kejar kedua wajah')
 K(24.8,0,2.76,-1.14,7.44,-.14,.13)
@@ -81,18 +81,18 @@ K(47.57,-1.16,.46,.45,2.56,.24,.68)
 K(48.36,-1.04,1.89,.35,6.41,.21,.41)
 K(48.64,.03,1.94,-.15,9.14,.03,.49)
 B('Melompat kepanasan','Meloncat tiga kali','Rekannya berjalan tenang','Ikuti lengkung loncatan')
-K(49.19,.12,2.47,.03,9.03,-.082,.54,-.041)
-K(50.4,.52,1.9,.32,8.94,-.17,1.04)
-K(51.94,.88,1.94,1.41,9.01,.04,.82)
+K(49.19,-.08,2.47,.03,9.23,-.082,.54,-.041)
+K(50.4,.54,1.9,.32,8.94,.115,1.04)
+K(51.94,.88,1.94,1.41,9.01,.11,.82)
 K(52.97,2.13,1.65,2.24,6.37,.26,.51)
 K(53.87,2.43,1.94,2.91,6.59,.13,.13)
 K(54.62,.7,2.07,2.15,9.57,-.31,1.7)
 B('Kok bisa','Menunjuk dua permukaan','Perhatikan sinar','Naik di atas jalur')
-K(55.6,-.63,.82,5.74,5.48,-.11,5.75)
-K(57.94,-.48,.71,5.77,5.12,-.02,5.78)
-K(59.35,.27,.84,5.71,6.12,.11,5.97)
-K(61.48,.29,.98,5.7,6.17,.054,5.56)
-K(63.49,.03,.79,5.42,6.58,-.035,6.47)
+K(55.6,.39,1.42,5.54,6.63,-.035,7.01)
+K(57.94,.36,1.27,5.67,6.83,-.01,7.19)
+K(59.35,.41,1.34,5.51,6.97,.036,7.1)
+K(61.48,.36,1.43,5.62,6.99,.032,6.99)
+K(63.49,.42,1.31,5.36,7.07,.011,7.19)
 K(64.56,1,1.7,2.4,9.83,-.21,2.09)
 B('Mendekati rekannya','Menyusul sambil menunduk','Mengangkat tangan ragu','Ikuti dari depan')
 K(66.46,1.54,2.24,2.96,7.28,-.18,.37)
@@ -169,8 +169,8 @@ export function build(){
   for(let i of [0,1]){
    const a=workers[i],{x,z}=steps[i],{pose,state,carry,restHands}=poses[i]
    const hands=restHands.map((h,j)=>{
-    const d=j*2-1,weight=i?G(26.13,26.98,28.41,29.11)+(j?G(68.49,68.95,69.92,70.51):0):j?G(69.04,69.68,70.63,71.23):0
-    const goal=carry>0?world(a.stone,d*.665,0,.068):world(g,(t>68&&!i?-1:d)*.511,.041,0)
+    const d=j*2-1,weight=i?G(26.13,26.98,28.41,29.11)+(j?G(68.49,68.95,69.91,70.26):0):j?G(69.04,69.68,70.63,71.23):0
+    const goal=carry>0?world(a.stone,d*.665,0,.068):world(g,(t>68&&!i?mix(-.64,1,F(69.86,70.27)):d)*.511,t>68&&!i?mix(-.183,.041,F(70.15,70.34)):.041,0)
     const w=carry||weight
     if(w>.99999)anchors.push([a.palms[j],goal,carry?(i?'marmer':'batu'):(i?'bingkai':'pinjam')])
     const grip=a.body.worldToLocal(goal.clone()),end=V(...h).lerp(grip,w)
@@ -185,7 +185,7 @@ export function build(){
  function trackZ(t){return t<6?-4.48:t<11?-4.48+3.3*ease(6,11,t):t<45?-1:t<54?mix(-1,2.92,ease(45,54,t)):t<64?5.8:t<70?3:3+(t-70)*1.13}
  const contacts=audit(workers,crowd,camera,g,anchors)
  function compare(){
-  return {fixed:lights.map(s=>s.position.clone().sub(s.target.position).normalize().y),changed:fields.map(m=>m[0].roughness),outcome:workers.map((a,i)=>track(49.16,i,a).jump)}
+  return {fixed:lights.map(s=>s.position.clone().sub(s.target.position).normalize().y),changed:fields.map(m=>m[0].userData.tone),outcome:workers.map((a,i)=>track(49.16,i,a).jump)}
  }
  return {room,cast,camera,pose,contacts,compare,subjects:{putih:b,gelap:a,batu:a.stone,marmer:b.stone,kacamata:g,kakiA:a.feet[0],kakiB:b.feet[0]}}
 }
@@ -217,7 +217,7 @@ export function overlay(g,t,{W,H:height}){
   const q=fade(.65,1.55,2.19,2.65)+fade(15.78,16.14,16.56,16.87)
   glint(pt(world(workers[1].stone,-.46+.91*((t<3?t-.63:t-15.76)/(t<3?2:1.2)),.16,.08)),165,q)
  }
- if(t>6&&t<10){g.globalAlpha=fade(6.4,6.95,9.26,9.76);badge([540,245],'Makkah  •  Ilustrasi','#fff1d1',42);g.globalAlpha=1}
+ if(t>7&&t<10){g.globalAlpha=fade(7.16,7.4,9.26,9.76);badge([540,217],'Makkah  •  Ilustrasi','#fff1d1',42);g.globalAlpha=1}
  for(let [start,peak,end] of [[4.31,5.32,6.62],[21.35,22.55,23.87]]){
   if(t<start||t>end)continue
   let w=fade(start,peak,peak+.16,end)
@@ -250,8 +250,8 @@ export function overlay(g,t,{W,H:height}){
    if(d===1&&t<58.26)continue
    g.save()
    if(d>0)g.globalAlpha*=ease(58.26,58.9,t)
-   let x=d*1.09
-   const point=pt(V(x,0,6)),src=pt(V(x-.78,2.52,5.7)),returnPoint=pt(V(x+.78,2.52,6.3))
+   let x=d*1.04
+   const point=pt(V(x,0,6)),src=pt(V(x-.74,2.14,5.82)),returnPoint=pt(V(x+.74,2.14,6.18))
    glow(point,186,d<0?'#ff5015':'#acf7ff',.61+.19*S(10*t))
    arrow(src,point,gold,12,.1)
    if(d>0){
