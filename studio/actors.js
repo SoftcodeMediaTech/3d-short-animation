@@ -231,7 +231,7 @@ export function person(scene,who='guest',index=0,style={}){
  function act(t,x,z,state,opt={}){
   root.visible=true;root.position.set(x,opt.y??0,z);root.scale.setScalar(opt.scale??1)
   const wave=(opt.run||0)*Math.sin(14*t+phase),laugh=state==='laugh'?Math.sin(17*t+phase):0
-  const lift=(opt.jump||0)+.08*Math.abs(wave)
+  const lift=(opt.jump||0)-(opt.crouch||0)+.08*Math.abs(wave)
   const lean=(opt.lean||0)+.04*wave+.07*laugh
   body.rotation.set(opt.pitch||0,opt.yaw||0,lean,'YXZ')
   const rise=lift+.023*laugh+.009*Math.sin(5*t+phase)
@@ -260,7 +260,7 @@ export function person(scene,who='guest',index=0,style={}){
    const hip=V(d*.109,fit.hem+.06,0)
    const knee=hip.clone().lerp(ankle,.5)
    knee.x+=d*.025
-   knee.z+=.067+.49*Math.max(0,d*wave)
+   knee.z+=.56*(opt.crouch||0)+.067+.49*Math.max(0,d*wave)
    if(opt.seated){
     const joint=V(d*.191,fit.hem+.09,.825*(opt.seatMix??1)).sub(body.position).applyQuaternion(inverse)
     const route=Array.from({length:10},(_,i)=>i<5?hip.clone().lerp(joint,(i+1)/5):joint.clone().lerp(ankle,(i-4)/5))

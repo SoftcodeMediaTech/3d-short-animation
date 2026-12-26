@@ -15,7 +15,7 @@ export async function preload(){
   let k=(j*w+i)*4
   for(let ch=0;ch<3;ch++){
    const u=data[k+ch]*[1.12,1.13,1.16][ch]
-   rgb[k+ch]=255*Math.pow(u/([1.82,.89,.29][ch]+u),.50)
+   rgb[k+ch]=255*Math.pow(u/([2.58,1.04,.265][ch]+u),.50)
    if(!(j%4||i%4)){
     const a=(j/4*w/4+i/4)*4
     env[a+ch]=T.DataUtils.toHalfFloat(j<h/2?Math.min(16,u):[.11,.132,.066][ch]);env[a+3]=15360
@@ -33,7 +33,7 @@ function tile(key,x=1,y=x){
 }
 export function lighting(room,cast){
  if(!maps.sky)return
- room.background=maps.sky;room.backgroundIntensity=1.31
+ room.background=maps.sky;room.backgroundIntensity=1.043
  room.backgroundRotation.y=2.0
  room.environment=maps.hdr;room.environmentIntensity=.68;room.environmentRotation.y=2.0
  // Assign outdoor reflections only to the machinery, retaining the cast's lighting.
@@ -89,9 +89,9 @@ function grove(parent,rnd){
   }
  }
  for(const d of [-1,1]){
-  for(let i=0;i<27;i++)tree(d*(29+rnd()*9),0,-32+5*i,7+rnd()*12)
+  for(let i=0;i<27;i++)if(i<8||i>14)tree(d*(29+rnd()*9),0,-32+5*i,7+rnd()*12)
   for(let i=0;i<16;i++)tree(-43+6*i,0,32+d*(61+rnd()*8),8+rnd()*8)
-  for(let z of [-9,13,39,66,83])tree(d*(13+rnd()*2),0,z,6+rnd()*3)
+  for(let z of [-9,40,66,83])tree(d*(13+rnd()*2),0,z,6+rnd()*3)
  }
  const canopy=new T.InstancedMesh(new T.PlaneGeometry(),leaves,crowns.length)
  crowns.forEach(([mat,tint],i)=>{canopy.setMatrixAt(i,mat);canopy.setColorAt(i,tint)})

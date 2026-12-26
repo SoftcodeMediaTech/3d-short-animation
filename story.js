@@ -1,3 +1,4 @@
+import {survey,vest} from './survey.js'
 import {T,V,group,box,cyl,ball,rod,ring,pi,mesh,basic,art,shadow,flat,ease,mix,bump,clip,line,gold} from './king/studio.js'
 import {person} from './studio/actors.js'
 import {steam} from './studio/reactions.js'
@@ -12,7 +13,7 @@ export {preload} from './outside.js'
 export const parkAssets=true,staticSun=true
 export const visualPlan={
 locations:[
- {name:'Survey site',at:.48,detail:'Striped marker pegs and a hand mallet in the village square'},
+ {name:'Survey site',at:.48,detail:'Striped marker pegs and a hand mallet in unpaved open farmland'},
  {name:'Town clerk',at:12.33,detail:'The survey print, pencil cups and a timber trestle at the open counter'},
  {name:'Street',at:19.41,detail:'Blacktop, striped crossing, barriers and school gates'},
  {name:'Queue',at:25.85,detail:'Drivers carry their fare slips to town hall'},
@@ -31,7 +32,7 @@ analogy:{from:41.22,to:42.95,activity:'Watch the coasting basketball continue pa
 export const cameraObstacles=[
  ['hall',[0,4,-9.1],[16.9,8,6.2]],['school',[18.8,4,54],[6.2,8,16.9]],['counter',[0,.88,-2.32],[3.69,1.76,1.42]],['market',[0,2.28,76],[26.5,4.56,4]],['school fence',[6.55,.86,60.4],[.3,1.72,6.5]]
 ].map(([name,center,size])=>({name,center,size,margin:.08}))
-export const reviewTimes=[0,1.68,2.63,3.1,4.68,4.99,5.71,6.46,7.85,9.51,10.51,12.83,13.96,15.21,16.41,17.59,18.34,19.87,20.69,21.64,22.68,23.5,24.4,26.63,27.23,29.73,30.17,30.58,30.95,31.76,33.61,34.66,35.66,36.91,37.67,38.43,39.91,40.83,41.77,42.48,43.58,44.32,45.36,49.53,50.56,51.63,53.47,54.99,56.36,57.68,61.58,62.72,63.89]
+export const reviewTimes=[0,.32,.67,1.29,1.68,2.05,2.63,3.1,3.61,4.16,4.68,4.99,5.55,6.46,7.13,7.85,8.68,9.51,10.51,12.83,13.96,15.21,16.41,17.59,18.34,19.87,20.69,21.64,22.68,23.5,24.4,26.63,27.23,29.73,30.17,30.58,30.95,31.76,33.61,34.66,35.66,36.91,37.67,38.43,39.91,40.83,41.77,42.48,43.58,44.32,45.36,49.53,50.56,51.63,53.47,54.99,56.36,57.68,61.58,62.72,63.89]
 const world=(node,x=0,y=0,z=0)=>node.localToWorld(V(x,y,z))
 const hand=(p,d)=>p.body.children.filter(o=>o.name==='hand')[d]
 const grip=(node,x=0,y=0,z=0,weight=1,d=1)=>({body})=>V(.54*d,1.87,.41).lerp(body.worldToLocal(world(node,x,y,z)),weight).toArray()
@@ -68,36 +69,6 @@ function actor(parent,who,i,color){
  if(i===2){box(p.hat,0x192633,0,.541,.427,.37,.14,.095,.03);label(p.hat,'BUS',0,.54,.479,.34,.13)}
  return p
 }
-function work(cast){
- const hammer=group(cast),pegs=[],ties=Array.from({length:4},()=>box(cast,lumber(),0,0,0,1,.089,.071,.021))
- cyl(hammer,lumber(),0,.261,0,.041,.91)
- box(hammer,0x282d3c,0,.741,0,.24,.251,.622,.037)
- for(let d of [-1,1])box(hammer,0xa6b8bd,0,.745,.291*d,.259,.26,.08,.023)
- for(let j=-2;j<=2;j++){
- const p=group(cast)
- box(p,lumber(),0,-.836,0,.138,1.67,.138,.01)
- for(let i=0;i<3;i++)box(p,i%2?0xffefd8:0xe92e1b,0,-.16*i-.079,0,.155,.16,.156)
- pegs.push(p)
- }
- function pose(t){
- const up=slot(t,.42,1.16,1.77,2.31),move=ease(1.12,2.24,t)
- const strike=[2.63,3.13,3.63],q=strike.reduce((a,b)=>a+slot(t,b-.31,b,b+.051,b+.36),0)
- let h=1.67+up*1.226-strike.reduce((a,b)=>a+.078*ease(b-.021,b+.038,t),0)
- pegs.forEach((p,i)=>p.position.set(-4.28+(i-2)*.935,h,1.177+(i%2?-.59:.144)*move))
- ties.forEach((a,i)=>{
-   let q=pegs[i].position,r=pegs[i+1].position
-   a.position.copy(q).lerp(r,.5);a.position.y-=.556;a.scale.x=q.distanceTo(r)-.096
-   a.rotation.y=-Math.atan2(r.z-q.z,r.x-q.x)
-  })
-  let hit=pegs[2].position
- const stow=ease(3.84,4.32,t),angle=.09+1.48*q+.25*up
- hammer.rotation.x=mix(angle,pi/2,stow)
- hammer.position.set(mix(-3.43,-3.42,q),2.12+.34*up+.42*Math.sin(pi*q),.535)
- hammer.position.lerp(V(hit.x,h+.332,hit.z-.745),q).lerp(V(-3.89,.331,.41),stow)
- return {up,q}
- }
- return {pose,pegs,hammer}
-}
 function play(cast){
  const orange=enamel(0xff6512,.62,.034),orb=group(cast)
  ball(orb,orange,0,0,0,.326)
@@ -119,8 +90,11 @@ function play(cast){
 export function build(wide){
  const room=new T.Scene(),cast=new T.Scene(),camera=new T.PerspectiveCamera(52,9/16,.045,360)
  const track=cameraPath(shots,wide)
- const car=coupe(cast),bus=coach(cast),off=office(cast),site=work(cast),game=play(cast)
+ const car=coupe(cast),bus=coach(cast),off=office(cast),game=play(cast)
  const eng=actor(cast,'worker',0,0xff8219),boss=actor(cast,'foreman',1,0x194572),driver=actor(cast,'worker',2,0x135b96),boy=actor(cast,'guest',3,0xf03521)
+ const crew=[eng,actor(cast,'worker',22,0xfada30),actor(cast,'worker',23,0xfb6814)]
+ crew.forEach((p,i)=>{vest(p);if(i){p.hat.clear();line(ball(p.hat,0xffb71c,0,.42,0,.575,.31,.52));line(ball(p.hat,0xffb71c,0,.4,.12,.663,.055,.6))}})
+ const site=survey(cast,crew)
  const puff=steam(driver.head,28.56),queue=Array.from({length:7},(_,i)=>actor(cast,i%3?'guest':'worker',i+4,tints[(i+1)%7]))
  const locals=Array.from({length:6},(_,i)=>actor(cast,'guest',i+12,tints[i]))
  const ticket=group(hand(driver,1),0,0,0)
@@ -136,7 +110,7 @@ export function build(wide){
  for(let j=-1;j<=1;j++)for(let d of [-1,1])rod(a,0x291c23,V(0,0,.048),V(j*.065,.089*d,0),.009)
  return a})
  const {wheel,base,shell,map}=car
- village(room,cast)
+ const dateSite=village(room,cast)
  cast.traverse(o=>{if(o.isMesh&&!o.material.transparent&&o.material.side!==T.BackSide&&o.geometry.type!=='PlaneGeometry')o.castShadow=true})
  function pose(t,i=indexAt(t)){
  const S=Math.sin,C=Math.cos,w=slot.bind(null,t),e=(a,b)=>ease(a,b,t),b=(a,d)=>bump(t,a,d)
@@ -151,7 +125,8 @@ export function build(wide){
  car.roll(z-3,bank);car.fold(t)
  bus.p.position.set(bx,0,bz);bus.p.rotation.y=by;bus.roll(bz-9+10*e(47.36,50.83),(bearing(bz+2)-bearing(bz-2))*.51)
  game.animate(t)
- const {q,up}=site.pose(t),slap=w(11.27,11.87,11.92,12.19)
+ dateSite(t);site.pose(t)
+ const slap=w(11.27,11.87,11.92,12.19)
  const ruler=off.ruler
  ruler.position.set(.083+.28*slap,2.115+.872*slap,-.04-.11*slap)
  ruler.rotation.set(-1.27+.9*slap,0,.33*slap,'ZXY')
@@ -161,18 +136,16 @@ export function build(wide){
  for(let d of [-1,1]){
  const m=d===1,p=m?boss:eng,dx=d*(.82+1.969*w(27.47,28.59,30.25,30.94))
  let px=dx,pz=-3.39+6.39*e(28.48,30.19),Y=1.943*b(30.21,.835)
- if(!m){px-=3.46*(1-e(5.03,6.69));pz+=3.53*(1-e(4.21,5.22))}
+ if(!m&&t<10.46)continue
  const run=exit+(m?0:stroll)
  let state=m?'doubt':'smirk',o={run,stance:.041,y:Y,seated:t>=30.51,seatMix:seat}
  if(t<27.61){
  if(!m){
  const show=w(15.84,16.33,17.48,18.17)
- state=t<.37?'doubt':t<.84?'rage':t<1.89?'grin':t<2.53?'smirk':t<3.84?(q>.64?'rage':'grin'):t<5.11?'laugh':t<13.7?'smirk':t<15.64?'doubt':t<16.28?'shock':t<17.53?'smirk':t<19?'talk':'doubt'
- Object.assign(o,{look:-.66*up+.77*e(6.23,7),lean:.133*up-.124*q+.045*S(t*6),pitch:.24*w(0,.2,.52,1.13)+.218*q-.081*up,nod:.313*(1-e(3.54,4.06))-.234*up+.14*b(16.21,.47),hop:.1*q,turn:.31*e(5.7,6.52)+.116*S(12*t)*show,yaw:2.92*w(4.04,4.59,4.91,5.74)+1.41*w(5.11,5.62,6.05,6.73)})
- if(t<=4.32){
- o.L=grip(site.pegs[2],-.057,-.128,0,1-e(2.24,2.49),-1)
- o.R=grip(site.hammer,0,0,0,1-e(3.78,3.97))
- }else if(t>=6.52){
+ const protest=w(16.02,16.33,16.7,17.09)
+ state=t<12.16?'smirk':t<12.81?'shock':t<13.7?'smirk':t<15.64?'doubt':t<16.28?'shock':t<17.53?'smirk':t<19?'talk':'doubt'
+ Object.assign(o,{look:.87-.75*protest,lean:-.162*b(12.03,.55)+.143*show-.095*b(16.34,.61),pitch:.121*show-.139*b(12.08,.51),nod:.248*w(11.64,12.24,12.63,13.1)+.193*b(16.21,.47),hop:.21*b(12.09,.45)+.094*b(16.09,.38),turn:.39*e(10.46,10.92)+.38*S(15*t)*protest,yaw:.13*show})
+ if(t>=10.46){
  o.L=[-.57,1.81+.23*show,.29+.19*show]
  o.R=[.521-.126*show,2.09+.431*show,.464+.239*show,show>.3?'point':'relax',.69*show]
  }
@@ -212,46 +185,39 @@ export function build(wide){
  p.ground.visible=t<30.61
  }
  const march=e(20.54,22.86),rant=w(27.51,28.07,29.54,30.28),fume=w(28.45,29.13,30.01,30.61)
- driver(t,5.6-1.167*march+3.18*(1-e(20.52,21.49)),9.21-11.76*march,t<22?'doubt':t<23.2?'rage':t<27.68?'doubt':t<28.66?'talk':t<30.75?'rage':'shock',{
- yaw:-2.98+2.13*e(21.9,22.92)+.58*w(27.54,28.43,29.76,30.64),run:w(20.5,20.74,22.55,22.94),turn:.27*S(t*6)*rant+.56*e(30.17,31.37),look:-rant,flush:.94*fume,lean:.179*S(t*8)*rant,pitch:.18*rant,nod:.149*C(11*t)*rant,hop:.081*fume,
+ driver(t,5.6-1.167*march+3.18*(1-e(20.52,21.49)),9.21-11.76*march+24*(1-e(13.14,20.54)),t<22?'doubt':t<23.2?'rage':t<27.68?'doubt':t<28.66?'talk':t<30.75?'rage':'shock',{
+ yaw:-2.98+2.13*e(21.9,22.92)+.58*w(27.54,28.43,29.76,30.64),run:w(13.14,13.49,22.55,22.94),turn:.27*S(t*6)*rant+.56*e(30.17,31.37),look:-rant,flush:.94*fume,lean:.179*S(t*8)*rant,pitch:.18*rant,nod:.149*C(11*t)*rant,hop:.081*fume,
  R:[.52,1.76+.413*rant+.18*S(15*t)*rant,.633,'relax',1.571,.03,.12],L:[-.55-.31*rant,1.66+.569*rant,.39,'point',-.23]})
  puff(t,fume)
  queue.forEach((p,k)=>{
  let u=e(21.05+k*.42,24.05+k*.42)
- const qz=-.354+k*1.83+12.23*(1-u)
- p(t,5.59+.24*S(k*2)+3.23*ease(2.8,8.67,qz),qz,['rage','doubt','shock','talk'][k%4],{scale:.81+.067*(k%3),yaw:-2.91+.68*u,turn:.29*S(3*t+k),lean:.081*S(4*t+k),run:u>0&&u<1?1:0,nod:.175*C(5*t+k),R:[.537,1.802+.32*S(5*t+k),.482]})
+ const qz=-.354+k*1.83+12.23*(1-u)+24*(1-e(13.4,21.04))
+ p(t,5.59+.24*S(k*2)+2.78*ease(2.8,8.67,qz),qz,['rage','doubt','shock','talk'][k%4],{scale:.81+.067*(k%3),yaw:-2.91+.68*u,turn:.29*S(3*t+k),lean:.081*S(4*t+k),run:w(13.4,13.78,23.81+k*.42,24.17+k*.42),nod:.175*C(5*t+k),R:[.537,1.802+.32*S(5*t+k),.482]})
  })
  boy(t,kidX(t),cross+.42+.64*e(37.1,38.19),t<39?'grin':t<41.41?'talk':t<44.23?'shock':'shy',{scale:.659,yaw:-1.165+.744*e(41.1,42.27)+1.72*e(44.05,44.66),turn:-.63*w(41.21,42.29,44.19,44.93),run:.93*b(36.96,.34)+w(38.92,39.31,42.29,42.73)+w(44.11,44.49,47.08,47.53),lean:.23*b(42.08,.65),hop:.152*b(42.11,.5),pitch:.11+.213*b(41.3,.41),look:-1})
  locals.forEach((p,k)=>{
  const school=k<2,shop=k>=4,h=.5-.5*C(t*.24+k)
- const X=school?9.38+k*2.1:shop?-3.4+6.6*h:-9.4-1.53*(k-2)
- const Z=school?50.08+.51*S(2*t+k):shop?71.86+(k-4)*1.68:21+14*h
+ const X=school?8.78+k*1.52:shop?-3.4+6.6*h:-7.12+1.48*(k-2)
+ const Z=school?50.08+.51*S(2*t+k):shop?71.86+(k-4)*1.68:34.71+5.13*h
  p(t,X,Z,school&&t>39&&t<45?'shock':k%2?'grin':'smirk',{scale:school?.63:.83,run:school?.23:.5,yaw:school?-.78:shop?Math.tanh(9*S(t*.24+k))*1.4:pi*.5*(1-Math.tanh(8*S(t*.24+k))),turn:.19*S(t*4+k),lean:.047*C(t*3+k),L:[-.62,2.16+.32*C(4*t+k),.411]})
  })
  track(camera,t,i);camera.focus=Math.max(3.65,Math.min(16,Math.abs(camera.position.y-2)*1.31+3.86))
  }
- const subjects={mayor:boss,engineer:eng,driver,peg:site.pegs[2],hammer:site.hammer,ruler:off.ruler,wheel,mirror,ball:game.orb,ticket,map,measure:car.ruler}
+ const subjects={mayor:boss,engineer:eng,driver,peg:site.staff[0].peg,hammer:site.staff[0].hammer,ruler:off.ruler,wheel,mirror,ball:game.orb,ticket,map,measure:car.ruler}
  function contacts(report,t){
  const touch=(p,d,key,node,x=0,y=0,z=0)=>report('hand',key,.012-world(hand(p,d)).distanceTo(world(node,x,y,z)))
- if(t<2.24)touch(eng,0,'pull',site.pegs[2],-.057,-.128)
- if(t<3.78)touch(eng,1,'mallet',site.hammer)
+ site.check(report,t)
  if(t>11&&t<12.41)touch(boss,1,'rule',off.ruler,.933,0,.037)
  if(t>27&&t<30)touch(driver,1,'paper',ticket)
  if(t>31.28&&t<57.25)touch(boss,1,'rim',wheel,.432)
  if(t>31.28)touch(eng,0,'mirror rim',mirror,0,0,-.078)
  if(t>59.48&&t<60.8)touch(boss,1,'slide',car.ruler,.674,0,.014)
  if(t>61.08&&t<62.62)touch(boss,1,'pen',car.pencil,.129,.22,.15)
- let all=[boss,eng,driver,boy,...queue,...locals]
+ let all=[boss,eng,driver,boy,...queue,...locals,...crew.slice(1)]
  const faces=all.map(p=>world(p.head))
  for(let i=0;i<all.length;i++){
  report('camera','face '+i,camera.position.distanceTo(faces[i])-.67*all[i].root.scale.x)
  for(let k=i+1;k<all.length;k++)report('head '+i,'head '+k,faces[i].distanceTo(faces[k])-.614*(all[i].root.scale.x+all[k].root.scale.x))
- }
- const face=world(site.hammer,0,.745,.331)
- report('mallet','paving',face.y)
- if(t<3.82){
- const delta=face.sub(world(site.pegs[2]))
- report('mallet','marker',Math.max(Math.abs(delta.x)-.209,Math.abs(delta.z)-.211,delta.y))
  }
  const localEye=base.worldToLocal(camera.position.clone())
  report('lens','car body',Math.max(Math.abs(localEye.z)-3.14,Math.abs(localEye.x)-2.03,localEye.y-1.7)-.09)

@@ -1,10 +1,11 @@
+import {fields} from './farm.js'
 import {T,V,pi,random,group,box,cyl,rod,ball,ring,mesh,art,basic,picture,flat,shadow,ease} from './king/studio.js'
 import {finishLighting} from './studio/surfaces.js'
 import {lightSet} from './src/finishes.js'
 import {sunDirection,relief} from './studio/environment.js'
 import {lighting,lumber,land,tar,batch,enamel} from './outside.js'
 const navy=0x153652,cream=0xffefcf,red=0xcd4234,teal=0x047b87,gold=0xffbf38
-export const road=z=>3.4*ease(6,15,z)-6.8*ease(15,26,z)+3.4*ease(26,37,z)
+export const road=z=>3.4*ease(6,15,z)-6.8*ease(15,26,z)+5.85*ease(26,37,z)-2.45*ease(37,45,z)
 export const bearing=z=>Math.atan((road(z+.1)-road(z-.1))*5)
 export function label(p,text,x,y,z,w,h,bg='#154364',fg='#fff6db'){
  const m=picture(1024,200,(g,a,b)=>{
@@ -13,7 +14,7 @@ export function label(p,text,x,y,z,w,h,bg='#154364',fg='#fff6db'){
  })
  return flat(p,m,x,y,z,w,h)
 }
-function paving(p){
+function paving(base,p){
  const stone=new T.MeshStandardMaterial({color:0xc3ad90,...relief('stone',15,12),map:art(768,768,(g,w)=>{
  g.fillStyle='#826b63';g.fillRect(0,0,w,w)
  const r=random(57)
@@ -23,7 +24,7 @@ function paving(p){
  for(let i=0;i<30000;i++){g.fillStyle='#58352617';g.fillRect(r()*w,r()*w,1+r()*3,1)}
  })})
  stone.map.wrapS=stone.map.wrapT=T.RepeatWrapping;stone.map.repeat.set(2,2)
- for(let [x,z,w,h] of [[0,-1,24,14],[0,75,28,15],[11,53,10,18],[-5.35,10,10.61,8]])flat(p,stone,x,-.012,z,w,h).rotation.x=-pi/2
+ for(let [x,z,w,h] of [[0,-1,24,14],[0,75,28,15],[11,53,10,18],[-5.35,10,10.61,8]])flat(z===10?p:base,stone,x,-.003,z,w,h).rotation.x=-pi/2
  function strip(l,r,y,m,a=5.96,b=70){
   const geo=new T.BufferGeometry(),v=[],uv=[],idx=[]
   for(let j=0;j<=256;j++){
@@ -134,13 +135,13 @@ function stalls(p){
 }
 export function village(room,cast){
  lightSet(room,'room');lightSet(cast,'stage')
- room.fog=new T.FogExp2(0xc8e1f4,.011);cast.fog=new T.FogExp2(0xd3e5f4,.006)
+ room.fog=new T.FogExp2(0xc8e1f4,.0096);cast.fog=new T.FogExp2(0xd3e5f4,.006)
  land(room)
- let p=group(room);paving(p)
+ let p=group(room),paved=group(room),meadow=fields(room);paving(p,paved)
  house(p,0,-6,0,'VILLAGE HALL',0xffcd82,5)
  house(p,15.71,54,-pi/2,'SCHOOL',0xf6ae58,5)
  for(let d of [-1,1])for(let j=0;j<7;j++){
- if(d>0&&[4,5].includes(j))continue
+ if(j>=1&&j<=3||d>0&&[4,5].includes(j))continue
  house(p,d*(18.5+Math.sin(j*3.8)),j*12+1,-d*pi/2,null,[0xed8251,0xffd395,0x87b6b2,0xffecbc,0xe69377][(j+d+5)%5])
  }
  for(let d of [-1,1]){
@@ -148,16 +149,16 @@ export function village(room,cast){
  for(let y of [.37,1.23])box(p,cream,6.73,y,54+d*6.34,.14,.145,6.89)
  cyl(p,navy,6.55,1.24,54+3*d,.116,2.48);ball(p,gold,6.55,2.48,54+3*d,.222)
  }
- for(let [x,z] of [[-6,43],[7.5,47],[-7,60],[10,1],[-10,-2],[10,26],[-11,30],[-9,68]]){
+ for(let [x,z] of [[-6,43],[7.5,47],[-7,60],[10,1],[-10,-2],[-9,68]]){
  const l=group(p,x,0,z)
  cyl(l,navy,0,2.66,0,.071,5.32);cyl(l,navy,0,.36,0,.118,.7,.23)
  cyl(l,navy,0,5.32,0,.38,.18);ball(l,cream,0,5.76,0,.42,.52,.42);cyl(l,navy,0,6.28,0,.08,.3,.51)
  }
- for(let d of [-1,1])for(let z of [4,18,32,46,60,74]){
+ for(let d of [-1,1])for(let z of [4,46,60,74]){
  for(let j=0;j<14;j++)ball(p,j%2?0x68992f:0x518231,d*11,.53,z-2+j*.31,.59,.58,.58)
  }
  stalls(p)
- batch(p);finishLighting(room,cast,true);lighting(room,cast)
+ batch(p);batch(paved);finishLighting(room,cast,true);lighting(room,cast)
  const floor=cast.getObjectByName('shadow floor');floor.scale.set(4,8,1);floor.position.set(0,.019,32);floor.material.opacity=.51
  for(let s of [room,cast]){
  const sun=s.getObjectByName('Sunlight'),span=s===room?55:43
@@ -166,4 +167,10 @@ export function village(room,cast){
  sun.shadow.camera.updateProjectionMatrix();sun.shadow.normalBias=.024;sun.shadow.mapSize.set(2048,2048)
  }
  room.getObjectByName('tree crowns').castShadow=true
+ return t=>{
+  const done=t>=14.65
+  paved.visible=done;meadow.visible=!done
+  const sun=room.getObjectByName('Sunlight')
+  if(sun.userData.paved!==done){sun.shadow.needsUpdate=true;sun.userData.paved=done}
+ }
 }
