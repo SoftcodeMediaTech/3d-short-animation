@@ -96,8 +96,8 @@ function colonnade(p,outer){
  hole.bezierCurveTo(a*.62,h-.9,a,base+rise*.59,a,base)
  hole.lineTo(w/2,base);hole.lineTo(w/2,h)
  const geo=new T.ExtrudeGeometry(hole,{depth:outer?2.1:.69,bevelEnabled:false,curveSegments:12})
- const trim=outer?stone:bronze,back=paint(outer?0x39323b:0x977349,.87,.08)
- const c=outer?0xdcd6cf:0xcc9a56
+ const trim=outer?stone:bronze,back=paint(outer?0x352421:0x977349,.87,.08)
+ const c=outer?0xdfd1bb:0xe1ad61
  const dome=new T.SphereGeometry(1.66,14,7,0,tau,0,pi/2)
  const arch=new T.TorusGeometry(a,.074,5,26,pi)
  // Enough return on each side for the widest camera arc.
@@ -105,6 +105,11 @@ function colonnade(p,outer){
   let b=2*pi*j/n
   const q=group(p,R*S(b),0,-R*C(b));q.rotation.y=-b
   if(outer){
+   for(let b of [-1,1]){
+    box(q,bronze,b*w*.34,10.5,-4,.363,18.4,.363)
+    box(q,lamp,b*w*.34,14.9,-3.71,.117,.336,.177)
+   }
+   for(let y of [6.78,12.25])box(q,bronze,0,y,-3,w*1.03,.17,1.93)
    box(q,back,0,10.9,-9,w*1.13,21.8,.3)
    for(let y of [8,11.5,18.9,22.16,23.41]){
     box(q,white,0,y,-1,w,.283,4.31)
@@ -170,7 +175,7 @@ function skyline(p){
  })
  const distant=(color,m=null)=>paint(color,.79,0,{map:m,fog:false,emissive:0x3d3d51,emissiveIntensity:.62})
  const facade=distant(0xcac1b8,map),frame=distant(0xb3927c),gilt=distant(0xc8944f),roof=distant(0x526874)
- const q=group(p,-92,0,-986);q.rotation.y=.155
+ const q=group(p,-124,0,-986);q.rotation.y=.155
  const tower=(o,x,z,w,h)=>{
   const n=group(o,x,0,z)
   box(n,facade,0,h/2,0,w,h,w)
@@ -183,7 +188,7 @@ function skyline(p){
   box(n,roof,0,h+7,0,w*.88,5,w*.88)
   for(let d of [-1,1])cyl(n,frame,d*w*.404,h+9,w*.364,w*.044,19,w*.064,10)
  }
- for(let d of [-1,1])for(let k=0;k<3;k++)tower(q,d*(92+83*k),-29+40*k,77,[325,278,242][k])
+ for(let d of [-1,1])for(let k=0;k<3;k++)tower(q,d*(95+83*k),-29+40*k,76,[293,244,217][k])
  tower(q,0,0,91,367);tower(q,0,0,69,440)
  box(q,roof,0,480,0,73,72,73)
  for(let d of [-1,1])for(let k of [-1,1])cyl(q,frame,34*d,481,34*k,5,91,6,8)
@@ -204,11 +209,11 @@ function skyline(p){
  for(let j=0;j<7;j++)box(q,j%2?gilt:roof,0,517+j*4,0,78-9*j,4.1,78-9*j)
  cyl(q,gilt,0,559,0,1.6,39,9,12);ball(q,gilt,0,576,0,4)
  mesh(q,new T.TorusGeometry(10.7,1.92,8,44,pi*1.52),gilt,0,589,0).rotation.z=.74*pi
- for(let i=-12;i<=12;i++)if(Math.abs(i)>1)tower(p,35*i,-339-rand()*51,31,48+85*rand())
+ for(let i=-12;i<=12;i++)if(Math.abs(i)>1)tower(p,35*i,-339-rand()*51,31,26+39*rand())
 }
 function marble(p){
  const mat=slab(true,91);mat.map.wrapS=mat.map.wrapT=T.RepeatWrapping
- mat.map.repeat.set(62,62);mat.color.set(0xcdd6e5);mat.roughness=.31
+ mat.map.repeat.set(62,62);mat.color.set(0xd7deea);mat.roughness=.22
  const grid=art(512,512,(g,w,h)=>{
   g.fillStyle='white';g.fillRect(0,0,w,h);g.strokeStyle='#a5a7a5';g.lineWidth=3
   for(let i=0;i<4;i++)for(let j=0;j<5;j++)g.strokeRect(i*128,j*102.4,128,102.4)
@@ -227,9 +232,12 @@ function marble(p){
     vec2 uv=vec2(plaza.x+ray.x*f,abs(ray.y)*f);
     float blur=.9+.026*f;
     float panel=(1.-smoothstep(12.-blur,14.+blur,abs(uv.x)))*(1.-smoothstep(25.-blur,31.+blur,uv.y))*step(-98.,plaza.z);
-    float glisten=exp(-abs(ray.x-.17)*24.)*horizon;
-    outgoingLight*=1.-.34*panel*edge;
-    outgoingLight+=edge*vec3(1.,.69,.34)*glisten*.29;
+    float jitter=.005*sin(plaza.z*4.7+plaza.x)*cos(plaza.x*6.);
+    float glisten=exp(-abs(ray.x-.171+jitter)*26.)*pow(1.-abs(ray.y),1.55);
+    float lamps=pow(.5+.5*sin(91.*ray.x+jitter*38.),17.);
+    float sparkle=lamps*exp(-abs(ray.y+.105)*17.);
+    outgoingLight*=1.-.48*panel*edge;
+    outgoingLight+=edge*vec3(1.,.69,.34)*(glisten*.96+.24*sparkle);
     #include <opaque_fragment>
    `.replace('smoothstep(-8.,-36.,plaza.z)','(1.-smoothstep(-36.,-8.,plaza.z))'))
  }
@@ -238,7 +246,7 @@ function marble(p){
 export function haram(o){
  const p=group(o,0,0,datum);p.scale.setScalar(M)
  marble(p);sanctuary(p);colonnade(p,false);colonnade(p,true)
- for(let [x,z,h]of [[-39,-130,89],[38,-130,89],[-122,-43,82],[121,-43,82],[-20,-182,74],[93,-115,77]])spire(p,x,z,h)
+ for(let [x,z,h]of [[-45,-130,89],[45,-130,89],[-122,-43,82],[121,-43,82],[-14,-182,65],[93,-115,77]])spire(p,x,z,h)
  skyline(p)
 }
 // The distant figures share the same circular white faces and ink as the near rig.
@@ -255,15 +263,26 @@ export function procession(cast){
   parts.push(m);return m
  }
  const globe=new T.SphereGeometry(1,10,7),stick=new T.CylinderGeometry(1,1,1,6)
- const head=part(globe,paint(0xfff7e8),'kepala'),edge=part(globe,basic(0x241d26,{side:T.BackSide}),'tinta')
+ const expression=art(256,128,(g,w,h)=>{
+  g.fillStyle='#fffdf8';g.fillRect(0,0,w,h)
+  g.fillStyle='#231c28'
+  for(let d of [-1,1]){
+   g.beginPath();g.ellipse(64+d*12,62,3.7,6,0,0,tau);g.fill()
+   g.fillRect(58+d*12,49,12,3)
+  }
+  g.beginPath();g.arc(64,72,9,.38,2.76);g.lineWidth=3.4;g.strokeStyle='#352034';g.stroke()
+ })
+ const head=part(globe,paint(0xfff7e8,.69,0,{map:expression}),'kepala'),edge=part(globe,basic(0x241d26,{side:T.BackSide}),'tinta')
  const coat=part(new T.CylinderGeometry(.335,.546,1,10),paint(0xffffff),'busana'),wrap=part(globe,paint(0xffffff),'penutup kepala')
  const limbs=Array.from({length:4},()=>part(stick,basic(0x251d2b),'langkah'))
  const shade=part(new T.CircleGeometry(1,10),basic(0x291a33,{transparent:true,depthWrite:false,opacity:.26}),'bayangan')
- const reflection=part(new T.PlaneGeometry(1,1),basic(0xffffff,{transparent:true,depthWrite:false,opacity:.193}),'pantulan')
+ const reflection=part(new T.PlaneGeometry(1,1),basic(0xffffff,{transparent:true,depthWrite:false,opacity:.29}),'pantulan')
  for(let [j,p] of walkers.entries()){
   const color=new T.Color(p.dark?0x222331:rand()>.18?0xf8f4ea:0xc4c1b8)
   for(let part of [coat,wrap,reflection])part.setColorAt(j,color)
  }
+ const shoulders=part(globe,paint(0xf7f2e9),'selendang')
+ for(let [j,p] of walkers.entries())shoulders.setColorAt(j,new T.Color(p.dark?0x1f202a:0xfaffff))
  const centers=walkers.map(()=>V())
  function update(t){
   walkers.forEach(({radius,angle,v,scale,dark,phase},j)=>{
@@ -275,6 +294,7 @@ export function procession(cast){
     proxy.updateMatrix();m.setMatrixAt(j,proxy.matrix)
    }
    put(coat,0,1.46+rise,0,1,2.01,1)
+   put(shoulders,0,2.28+rise,-.034,.448,.242,.399)
    put(head,0,2.97+rise,0,.578,.545,.492)
    put(edge,0,2.97+rise,0,.617,.582,.525)
    put(wrap,0,3.34+rise,-.083,.568,.246,.473)
@@ -284,7 +304,7 @@ export function procession(cast){
     put(limbs[2+k],.414*d,1.804+rise,-.18*d*gait,.055,.86,.055,.43*d*gait)
    }
    put(shade,.12,.022,0,.85,1.46,1,-pi/2,.41)
-   proxy.rotation.set(-pi/2,0,0);proxy.position.set(x,.017,z+1.17);proxy.scale.set(.69,2.51*scale,1);proxy.updateMatrix();reflection.setMatrixAt(j,proxy.matrix)
+   proxy.rotation.set(-pi/2,0,0);proxy.position.set(x,.017,z+1.48);proxy.scale.set(.82,3.03*scale,1);proxy.updateMatrix();reflection.setMatrixAt(j,proxy.matrix)
   })
   for(let m of parts)m.instanceMatrix.needsUpdate=true
  }
