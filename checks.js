@@ -1,6 +1,6 @@
 import {world} from './crew.js'
 import {T,V} from './king/studio.js'
-export function audit(team,crowd,camera,g,anchors){
+export function audit(team,crowd,camera,g,anchors,pilgrims){
  const box=(c,w,h,d)=>new T.Box3().setFromCenterAndSize(c,V(w,h,d))
  const tables=[-1,1].map(d=>box(V(d*2.9,.615,-.57),1.72,1.23,.68))
  return function contacts(report,t){
@@ -13,7 +13,7 @@ export function audit(team,crowd,camera,g,anchors){
     report('jalur '+i,'jalur '+j,a.root.position.distanceTo(b.root.position)-1.55)
    }
    report('kamera','kepala '+i,world(a.head).distanceTo(camera.position)-.75)
-   if(i>=2){report('pedagang '+i,'kios',a.root.position.z+10.5);continue}
+   if(i>=2){report('jemaah '+i,'area uji',-a.root.position.z-7.12);continue}
    let b=team[1-i]
    report('batu '+i,'meja',a.stone.position.y-.41*Math.cos(a.stone.rotation.x)-.076*Math.abs(Math.sin(a.stone.rotation.x))-.61*Math.abs(Math.sin(a.stone.rotation.z))-1.23)
    for(let [j,table]of tables.entries()){
@@ -80,10 +80,21 @@ export function audit(team,crowd,camera,g,anchors){
      report('warga '+i,'badan '+j,world(p).distanceTo(world(b.body,0,1.8,0))-.57)
     }
    }
-   for(let d of [-1,1]){
-    for(let j=0;j<3;j++)report('warga '+i,'kurma '+d,Math.hypot(a.root.position.x-d*(4.16+j*7.5),a.root.position.z+11.53)-1.12)
-   }
   }
+  // Dynamic sweep of each procession ring, sorted into 2.3-unit bins.
+  const bins=new Map()
+  let clearance=2.3
+  for(const p of pilgrims.centers){
+   const x=Math.floor(p.x/2.3),z=Math.floor(p.z/2.3)
+   for(let dx=-1;dx<=1;dx++)for(let dz=-1;dz<=1;dz++){
+    const near=bins.get((x+dx)*2048+z+dz)
+    if(near)clearance=Math.min(clearance,near.distanceTo(p))
+   }
+   bins.set(x*2048+z,p)
+   report('jemaah tawaf','Hijr dan Ka’bah',Math.hypot(p.x,p.z+111)-27.35)
+   report('jemaah tawaf','jalur terdekat',-p.z-15.55)
+  }
+  report('jemaah tawaf','sesama jemaah',clearance-1.52)
   report('kamera','lantai',camera.position.y-.18)
  }
 }

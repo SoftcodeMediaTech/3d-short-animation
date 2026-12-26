@@ -62,27 +62,23 @@ export function eyewear(cast){
  return g
 }
 export function neighbours(cast){
- const people=[0xeeeeea,0x2e5274,0x9c4929,0x165755,0xf2d8a8,0x4d3842].map((color,i)=>{
-  const a=person(cast,'guest',i+4,{color,robe:i%3!==2}),h=a.hat
+ const people=[0xfffcf3,0x263349,0xe3e2dd,0xd7d1bf,0xf4f3f1,0x252034].map((color,i)=>{
+  const a=person(cast,'guest',i+4,{color,robe:true}),h=a.hat
   h.clear()
-  if(i%3!==2){
-   line(ball(h,satin(i%2?0xfff6df:0xffffff),0,.453,-.022,.53,.206,.442),.04)
-   ring(h,i%2?0x942914:0x261c29,0,.417,0,.48,.044).scale.y=.885
-   for(let d of [-1,1])ball(h,0xfff5e3,d*.491,.036,-.203,.154,.518,.205)
-  }else line(ball(h,satin(0xfbca70),0,.454,0,.533,.192,.451))
-  if(i%3===2){
-   const cargo=group(a.body,0,1.87,.711)
-   box(cargo,wood,0,0,0,.96,.505,.527)
-   for(let d of [-1,1])box(cargo,0xfdd793,.284*d,0,0,.071,.519,.543)
-  }
+  const fabric=satin(i===1||i===5?color:0xf8f4ef)
+  line(ball(h,fabric,0,.453,-.022,.53,.206,.442),.04)
+  if(i===1||i===5){
+   for(let d of [-1,1])ball(h,fabric,d*.484,.022,-.21,.173,.545,.21)
+   ball(h,fabric,0,-.058,-.34,.563,.657,.284)
+  }else if(i===3)ring(h,0xe2d3b9,0,.417,0,.48,.044).scale.y=.885
   return a
  })
  function walk(t){
   people.forEach((a,i)=>{
    const u=.29*t+2*pi*i/6+.51
-   const z=-8.69+1.81*C(u),busy=i%3===2
+   const z=-11.63+2.17*C(u),busy=false
    const speed=C(u)
-   a(t,10.4*S(u),z,Math.cos(t*2.4+i)>.38?'talk':'smirk',{scale:.81+(i%3)*.036,y:-.018,run:.16+.586*Math.abs(speed),yaw:Math.atan2(10.4*speed,-1.81*S(u)),lean:.049*S(t*4+i),nod:.112*S(t*3+i),turn:.21*S(t*1.83+i),look:C(t*2+i),L:busy?[-.535,1.94,.704]:[-.63,1.49+.28*S(7*t+i),.32+.24*C(7*t+i)],R:busy?[.535,1.94,.704]:[.66,1.59+.44*S(t*3+i),.27-.22*C(t*7+i)]})
+   a(t,10.4*S(u),z,Math.cos(t*2.4+i)>.38?'talk':'smirk',{scale:.81+(i%3)*.036,y:0,run:.16+.586*Math.abs(speed),yaw:Math.atan2(10.4*speed,-2.17*S(u)),lean:.049*S(t*4+i),nod:.112*S(t*3+i),turn:.21*S(t*1.83+i),look:C(t*2+i),L:busy?[-.535,1.94,.704]:[-.63,1.49+.28*S(7*t+i),.32+.24*C(7*t+i)],R:busy?[.535,1.94,.704]:[.66,1.59+.44*S(t*3+i),.27-.22*C(t*7+i)]})
   })
  }
  walk.people=people;return walk

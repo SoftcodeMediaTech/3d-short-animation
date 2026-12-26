@@ -1,5 +1,7 @@
-# Dua tukang dan lantai Makkah
+# Dua tukang dan lantai Masjidil Haram
 
-Perumpamaan di halaman kerja fiktif di Makkah. Menara dan pertokoan digambar sebagai latar ilustratif. Jalur cahaya menjelaskan perbedaan kualitatif dua sampel. Angka 40 °C menunjukkan suhu udara dalam cerita. Guratan batu dan marmer dibuat secara prosedural.
+Ilustrasi fiktif pada zona uji di tepi pelataran. Model berbasis kode memakai satuan meter dan skala perkiraan, bukan hasil survei. Ornamen emas memakai pola geometris. Posisi menara, arah matahari dan jarak pandang disusun untuk pengambilan gambar vertikal.
 
-[Poly Haven, CC0](https://polyhaven.com/license) menyediakan langit Kloofendal, kayu wood_table_worn, sandstone_blocks_05, brown_mud_rocks_01 dan rocky_terrain_02 untuk arsitektur, area kerja dan pegunungan.
+Penanda 40 °C menunjukkan suhu udara dalam cerita. Jalur cahaya adalah penjelasan kualitatif. Guratan kedua sampel batu dibentuk secara prosedural.
+
+[Poly Haven, CC0](https://polyhaven.com/license) menyediakan langit Kloofendal dan tekstur wood_table_worn. Foto acuan dan suara narator tidak disertakan di repositori.
