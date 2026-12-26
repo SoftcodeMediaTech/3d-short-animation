@@ -43,7 +43,6 @@ export const reviewTimes=[0,.32,.67,1.29,1.49,1.68,2.05,2.63,3.1,3.61,3.91,4.16,
 const world=(node,x=0,y=0,z=0)=>node.localToWorld(V(x,y,z))
 const hand=(p,d)=>p.body.children.filter(o=>o.name==='hand')[d]
 const grip=(node,x=0,y=0,z=0,weight=1,d=1)=>({body})=>V(.54*d,1.87,.41).lerp(body.worldToLocal(world(node,x,y,z)),weight).toArray()
-// Bring the writing arm around the exposed edge of the plan.
 const alert=gesture(39.74,{hold:68}),scorn=gesture(13.47,{hold:46}),ask=gesture(45.71,{hold:57}),realise=gesture(48.48,{hold:61})
 const tints=[0x125892,0xe56330,0x13887d,0x7d4c94,0x43852f,0xf39329,0x992850]
 function actor(parent,who,i,color){
@@ -193,7 +192,11 @@ export function build(wide){
  o.L=grip(wheel,-.432,0,0,drive,-1);o.R=grip(wheel,.432,0,0,drive)
  if(t>57.25){
  o.L=grip(map,-.51,-.714,.034,w(57.27,57.72,59.22,59.65),-1)
- o.R=t<=60.91?grip(car.ruler,.674,0,.014,w(58.86,59.45,60.8,60.91)):grip(car.pencil,.129,.22,.15,w(60.92,61.08,62.63,63.09))
+ o.R=t<=60.8?grip(car.ruler,.674,0,.014,e(58.86,59.45)):({body})=>{
+ const u=e(60.8,60.96),v=world(car.ruler,.674,0,.014).lerp(world(car.pencil,.129,.22,.15),u)
+ v.y+=.119*S(pi*u)
+ return body.worldToLocal(v).toArray()
+ }
  }
  }else{
  o.L=grip(mirror,0,0,-.078,drive,-1)
@@ -256,7 +259,7 @@ export function build(wide){
  report('POV','active tool',.965-Math.max(Math.abs(pt.x),Math.abs(pt.y)))
  }
  if(t>59.48&&t<60.8)touch(boss,1,'slide',car.ruler,.674,0,.014)
- if(t>61.08&&t<62.62)touch(boss,1,'pen',car.pencil,.129,.22,.15)
+ if(t>=60.96&&t<63.4)touch(boss,1,'pen',car.pencil,.129,.22,.15)
  let all=[boss,eng,driver,boy,...queue,...locals,...vendors,...crew.slice(1)]
  const faces=all.map(p=>world(p.head))
  for(let i=0;i<all.length;i++){

@@ -64,7 +64,11 @@ export function coupe(cast){
  const f=ease(57.35,58.39,t),q=ease(59.68,60.77,t),u=ease(61.06,62.57,t)
  board.rotation.x=-mix(1.642,1.224,f)
  ruler.position.set(-.136-.28*q,-.036-.564*q,.061);ruler.rotation.z=-.116*q
- pencil.position.copy(tip(u)).add(V(.254,-.536,.081).multiplyScalar(1-ease(60.52,61.07,t)))
+ const lift=ease(60.96,61.085,t),finish=ease(62.57,62.94,t)
+ pencil.rotation.x=-.568*(1-lift)
+ pencil.position.copy(tip(u)).add(V(.503,-.583,.009).multiplyScalar(1-lift))
+ pencil.position.z+=.112*Math.sin(pi*lift)+.154*finish
+ pencil.position.x-=.226*finish
  marks.forEach((m,i)=>m.visible=i+.5<32*u)
  }
  function boarding(t){
