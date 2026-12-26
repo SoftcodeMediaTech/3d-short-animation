@@ -49,16 +49,16 @@ export function neighbours(cast){
    const length=21,speed=1.6+.24*i
    let f=((t*speed+[4,12,19,16,7][i])%(2*length))/length
    let x=vendor?[-5.15,5.2,-9.87][i-5]:-10.5+length*(1-Math.abs(1-f))
-   let z=vendor?[-8.62,-9.04,-7.7][i-5]:[-3.6,-5.23,-6.67,-10.57,-12.1][i]
+   let z=vendor?[-8.62,-9.04,-7.7][i-5]:[-4.32,-5.66,-6.89,-10.57,-12.1][i]
    let wave=vendor?Math.max(0,v):0,lift=vendor?.39*wave:.053*m
    load.position.set(0,1.79+lift,.63+.22*wave)
    const w=i%2?.383:.274
-   a(t,x,z,v>.65?'talk':m>.1?'smirk':'grin',{scale:vendor?.93:.86+.022*i,run:vendor?0:.39+i*.046,yaw:vendor?.29*v:Math.atan2(Math.sin(pi*f)*15,1),turn:.23*m,look:v,nod:.11*m,pitch:.077+.15*wave,lean:.031*v,
+   a(t,x,z,v>.65?'talk':m>.1?'smirk':'grin',{scale:vendor?.93:.86+.022*i,run:vendor?0:.39+i*.046,yaw:vendor?.29*v:Math.atan2(Math.sin(pi*f)*12,3.3),turn:-.34*Math.sin(pi*f)+.23*m,look:v,nod:.11*m,pitch:.077+.15*wave,lean:.031*v,
     L:[-w,1.8+lift,.63+.22*wave],R:[w,1.8+lift,.63+.22*wave]})
   }
  }
 }
-export const sx=.19,sy=2.47,sz=.59
+export const sx=.19,sy=2.67,sz=.59
 export function instrument(cast){
  const mount=group(cast,sx,sy,sz)
  for(let j=0;j<3;j++){
@@ -104,7 +104,7 @@ export function instrument(cast){
  ball(knob,navy,0,0,0,.081)
  return {rail,grip,knob,plumb,pointer,ray,beam}
 }
-export const GX=4.63,GY=2.27,GZ=-.54,R=1.517
+export const GX=4.63,GY=2.27,GZ=-1.63,R=1.517
 export function model(cast){
  const base=group(cast,GX,GY,GZ)
  const earth=mesh(base,new T.SphereGeometry(R,80,52),new T.MeshStandardMaterial({map:maps.earth??null,emissiveMap:maps.earth??null,emissive:0x666666,roughness:.84,color:0xffffff}))
@@ -127,7 +127,7 @@ export function model(cast){
  const theta=.63,top=V(0,R/Math.cos(theta),0)
  const mountain=new T.ConeGeometry(.308,top.y-R+.059,13,7)
  const p=mountain.attributes.position
- for(let i=0;i<p.count;i++){const f=1+.18*Math.cos(i*4.13);p.setXZ?.(i,p.getX(i)*f,p.getZ(i)*f);p.setX(i,p.getX(i)*f)}
+ for(let i=0;i<p.count;i++){const f=1+.18*Math.cos(i*4.13);p.setZ(i,p.getZ(i)*f);p.setX(i,p.getX(i)*f)}
  mountain.computeVertexNormals()
  mesh(base,mountain,0x876543,0,(top.y+R-.059)/2,0)
  cyl(base,0xffeedb,0,top.y-.051,0,.001,.102,.081,12)

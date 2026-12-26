@@ -86,8 +86,8 @@ function recess(parent,x,y,z,w,h,trim){
  box(g,trim,0,.02,.09,w*1.25,.09,.19)
 }
 function fortress(o){
- const brick=material('medieval_blocks_03',0xd7a57b,2,3,.075),trim=material('medieval_blocks_03',0xffce99,.55,1,.045),shade=material('medieval_blocks_03',0x916853,.65,1)
- const fort=group(o,-1,0,-17);fort.rotation.y=.34
+ const brick=material('medieval_blocks_03',0xffdbab,1,1.43,.19),trim=material('medieval_blocks_03',0xffe1ae,.36,.67,.14),shade=material('medieval_blocks_03',0x916853,.65,1)
+ const fort=group(o,-1,0,-17);fort.rotation.y=.15;fort.scale.set(.91,1,.91)
  for(let j=0;j<4;j++){
   const face=group(fort);face.rotation.y=j*P/2
   for(const [y,h,w,z] of [[.3,.6,8.6,4.25],[2.84,4.6,7.9,3.95],[6.93,3.6,7.65,3.825],[10.12,2.85,7.18,3.59]]){
@@ -109,6 +109,16 @@ function fortress(o){
    for(let y of [.86,1.21,3.98,4.12])box(face,shade,1.415*d,y,4.26,.32,.115,.52)
   }
   for(let [y,z,w,h]of [[5.49,3.84,.94,2.58],[8.99,3.603,.8,1.99]])for(let x of [-1.48,0,1.48])recess(face,x,y,z,w,h,trim)
+  for(let k=0;k<108;k++){
+   const y=.36+rng()*10.87,x=(rng()-.5)*7.36,z=y<5.1?3.96:y<8.68?3.84:3.604
+   if(Math.abs(x)<1.84)continue
+   const m=box(face,k%3?trim:shade,x,y,z+.028,.38,.172,.102)
+   m.rotation.z=rng()*.095
+  }
+  for(let d of [-1,1])for(let k=0;k<37;k++){
+   let p=mesh(face,fruitGeo,k%3?0x5d7c32:0x7b8f38,d*(2.2+rng()*1.87),.12+rng()*.38,4.57+rng()*.53)
+   p.scale.set(.22,.31,.24)
+  }
   for(let i=-7;i<8;i++)box(face,trim,i*.49,11.64+rng()*.05,3.43,.41,.25+rng()*.31,.64)
   for(let i=0;i<90;i++){
    const bush=mesh(face,fruitGeo,[0x58752d,0x7e932b,0x3e571e][i%3],rng()*7.3-3.65,11.71+rng()*.18,3.32+rng()*.66)
@@ -130,8 +140,8 @@ function landscape(o){
  for(let i=0;i<5;i++){
   const geo=new T.PlaneGeometry(1,1,212,35),a=geo.attributes.position,cols=[]
   for(let j=0;j<a.count;j++){
-   const theta=a.getX(j)*tau,v=a.getY(j)+.5,r=34+24*i+v*28
-   const ridge=4+i*2+4*sin(theta*6+2*i)+2*sin(theta*13+7*i)+sin(theta*21)
+   const theta=a.getX(j)*tau,v=a.getY(j)+.5,r=22+23*i+v*26
+   const ridge=7+i*2.42+5.8*sin(theta*6+2*i)+3.2*sin(theta*13+7*i)+1.9*sin(theta*21)-15*Math.exp(-(((theta-1.70)/.39)**2))
    const y=-14+v*(14+ridge)+1.65*sin(theta*11+v*6)+1.13*cos(theta*24-4*v)+rng()*1.07
    a.setXYZ(j,r*sin(theta),y,-r*cos(theta))
    const c=new T.Color([0x648855,0x517e57,0x6b9476,0x739789,0x80968e][i]).lerp(new T.Color(0xbe9d71),Math.pow(rng(),4)*.7).multiplyScalar(.68+.34*rng())
@@ -180,12 +190,17 @@ export function set(room,cast){
   for(let i=0;i<4;i++)vase(o,x-1.87+i*.76,0,z+2.54,.6+.53*rng(),i%2?0xa14e32:0xd38342)
  }
  for(let [x,z] of [[-3.9,-1.5],[-3.55,-1.2],[6.74,-3.1],[6.14,-3.5],[-2.92,-2.21]])vase(o,x,0,z,.76+.79*rng())
+ for(let i=0;i<42;i++){
+  const d=i%2?1:-1,x=d*(5+rng()*6.7),z=-13.72+rng()*3.42
+  const r=mesh(o,fruitGeo,[0x906646,0x876949,0x534e3d,0x7fa538][i%4],x,.061,z)
+  r.scale.set(.38+rng()*.4,.17+rng()*.5,.48);r.rotation.y=i
+ }
  batch(o);finishLighting(room,cast,true)
  if(maps.sky){room.background=maps.sky;room.backgroundRotation.y=2;room.environment=maps.hdr;room.environmentRotation.y=2}
- room.fog=new T.FogExp2(0xb5d4e8,.0145)
+ room.fog=new T.FogExp2(0xb5d4e8,.0103)
  for(let s of [room,cast]){
   const sun=s.getObjectByName('Sunlight'),r=s===room?23:8
-  sun.position.set(-16,24,15);sun.target.position.set(0,0,s===room?-7:0)
+  sun.position.set(-20,26,20);sun.target.position.set(0,0,s===room?-7:0)
   Object.assign(sun.shadow.camera,{left:-r,right:r,top:r,bottom:-r,far:85});sun.shadow.camera.updateProjectionMatrix()
  }
 }

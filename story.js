@@ -6,7 +6,7 @@ import {duration} from './timing.js'
 export * from './timing.js'
 export {preload} from './textures.js'
 export const agoraAssets=true,staticSun=true
-export const reviewTimes=[0,.84,2,3.6,5.43,6.47,7.6,8.75,10,11.48,13.3,15.64,17.4,19.55,20.9,21.96,23.3,24.9,26.32,27.52,28.8,30.35,32.34,34.23,36.42,37.4,39.75,41.45,43.26,45.85,47.1,49.98,52.76,54.78,56.41,58.3,59.53,61.24]
+export const reviewTimes=[0,.84,2,3.6,5.43,6.47,7.6,8.75,10,11.48,13.3,14.46,15.64,17.4,19.55,20.9,21.96,22.85,23.46,23.91,24.24,24.57,24.9,26.32,27.52,28.8,30.35,32.34,34.23,36.42,37.4,39.75,41.45,43.26,45.85,47.1,49.98,52.76,54.78,56.41,58.3,59.53,61.24]
 export const visualPlan={
  locations:[{name:'Teras pengamatan',at:1.5,detail:'Batu lembah, kaki kayu, alat ukur kuningan, pedagang dan pembawa air.'},{name:'Pasar Nandana',at:21.65,detail:'Relung menara berundak dan kios buah di kaki benteng.'},{name:'Peraga di pelataran',at:31,detail:'Bola Bumi, puncak yang diperbesar dan roda putar pada alas kayu.'}],
  actions:[
@@ -30,36 +30,39 @@ K(3.6,-.34,2.48,.52,5.11,.15,.25)
 B('Mendatar','Meluruskan lengan','Bandul tetap menggantung','Ikuti arah lengan')
 K(4.63,-.39,2.58,.58,4.96,.04,.07)
 K(5.68,-.59,2.77,.45,4.41,.34,.04,-.024)
-K(6.25,-.66,2.87,.4,4.57,.53,.17)
+K(6.25,-.62,2.89,.4,4.57,.31,.17)
 B('Kok langit','Tubuh tertarik mundur','Mata membesar ke langit','Lihat wajah dan lubang')
-K(7.21,-.61,2.84,.47,4.91,.59,-.16,.039)
+K(7.21,-.67,3.28,.47,5.05,.29,-.77,.039)
 K(8.04,-.52,2.55,.47,5.74,.37,.06)
 B('Turunkan','Putar tuas','Alat turun ke arah dataran','Sejajarkan kamera dengan skala')
-K(9.43,-.32,2.5,.55,5.59,.079,.18)
-K(10.43,-.34,2.47,.47,5.55,.14,.29)
+K(9.43,-.39,2.56,.55,5.98,.17,.18)
+K(10.43,-.45,2.54,.47,5.92,.18,.29)
 K(11.25,-.02,2.45,.71,3.54,.05,.19)
 B('Setengah derajat','Jari mengikuti skala','Beda garis tampak','Dorong ke piringan')
 K(12.68,.19,2.48,.74,2.34,0,.07)
 K(13.73,.19,2.48,.74,2.17,0,0)
 K(14.49,-.52,2.39,.38,6.74,-.1,.64)
 B('Seribu tahun','Pembawa air melintas antara pengukuran dan pasar','Ilmuwan mengangkat patok ukur','Lewati teras')
-K(15.72,-2.96,1.94,-3.51,7.68,-.43,.84,-.038)
-K(16.81,-2.87,2,-3.24,8.56,-.31,1.05)
+K(15.72,-4.39,1.98,-5.61,8.56,.08,1.42,-.038)
+K(16.81,-4.02,2.11,-4.55,8.76,.16,1.04)
 K(18.17,-1.12,2.16,.04,7.14,.13,.57,.026)
 K(19.71,-1.47,2.79,.24,3.83,.21,.16)
 B('Al-Biruni','Ilmuwan menunjuk ke dataran','Terlihat jarak dari benteng ke patok','Tarik jauh membuka tampak menara')
 K(20.34,-1.23,2.45,.12,5.58,.12,.57)
-K(21.47,-.81,4.53,-12.9,22.62,-.13,3.55,-.025)
-K(22.21,-.6,4.21,-11.45,22.51,-.08,4.6)
-K(23.4,-1.32,1.86,-1.36,10.79,.12,5.13)
-K(24.42,-.52,2.21,.49,6.43,.49,1.11)
+K(21.47,-.81,5.16,-12.9,28.62,-.24,5.45,-.025)
+K(22.21,-.6,4.92,-11.45,26.36,-.27,6.02)
+K(22.85,-.87,2.13,-.52,8.61,-.65,3.8,-.04)
+K(23.46,2.45,2.72,1.32,5.82,-1.665,1.09,-.018)
+K(23.99,2.82,2.62,1.42,5.71,-1.688,.99,0)
+K(24.53,.22,2.27,.65,6.43,-.81,1.64,.048)
+K(25.19,-.47,2.43,.43,5.78,.18,.62)
 B('Sudut turun','Bandingkan arah dari patok','Ilmuwan menyelaraskan kembali alat','Menyapu di depan teras')
 K(25.59,-.45,2.46,.43,5.32,.47,.15)
 K(27.23,-.33,2.43,.62,5.37,.089,.13)
 K(28.29,1.44,2.31,.02,8.12,-.17,.74,-.051)
 B('Bumi dari samping','Murid menggerakkan peraga','Bola berputar','Ikuti arah bidik sampai roda')
-K(29.24,2.65,2.25,-.5,6.52,-.23,.78)
-K(30.28,3.14,2.29,-.56,7.27,-.095,.58,.022)
+K(29.24,2.65,2.25,GZ,6.52,-.23,.78)
+K(30.28,3.14,2.29,GZ,7.27,-.095,.58,.022)
 K(31.23,4.29,2.52,GZ,7.61,.04,.13)
 B('Ikuti garis','Mistar menyentuh puncak model','Titik singgung bersinar','Dekati puncak')
 K(32.8,5.07,3.37,GZ,4.93,.1,.2)
@@ -80,7 +83,7 @@ K(50.82,4.99,2.94,GZ,5.94,.043,-.16)
 K(52.64,4.78,3.35,GZ,5.04,-.055,.05)
 K(53.95,4.86,3.25,GZ,5.53,-.071,.17)
 B('Begitulah caranya','Tangan murid beralih ke ilmuwan','Keduanya membandingkan hasil','Mundur sepanjang garis semula')
-K(55.53,3.42,2.16,-.38,9.22,.05,1.17)
+K(55.53,3.42,2.16,-1.14,9.22,.05,1.17)
 K(56.76,1.73,2.04,.02,12.12,.19,2.03,.025)
 K(58.49,-.22,2.39,.37,6.89,.37,.64)
 B('Setengah derajat','Putar kembali bidikan','Ilmuwan tersenyum','Tutup pada wajah dan skala')
@@ -109,15 +112,15 @@ export function build(wide){
  }
  function pose(t,i){
   path(camera,t,i);camera.focus=Math.hypot(camera.position.x<0?camera.position.x*.22:0,camera.position.z-.31)
-  if(t>=20.68&&t<=23.88)camera.focus+=12*hold(t,20.68,21.49,22.45,23.88)
+  if(t>=20.68&&t<=24.61)camera.focus+=12*hold(t,20.68,21.49,24.01,24.61)
   anchors.length=0;crowd(t)
   const H=(...args)=>hold(t,...args),E=(p,q)=>ease(p,q,t),peek=H(4.61,5.53,5.98,6.3)+H(8.04,8.52,9.7,10.21)+H(24.46,25.12,26.97,27.57)+H(58.67,59.44,59.93,60.38)
   const alarm=gasp(t),j=joy(t),w=wave(t),happy=end(t),point=H(10.64,11.19,13.73,14.41)+H(54.66,55.36,57.39,58.07)
-  const drop=E(8.22,9.64)-E(23.88,24.92)+E(25.5,26.96)-E(55.65,57.18)+E(59.07,60.15)
+  const drop=E(8.22,9.64)-E(22.63,23.42)+E(25.5,26.96)-E(55.65,57.18)+E(59.07,60.15)
   dial.rail.rotation.z=.239*(1-E(1.68,3.59))-.126*drop
   dial.plumb.rotation.z=.093*Math.sin(8*t)*(.25+H(1.6,2.1,3.34,4.66)+H(5.5,6.02,6.33,7.74)+H(8.2,8.72,9.22,10.55))
-  dial.ray.visible=t>3.3&&t<10.72||t>25.47&&t<29.94||t>59
-  dial.ray.scale.x=.01+.99*(H(3.34,4.04,10.19,10.7)+H(25.47,26.88,28.9,29.94)+E(59,59.87))
+  dial.ray.visible=t>3.3&&t<10.72||t>23.15&&t<29.94||t>59
+  dial.ray.scale.x=.01+.99*(H(3.34,4.04,10.19,10.7)+H(23.15,23.82,28.9,29.94)+E(59,59.87))
   const approach=E(0,1.41),move=H(14.17,15.28,23.29,24.5)
   const grip=H(1.19,1.74,13.96,14.42)+H(24.23,24.91,27.64,28.17)+E(58,58.72)
   staff.rotation.z=-.055+.148*H(16.5,18.02,20.26,21.4)
@@ -126,10 +129,10 @@ export function build(wide){
   const tilt=.106*Math.sin(3.69*t)+.13*point
   const state=t<1.4?'smirk':t<3.12?'doubt':t<4.61?'grin':t<6?'doubt':t<7.56?'shock':t<9.72?'doubt':t<10.79?'grin':t<13.91?'talk':t<16.81?'smirk':t<18.56?'doubt':t<20.81?'grin':t<24.6?'talk':t<26.52?'doubt':t<28?'grin':t<54?'smirk':t<58.73?'talk':t<60.13?'doubt':'grin'
   const left=[-.69-.28*alarm.hand-.21*w.hand,1.45+1.36*alarm.hand+1.15*w.hand+1.29*happy.hand+.13*Math.cos(t*5),.33]
-  const x=-1.345-1.38*(1-approach)-.21*move-.15*alarm.body
+  const x=-1.372-1.38*(1-approach)-.21*move-.15*alarm.body
   a(t,x,.067+.12*peek-.28*move,state,{run:.48*H(0,.07,1.17,1.51),yaw:.39+.58*peek+.46*(1-approach)-.3*w.body,stance:.09,
    lean:-.136*peek+.146*alarm.body-.058*Math.cos(t*3.45)+.079*j.body+.088*happy.body,pitch:.071+.095*peek-.12*alarm.body,
-   turn:.14+.17*peek-.67*alarm.head-.57*j.head-.58*w.head-.75*happy.head+.12*Math.sin(t*2.69),
+   turn:.14+.21*peek-.13*alarm.head-.57*j.head-.58*w.head-.75*happy.head+.12*Math.sin(t*2.69),
    look:.69-1.45*alarm.eyes-1.31*j.eyes-1.4*w.eyes-1.39*happy.eyes+.19*Math.cos(3.1*t+.35),lookY:.46-.48*peek-1.45*alarm.eyes-.96*w.eyes-.89*happy.eyes,
    nod:.13-.19*peek-.26*alarm.head-.22*w.head+.09*Math.cos(4.31*t),tilt:tilt-.17*alarm.head,hop:alarm.hat*2+j.hat+happy.hat,flush:.34*alarm.body,
    L:({body})=>{if(holdStaff===1)anchors.push([a.palms[0],staffGrip,'tongkat']);return [...V(...left).lerp(body.worldToLocal(staffGrip.clone()),holdStaff).toArray(),happy.hand>.61?'point':'grip']},
@@ -140,7 +143,7 @@ export function build(wide){
   globe.earth.rotation.set(-.28,-1.31-rot*1.75-.12*Math.sin(t*.4),.28)
   const up=H(30.18,30.64,31.4,32.2)+H(39.83,40.62,42.22,43.1)+H(55.15,55.63,57.68,58.38)
   const turn=H(27.73,28.54,30.01,30.58)+H(53.13,53.89,55,55.59)
-  b(t,1.96+.149*turn,-.79,t<29.56?'doubt':t<30.28?'shock':up>.4?'grin':Math.sin(3*t)>.25?'talk':'smirk',{
+  b(t,1.96+.149*turn,GZ-.25,t<29.56?'doubt':t<30.28?'shock':up>.4?'grin':Math.sin(3*t)>.25?'talk':'smirk',{
    yaw:.63*turn-.49+.22*Math.sin(t*1.44),look:turn*1.6-.75,lookY:.44-.89*up,turn:.44*turn+.2*Math.sin(t*2.9),tilt:.17*Math.cos(t*3.64),lean:-.16*crank+.089*Math.sin(t*3),pitch:.162*crank+.047,nod:.19*crank-.32*up+.064*Math.sin(t*4),
    R:reach(b,1,globe.handle,crank,[.58+.31*up,1.69+1.17*up+.12*Math.cos(t*2.6),.42],'engkol'),
    L:[-.64-.38*up,1.48+.37*Math.sin(t*3.9)+1.22*up,.31,up>.5?'point':'grip']})
@@ -197,16 +200,20 @@ export function overlay(g,t,{W,H}){
   path([p,h],cream,6,[16,15]);path([p,q],sun,7);arc(p,h,q,180,sun)
   badge([W*.5,426],'≈ 0,5°',sun,72);badge([W*.5,536],'Sudut diperbesar',cream,32)
  }
- if(t>=20.79&&t<23.58){g.globalAlpha=gate(20.79,21.1,22.94,23.58);badge([540,324],'Benteng Nandana',cream,49)}
+ if(t>=20.79&&t<23.58){g.globalAlpha=gate(20.79,21.1,22.35,22.76);badge([540,237],'Benteng Nandana',cream,49)}
  if(t>=30.15&&t<=54.92){
   g.globalAlpha=gate(30.15,30.91,54.2,54.92)
   const loc=(x,y)=>project(world(base,x,y,0))
   const O=loc(0,0),M=loc(0,top.y),T=loc(R*Math.sin(theta),R*Math.cos(theta)),D=loc(0,R),L=loc(1.13,top.y)
   badge([540,305],'Ilustrasi • skala diperbesar',cream,35)
+  if(t>=40.19){
+   g.save();g.globalAlpha*=F(40.19,40.68)*.38;g.fillStyle='#032849'
+   g.beginPath();g.moveTo(...M);g.lineTo(...T);g.lineTo(...O);g.closePath();g.fill();g.restore()
+  }
   dot(M,sun,15);path([M,L],cream,5,[12,13])
-  trace(M,T,F(31.26,33.9),sun,10)
-  trace(T,O,F(35.54,37.29),ice,11+7*gate(47,47.8,50.8,51.2))
-  trace(O,M,F(37.93,40.2),cream,9)
+  trace(M,T,F(31.26,33.9),sun,14)
+  trace(T,O,F(35.54,37.29),ice,15+7*gate(47,47.8,50.8,51.2))
+  trace(O,M,F(37.93,40.2),cream,13)
   if(t>=40.19){
    let a=mix2(T,M,.139),b=mix2(T,O,.105)
    path([a,[a[0]+b[0]-T[0],a[1]+b[1]-T[1]],b],orange,9)
