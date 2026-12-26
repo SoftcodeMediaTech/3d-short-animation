@@ -38,10 +38,11 @@ export function square(p,roadStage,tile){
  box(p,0xffcc28,x+d*1.253,.224,-15.117,.411,.034,.228)
  }
  }
- for(let x of [-12.73,-1.817]){
+ for(let x of [-12.73]){
  cyl(p,pad,x,2.145,-15.82,.067,4.29)
  const sign=group(p,x,3.916,-15.822)
  box(sign,pad,0,0,0,1.354,1.55,.101,.035)
+ label(sign,"P",0,.13,-.059,1.202,1.074,"#125793").rotation.y=pi
  label(sign,'P',0,.13,.058,1.202,1.074,'#125793')
  label(sign,'STAFF',0,-.544,.063,1.202,.279,'#125793')
  }

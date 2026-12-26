@@ -36,7 +36,7 @@ export const cameraObstacles=[
  ['back wall',[0,5,-35.8],[24,10,.4]],['ceiling',[0,9.79,-27.11],[24.92,.52,18.28]],
  ['left facade',[-7.76,3,-18.8],[8.48,6,.51]],['right facade',[7.76,3,-18.8],[8.48,6,.51]],['lintel',[0,8.02,-18.8],[24,4.04,.51]],['school',[20.45,5.2,54],[9.5,10.4,22.4]],['counter',[0,.88,-32.12],[3.69,1.76,1.42]],['market',[0,5.18,78.6],[28.9,10.36,11.47]],['school fence',[6.55,.86,60.4],[.3,1.72,6.5]]
 ].map(([name,center,size])=>({name,center,size,margin:.08}))
-const passes=[[10.44,10.91,-1],[17.81,18.21,1],[20.98,21.37,-1],[26.34,26.72,1]]
+const passes=[[10.44,10.91,-1],[17.81,18.21,1],[20.98,21.37,-1],[26.09,26.75,1]]
 export const crossings=passes.map(([a,b,sign],k)=>['Hall doors '+(k+1),a,b,[0,3,-18.8],[3.36,2.96,.53],sign])
 export const flights=passes.map(([from,to])=>({from,to}))
 export const reviewTimes=[0,.32,.67,1.29,1.49,1.68,2.05,2.63,3.1,3.61,3.91,4.16,4.44,4.68,4.99,5.55,5.91,6.13,6.46,7.13,7.85,8.11,8.68,9.28,9.72,10.04,10.34,10.51,10.65,10.85,11.08,12.83,13.96,15.21,16.41,17.59,18.02,18.22,18.34,19.87,20.69,20.91,21.23,21.48,21.64,21.84,21.92,22.68,23.5,24.4,24.68,25.35,25.82,26.23,26.53,26.95,27.23,27.54,27.88,28.06,28.39,28.63,28.95,29.28,29.63,29.73,29.91,30.17,30.39,30.58,30.79,30.95,31.76,32.16,32.81,33.61,34.66,35.66,36.91,37.67,37.9,38.18,38.43,39.4,39.91,40.83,41.77,42.48,43.58,44.32,45.36,46.83,47.88,49.53,50.56,51.63,53.47,54.99,56.36,57.68,61.58,62.72,63.15,63.47,63.74,64]
@@ -140,7 +140,7 @@ export function build(wide){
  const steer=.258*w(40.86,41.61,41.86,42.49)+bank*1.64+.34*w(32,32.68,33.09,33.53)
  wheel.rotation.z=-steer
  car.roll(z-bayZ,bank);car.fold(t);car.boarding(t)
- bus.p.position.set(bx,0,bz);bus.p.rotation.y=by;bus.roll(bz-12+16.37*e(47.4,50.88),(bearing(bz+2)-bearing(bz-2))*.51)
+ bus.p.position.set(bx,0,bz);bus.p.rotation.y=by;bus.roll(bz-12+19.3*e(47.4,50.88),(bearing(bz+2)-bearing(bz-2))*.51)
  const curve=bearing(bz+1.7)-bearing(bz-1.7)
  bus.busRim.rotation.z=-curve*.82
  operator(t,.894,3.654,Math.abs(curve)>.32?'doubt':'smirk',{scale:.855,y:1.244,seated:true,turn:.366*curve+.1*C(2*t),lean:-.177*curve,nod:.074*S(6*t),L:grip(bus.busRim,-.345,0,0,1,-1),R:grip(bus.busRim,.345,0,0,1)})
@@ -161,7 +161,7 @@ export function build(wide){
  const pull=e(29.6,30.06),enter=e(30.34,30.98)
  // Move round the desk, through the doors, across the sidewalk behind
  // the parked car, then forward to the handles. Enter from either side.
- const half=.82+1.74*e(23.51,24.11)+.225*side+1.52*pull
+ const half=.82+1.74*e(23.51,24.11)-1.36*w(24.48,25.23,27.29,28.43)+.225*side+1.52*pull
  const px=mix(d*half,d*.82,enter)
  const pz=-33.19+16.16*leave+5.14*along+.773*pull-.55*w(29.61,29.77,29.94,30.16)-.307*w(30.15,30.56,30.78,31.07)
  const Y=.126*b(30.02,.531)-.855*seat
@@ -249,7 +249,7 @@ export function build(wide){
  const wrist=weight>0?world(hand(eng,strike>0?1:0)):V()
  if(strike>0)wrist.lerp(world(site.staff[0].hammer,0,.745,.331),.385)
  track(camera,t,i,weight>0?{target:wrist.toArray(),weight}:null)
- camera.zoom=1-.211*w(3.64,4.26,5.37,5.96)-.147*w(6.36,6.79,10.38,10.97)-.176*w(17.7,18.48,19.73,20.83)-.164*w(32.93,33.74,35.53,36.69)-.224*w(25.44,25.96,30.56,31.27)-.175*w(31.42,31.98,32.47,32.91)-.186*w(50.37,51.12,56.47,57.64)+.46*w(45.5,46.32,49.53,50.21)+.46*w(57.34,58.45,62.79,63.23)+1.34*w(60.31,61.41,62.62,63.14)
+ camera.zoom=1-.211*w(3.64,4.26,5.37,5.96)-.147*w(6.36,6.79,10.38,10.97)-.176*w(17.7,18.48,19.73,20.83)-.164*w(32.93,33.74,35.53,36.69)-.224*w(25.44,25.96,30.56,31.27)-.302*w(25.87,26.37,26.56,27.21)-.175*w(31.42,31.98,32.47,32.91)-.186*w(50.37,51.12,56.47,57.64)+.46*w(45.5,46.32,49.53,50.21)+.46*w(57.34,58.45,62.79,63.23)+1.34*w(60.31,61.41,62.62,63.14)
  camera.updateProjectionMatrix();camera.focus=Math.max(3.65,Math.min(16,Math.abs(camera.position.y-2)*1.31+3.86))
  }
  const subjects={mayor:boss,engineer:eng,driver,peg:site.staff[0].peg,hammer:site.staff[0].hammer,ruler:off.ruler,wheel,mirror,ball:game.orb,ticket,map,measure:car.ruler}

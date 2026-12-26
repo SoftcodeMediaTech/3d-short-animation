@@ -114,7 +114,7 @@ export function civicHall(root,cast){
  for(let x of [-.88,.55])rod(clock,green,V(0,0,1.914),V(x,.949,1.914),.052)
  const leaves=[]
  for(let d of [-1,1]){
- const pivot=group(cast,d*3.49,0,threshold+.316),s=group(pivot,-d*1.741,0,0)
+ const pivot=group(cast,d*3.49,0,threshold+.532),s=group(pivot,-d*1.741,0,0)
  leaves.push([d,pivot])
  for(let x of [-1,1])box(s,green,x*1.635,2.971,0,.21,5.942,.164)
  for(let y of [.266,2.279,5.761])box(s,green,0,y,0,3.352,.366,.183)
@@ -124,5 +124,5 @@ export function civicHall(root,cast){
  }
  // The two leaves swing outward to clear the approach.
  box(p,ink,0,6.105,-.506,14.481,.143,.33)
- return t=>{for(let [d,s] of leaves)s.rotation.y=d*1.549*ease(9.86,10.53,t)}
+ return t=>{for(let [d,s] of leaves)s.rotation.y=d*(1.549*ease(9.86,10.53,t)+(d<0?1.506*ease(10.53,11.13,t):0))}
 }
