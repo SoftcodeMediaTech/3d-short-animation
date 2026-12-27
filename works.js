@@ -15,7 +15,7 @@ export function works(room,cast){
  const roll=roller.children.filter(o=>Math.abs(o.position.y-.897)<.01&&o.isGroup)
  const shadows=[paver,roller].map((o,i)=>{const disc=ball(o,0x393120,0,.004,0,i?1.43:1.99,.012,i?2.21:3.61);disc.castShadow=false;return disc})
  function progress(t){
-  return 241-144*ease(17.73,18.74,t)-31*ease(18.54,19.22,t)-61*ease(19.14,20.07,t)
+  return 241+1200*(1-ease(17.73,18.46,t))-144*ease(17.73,18.74,t)-31*ease(18.54,19.22,t)-61*ease(19.14,20.07,t)
  }
  function travel(t){
   const z=progress(t),z2=z+12.2

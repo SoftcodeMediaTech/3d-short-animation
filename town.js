@@ -1,7 +1,8 @@
+import {pane,blinds} from './architecture.js'
 import {T,V,group,box,cyl,rod,ball,ring,pi,mesh,basic,art,picture,flat,shadow,ease,mix,bump,clip,line,gold} from './king/studio.js'
 import {lumber,enamel} from './outside.js'
 import {label} from './village.js'
-const navy=0x0d3447,trim=0xffd77a,black=0x251b23,teal=0x075563,white=0xffead4
+const navy=0x0d3447,trim=0xb9995a,black=0x251b23,teal=0x075563,white=0xffead4
 function bulletin(p,x,z){
  const n=group(p,x,0,z)
  box(n,lumber(),0,2.53,0,2.45,2.331,.18)
@@ -16,22 +17,13 @@ function bulletin(p,x,z){
  }
  label(n,'NOTICE BOARD',0,3.433,.162,2.23,.348,'#074b4a')
 }
-function windowGlass(){
- return picture(512,512,(g,a,b)=>{
- const grad=g.createLinearGradient(0,0,0,512);grad.addColorStop(0,'#5d8eae');grad.addColorStop(.6,'#d2edf2');grad.addColorStop(1,'#98b37a')
- g.fillStyle=grad;g.fillRect(0,0,a,b)
- for(let i=0;i<7;i++){
- g.fillStyle='#ffffff48';g.beginPath();g.moveTo(i*188-433,b);g.lineTo(i*188,0);g.lineTo(i*188+57,0);g.lineTo(i*188-376,b);g.fill()
- }
- })
-}
 function counter(p){
  const alcove=group(p,0,0,-5.32)
- box(alcove,teal,0,2.1,0,8.85,4.19,.17)
+ box(alcove,lumber(),0,2.1,0,8.85,4.19,.17)
  box(alcove,lumber(),0,.77,.16,8.89,1.54,.122)
  for(let k=-8;k<=8;k++)box(alcove,0x753913,.526*k,.77,.232,.034,1.53,.08)
  for(let y of [.08,1.57,4.071])box(alcove,trim,0,y,.233,8.85,.078,.17)
- const glass=windowGlass()
+ const glass=pane()
  for(let d of [-1,1]){
  const w=group(alcove,d*2.818,2.871,.174)
  flat(w,glass,0,0,.098,2.112,2.174)
@@ -39,22 +31,24 @@ function counter(p){
  box(w,white,1.043*i,0,.149,.059,2.214,.066)
  box(w,white,0,1.067*i,.15,2.138,.062,.069)
  }
- for(let j=0;j<5;j++){
- let c=cyl(alcove,j%2?0x9b1523:0xc62128,d*(1.42-j*.151),2.743,.338,.131,2.62,.157,11)
- c.rotation.z=-d*.094
+ blinds(w,d)
+ for(let k=0;k<3;k++){
+  const frame=group(alcove,d*(.985+.276*k),2.87,.153)
+  box(frame,lumber(),0,0,0,.255,2.38,.117)
+  box(frame,0x503421,0,0,.076,.193,2.226,.036)
  }
- box(alcove,gold,d*1.18,2.32,.518,.869,.136,.05,.018)
  for(let y of [.31,3.92])box(alcove,trim,d*4.24,y,.51,.728,.28,.961)
  cyl(alcove,white,d*4.24,2.12,.51,.275,3.44,.321,16)
  }
  const seal=group(alcove,0,3.104,.18)
- cyl(seal,navy,0,0,0,.771,.119).rotation.x=pi/2
- ring(seal,gold,0,0,.073,.701,.056).rotation.x=0
+ seal.scale.setScalar(.827)
+ cyl(seal,0x33241a,0,0,0,.771,.119).rotation.x=pi/2
+ ring(seal,trim,0,0,.073,.701,.056).rotation.x=0
  for(let i=0;i<5;i++){
  let a=group(seal,0,0,.11);a.rotation.z=2*pi*i/5
  cyl(a,trim,0,.245,0,0,.47,.167,3)
  }
- label(alcove,'PUBLIC WORKS',0,1.913,.326,1.97,.376,'#0f394a','#ffe48e')
+ ring(seal,trim,0,0,.096,.609,.014).rotation.x=0
  bulletin(p,6.638,-5.41)
  for(let d of [-1,1]){
  const pot=group(p,d*3.824,0,-4.37)
@@ -98,7 +92,7 @@ export function neighborhood(p){
  }
  // Patchwork bunting above the stalls with eyelets, guy wires and bell.
  for(let j=0;j<2;j++){
- const p0=group(p,0,0,243+j*3.6)
+ const p0=group(p,0,0,1443+j*3.6)
  for(let d of [-1,1])cyl(p0,navy,10.65*d,4.353,0,.082,8.706)
  const pt=x=>V(x,7.32+1.36*x*x/113.4,0)
  for(let i=0;i<30;i++){

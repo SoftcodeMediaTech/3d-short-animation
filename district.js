@@ -1,7 +1,7 @@
 import {T,V,pi,group,box,cyl,rod,ball,ring,mesh,basic,art,flat,shadow,picture,random} from './king/studio.js'
 import {label} from './village.js'
 import {lumber,enamel} from './outside.js'
-const stone=0xf4e6ca,steel=0x294451,dark=0x19272e,brass=0xf8ba43
+const stone=0xe4d6c5,steel=0x294451,dark=0x19272e,brass=0xf8ba43
 function masonry(x,y){
  const r=random(7422),tex=art(1024,512,g=>{
  g.fillStyle='#c8a48c';g.fillRect(0,0,1024,512)
@@ -30,14 +30,22 @@ function classroom(){
  g.fillStyle='#784634';g.fillRect(i*72,387,61,99)
  g.fillStyle='#c5996f';g.fillRect(i*72,387,61,12)
  }
+ for(let i=0;i<9;i++){g.fillStyle='#dbe3d832';g.fillRect(0,10+i*17,w,10)}
  for(let i=0;i<10;i++){
- g.fillStyle='#b6ebff27';g.beginPath();g.moveTo(i*153-255,h);g.lineTo(i*153,0);g.lineTo(i*153+41,0);g.lineTo(i*153-214,h);g.fill()
+ g.fillStyle='#b6ebff12';g.beginPath();g.moveTo(i*153-255,h);g.lineTo(i*153,0);g.lineTo(i*153+41,0);g.lineTo(i*153-214,h);g.fill()
  }
  })
 }
 export function campus(root){
  const p=group(root,15.71,0,54);p.rotation.y=-pi/2
  const brick=masonry(4,3),glass=classroom()
+ for(let d of [-1,1]){
+  cyl(p,0x575855,d*11.314,5.09,.123,.081,10.18)
+  for(let y of [1.41,3.69,6.04,8.53])cyl(p,steel,d*11.314,y,.123,.12,.127)
+  box(p,0x47545c,d*6.41,10.68,-5.07,2.84,.36,2.27)
+  for(let i=0;i<12;i++)box(p,0xb6b9ab,d*6.41+i*.199-1.09,10.876,-5.07,.102,.039,2.16)
+ }
+ for(let k=-27;k<=27;k++)box(p,stone,k*.41,10.191,.126,.192,.264,.253)
  box(p,brick,0,5.17,-4.739,22.42,10.34,9.48)
  for(let y of [.34,5.004,9.94,10.42])box(p,stone,0,y,-4.68,22.91,.24,9.91)
  for(let x of [-10.94,-6.74,-2.43,2.43,6.74,10.94]){

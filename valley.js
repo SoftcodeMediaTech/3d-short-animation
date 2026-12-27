@@ -86,7 +86,7 @@ export function valley(room,road){
  const crops=[0xd6b345,0x89b33f,0xf5c243,0x9fbc57,0xae743b,0x629235].map(color=>mat({map:rows,color,bumpMap:rows,bumpScale:.036}))
  const hay=mat({map:rows,color:0xebba63}),wood=lumber()
  for(let d of [-1,1]){
-  for(let k=0;k<4;k++)for(let j=0;j<11;j++){
+  for(let k=0;k<4;k++)for(let j=0;j<5;j++){
    const inner=k===0,from=inner?(j<2||j>4&&j<8?10.8:34):61+(k-1)*32
    const w=inner?58-from:30,depth=24.3,z=19+j*26.6
    flat(p,crops[(j*3+k*5+Math.floor(rng()*5))%6],d*(from+w*.5),-.019,z,w,depth).rotation.x=-pi/2
@@ -95,13 +95,13 @@ export function valley(room,road){
     cyl(a,hay,0,0,0,.89,1.92,.89,16).rotation.z=1.57
    }
   }
-  for(let z of [26,34,152,168,187]){
+  for(let z of [26,34]){
    const a=group(p,d*(13+rng()*5),.76,z)
    a.rotation.y=rng()*2
    cyl(a,hay,0,0,0,.76,1.54,.76,28).rotation.z=pi/2
    for(let q of [-1,1])cyl(a,0x93642d,q*.49,0,0,.769,.039,.769,28).rotation.z=pi/2
   }
-  for(let start of [32,138]){
+  for(let start of [32]){
    for(let i=0;i<5;i++){
     const z=start+14*i,x=d*(start===32?16.8:8.7)
     if(start===32&&i>=2)continue
@@ -115,12 +115,7 @@ export function valley(room,road){
     }
    }
   }
-  for(let i=0;i<17;i++){
-   const x=d*(22+9.3*i),z=267+rng()*19,h=6+8*rng()
-   box(p,[0xf6b889,0xffcb7e,0xe4956b][i%3],x,h/2,z,8.9,h,7.8)
-   for(let j=0;j<3;j++)box(p,0x44647c,x,h-.94-1.72*j,z-3.91,7.8,.94,.03)
-   for(let q of [-1,1])box(p,0xa64029,x+q*2.18,h+.96,z,5.1,.29,8.6).rotation.z=-q*.44
-  }
+
  }
  // Verge wildflowers, gravel and bands of short grass around the paved shoulders.
  const gravel=group(room);gravel.name="ballast"

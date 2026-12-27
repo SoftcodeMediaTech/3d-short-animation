@@ -1,6 +1,6 @@
 import {T,group,V,box,cyl,rod,ball,mesh,flat,art,basic,ease,pi,random} from './king/studio.js'
 import {batch,lumber} from './outside.js'
-import {road} from './village.js'
+import {planY} from './village.js'
 // Height here is local Z. The modeller's sloping table faces the audience.
 export function model(desk){
  const sheet=group(desk,0,2.007,0)
@@ -49,7 +49,7 @@ export function model(desk){
  rod(pen,0xf6b128,V(-.303,.195,.699),V(-.328,.211,.756),.047)
  rod(pen,0xff9584,V(-.328,.211,.756),V(-.35,.225,.806),.041)
  // One shared curve drives the wrist, the graphite point and both edges of the ink.
- const path=u=>V(-1.142+2.284*u,.048*road(51+77*u),.012)
+ const path=u=>V(-1.142+2.284*u,planY(u),.012)
  const n=130,attr=new T.BufferAttribute(new Float32Array(6*(n+1)),3)
  const geo=new T.BufferGeometry(),indices=[]
  for(let j=0;j<n;j++){const i=j*2;indices.push(i,i+2,i+1,i+1,i+2,i+3)}

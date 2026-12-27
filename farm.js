@@ -61,7 +61,7 @@ export function fields(room){
  grain.wrapS=grain.wrapT=T.RepeatWrapping;grain.repeat.set(5,6)
  const straw=new T.MeshStandardMaterial({map:grain,roughness:1}),maize=new T.MeshStandardMaterial({color:0x99be27})
  for(let d of [-1,1]){
- for(let [x,z,w,h,c] of [[35,87,22,30,1],[54,104,11,21,0],[49,64,19,21,1],[25,61,14,13,0],[29,168,19,32,1],[42,133,21,11,0]]){
+ for(let [x,z,w,h,c] of [[35,87,22,30,1],[54,104,11,21,0],[49,64,19,21,1],[25,61,14,13,0],[42,133,21,11,0]]){
  const a=group(p,x*d,0,z)
  box(a,c?straw:maize,0,.245,0,w,.545,h)
  if(c){
@@ -83,7 +83,7 @@ export function fields(room){
  }
  })
  const track=new T.MeshStandardMaterial({map:dirt,transparent:true,depthWrite:false,roughness:1})
- for(let [z,l] of [[44,51],[163,68]])flat(early,track,-1.48,-.012,z,5.3,l).rotation.x=-pi/2
+ for(let [z,l] of [[44,51]])flat(early,track,-1.48,-.012,z,5.3,l).rotation.x=-pi/2
  const blades=[],colors=[]
  for(let i=0;i<19200;i++){
  const x=(rnd()-.5)*20.1,z=6.1+232*rnd()
@@ -118,7 +118,7 @@ export function fields(room){
  g.fillRect(43*x+3,32*y+5,35,19)
  }
  })
- for(let j=0;j<43;j++){
+ for(let j=0;j<21;j++){
  let x=j<21?-154+rnd()*25:-57+(j-21)*5.4,z=j<21?-35+j*5.52:293+rnd()*23
  let h=17+27*rnd()+10*Math.cos(j*.47)
  box(p,glass,x,h/2,z,4.9,h,4.81);box(p,0xfff8ed,x,h,z,5.1,.34,5.03)

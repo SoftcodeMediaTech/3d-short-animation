@@ -2,7 +2,7 @@ import {model} from './maquette.js'
 import {sedan,schoolBus} from './vehicles.js'
 import {T,V,group,box,cyl,ball,rod,ring,pi,art,mesh,shadow,flat,basic,picture,ease,mix,clip,bump} from './king/studio.js'
 import {lumber,enamel,batch} from './outside.js'
-import {label,road,bearing} from './village.js'
+import {label,road,bearing,planY} from './village.js'
 const yellow=0xffb323,ivory=0xfff3cd,ink=0x162535,steel=enamel(0xbac8d4,.23,.76),paint=enamel(0xe8291b,.29,.31),dark=0x211e28
 export function chart(parent,w,h){
  const m=picture(1024,640,g=>{
@@ -19,7 +19,7 @@ export function chart(parent,w,h){
    g.fillStyle='#fff1ca';g.fillRect(x-13,y-21,26,48);g.fillRect(x-46,y-26,16,21);g.fillRect(x+30,y-26,16,21)
    g.fillStyle='#1a3144';g.font='900 44px DejaVu Sans';g.textAlign='center';g.fillText(name,x,y+77)
   }
-  g.strokeStyle='#344963';g.lineWidth=27;g.lineCap='round';g.beginPath();g.moveTo(78,315);g.bezierCurveTo(328,315,288,169,386,233);g.bezierCurveTo(495,370,531,280,574,277);g.bezierCurveTo(637,273,627,315,688,315);g.lineTo(950,315);g.stroke()
+  g.strokeStyle='#344963';g.lineWidth=27;g.lineCap='round';g.beginPath();for(let k=0;k<=150;k++)g.lineTo(78+610*k/150,315-435*planY(k/150));g.lineTo(950,315);g.stroke()
   g.lineWidth=4;g.strokeStyle='#fff0aa';g.setLineDash([12,13]);g.stroke()
  },false)
  const p=group(parent);box(p,ivory,0,0,-.03,w,h,.056,.022);flat(p,m,0,0,.002,w,h)
@@ -38,8 +38,15 @@ export function office(cast){
  let desk=group(cast,0,0,-32.12)
  for(let d of [-1,1])for(let e of [-1,1])box(desk,lumber(),d*1.56,.85,e*.47,.16,1.7,.16,.03)
  box(desk,lumber(),0,1.67,0,3.69,.17,1.42,.045)
- box(desk,0x124b59,0,1.17,.49,3.15,.83,.15,.04)
- label(desk,'MAYOR',0,1.18,.57,1.87,.512,'#0f3743','#ffdb78')
+ box(desk,lumber(),0,1.17,.49,3.15,.83,.15,.04)
+ for(const s of [-1,1]){
+ box(desk,lumber(),s*1.256,.845,.01,.734,1.512,1.18,.021)
+ for(let j=0;j<3;j++){
+  box(desk,0x694027,s*1.256,.395+.458*j,.619,.663,.414,.071,.019)
+  box(desk,0xb69455,s*1.256,.483+.458*j,.684,.28,.049,.059,.013)
+ }
+ }
+ label(desk,'MAYOR',0,1.18,.57,1.34,.411,'#2d2622','#d9bd80')
  const terrain=model(desk)
  const ruler=rule(desk,2.21)
  for(let x of [-1.58,1.59]){

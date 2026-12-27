@@ -1,3 +1,5 @@
+import {pane} from './architecture.js'
+import {hinterland} from './horizon.js'
 import {valley} from './valley.js'
 import {square} from './square.js'
 import {civicHall} from './hall.js'
@@ -10,20 +12,31 @@ import {lightSet} from './src/finishes.js'
 import {sunDirection,relief} from './studio/environment.js'
 import {lighting,lumber,land,tar,batch,enamel} from './outside.js'
 const navy=0x153652,cream=0xffefcf,red=0xcd4234,teal=0x047b87,gold=0xffbf38
-export const schoolOffset=66,marketOffset=174
+export const schoolOffset=66,marketOffset=1374
 const bends=z=>3.4*ease(6,15,z)-6.8*ease(15,26,z)+5.85*ease(26,37,z)-2.45*ease(37,45,z)
-export const road=z=>bends(z-schoolOffset)
+// Survey chainage, in scene units. Ease the tangent to zero at each apex.
+const alignment=[[18,0],[35,-2.35],[56,2.74],[71,0],[125,0],[147,6.5],[182,-7.2],[225,10],[272,-12],[327,11],[380,-15],[448,17],[525,-18],[593,12],[652,-11],[720,18],[802,-22],[891,13],[969,-20],[1055,23],[1144,-15],[1223,20],[1298,-16],[1361,11],[1400,0]]
+export const road=z=>{
+ const i=alignment.findIndex(k=>k[0]>=z)
+ if(i<=0)return 0
+ const [a,x]=alignment[i-1],[b,y]=alignment[i]
+ return x+(y-x)*(.5-.5*Math.cos(pi*(z-a)/(b-a)))+bends(z-schoolOffset)
+}
+// Schematic distance is compressed on both drawings. The pen follows the ink.
+export const planY=u=>u<.27?.089*Math.sin(2*pi*u/.27)*Math.sin(pi*u/.27):
+ u<.67?.048*bends(6+39*(u-.27)/.4):.097*Math.sin(4*pi*(u-.67)/.33)*Math.sin(pi*(u-.67)/.33)
+
 export const bearing=z=>Math.atan((road(z+.1)-road(z-.1))*5)
 export function label(p,text,x,y,z,w,h,bg='#154364',fg='#fff6db'){
  const m=picture(1024,200,(g,a,b)=>{
   g.fillStyle=bg;g.fillRect(0,0,a,b);g.strokeStyle=fg;g.lineWidth=5;g.strokeRect(10,10,1004,180)
-  g.fillStyle=fg;g.textAlign='center';g.textBaseline='middle';g.font='900 130px DejaVu Sans';g.fillText(text,512,108,936)
+  g.fillStyle=fg;g.textAlign='center';g.textBaseline='middle';g.font=/MAYOR|HALL|SCHOOL|MARKET/.test(text)?'bold 122px DejaVu Serif':'900 130px DejaVu Sans';g.fillText(text,512,108,936)
  })
  return flat(p,m,x,y,z,w,h)
 }
 // Individual markers are omitted at the bus turnout and the crossing.
 export const markers=[]
-for(const d of [-1,1])for(let z=17;z<241;z+=3){
+for(const d of [-1,1])for(let z=17;z<138;z+=3){
  if(z>=116&&z<=122 || (d===1&&[83,101,104].includes(z)) || (d<0&&z<=23))continue
  markers.push([road(z)+d*(z>=71&&z<=113?6.47:z<105?5.51:4.86),z])
 }
@@ -36,7 +49,7 @@ function shoulder(){
  g.fillRect(w*rnd(),w*rnd(),1+3*rnd(),1+3*rnd())
  }
  })
- grain.wrapS=grain.wrapT=T.RepeatWrapping;grain.repeat.set(2,52)
+ grain.wrapS=grain.wrapT=T.RepeatWrapping;grain.repeat.set(2,307)
  return new T.MeshStandardMaterial({map:grain,bumpMap:grain,bumpScale:.023,roughness:.96})
 }
 function paving(base,p){
@@ -51,27 +64,29 @@ function paving(base,p){
  })})
  stone.map.wrapS=stone.map.wrapT=T.RepeatWrapping;stone.map.repeat.set(2,2)
  square(base,p,stone)
- for(let [x,z,w,h] of [[0,250,30,17],[11,119,10,18],[-14.14,11.786,12,11.62]])flat(base,stone,x,.001,z,w,h).rotation.x=-pi/2
- function strip(l,r,y,m,a=5.96,b=244,type=0){
+ for(let [x,z,w,h] of [[0,1450,30,17],[11,119,10,18],[-14.14,11.786,12,11.62]])flat(base,stone,x,.001,z,w,h).rotation.x=-pi/2
+ function strip(l,r,y,m,a=5.96,b=1444,type=0){
   const geo=new T.BufferGeometry(),v=[],uv=[],idx=[]
-  for(let j=0;j<=256;j++){
-   const z=a+(b-a)*j/256,x=road(z),k=j*2
-   v.push(x+l,y,z,x+r,y,z);uv.push(0,j/256,1,j/256)
+  for(let j=0;j<=2048;j++){
+   const z=a+(b-a)*j/2048,x=road(z),k=j*2
+   v.push(x+l,y,z,x+r,y,z);uv.push(0,j/2048,1,j/2048)
    if(j)idx.push(k-2,k,k-1,k-1,k,k+1)
   }
   geo.setAttribute('position',new T.Float32BufferAttribute(v,3));geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2));geo.setIndex(idx);geo.computeVertexNormals();mesh(type===2?guide:p,geo,m);strips.push({geo,type})
  }
- strip(-4.52,4.52,-.017,shoulder(),5.96,244,3);strip(-.154,.154,-.009,basic(0xff3613),5.96,244,2);strip(-3.92,3.92,0,tar(1.46,46))
+ strip(-4.52,4.52,-.017,shoulder(),5.96,1444,3);strip(-.154,.154,-.009,basic(0xff3613),5.96,1444,2);strip(-3.92,3.92,0,tar(1.46,279))
  for(let d of [-1,1]){
- strip(d*3.55-.07,d*3.55+.07,.007,cream,5.96,244,1)
+ strip(d*3.55-.07,d*3.55+.07,.007,cream,5.96,1444,1)
  if(d>0)for(let [x,z] of markers){
  box(p,cream,x,.44,z,.15,.88,.15);box(p,navy,x,.67,z,.16,.25,.16);box(p,gold,x,.67,z+.083,.111,.13,.015)
  }
  }
- for(let z=7;z<242;z+=3.4){
+ const distant=group(p)
+ for(let z=7;z<1442;z+=z<138?3.4:5.2){
  if(z>114&&z<123)continue
- const m=box(dash,0xffca51,road(z),.009,z,.124,.008,1.52);m.rotation.y=bearing(z)
+ const m=box(z<138?dash:distant,0xfffbe8,road(z),.012,z,z<138?.15:.18,.008,z<138?1.52:2.48);m.rotation.y=bearing(z)
  }
+ batch(distant)
  for(let i=-4;i<=4;i++)box(dash,0xfff7d9,i*.81,.009,119.85,.49,.009,2.74)
  for(let z of [82,88,99]){
  const d=z===82?-1:1,q=group(p,road(z)+5.92*d,0,z)
@@ -84,11 +99,11 @@ function paving(base,p){
  }
  return (t,z)=>{
  const active=t<20.16
- guide.visible=active
+ guide.visible=active;distant.visible=z<121
  for(let {geo,type} of strips){
-  const start=type===3||!active?0:Math.max(0,Math.min(256,Math.round((z+(type===1?16.5:3.56)-5.96)*256/238.04)))
+  const start=type===3||!active?0:Math.max(0,Math.min(2048,Math.round((z+(type===1?16.5:3.56)-5.96)*2048/1438.04)))
   if(type===2)geo.setDrawRange(0,start*6)
-  else geo.setDrawRange(start*6,6*(256-start))
+  else geo.setDrawRange(start*6,6*(2048-start))
  }
  for(let m of dash.children)m.visible=!active||m.position.z>z+16.5
  }
@@ -96,14 +111,14 @@ function paving(base,p){
 function house(parent,x,z,yaw,title,tint,n=3){
  const p=group(parent,x,0,z);p.rotation.y=yaw
  const w=n*3.38,h=title?8.4:7.1,mid=Math.floor(n/2),base=title?navy:0x496976
- const stucco=new T.MeshStandardMaterial({color:tint,...relief('stone',6,4)})
+ const glass=pane(),stucco=new T.MeshStandardMaterial({color:tint,...relief('stone',6,4)})
  box(p,stucco,0,h/2,-3.1,w,h,6.2)
  for(let y of [.36,h*.55,h-.16])box(p,cream,0,y,-3.09,w+.31,.28,6.58)
  const roof=group(p,0,h,-3.1)
  for(let d of [-1,1]){
  let side=group(roof,0,.61,d*1.88);side.rotation.x=d*.365
- box(side,0xae462c,0,0,0,w+1,.21,4.1)
- for(let i=0;i<=n*10;i++)box(side,0xdb603c,(i-n*5)*.338,.125,0,.12,.083,4.13)
+ box(side,0x784535,0,0,0,w+1,.21,4.1)
+ for(let i=0;i<=n*10;i++)box(side,0x99553f,(i-n*5)*.338,.125,0,.12,.083,4.13)
  box(side,cream,0,-.12,d*2,w+1.06,.27,.16)
  }
  box(p,0xb25537,w*.32,h+1,-4.6,.85,2.3,.9);box(p,cream,w*.32,h+2.13,-4.6,1,.19,1.1)
@@ -114,8 +129,8 @@ function house(parent,x,z,yaw,title,tint,n=3){
  box(p,cream,a,b,.1,2.44,H+.26,.22)
  box(p,base,a,b,.23,2.22,H,.1)
  for(let d of [-1,1]){
- box(p,door?teal:0x6092a4,a+d*.524,b,.299,.976,H-.21,.065)
- box(p,door?navy:0x95c4d1,a+d*.524,b+H*.19,.338,.83,H*.37,.02)
+ box(p,door?teal:glass,a+d*.524,b,.299,.976,H-.21,.065)
+ box(p,door?navy:cream,a+d*.524,b+H*.09,.353,.96,door?.78:.061,.041)
  if(door){
  box(p,0x115367,a+d*.524,b-.86,.354,.74,1.27,.03)
  ball(p,gold,a+d*.17,b-.09,.42,.078)
@@ -150,32 +165,32 @@ function house(parent,x,z,yaw,title,tint,n=3){
 }
 export function village(room,cast){
  lightSet(room,'room');lightSet(cast,'stage')
- room.fog=new T.FogExp2(0xc8e1f4,.00345);cast.fog=new T.FogExp2(0xd3e5f4,.00341)
- land(room);valley(room,road)
+ room.fog=new T.FogExp2(0xc8e1f4,.000393);cast.fog=new T.FogExp2(0xd3e5f4,.000393)
+ land(room);valley(room,road);hinterland(room,road)
  let p=group(room),paved=group(room),meadow=fields(room);const pave=paving(p,paved)
  const openHall=civicHall(p,cast),verge=room.getObjectByName("verge"),gravel=room.getObjectByName("ballast")
  campus(group(p,0,0,schoolOffset))
  for(let side of [-1,1]){
  for(let j=0;j<4;j++){
- const z=207+10.82*j+side*1.02
- house(p,side*(16.2+1.06*Math.sin(j)),z,-side*pi/2,null,[0xf2ab73,0x9fcdcc,0xf8e0a2,0xcc7352][(j+side+1)%4])
+ const z=1407+10.82*j+side*1.02
+ house(p,side*(16.2+1.06*Math.sin(j)),z,-side*pi/2,null,[0xc7a78b,0xa5b2ac,0xe2d7bd,0xb07760][(j+side+1)%4])
  }
  for(let i=0;i<32;i++){
- const z=203.6+1.21*i
+ const z=1403.6+1.21*i
  box(p,0xccb9a1,side*11.12,.031,z,4.82,.079,1.191)
  if(i%7===1)box(p,lumber(),side*8.46,.61,z,.155,1.22,.137)
  }
  }
  for(let d of [-1,1])for(let j=0;j<7;j++){
  if(j!==0)continue
- house(p,d*(27.6+Math.sin(j*3.8)),j?j*12+67:-10,-d*pi/2,null,[0xed8251,0xffd395,0x87b6b2,0xffecbc,0xe69377][(j+d+5)%5])
+ house(p,d*(27.6+Math.sin(j*3.8)),j?j*12+67:-10,-d*pi/2,null,[0xc78562,0xd8bca3,0x97a39b,0xd8cfbf,0xb88765][(j+d+5)%5])
  }
  for(let d of [-1,1]){
  for(let i=0;i<11;i++)box(p,[0xce3b32,0x1d78a3,gold,teal][i%4],6.56,.86,120+d*(3.36+.6*i),.47,1.72,.19)
  for(let y of [.37,1.23])box(p,cream,6.73,y,120+d*6.34,.14,.145,6.89)
  cyl(p,navy,6.55,1.24,120+3*d,.116,2.48);ball(p,gold,6.55,2.48,120+3*d,.222)
  }
- for(let [x,z] of [[-6.7,109],[7.5,113],[-7,126],[13,-7],[-16.77,-6.5],[-9,242],[-9,214],[9,222],[9,232],[-9,227],[-9,27],[9,37]]){
+ for(let [x,z] of [[-6.7,109],[7.5,113],[-7,126],[13,-7],[-16.77,-6.5],[-9,1442],[-9,1414],[9,1422],[9,1432],[-9,1427],[-9,27],[9,37]]){
  const l=group(p,x,0,z)
  cyl(l,navy,0,2.66,0,.071,5.32);cyl(l,navy,0,.36,0,.118,.7,.23)
  cyl(l,navy,0,5.32,0,.38,.18);ball(l,cream,0,5.76,0,.42,.52,.42);cyl(l,navy,0,6.28,0,.08,.3,.51)
