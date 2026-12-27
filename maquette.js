@@ -19,7 +19,7 @@ export function model(desk){
   for(let i=0;i<15500;i++){g.fillStyle=i%2?'#ffe58865':'#3d5b2c44';g.fillRect(w*rnd(),h*rnd(),2,3)}
   g.strokeStyle='#fff2b8';g.lineWidth=3;g.setLineDash([13,9]);g.beginPath();g.moveTo(125,304);g.lineTo(1150,304);g.stroke()
  })
- flat(base,field,0,0,.002,2.91,1.26)
+ flat(base,new T.MeshStandardMaterial({map:field,roughness:.88}),0,0,.002,2.91,1.26)
  function blocks(x,y,kind,name){
   const town=group(base,x,y,.013)
   box(town,0xe6c88d,0,0,0,.49,.277,.019)
@@ -37,7 +37,7 @@ export function model(desk){
  }
  blocks(-1.12,.402,0,'HALL');blocks(.07,.411,1,'SCHOOL');blocks(1.114,.402,2,'MARKET')
  for(let i=0;i<34;i++){
-  const x=rnd()*2.77-1.39,y=i%2?.37+rnd()*.22:-.42-rnd()*.18
+  const x=rnd()*2.77-1.39,y=i%2?.37+rnd()*.22:-.549-rnd()*.04
   if(y>0&&Math.min(...[-1.12,.07,1.11].map(a=>Math.abs(x-a)))<.318)continue
   ball(base,[0x42701d,0x265934,0x568021][i%3],x,y,.05,.032,.032,.067)
  }
@@ -49,7 +49,7 @@ export function model(desk){
  rod(pen,0xf6b128,V(-.303,.195,.699),V(-.328,.211,.756),.047)
  rod(pen,0xff9584,V(-.328,.211,.756),V(-.35,.225,.806),.041)
  // One shared curve drives the wrist, the graphite point and both edges of the ink.
- const path=u=>V(-1.19+2.38*u,.048*road(51+77*u),.012)
+ const path=u=>V(-1.142+2.284*u,.048*road(51+77*u),.012)
  const n=130,attr=new T.BufferAttribute(new Float32Array(6*(n+1)),3)
  const geo=new T.BufferGeometry(),indices=[]
  for(let j=0;j<n;j++){const i=j*2;indices.push(i,i+2,i+1,i+1,i+2,i+3)}
@@ -58,10 +58,10 @@ export function model(desk){
  function draw(t){
   const u=ease(16.07,17.66,t),pick=ease(15.79,16.07,t),up=ease(17.66,18.24,t)
   const q=path(u)
-  pen.position.copy(q).lerp(V(-1.29,-.046,.06),1-pick)
-  pen.position.z+=.196*Math.sin(pi*pick)+.237*up
+  pen.position.copy(q).lerp(V(-1.29,-.189,.055),1-pick)
+  pen.position.z+=.319*Math.sin(pi*pick)+.237*up
   pen.position.x-=.57*up
-  pen.rotation.set(.68*(1-pick),-1.16*(1-pick),.14*Math.sin(u*16)-.21*up)
+  pen.rotation.set(0,1.972*(1-pick),-.266*(1-pick)+.14*Math.sin(u*16)-.21*up,'ZYX')
   for(let j=0;j<=n;j++){
    const pt=path(Math.min(j/n,u))
    attr.setXYZ(j*2,pt.x,pt.y-.028,.011);attr.setXYZ(j*2+1,pt.x,pt.y+.028,.011)

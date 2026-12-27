@@ -143,7 +143,7 @@ export function build(wide){
  const ruler=off.ruler
  ruler.position.set(.083+.28*slap,2.06+.925*slap-.109*e(15.27,15.82),-.04-.11*slap+.343*e(15.27,15.82))
  ruler.rotation.set(-1.27+.9*slap,0,.33*slap,'ZXY')
- ants.forEach((o,k)=>{o.position.set(-1.54-k*.236+3.8*e(12.91,16.63),-.193+.036*S(t*32+k),.013);o.scale.setScalar(w(12.95+k*.14,13.34+k*.17,15.74+k*.15,16.23+k*.14))})
+ ants.forEach((o,k)=>{o.position.set(-1.54-k*.236+3.8*e(12.91,16.63),-.494+.018*S(t*32+k),.013);o.scale.setScalar(w(12.95+k*.14,13.34+k*.17,15.74+k*.15,16.23+k*.14))})
  const seat=e(30.17,30.85),ride=e(31,31.3),drive=e(30.98,31.28)
  const stroll=w(4.21,4.49,6.34,6.71),exit=w(23.51,23.74,29.42,29.72)+.5*w(29.8,29.99,30.15,30.33)
  for(let d of [-1,1]){
@@ -171,9 +171,9 @@ export function build(wide){
  o.R=[.521-.126*show,2.09+.431*show,.464+.239*show,show>.3?'point':'relax',.69*show]
  if(t>15.28&&t<21.48){
   o.R=grip(off.pen,-.144,.093,.332,w(15.28,15.78,20.45,21.48))
-  o.L=grip(off.sheet,-1.366,.157,.036,w(15.56,16,17.77,18.45),-1)
-  o.lean+=.24*e(16.07,17.6)*show
-  o.pitch+=.22*show;o.nod+=.31*show;o.turn+=.41*e(16.09,17.6)*show
+  o.L=grip(off.sheet,-1.361,.109,.036,w(15.56,16,17.77,18.45),-1)
+  o.lean+=.16*e(16.07,17.6)*show
+  o.pitch-=.032*show;o.nod+=.117*show;o.turn+=.41*e(16.09,17.6)*show
  }
  }
  }else{
@@ -220,7 +220,7 @@ export function build(wide){
  }
  // Keep actors in the same world frame when boarding, independent of render order.
  p.root.rotation.y=yaw*ride
- p(t,px+x*side+d*.82*(Math.cos(yaw)-1)*ride,pz+z-bayZ-d*.82*Math.sin(yaw)*ride,state,o)
+ p(t,px+(m?.49:.56)*w(16.41,17.45,17.94,19.75)+x*side+d*.82*(Math.cos(yaw)-1)*ride,pz+z-bayZ-d*.82*Math.sin(yaw)*ride,state,o)
  p.ground.visible=t<30.61
  }
  const march=e(20.54,22.86),rant=w(22.61,23.07,24.19,24.54),fume=w(23.13,23.66,24.21,24.79)
@@ -251,7 +251,7 @@ export function build(wide){
  const wrist=weight>0?world(hand(eng,strike>0?1:0)):V()
  if(strike>0)wrist.lerp(world(site.staff[0].hammer,0,.745,.331),.385)
  track(camera,t,i,weight>0?{target:wrist.toArray(),weight}:null)
- camera.zoom=1-.211*w(3.64,4.26,5.37,5.96)-.147*w(6.36,6.79,10.38,10.97)-.176*w(17.7,18.48,19.73,20.83)-.272*w(15.84,16.79,17.63,18.16)-.164*w(32.93,33.74,35.53,36.69)-.224*w(25.44,25.96,30.56,31.27)-.302*w(25.87,26.37,26.56,27.21)-.175*w(31.42,31.98,32.47,32.91)-.186*w(50.37,51.12,56.47,57.64)+.46*w(45.5,46.32,49.53,50.21)+.211*w(57.34,57.91,58.14,58.64)-.637*w(58.32,59.22,60.52,61.26)-.443*w(60.52,61.26,62.54,63.15)-.423*w(62.54,62.98,63.13,63.72)
+ camera.zoom=1-.211*w(3.64,4.26,5.37,5.96)-.147*w(6.36,6.79,10.38,10.97)-.176*w(17.7,18.48,19.73,20.83)-.224*w(15.84,16.79,17.63,18.16)-.164*w(32.93,33.74,35.53,36.69)-.224*w(25.44,25.96,30.56,31.27)-.302*w(25.87,26.37,26.56,27.21)-.175*w(31.42,31.98,32.47,32.91)-.186*w(50.37,51.12,56.47,57.64)+.46*w(45.5,46.32,49.53,50.21)+.211*w(57.34,57.91,58.14,58.64)-.637*w(58.32,59.22,60.52,61.26)-.443*w(60.52,61.26,62.54,63.15)-.423*w(62.54,62.98,63.13,63.72)
  camera.updateProjectionMatrix();camera.focus=Math.max(3.65,Math.min(16,Math.abs(camera.position.y-2)*1.31+3.86))
  }
  const subjects={mayor:boss,engineer:eng,driver,peg:site.staff[0].peg,hammer:site.staff[0].hammer,ruler:off.ruler,wheel,mirror,ball:game.orb,ticket,map,measure:car.ruler}
@@ -262,7 +262,7 @@ export function build(wide){
  if(t>11&&t<12.41)touch(boss,1,'rule',off.ruler,.933,0,.037)
  if(t>=16.07&&t<=17.66){
  touch(eng,1,'drawing hand',off.pen,-.144,.093,.332)
- touch(eng,0,'model hand',off.sheet,-1.366,.157,.036)
+ touch(eng,0,'model hand',off.sheet,-1.361,.109,.036)
  const tip=world(off.pen)
  report('model','pencil tip',.002-tip.distanceTo(off.sheet.localToWorld(off.path(ease(16.07,17.66,t)))))
  const q=tip.project(camera)

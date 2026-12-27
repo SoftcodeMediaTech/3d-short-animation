@@ -1,4 +1,4 @@
-import {T,V,group,box,cyl,rod,mesh,art,pi,random,flat} from './king/studio.js'
+import {T,V,group,box,cyl,rod,mesh,art,pi,random,flat,ease} from './king/studio.js'
 import {lumber,batch} from './outside.js'
 const {sin,cos}=Math
 const mat=opts=>new T.MeshStandardMaterial({roughness:.94,...opts})
@@ -8,8 +8,16 @@ function stitch(texture,a,b){
 }
 // Broken up patches of dry earth and different heights of grass. The
 // mask is evaluated in world coordinates so blade roots match the soil.
+const noiseSeed=random(17261),lut=Array.from({length:16384},()=>noiseSeed()*2-1)
+function noise(x,z){
+ const i=Math.floor(x),j=Math.floor(z)
+ const f=(a,b)=>lut[(a&127)+128*(b&127)]
+ const a=ease(0,1,x-i),b=ease(0,1,z-j)
+ return ((1-a)*f(i,j)+a*f(i+1,j))*(1-b)+((1-a)*f(i,j+1)+a*f(i+1,j+1))*b
+}
 function cover(x,z){
- return sin(x*1.7+sin(z*1.13)*1.26)+cos(z*2.28+x*.54)+.49*sin(x*4.7+z*2.4)+.24*cos(z*7.4-x*5)+.18*sin(z*10+x*7)
+ const turf=noise(x*.57,z*.51)*1.35+.87*noise(x*1.18,z*1.31)+.55*noise(x*3.4,z*2.69)+.42*noise(x*6.45,z*5.77)
+ return turf+.34-.85*Math.exp(-((Math.abs(x+2.6)-.79)**2)*9)+.92*ease(7,10,Math.abs(x))+.87*ease(13,17,Math.abs(z-91))
 }
 export function clearing(early){
  const rand=random(9863)
@@ -27,7 +35,9 @@ export function clearing(early){
  const pos=grid.attributes.position,col=[]
  for(let i=0;i<pos.count;i++){
   const x=pos.getX(i),z=pos.getZ(i)+91,u=T.MathUtils.smoothstep(cover(x,z),-.71,1.32)
-  col.push(1.1-.87*u,.92+.36*u,.86-.68*u)
+  const margin=Math.max(Math.abs(x)/12,Math.abs(z-91)/19)
+  pos.setY(i,-.036*ease(.77,1.01,margin+.078*noise(x*.55,z*.71)))
+  col.push(1.08-.87*u,.97+.32*u,.89-.71*u)
  }
  grid.setAttribute('color',new T.Float32BufferAttribute(col,3))
  mesh(early,grid,mat({map:dirt,bumpMap:dirt,bumpScale:.014,vertexColors:true}),0,-.006,91)
@@ -37,14 +47,14 @@ export function clearing(early){
   const v=.7+.55*rand()
   for(let b=0;b<n;b++){
    const a=rand()*6.283,dx=cos(a),dz=sin(a),j=.084*rand(),X=x+dx*j,Z=z+dz*j
-   const W=.012+rand()*.013,H=h*(.5+.61*rand()),k=.03+H*rand()*.66
+   const W=.012+rand()*.013,H=h*(.44+.55*rand()),k=.03+H*rand()*.66
    points.push(X-W*dz,-.011,Z+W*dx,X+W*dz,-.011,Z-W*dx,X+k*dx,H,Z+k*dz)
    for(let f of [.31,.5,1.68])colors.push(tint.r*v*f,tint.g*v*f,tint.b*v*f)
   }
  }
- for(let i=0;i<32700;i++){
+ for(let i=0;i<36900;i++){
   const x=rand()*21-10.5,z=73+rand()*36,u=cover(x,z)
-  if(u<rand()*1.14-.61)continue
+  if(u<rand()*1.02-.52)continue
   tuft(x,z,.076+rand()*.17+.058*u,6)
  }
  const geo=new T.BufferGeometry()
@@ -110,5 +120,29 @@ export function valley(room,road){
    for(let q of [-1,1])box(p,0xa64029,x+q*2.18,h+.96,z,5.1,.29,8.6).rotation.z=-q*.44
   }
  }
- batch(p)
+ // Verge wildflowers, gravel and bands of short grass around the paved shoulders.
+ const gravel=group(room);gravel.name="ballast"
+ const grass=[],rgb=[],stones=new T.DodecahedronGeometry(1)
+ for(let i=0;i<13100;i++){
+   const z=8+rng()*227,d=i%2?1:-1
+   if(z<23&&d<0||z>109&&z<131&&d>0)continue
+   const x=road(z)+d*(4.51+rng()**2*3.3)
+   if(i%5===0){
+    const o=mesh(gravel,stones,[0x745649,0xb49275,0xe1c49b,0x6e665b][i%4],road(z)+d*(3.96+rng()*.527),-.011,z)
+    o.scale.setScalar(.026+rng()**2*.083);o.scale.y*=.55;o.rotation.y=z
+   }
+   const c=new T.Color([0x95b520,0x759124,0x506c1b,0x82b332,0xbb9c40,0x75a726][~~(rng()*6)])
+   const h=.079+.14*rng()+.066*noise(x,z)
+   for(let l=0;l<5;l++){
+    const a=6.28*rng(),s=sin(a),v=cos(a),X=x+s*.047,Z=z+v*.047
+    grass.push(X-v*.022,-.036,Z+s*.022,X+v*.022,-.036,Z-s*.022,X+s*.088,h*(.66+.45*rng()),Z+v*.088)
+    for(let f of [.26,.44,1.61])rgb.push(c.r*f,c.g*f,c.b*f)
+   }
+ }
+ const geo=new T.BufferGeometry()
+ geo.setAttribute('position',new T.Float32BufferAttribute(grass,3));geo.setAttribute('color',new T.Float32BufferAttribute(rgb,3));geo.computeVertexNormals()
+ const verge=group(room)
+ mesh(verge,geo,mat({side:T.DoubleSide,vertexColors:true}))
+ verge.name='verge'
+ batch(gravel);batch(p)
 }

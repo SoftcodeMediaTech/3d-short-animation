@@ -25,7 +25,19 @@ export function label(p,text,x,y,z,w,h,bg='#154364',fg='#fff6db'){
 export const markers=[]
 for(const d of [-1,1])for(let z=17;z<241;z+=3){
  if(z>=116&&z<=122 || (d===1&&[83,101,104].includes(z)) || (d<0&&z<=23))continue
- markers.push([road(z)+d*(z===86?5.93:z<105?5.51:4.61),z])
+ markers.push([road(z)+d*(z>=71&&z<=113?6.47:z<105?5.51:4.86),z])
+}
+function shoulder(){
+ const grain=art(512,512,(g,w)=>{
+ const rnd=random(231)
+ g.fillStyle='#ae8967';g.fillRect(0,0,w,w)
+ for(let i=0;i<39000;i++){
+ g.fillStyle=['#51413088','#f3d6aaad','#6f605592','#ffe5b85c'][i%4]
+ g.fillRect(w*rnd(),w*rnd(),1+3*rnd(),1+3*rnd())
+ }
+ })
+ grain.wrapS=grain.wrapT=T.RepeatWrapping;grain.repeat.set(2,52)
+ return new T.MeshStandardMaterial({map:grain,bumpMap:grain,bumpScale:.023,roughness:.96})
 }
 function paving(base,p){
  const strips=[],dash=group(p),guide=group(p)
@@ -49,7 +61,7 @@ function paving(base,p){
   }
   geo.setAttribute('position',new T.Float32BufferAttribute(v,3));geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2));geo.setIndex(idx);geo.computeVertexNormals();mesh(type===2?guide:p,geo,m);strips.push({geo,type})
  }
- strip(-4.52,4.52,-.017,0xb28b62,5.96,244,3);strip(-.154,.154,-.009,basic(0xff3613),5.96,244,2);strip(-3.92,3.92,0,tar(1.46,46))
+ strip(-4.52,4.52,-.017,shoulder(),5.96,244,3);strip(-.154,.154,-.009,basic(0xff3613),5.96,244,2);strip(-3.92,3.92,0,tar(1.46,46))
  for(let d of [-1,1]){
  strip(d*3.55-.07,d*3.55+.07,.007,cream,5.96,244,1)
  if(d>0)for(let [x,z] of markers){
@@ -62,7 +74,7 @@ function paving(base,p){
  }
  for(let i=-4;i<=4;i++)box(dash,0xfff7d9,i*.81,.009,119.85,.49,.009,2.74)
  for(let z of [82,88,99]){
- const d=z===82?-1:1,q=group(p,road(z)+5.1*d,0,z)
+ const d=z===82?-1:1,q=group(p,road(z)+5.92*d,0,z)
  cyl(q,navy,0,1.36,0,.054,2.72)
  for(let j of [0,1]){
  let b=group(q,0,2.56,0);b.rotation.y=j*pi
@@ -141,7 +153,7 @@ export function village(room,cast){
  room.fog=new T.FogExp2(0xc8e1f4,.00345);cast.fog=new T.FogExp2(0xd3e5f4,.00341)
  land(room);valley(room,road)
  let p=group(room),paved=group(room),meadow=fields(room);const pave=paving(p,paved)
- const openHall=civicHall(p,cast)
+ const openHall=civicHall(p,cast),verge=room.getObjectByName("verge"),gravel=room.getObjectByName("ballast")
  campus(group(p,0,0,schoolOffset))
  for(let side of [-1,1]){
  for(let j=0;j<4;j++){
@@ -184,7 +196,7 @@ export function village(room,cast){
  return (t,z)=>{
   openHall(t)
   const done=t>=14.65
-  pave(t,z);paved.visible=done;meadow.visible=!done
+  verge.visible=gravel.visible=done;pave(t,z);paved.visible=done;meadow.visible=!done
   const sun=room.getObjectByName('Sunlight')
   if(sun.userData.paved!==done){sun.shadow.needsUpdate=true;sun.userData.paved=done}
  }
