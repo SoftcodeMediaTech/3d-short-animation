@@ -3,28 +3,54 @@ import {bayX,bayZ} from './square.js'
 import {road,bearing} from './village.js'
 import {captions,duration} from './timing.js'
 export const slot=(t,a,b,c,d)=>ease(a,b,t)-ease(c,d,t)
-export function carAt(t){
- // Integrated piecewise linear speeds. A real slowdown at the first apex,
- // two brief accelerations and a second, stronger brake to rest.
- const keys=[[31.39,0],[32.81,7.8],[33.36,8.5],[33.79,6.25],[34.44,8.6],[35.14,6.4],[35.55,7.4],[36.85,2.94],[40.65,2.94],[42.32,0]]
- let z=3
- for(let i=1;i<keys.length;i++){
- let [a,u]=keys[i-1],[b,v]=keys[i],s=Math.min(b-a,Math.max(0,t-a))
- z+=s*(u+.5*(v-u)*s/(b-a))
- }
- z-=(3-bayZ)*(1-ease(31.39,33.49,t))
- z+=66*ease(32.38,33.95,t)
- z-=1.47*ease(35.94,40.65,t)
- const outlet=v=>road(v)+bayX*(1-ease(-6.2,7.3,v))
- return [outlet(z),z,Math.atan((outlet(z+.051)-outlet(z-.051))/.102)]
+// Sample the entire drive in arc length, including the access lane. Wheel
+// travel and the chassis use one odometer even when the tangent changes.
+export const cross=119.9749,stop=cross-6.54,brakeAt=41.17,restAt=41.89
+const outlet=z=>road(z)+bayX*(1-ease(-6.2,7.3,z))
+const samples=4096,ds=(stop-bayZ)/samples,chainage=[0]
+for(let i=1;i<=samples;i++){
+ const z=bayZ+ds*i
+ chainage.push(chainage[i-1]+Math.hypot(ds,outlet(z)-outlet(z-ds)))
 }
-export const stop=carAt(43)[1],cross=stop+6
+const profile=[[31.39,0],[32.11,9],[32.86,14],[33.55,18.2],[34.36,16],[35.23,17],[36.29,15.8],[37.13,10.3],[38.01,9.3],[38.53,10.6],[39.13,9.4],[39.86,10.5],[40.11,10],[40.91,11.4],[brakeAt,11.4],[restAt,0]]
+function integral(t){
+ let sum=0
+ for(let i=1;i<profile.length;i++){
+  const [a,u]=profile[i-1],[b,v]=profile[i],h=Math.min(b-a,Math.max(0,t-a))
+  sum+=h*(u+(v-u)*h/(2*(b-a)))
+ }
+ return sum
+}
+const scale=chainage[samples]/integral(restAt)
+export function carAt(t){
+ const path=scale*integral(t)
+ let lo=0,hi=samples
+ while(hi-lo>1){
+  const i=(lo+hi)>>1
+  if(chainage[i]<=path)lo=i
+  else hi=i
+ }
+ const z=bayZ+ds*(lo+(path-chainage[lo])/(chainage[hi]-chainage[lo]))
+ const yaw=Math.atan((outlet(z+.051)-outlet(z-.051))/.102)
+ return [outlet(z),z,yaw,path]
+}
 export function busAt(t){
  let a=ease(47.4,50.88,t),z=12+66*ease(49.79,52.57,t)+23.54*ease(51.1,58.45,t)
  return [mix(-16.37,road(z),a),z,bearing(z)*a+1.46*(1-ease(49.25,51.26,t))]
 }
-export const ballX=t=>11.64-2.32*Math.min(3.46,Math.max(0,t-37.06))-1.19*Math.min(8.92,Math.max(0,t-40.52))
-export const kidX=t=>12.22-10.47*ease(38.92,42.74,t)+4.77*ease(44.25,47.46,t)
+// Rebound times match the recorded court impacts. Each arc has the same
+// gravity, while rolling resistance brings the ball to rest off the lane.
+export const bounces=[37.14,38.03,38.85,39.60,40.29,40.92,41.49,42.01,42.48,42.91,43.30,43.65,43.96,44.22,44.44,44.62,44.76,44.86,44.93]
+export function ballX(t){
+ const u=Math.max(0,Math.min(7.79,t-bounces[0])),v=Math.max(0,Math.min(2.2,t-bounces.at(-1)))
+ return 12.9-3.05*u+.128*u*u-(3.05-.256*7.79)*v*(1-v/4.4)
+}
+export function kidX(t){
+ // Quick launch, full stride, then plant both feet at the crossing.
+ const u=Math.max(0,Math.min(2.47,t-39.42))
+ const ramp=(x,d)=>x<=0?0:x<d?x*x/(2*d):x-d/2
+ return 13.04-5.05*(ramp(u,.29)-ramp(u-2.18,.29))+5.78*ease(44.34,46.58,t)
+}
 const keys=[],beats=[]
 function K(t,x,y,z,r,a=0,h=0,l=0){keys.push([t,x,y,z,r,a,h,l])}
 // World eye and target coordinates are converted into the same camera spline.
@@ -115,20 +141,24 @@ for(let t=33.05;t<=36.65;t+=.18){
  let [x,z,a]=carAt(t),v=slot(t,32.79,33.51,35.75,36.8)
  D(t,0,1.64,.26,11.41+4*v,.43*a+.1,1.3+12*v,-.11*a)
 }
-D(36.91,.32,1.91,.22,8.75,.06,.81)
-B('Straighten the wheel','A ball rolls out','Swing sideways across the crossing')
-D(37.24,1.46,1.89,2.1,9.2,.05,3.28)
-K(37.78,11,2.66,cross,12.93,-1.32,3.91)
-K(38.17,10,2.24,cross,9.63,-1.46,1.25)
-K(38.93,9.91,1.89,cross,9.91,-1.29,1.67)
-K(39.61,8.76,1.6,cross,10.14,-1.13,3.22)
-K(40.12,7.49,1.65,cross-.3,12.12,-.55,5.27)
-D(40.83,1.7,1.66,4.05,13.24,.26,5.53)
-B('Hit the brakes','Both passengers pitch forward','Hold the space between the car and the child')
-D(41.72,1.01,1.68,3.91,12.84,.41,2.35,-.05)
-D(42.47,.32,1.51,4.23,11.26,.168,1.02)
-D(43.3,-.02,1.47,4.41,11.53,.012,.26)
-D(44.5,-.59,1.34,4.72,9.47,-.17,.63)
+D(36.91,.32,1.91,.22,10.47,.06,2.8)
+B('Straighten the wheel','A ball bounces out','Follow the ball from the school gate to the crossing')
+D(37.17,1.46,1.89,2.1,10.9,.11,6.41)
+K(37.48,5,2.38,106,13,-.61,8.82)
+K(37.81,11.27,1.63,cross,11.35,-1.31,3.05)
+K(38.25,10.88,1.42,cross,9.47,-1.42,1.61)
+K(38.92,9.76,1.28,cross,10.63,-1.27,2.05)
+K(39.59,8.93,1.52,cross,12.57,-1.01,3.09)
+K(40.18,6.74,1.36,cross-.32,13.9,-.72,6.18)
+K(40.78,3.03,1.09,cross-4.28,17.94,-.59,11.83)
+B('Hit the brakes','Both passengers pitch forward','Keep the bumper, ball and running child separated in the same frame')
+K(41.17,1.65,1.14,cross-3.64,17.23,-.69,11.14)
+K(41.66,.74,1.18,cross-2.91,15.78,-.77,9.53)
+K(41.95,.37,1.23,cross-2.64,14.58,-.78,8.07)
+K(42.32,.31,1.32,cross-2.52,13.63,-.705,6.83)
+D(42.87,.41,1.54,4.42,12.88,-.444,4.06)
+D(43.51,-.32,1.44,4.58,12.18,-.15,1.02)
+D(44.57,-1.39,1.36,5.28,11.45,.12,.42)
 D(45.61,-.39,2.19,.59,8.3,-.113,.53)
 B('Ask when braking began','Turn back to the first bend','Two-shot through the windshield')
 D(46.63,-.49,2.23,.23,7.42,.036,.33)

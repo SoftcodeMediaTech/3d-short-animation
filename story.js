@@ -9,7 +9,7 @@ import {gesture,cameraPath} from './studio/direction.js'
 import {coupe,office,coach} from './props.js'
 import {village,label,road,bearing,markers} from './village.js'
 import {lumber,enamel} from './outside.js'
-import {carAt,busAt,cross,ballX,kidX,shots,indexAt,slot} from './route.js'
+import {carAt,busAt,cross,ballX,kidX,bounces,brakeAt,restAt,shots,indexAt,slot} from './route.js'
 export * from './timing.js'
 export {shots,indexAt,captionY} from './route.js'
 export {preload} from './outside.js'
@@ -40,11 +40,11 @@ export const cameraObstacles=[
 const passes=[[10.44,10.91,-1],[17.81,18.21,1],[20.98,21.37,-1],[26.09,26.75,1]]
 export const crossings=passes.map(([a,b,sign],k)=>['Hall doors '+(k+1),a,b,[0,3,-18.8],[3.36,2.96,.53],sign])
 export const flights=passes.map(([from,to])=>({from,to}))
-export const reviewTimes=[0,.32,.67,1.29,1.49,1.68,2.05,2.63,3.1,3.61,3.91,4.16,4.44,4.68,4.99,5.55,5.91,6.13,6.46,6.93,7.13,7.35,7.54,7.68,7.85,8.11,8.39,8.68,8.99,9.28,9.72,10.04,10.34,10.51,10.65,10.85,11.08,12.83,13.96,15.21,15.73,16.12,16.41,16.68,16.91,17.15,17.36,17.59,17.76,18.02,18.22,18.34,18.56,18.75,18.92,19.1,19.31,19.62,19.87,20.35,20.65,20.69,20.91,21.23,21.48,21.64,21.84,21.92,22.68,23.5,24.4,24.68,25.35,25.82,26.23,26.53,26.95,27.23,27.54,27.88,28.06,28.39,28.63,28.95,29.28,29.63,29.73,29.91,30.17,30.39,30.58,30.79,30.95,31.76,32.16,32.81,33.61,34.66,35.66,36.91,37.67,37.9,38.18,38.43,39.4,39.91,40.83,41.77,42.48,43.58,44.32,45.36,46.83,47.88,49.53,50.56,51.07,51.63,52.37,53.47,54.26,54.99,55.71,56.36,57.68,58.07,58.43,58.74,58.94,59.14,59.44,59.77,60.32,60.78,61.1,61.58,62.15,62.53,62.72,62.93,63.11,63.25,63.47,63.57,63.74,63.85,63.93,64]
+export const reviewTimes=[0,.32,.67,1.29,1.49,1.68,2.05,2.63,3.1,3.61,3.91,4.16,4.44,4.68,4.99,5.55,5.91,6.13,6.46,6.93,7.13,7.35,7.54,7.68,7.85,8.11,8.39,8.68,8.99,9.28,9.72,10.04,10.34,10.51,10.65,10.85,11.08,12.83,13.96,15.21,15.73,16.12,16.41,16.68,16.91,17.15,17.36,17.59,17.76,18.02,18.22,18.34,18.56,18.75,18.92,19.1,19.31,19.62,19.87,20.35,20.65,20.69,20.91,21.23,21.48,21.64,21.84,21.92,22.68,23.5,24.4,24.68,25.35,25.82,26.23,26.53,26.95,27.23,27.54,27.88,28.06,28.39,28.63,28.95,29.28,29.63,29.73,29.91,30.17,30.39,30.58,30.79,30.95,31.76,32.16,32.81,33.61,34.66,35.66,36.91,37.17,37.48,37.81,38.03,38.43,38.85,39.4,39.91,40.18,40.53,40.78,40.95,41.17,41.33,41.52,41.77,41.89,42.02,42.19,42.48,42.87,43.32,43.58,44.32,44.78,45.05,45.36,46.83,47.88,49.53,50.56,51.07,51.63,52.37,53.47,54.26,54.99,55.71,56.36,57.68,58.07,58.43,58.74,58.94,59.14,59.44,59.77,60.32,60.78,61.1,61.58,62.15,62.53,62.72,62.93,63.11,63.25,63.47,63.57,63.74,63.85,63.93,64]
 const world=(node,x=0,y=0,z=0)=>node.localToWorld(V(x,y,z))
 const hand=(p,d)=>p.body.children.filter(o=>o.name==='hand')[d]
 const grip=(node,x=0,y=0,z=0,weight=1,d=1)=>({body})=>V(.54*d,1.87,.41).lerp(body.worldToLocal(world(node,x,y,z)),weight).toArray()
-const alert=gesture(39.74,{hold:68}),scorn=gesture(13.47,{hold:46}),ask=gesture(45.71,{hold:57}),realise=gesture(48.48,{hold:61})
+const alert=gesture(40.63,{hold:36}),scorn=gesture(13.47,{hold:46}),ask=gesture(45.71,{hold:57}),realise=gesture(48.48,{hold:61})
 const tints=[0x125892,0xe56330,0x13887d,0x7d4c94,0x43852f,0xf39329,0x992850]
 function actor(parent,who,i,color){
  let p=person(parent,who,i,{color})
@@ -67,12 +67,11 @@ function play(cast){
  for(let a of [0,pi/2])ring(orb,0x392734,0,0,0,.325,.012).rotation.x=a
  ring(orb,0x392734,0,0,0,.325,.012).rotation.set(0,pi/2,0)
  let shade=shadow(cast,0,0,1.04,.67)
- const bounces=[37.09,38.4,39.63,40.76,41.79,42.74,43.6,44.36,45.02,45.59,46.08,46.51,46.84]
  function animate(t){
  let x=ballX(t),h=0
  for(let i=1;i<bounces.length;i++){
  const a=bounces[i-1],b=bounces[i]
- if(t>=a&&t<=b)h=(i===1?4.1:4.81)*(b-t)*(t-a)
+ if(t>=a&&t<=b)h=10.16*(b-t)*(t-a)
  }
  orb.position.set(x,h+.34,cross);orb.rotation.z=-x*3.02
  shade.position.set(x,.024,cross);shade.scale.setScalar(1-.27*h)
@@ -121,15 +120,16 @@ export function build(wide){
  cast.traverse(o=>{if(o.isMesh&&!o.material.transparent&&o.material.side!==T.BackSide&&o.geometry.type!=='PlaneGeometry')o.castShadow=true})
  function pose(t,i=indexAt(t)){
  const S=Math.sin,C=Math.cos,w=slot.bind(null,t),e=(a,b)=>ease(a,b,t),b=(a,d)=>bump(t,a,d)
- const [x,z,yaw]=carAt(t),[bx,bz,by]=busAt(t)
+ const [x,z,yaw,path]=carAt(t),[bx,bz,by]=busAt(t)
  const a=alert(t),r=realise(t),j=ask(t),s=scorn(t)
  const bank=(bearing(z+1.84)-bearing(z-1.84))*.59
- const brake=w(40.63,41.28,42.28,42.68),lurch=.16*b(42.28,.42)+.215*brake
+ const brake=w(brakeAt,brakeAt+.115,restAt-.035,restAt+.126)
+ const lurch=.238*b(brakeAt+.04,.33)+.113*brake-.109*b(restAt,.294)
  base.position.set(x,0,z);base.rotation.y=yaw
- shell.rotation.set(.031*brake-.013*b(42.32,.4),0,-bank*.058)
- const steer=.258*w(40.86,41.61,41.86,42.49)+bank*1.64+.34*w(32,32.68,33.09,33.53)
+ shell.rotation.set(.026*brake+.009*b(brakeAt,.22)-.012*b(restAt+.037,.215)+.004*b(restAt+.252,.18),0,-bank*.058)
+ const steer=.046*w(41.13,41.31,41.71,41.92)+bank*1.64+.34*w(32,32.68,33.09,33.53)
  wheel.rotation.z=-steer
- car.roll(z-bayZ,bank);car.fold(t);car.boarding(t)
+ car.roll(path,bank);car.fold(t);car.boarding(t)
  bus.p.position.set(bx,0,bz);bus.p.rotation.y=by;bus.roll(bz-12+19.3*e(47.4,50.88),(bearing(bz+2)-bearing(bz-2))*.51)
  const curve=bearing(bz+1.7)-bearing(bz-1.7)
  bus.busRim.rotation.z=-curve*.82
@@ -200,8 +200,8 @@ export function build(wide){
  o.turn=m?-.284*w(31,31.68,32.37,32.92)+.52*a.head-.54*j.head-1.41*r.head+.139*C(4*t):.343*w(31,31.67,32.64,33.21)+.42*a.head+.55*j.head-.656*r.head
  o.look=m?a.eyes-.93*j.eyes-r.eyes:j.eyes+a.eyes
  o.nod=.15*C(t*4.1)+.135*brake+.243*e(57.5,58.5)-.24*e(62.57,63.44)
- o.hop=.33*a.hat+.056*b(42.27,.464)+.046*b(33.55,.36)+.048*b(34.78,.32)
- state=t>57.81&&t<58.65?'grin':t<32.53?'grin':t<33.3?'doubt':t<34?'shock':t<34.77?'doubt':t<35.52?'shock':t<39.82?'smirk':t<40.74?'shock':t<42.68?'panic':t<45.55?'shock':m?(t<49?'doubt':t<51.06?'shock':t<57?'shy':t<60.06?'doubt':t<62.74?'smirk':'grin'):(t<46.63?'smirk':t<48.4?'talk':t<58.9?'smirk':'grin')
+ o.hop=.33*a.hat+.07*b(restAt,.247)+.046*b(33.55,.36)+.048*b(34.78,.32)
+ state=t>57.81&&t<58.65?'grin':t<32.53?'grin':t<33.3?'doubt':t<34?'shock':t<34.77?'doubt':t<35.52?'shock':t<40.58?'smirk':t<41.11?'shock':t<42.16?'panic':t<45.55?'shock':m?(t<49?'doubt':t<51.06?'shock':t<57?'shy':t<60.06?'doubt':t<62.74?'smirk':'grin'):(t<46.63?'smirk':t<48.4?'talk':t<58.9?'smirk':'grin')
  if(m){
  o.L=grip(wheel,-.432,0,0,drive,-1);o.R=grip(wheel,.432,0,0,drive)
  if(t>57.25){
@@ -234,7 +234,13 @@ export function build(wide){
  const wave=w(23.39+k*.298,23.69+k*.298,24.66+k*.301,24.99+k*.301)+w(26.21+k*.26,26.51+k*.26,27.21+k*.26,27.57+k*.26)
  p(t,5.84+.11*S(k*2)+3.98*ease(-13.02,-2.13,qz),qz,wave>.48?(k%2?'talk':'rage'):['doubt','shock','smirk','talk'][k%4],{scale:.81+.067*(k%3),yaw:-2.91+.68*u,turn:.46*S(4*t+k),lean:.12*S(5*t+k),hop:.1*wave,run:w(10.51,10.89,23.81+k*.42,24.17+k*.42),nod:.175*C(5*t+k),R:[.537+.242*wave,1.76+.756*wave+.216*S(8*t+k),.482,"relax",1.571]})
  })
- boy(t,kidX(t),cross+.42+.64*e(37.1,38.19),t<39?'grin':t<41.41?'talk':t<44.23?'shock':'shy',{scale:.659,yaw:-1.165+.744*e(41.1,42.27)+1.72*e(44.05,44.66),turn:-.63*w(41.21,42.29,44.19,44.93),run:.93*b(36.96,.34)+w(38.92,39.31,42.29,42.73)+w(44.11,44.49,47.08,47.53),lean:.27*b(42.08,.65),crouch:.26*b(42.33,.49),hop:.152*b(42.11,.5),pitch:.11+.213*b(41.3,.41)-.32*b(42.19,.49),look:-1})
+ const chase=w(39.42,39.69,41.61,restAt),back=w(44.34,44.83,46.05,46.58)
+ boy(t,kidX(t),cross+1.12,t<39.24?'grin':t<41.28?'talk':t<44.3?'shock':'shy',{
+  scale:.659,yaw:-1.47-.93*e(41.52,41.98)+3.91*e(44.07,44.61),
+  turn:-.56*w(41.13,41.53,43.13,43.69)+.37*w(43.24,43.61,43.91,44.14),
+  run:1.39*chase+.97*back,lean:.098*b(41.67,.39),crouch:.236*b(41.74,.32),
+  hop:.104*b(41.87,.27),pitch:.025+.193*chase-.25*b(41.62,.34)+.095*b(41.92,.29),
+  nod:.19*w(42.73,43.25,43.99,44.44),look:-1})
  locals.forEach((p,k)=>{
  const school=k<2,shop=k>=4,h=.5-.5*C(t*.24+k)
  const X=school?7.66+k*.354:shop?-3.4+6.6*h:-7.12+1.48*(k-2)
