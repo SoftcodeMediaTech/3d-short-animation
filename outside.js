@@ -15,7 +15,7 @@ export async function preload(){
   let k=(j*w+i)*4
   for(let ch=0;ch<3;ch++){
    const u=data[k+ch]*[1.12,1.13,1.16][ch]
-   rgb[k+ch]=255*Math.pow(u/([2.58,1.04,.265][ch]+u),.50)
+   rgb[k+ch]=255*Math.pow(u/([2.23,.698,.21][ch]+u),.50)
    if(!(j%4||i%4)){
     const a=(j/4*w/4+i/4)*4
     env[a+ch]=T.DataUtils.toHalfFloat(j<h/2?Math.min(16,u):[.11,.132,.066][ch]);env[a+3]=15360
@@ -96,6 +96,15 @@ function grove(parent,rnd){
   for(let i=0;i<16&&d<0;i++)tree(-43+6*i,0,117+d*(176+rnd()*10),8+rnd()*8)
   for(let z of [-9,27,76,98,138])tree(d*(24+rnd()*2),0,z,6+rnd()*3)
  }
+ // Irregular shelterbelts along parcel boundaries, clear of the route.
+ for(const d of [-1,1]){
+  for(let j=0;j<12;j++){
+   const z=271+89*j+rnd()*45
+   for(let i=0;i<3;i++)tree(d*(54+7*i+rnd()*6),0,z+17*rnd(),6+9*rnd())
+  }
+  for(let k=0;k<4;k++)tree(d*(25+7*k),0,1415+11*rnd(),9+7*rnd())
+ }
+ for(let i=0;i<23;i++)tree((i-11)*6,0,1468+6*rnd(),10+12*rnd())
  const canopy=new T.InstancedMesh(new T.PlaneGeometry(),leaves,crowns.length)
  crowns.forEach(([mat,tint],i)=>{canopy.setMatrixAt(i,mat);canopy.setColorAt(i,tint)})
  const wood=new T.InstancedMesh(new T.CylinderGeometry(.32,1,1,7),bark,trunks.length)

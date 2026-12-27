@@ -168,6 +168,6 @@ export function bazaar(root){
  ball(s,basic(0xffe8ad),x,3.72,2.21,.072)
  }
  }
- box(p,0x124635,0,6.088,3.216,7.338,1.445,.329,.077)
- label(p,'FARMERS’ MARKET',0,6.088,3.388,7.243,1.372,'#154f40','#ffedbd')
+ box(p,0x124635,0,6.088,3.216,11.69,1.773,.329,.077)
+ label(p,'FARMERS’ MARKET',0,6.088,3.388,11.554,1.673,'#154f40','#ffedbd')
 }

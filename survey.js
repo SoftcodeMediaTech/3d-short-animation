@@ -61,7 +61,7 @@ export function survey(cast,crew){
  for(let z of [9,19,29,39,49,59,69]){
  const {peg}=stake(lot);peg.position.set(road(z),1.52,z)
  }
- const pins=[74.54,111.7,119.6,128,139,150,161,172,183,194,205,216,227,239].map(z=>{let s=stake(lot);s.peg.position.set(road(z),1.52,z);return s})
+ const pins=[74.54,111.7,119.6,128,139,150,161,172,183,194,205,216,227,239,251,263,275,288,301,314,327,340,353,366,379,392,405,418,431,444,457,470,483,496,509,522,535,548,561,574,587,600].map(z=>{let s=stake(lot);s.peg.position.set(road(z),1.52,z);return s})
  // A chalk snap line is stretched only after the final hammer blow.
  const seq=[pins[0],...staff,...pins.slice(1)]
  const tape=seq.slice(1).map(()=>box(lot,basic(0xfff3ae),0,0,0,.092,.032,1))

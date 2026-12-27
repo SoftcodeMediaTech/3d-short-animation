@@ -255,8 +255,8 @@ export function build(wide){
  // Raise the near plane during aerial shots to retain distant road markings.
  camera.near=.052+2.9*w(7.52,7.91,8.85,9.16)+2*w(50.69,51.54,55.67,56.96)+4*e(63.26,63.52)+65*e(63.68,63.92)
  if(t>=63.13){
-  const u=clip((t-63.13)/.814)
-  const fov=80.4-77.47*(u-.102*Math.sin(2*pi*u)/(2*pi))
+  const u=clip((t-63.13)/.72)
+  const fov=80.4-78.25*(u-.059*Math.sin(2*pi*u)/(2*pi))
   camera.zoom=Math.tan(26*pi/180)/Math.tan(fov*pi/360)
  }
  camera.updateProjectionMatrix();camera.focus=Math.max(3.65,Math.min(16,Math.abs(camera.position.y-2)*1.31+3.86))

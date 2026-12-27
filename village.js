@@ -113,6 +113,18 @@ function house(parent,x,z,yaw,title,tint,n=3){
  const w=n*3.38,h=title?8.4:7.1,mid=Math.floor(n/2),base=title?navy:0x496976
  const glass=pane(),stucco=new T.MeshStandardMaterial({color:tint,...relief('stone',6,4)})
  box(p,stucco,0,h/2,-3.1,w,h,6.2)
+ for(let d of [-1,1]){
+  const gable=group(p,d*w/2,0,-3.1);gable.rotation.y=d*pi/2
+  for(let y of [2.2,5.5])for(let x of [-1.35,1.35]){
+   box(gable,0xe3d8be,x,y,.11,1.86,2.38,.222)
+   box(gable,base,x,y,.233,1.64,2.16,.063)
+   box(gable,glass,x,y,.276,1.49,1.99,.04)
+   box(gable,base,x,y,.316,.059,2,.054)
+   box(gable,base,x,y+.36,.316,1.49,.067,.05)
+   box(gable,cream,x,y-1.21,.209,2,.145,.55)
+  }
+  cyl(gable,0x4b463d,-2.96,3.52,.151,.073,6.95)
+ }
  for(let y of [.36,h*.55,h-.16])box(p,cream,0,y,-3.09,w+.31,.28,6.58)
  const roof=group(p,0,h,-3.1)
  for(let d of [-1,1]){
@@ -165,7 +177,7 @@ function house(parent,x,z,yaw,title,tint,n=3){
 }
 export function village(room,cast){
  lightSet(room,'room');lightSet(cast,'stage')
- room.fog=new T.FogExp2(0xc8e1f4,.000393);cast.fog=new T.FogExp2(0xd3e5f4,.000393)
+ room.fog=new T.FogExp2(0xc8e1f4,.000333);cast.fog=new T.FogExp2(0xd3e5f4,.000333)
  land(room);valley(room,road);hinterland(room,road)
  let p=group(room),paved=group(room),meadow=fields(room);const pave=paving(p,paved)
  const openHall=civicHall(p,cast),verge=room.getObjectByName("verge"),gravel=room.getObjectByName("ballast")
