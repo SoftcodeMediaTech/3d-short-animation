@@ -9,7 +9,7 @@ import {gesture,cameraPath} from './studio/direction.js'
 import {coupe,office,coach} from './props.js'
 import {village,label,road,bearing,markers} from './village.js'
 import {lumber,enamel} from './outside.js'
-import {carAt,busAt,cross,ballX,kidX,bounces,brakeAt,restAt,shots,indexAt,slot} from './route.js'
+import {carAt,busAt,cross,stop,ballX,kidX,bounces,brakeAt,restAt,shots,indexAt,slot} from './route.js'
 export * from './timing.js'
 export {shots,indexAt,captionY} from './route.js'
 export {preload} from './outside.js'
@@ -235,11 +235,11 @@ export function build(wide){
  p(t,5.84+.11*S(k*2)+3.98*ease(-13.02,-2.13,qz),qz,wave>.48?(k%2?'talk':'rage'):['doubt','shock','smirk','talk'][k%4],{scale:.81+.067*(k%3),yaw:-2.91+.68*u,turn:.46*S(4*t+k),lean:.12*S(5*t+k),hop:.1*wave,run:w(10.51,10.89,23.81+k*.42,24.17+k*.42),nod:.175*C(5*t+k),R:[.537+.242*wave,1.76+.756*wave+.216*S(8*t+k),.482,"relax",1.571]})
  })
  const chase=w(39.42,39.69,41.61,restAt),back=w(44.34,44.83,46.05,46.58)
- boy(t,kidX(t),cross+1.12,t<39.24?'grin':t<41.28?'talk':t<44.3?'shock':'shy',{
-  scale:.659,yaw:-1.47-.93*e(41.52,41.98)+3.91*e(44.07,44.61),
-  turn:-.56*w(41.13,41.53,43.13,43.69)+.37*w(43.24,43.61,43.91,44.14),
+ boy(t,kidX(t),cross+1.12,t<38.48?'grin':t<39.24?'shock':t<41.28?'talk':t<44.3?'shock':'shy',{
+  scale:.659,yaw:-1.47-.53*e(41.52,41.98)-2.71*e(44.07,44.61),
+  turn:-.34*w(41.13,41.53,43.13,43.69)+.37*w(43.24,43.61,43.91,44.14),
   run:1.39*chase+.97*back,lean:.098*b(41.67,.39),crouch:.236*b(41.74,.32),
-  hop:.104*b(41.87,.27),pitch:.025+.193*chase-.25*b(41.62,.34)+.095*b(41.92,.29),
+  hop:.104*b(41.87,.27),pitch:.025+.24*b(39.26,.31)+.193*chase-.25*b(41.62,.34)+.095*b(41.92,.29),
   nod:.19*w(42.73,43.25,43.99,44.44),look:-1})
  locals.forEach((p,k)=>{
  const school=k<2,shop=k>=4,h=.5-.5*C(t*.24+k)
@@ -257,7 +257,7 @@ export function build(wide){
  const wrist=weight>0?world(hand(eng,strike>0?1:0)):V()
  if(strike>0)wrist.lerp(world(site.staff[0].hammer,0,.745,.331),.385)
  track(camera,t,i,weight>0?{target:wrist.toArray(),weight}:null)
- camera.zoom=1-.211*w(3.64,4.26,5.37,5.96)-.147*w(6.36,6.79,10.38,10.97)-.176*w(17.7,18.48,19.73,20.83)-.224*w(15.84,16.79,17.63,18.16)-.164*w(32.93,33.74,35.53,36.69)-.224*w(25.44,25.96,30.56,31.27)-.302*w(25.87,26.37,26.56,27.21)-.175*w(31.42,31.98,32.47,32.91)+.144*w(50.37,51.73,54.02,54.84)-.142*w(54.02,54.84,56.47,57.64)+.46*w(45.5,46.32,49.53,50.21)+.211*w(57.34,57.91,58.14,58.64)-.637*w(58.32,59.22,60.52,61.26)-.443*w(60.52,61.26,62.54,63.15)-.423*w(62.54,62.98,63.13,63.72)
+ camera.zoom=1-.215*w(39.49,40.55,41.42,41.94)-.127*w(41.42,41.94,43.3,44.32)-.211*w(3.64,4.26,5.37,5.96)-.147*w(6.36,6.79,10.38,10.97)-.176*w(17.7,18.48,19.73,20.83)-.224*w(15.84,16.79,17.63,18.16)-.164*w(32.93,33.74,35.53,36.69)-.224*w(25.44,25.96,30.56,31.27)-.302*w(25.87,26.37,26.56,27.21)-.175*w(31.42,31.98,32.47,32.91)+.144*w(50.37,51.73,54.02,54.84)-.142*w(54.02,54.84,56.47,57.64)+.46*w(45.5,46.32,49.53,50.21)+.211*w(57.34,57.91,58.14,58.64)-.637*w(58.32,59.22,60.52,61.26)-.443*w(60.52,61.26,62.54,63.15)-.423*w(62.54,62.98,63.13,63.72)
  // Raise the near plane during aerial shots to retain distant road markings.
  camera.near=.052+2.9*w(7.52,7.91,8.85,9.16)+2*w(50.69,51.54,55.67,56.96)+4*e(63.26,63.52)+65*e(63.68,63.92)
  if(t>=63.13){
@@ -319,6 +319,16 @@ export function build(wide){
  if(t>=31&&y>1.74&&y<3.25)report(role,'glass',1.92-.901*(y-1.74)-z)
  }
  }
+ }
+ if(t>=37&&t<=46.6){
+ // Expanded plan-view bounds include suspension compression, mirrors, limbs
+ // and the basketball seams. No credit for vertical clearance on a bounce.
+ for(const [id,obj,r] of [['ball',game.orb,.34],['pupil',boy.root,.72]]){
+  const v=base.worldToLocal(world(obj))
+  const gap=Math.hypot(Math.max(0,Math.abs(v.x)-2.18),Math.max(0,Math.abs(v.z)-4.98))-r
+  report('bumper',id,gap-1)
+ }
+ if(t>=restAt) report('sedan','stationary',.00001-Math.abs(base.position.z-stop))
  }
  if(t>=14.65)for(const [x,z] of markers){
  for(const [id,node,width,nose,rear] of [['sedan',base,2,4.84,4.44],['bus',bus.p,2.09,5.53,5.65]]){

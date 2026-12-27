@@ -114,6 +114,11 @@ export function survey(cast,crew){
  opts.L=grab(peg,[0,-.185,.057],1-E(2.27,2.48),-1)
  opts.R=grab(hammer,[0,0,0],1-E(3.72,3.96),1)
  }
+ if(i===2){
+  ax+=14.5*E(21,27.3)
+  opts.run+=W(21,21.41,26.91,27.3)
+  opts.yaw+=.66*E(20.91,21.38)-2.74*E(27,27.69)
+ }
  if(i||t<7.23)crew[i](t,ax,az,face,opts)
  }
  tape.forEach((m,k)=>{
