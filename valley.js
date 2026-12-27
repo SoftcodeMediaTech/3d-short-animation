@@ -35,9 +35,11 @@ export function clearing(early){
  const pos=grid.attributes.position,col=[]
  for(let i=0;i<pos.count;i++){
   const x=pos.getX(i),z=pos.getZ(i)+91,u=T.MathUtils.smoothstep(cover(x,z),-.71,1.32)
-  const margin=Math.max(Math.abs(x)/12,Math.abs(z-91)/19)
-  pos.setY(i,-.036*ease(.77,1.01,margin+.078*noise(x*.55,z*.71)))
-  col.push(1.08-.87*u,.97+.32*u,.89-.71*u)
+  const margin=Math.hypot(x/11.54,(z-91)/18.72)
+  const edge=ease(.63,.948,margin+.161*noise(x*.32,z*.36))
+  const green=.83+.16*noise(x*.51,z*.51)
+  pos.setY(i,-.038*edge)
+  col.push((1.08-.87*u)*(1-edge)+.24*green*edge,(.97+.32*u)*(1-edge)+1.17*green*edge,(.89-.71*u)*(1-edge)+.29*edge)
  }
  grid.setAttribute('color',new T.Float32BufferAttribute(col,3))
  mesh(early,grid,mat({map:dirt,bumpMap:dirt,bumpScale:.014,vertexColors:true}),0,-.006,91)
@@ -54,7 +56,7 @@ export function clearing(early){
  }
  for(let i=0;i<36900;i++){
   const x=rand()*21-10.5,z=73+rand()*36,u=cover(x,z)
-  if(u<rand()*1.02-.52)continue
+  if(u<rand()*1.02-.52||Math.hypot(x/11.55,(z-91)/18.8)+.16*noise(x*.32,z*.36)>1.02)continue
   tuft(x,z,.076+rand()*.17+.058*u,6)
  }
  const geo=new T.BufferGeometry()

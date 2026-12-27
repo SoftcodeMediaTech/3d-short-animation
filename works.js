@@ -27,12 +27,18 @@ export function works(room,cast){
   roll.forEach(o=>o.rotation.x=-z2/.897)
   return z
  }
- function check(report,camera,t){
+ function check(report,camera,t,markers){
   if(!root.visible)return
   for(let [o,id,l] of [[paver,'paver',4.32],[roller,'roller',2.61]]){
    const v=o.worldToLocal(camera.position.clone())
    report('camera',id,Math.max(Math.abs(v.x)-4,Math.abs(v.z)-l,v.y-5.39))
   }
+  const edge=(x,z,r)=>{
+   const local=paver.worldToLocal(V(x,.36,z))
+   report('screed','roadside posts',Math.max(Math.abs(local.x)-3.93,Math.abs(local.z+3.56)-.44)-r)
+  }
+  for(let [x,z] of markers)edge(x,z,.13)
+  for(let z of [82,88,99])edge(road(z)+(z===82?-5.92:5.92),z,.54)
   report('paver','roller',roller.position.distanceTo(paver.position)-8.4)
  }
  return {travel,check,paver,roller}

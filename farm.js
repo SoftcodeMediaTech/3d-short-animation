@@ -73,26 +73,26 @@ export function fields(room){
  }else for(let i=0;i<15;i++)box(a,0x7ba521,(i-7)*w/15,.523,0,.31,.074,h)
  }
  }
- const map=art(1536,2048,(g,w,h)=>{
- g.fillStyle='#a7a04d';g.fillRect(0,0,w,h)
- for(let i=0;i<560;i++){
- const x=rnd()*w,y=rnd()*h,r=64+rnd()*211
- let grad=g.createRadialGradient(x,y,0,x,y,r)
- grad.addColorStop(0,['#8a9e23b4','#ca834ab0','#577c29b3','#dfb5598c','#749631a8'][i%5]);grad.addColorStop(1,'#79753400');g.fillStyle=grad;g.fillRect(x-r,y-r,2*r,2*r)
+ // Keep the same meadow underneath the stakes and the graded strip.
+ // Broken cart tracks follow the existing edge of the farm, fading into grass.
+ const dirt=art(768,1024,(g,w,h)=>{
+ for(let i=0;i<62000;i++){
+ const side=i%2?1:-1,z=rnd()*h,x=w*(.5+.153*side+.088*Math.sin(z*.005)+.034*Math.cos(z*.016))+(rnd()+rnd()-1)*85
+ g.fillStyle=['#8f572624','#b7924e3b','#8e643631','#d3a45447'][i%4]
+ g.fillRect(x,z,5+10*rnd(),1+6*rnd())
  }
- for(let j=0;j<166000;j++){g.fillStyle=['#34460c40','#f4da8084','#31310f3a','#fff09155'][j%4];g.fillRect(rnd()*w,rnd()*h,2+rnd()*3,1+rnd()*4)}
  })
- const field=new T.MeshStandardMaterial({map,roughness:1,bumpMap:map,bumpScale:.041})
- flat(early,field,0,-.011,123,20.6,233.88).rotation.x=-pi/2
+ const track=new T.MeshStandardMaterial({map:dirt,transparent:true,depthWrite:false,roughness:1})
+ for(let [z,l] of [[44,51],[163,68]])flat(early,track,-1.48,-.012,z,5.3,l).rotation.x=-pi/2
  const blades=[],colors=[]
- for(let i=0;i<14300;i++){
+ for(let i=0;i<19200;i++){
  const x=(rnd()-.5)*20.1,z=6.1+232*rnd()
  if(z>72&&z<110||z>110&&x>5||z>200&&x<-7||z<17.62&&x<-8)continue
  const c=new T.Color([0x618222,0x8cac16,0x516d20,0xbca137,0xa69829,0x99ab21][i%6])
  const tall=.062+rnd()*.162
  for(let j=0;j<5;j++){
  let a=rnd()*6.28,u=Math.cos(a),v=Math.sin(a),r=.087*rnd(),X=x+u*r,Z=z+v*r
- blades.push(X-v*.016,-.017,Z+u*.016,X+v*.016,-.017,Z-u*.016,X+u*.086,tall*(.6+.55*rnd()),Z+v*.086)
+ blades.push(X-v*.016,-.033,Z+u*.016,X+v*.016,-.033,Z-u*.016,X+u*.086,tall*(.6+.55*rnd()),Z+v*.086)
  for(let k=0;k<3;k++)colors.push(...c.clone().multiplyScalar(k===2?1.45:.61).toArray())
  }
  }

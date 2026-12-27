@@ -141,9 +141,9 @@ export function build(wide){
  const slap=w(11.27,11.87,11.92,12.19)
  off.draw(t)
  const ruler=off.ruler
- ruler.position.set(.083+.28*slap,2.06+.925*slap-.109*e(15.27,15.82),-.04-.11*slap+.343*e(15.27,15.82))
+ ruler.position.set(.083+.28*slap,2.06+.925*slap-.085*e(15.27,15.82),-.04-.11*slap+.288*e(15.27,15.82))
  ruler.rotation.set(-1.27+.9*slap,0,.33*slap,'ZXY')
- ants.forEach((o,k)=>{o.position.set(-1.54-k*.236+3.8*e(12.91,16.63),-.494+.018*S(t*32+k),.013);o.scale.setScalar(w(12.95+k*.14,13.34+k*.17,15.74+k*.15,16.23+k*.14))})
+ ants.forEach((o,k)=>{o.position.set(-1.54-k*.236+3.8*e(12.91,16.63),-.19+.019*S(t*32+k),.013);o.scale.setScalar(w(12.95+k*.14,13.34+k*.17,15.74+k*.15,16.23+k*.14))})
  const seat=e(30.17,30.85),ride=e(31,31.3),drive=e(30.98,31.28)
  const stroll=w(4.21,4.49,6.34,6.71),exit=w(23.51,23.74,29.42,29.72)+.5*w(29.8,29.99,30.15,30.33)
  for(let d of [-1,1]){
@@ -157,7 +157,7 @@ export function build(wide){
  const px=mix(d*half,d*.82,enter)
  const pz=-33.19+16.16*leave+5.14*along+.773*pull-.55*w(29.61,29.77,29.94,30.16)-.307*w(30.15,30.56,30.78,31.07)
  const Y=.126*b(30.02,.531)-.855*seat
- if(!m&&t<8.05)continue
+ if(!m&&t<7.23)continue
  const run=exit+(m?0:stroll)
  let state=m?'doubt':'smirk',o={run,stance:.041,y:Y,seated:t>=30.17,seatDrop:.855,seatMix:seat}
  if(t<23.51){
@@ -166,7 +166,7 @@ export function build(wide){
  const protest=w(16.02,16.33,16.7,17.09)
  state=t<12.16?'smirk':t<12.81?'shock':t<13.7?'smirk':t<15.64?'doubt':t<16.28?'shock':t<17.53?'smirk':t<19?'talk':'doubt'
  Object.assign(o,{look:.87-.75*protest,lean:-.162*b(12.03,.55)+.143*show-.095*b(16.34,.61),pitch:.121*show-.139*b(12.08,.51),nod:.248*w(11.64,12.24,12.63,13.1)+.193*b(16.21,.47),hop:.21*b(12.09,.45)+.094*b(16.09,.38),turn:.39*e(10.46,10.92)+.38*S(15*t)*protest,yaw:.13*show})
- if(t>=8.05){
+ if(t>=7.23){
  o.L=[-.57,1.81+.23*show,.29+.19*show]
  o.R=[.521-.126*show,2.09+.431*show,.464+.239*show,show>.3?'point':'relax',.69*show]
  if(t>15.28&&t<21.48){
@@ -257,7 +257,7 @@ export function build(wide){
  const subjects={mayor:boss,engineer:eng,driver,peg:site.staff[0].peg,hammer:site.staff[0].hammer,ruler:off.ruler,wheel,mirror,ball:game.orb,ticket,map,measure:car.ruler}
  function contacts(report,t){
  const touch=(p,d,key,node,x=0,y=0,z=0)=>report('hand',key,.012-world(hand(p,d)).distanceTo(world(node,x,y,z)))
- site.check(report,t);plant.check(report,camera,t)
+ site.check(report,t);plant.check(report,camera,t,markers)
  touch(operator,1,'bus wheel',bus.busRim,.345)
  if(t>11&&t<12.41)touch(boss,1,'rule',off.ruler,.933,0,.037)
  if(t>=16.07&&t<=17.66){

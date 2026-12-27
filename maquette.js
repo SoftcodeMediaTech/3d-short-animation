@@ -37,7 +37,7 @@ export function model(desk){
  }
  blocks(-1.12,.402,0,'HALL');blocks(.07,.411,1,'SCHOOL');blocks(1.114,.402,2,'MARKET')
  for(let i=0;i<34;i++){
-  const x=rnd()*2.77-1.39,y=i%2?.37+rnd()*.22:-.549-rnd()*.04
+  const x=rnd()*2.77-1.39,y=i%2?.37+rnd()*.22:-.589-rnd()*.011
   if(y>0&&Math.min(...[-1.12,.07,1.11].map(a=>Math.abs(x-a)))<.318)continue
   ball(base,[0x42701d,0x265934,0x568021][i%3],x,y,.05,.032,.032,.067)
  }
@@ -58,7 +58,7 @@ export function model(desk){
  function draw(t){
   const u=ease(16.07,17.66,t),pick=ease(15.79,16.07,t),up=ease(17.66,18.24,t)
   const q=path(u)
-  pen.position.copy(q).lerp(V(-1.29,-.189,.055),1-pick)
+  pen.position.copy(q).lerp(V(-1.29,-.444,.051),1-pick)
   pen.position.z+=.319*Math.sin(pi*pick)+.237*up
   pen.position.x-=.57*up
   pen.rotation.set(0,1.972*(1-pick),-.266*(1-pick)+.14*Math.sin(u*16)-.21*up,'ZYX')

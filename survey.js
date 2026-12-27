@@ -114,7 +114,7 @@ export function survey(cast,crew){
  opts.L=grab(peg,[0,-.185,.057],1-E(2.27,2.48),-1)
  opts.R=grab(hammer,[0,0,0],1-E(3.72,3.96),1)
  }
- if(i||t<8.05)crew[i](t,ax,az,face,opts)
+ if(i||t<7.23)crew[i](t,ax,az,face,opts)
  }
  tape.forEach((m,k)=>{
  const a=seq[k].peg.position,b=seq[k+1].peg.position
