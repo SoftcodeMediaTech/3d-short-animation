@@ -1,3 +1,4 @@
+import {model} from './maquette.js'
 import {sedan,schoolBus} from './vehicles.js'
 import {T,V,group,box,cyl,ball,rod,ring,pi,art,mesh,shadow,flat,basic,picture,ease,mix,clip,bump} from './king/studio.js'
 import {lumber,enamel,batch} from './outside.js'
@@ -39,13 +40,13 @@ export function office(cast){
  box(desk,lumber(),0,1.67,0,3.69,.17,1.42,.045)
  box(desk,0x124b59,0,1.17,.49,3.15,.83,.15,.04)
  label(desk,'MAYOR',0,1.18,.57,1.87,.512,'#0f3743','#ffdb78')
- let sheet=chart(desk,2.85,1.26);sheet.rotation.x=-1.27;sheet.position.set(0,2.007,0)
+ const terrain=model(desk)
  const ruler=rule(desk,2.21)
  for(let x of [-1.58,1.59]){
  cyl(desk,ink,x,1.95,0,.14,.38)
  for(let j=-1;j<=1;j++)cyl(desk,j?yellow:paint,x+j*.062,2.21,0,.026,.5).rotation.z=-j*.092
  }
- return {sheet,ruler}
+ return {...terrain,ruler}
 }
 export function coupe(cast){
  const {base,shell,doors,roll,wheel}=sedan(cast)

@@ -1,8 +1,9 @@
+import {clearing} from './valley.js'
 import {drum,detailRoller,finisher} from './plant.js'
 import {T,V,pi,random,group,box,cyl,rod,ball,ring,mesh,art,basic,picture,flat,shadow,ease} from './king/studio.js'
 import {lumber,enamel,batch} from './outside.js'
 const ink=0x112035,stone=0xfce3bf,red=0xdf391b,blue=0x045889,yellow=0xffb614
-function yard(parent,x,z){
+export function yard(parent,x,z){
  const p=group(parent,x,0,z);p.rotation.y=.43
  const yellow=enamel(0xffb319,.365,.37),blue=enamel(0x07527b,.33,.42)
  detailRoller(p)
@@ -27,6 +28,7 @@ function yard(parent,x,z){
  for(let d of [-1,1])for(let e of [-1,1])cyl(p,ink,d*1.048,3,-1.09+e*.935,.052,2.236)
  box(p,yellow,0,4.166,-1.11,2.824,.223,2.394,.09)
  cyl(p,ink,-.82,2.958,1.263,.093,1.357);cyl(p,ink,-.82,3.66,1.263,.16,.053)
+ if(!x)return p
  for(let j=0;j<3;j++){
  const a=group(parent,x+2.47,0,z+2.3-j*2.33)
  box(a,ink,0,.043,0,.656,.086,.656,.04)
@@ -59,7 +61,7 @@ export function fields(room){
  grain.wrapS=grain.wrapT=T.RepeatWrapping;grain.repeat.set(5,6)
  const straw=new T.MeshStandardMaterial({map:grain,roughness:1}),maize=new T.MeshStandardMaterial({color:0x99be27})
  for(let d of [-1,1]){
- for(let [x,z,w,h,c] of [[33,23,20,27,1],[53,24,16,21,0],[49,52,19,31,1],[32,39,16,3,0],[77,28,27,39,1],[43,84,33,24,0]]){
+ for(let [x,z,w,h,c] of [[35,87,22,30,1],[54,104,11,21,0],[49,64,19,21,1],[25,61,14,13,0],[29,168,19,32,1],[42,133,21,11,0]]){
  const a=group(p,x*d,0,z)
  box(a,c?straw:maize,0,.245,0,w,.545,h)
  if(c){
@@ -81,16 +83,16 @@ export function fields(room){
  for(let j=0;j<166000;j++){g.fillStyle=['#34460c40','#f4da8084','#31310f3a','#fff09155'][j%4];g.fillRect(rnd()*w,rnd()*h,2+rnd()*3,1+rnd()*4)}
  })
  const field=new T.MeshStandardMaterial({map,roughness:1,bumpMap:map,bumpScale:.041})
- flat(early,field,0,-.008,70,44.1,127.94).rotation.x=-pi/2
+ flat(early,field,0,-.011,123,20.6,233.88).rotation.x=-pi/2
  const blades=[],colors=[]
- for(let i=0;i<18700;i++){
- const x=(rnd()-.5)*43.87,z=6.1+127*rnd()
- if(z>74&&x>5||z>94&&x<-7||z<17.62&&x<-8)continue
+ for(let i=0;i<14300;i++){
+ const x=(rnd()-.5)*20.1,z=6.1+232*rnd()
+ if(z>72&&z<110||z>110&&x>5||z>200&&x<-7||z<17.62&&x<-8)continue
  const c=new T.Color([0x618222,0x8cac16,0x516d20,0xbca137,0xa69829,0x99ab21][i%6])
  const tall=.062+rnd()*.162
  for(let j=0;j<5;j++){
  let a=rnd()*6.28,u=Math.cos(a),v=Math.sin(a),r=.087*rnd(),X=x+u*r,Z=z+v*r
- blades.push(X-v*.016,-.01,Z+u*.016,X+v*.016,-.01,Z-u*.016,X+u*.086,tall*(.6+.55*rnd()),Z+v*.086)
+ blades.push(X-v*.016,-.017,Z+u*.016,X+v*.016,-.017,Z-u*.016,X+u*.086,tall*(.6+.55*rnd()),Z+v*.086)
  for(let k=0;k<3;k++)colors.push(...c.clone().multiplyScalar(k===2?1.45:.61).toArray())
  }
  }
@@ -108,7 +110,7 @@ export function fields(room){
  box(p,lumber(),x,.551,z,.126,1.134,.14)
  if(j<20)for(let h of [.31,.89])box(p,lumber(),x,h,z+1.557,.136,.072,3.126)
  }
- yard(early,-11.71,51.6);finisher(early)
+ clearing(early);yard(early,-11.71,87.6);finisher(early)
  const glass=picture(256,512,(g,w,h)=>{
  g.fillStyle='#dbedf5';g.fillRect(0,0,w,h)
  for(let y=0;y<16;y++)for(let x=0;x<6;x++){
@@ -117,8 +119,8 @@ export function fields(room){
  }
  })
  for(let j=0;j<43;j++){
- let x=j<21?-97+rnd()*25:-57+(j-21)*5.4,z=j<21?-35+j*5.52:165+rnd()*23
- let h=9+21*rnd()+10*Math.cos(j*.47)
+ let x=j<21?-154+rnd()*25:-57+(j-21)*5.4,z=j<21?-35+j*5.52:293+rnd()*23
+ let h=17+27*rnd()+10*Math.cos(j*.47)
  box(p,glass,x,h/2,z,4.9,h,4.81);box(p,0xfff8ed,x,h,z,5.1,.34,5.03)
  if(j%2)cyl(p,0xca5747,x,h+1.44,z,.099,3)
  }

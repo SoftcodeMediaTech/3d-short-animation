@@ -92,9 +92,9 @@ function grove(parent,rnd){
   }
  }
  for(const d of [-1,1]){
-  for(let i=0;i<27;i++)if(i<8||i>14)tree(d*(42+rnd()*14),0,-32+5*i,7+rnd()*12)
-  for(let i=0;i<16;i++)tree(-43+6*i,0,57+d*(111+rnd()*10),8+rnd()*8)
-  for(let z of [-9,23,40,66,97,139,155])tree(d*(24+rnd()*2),0,z,6+rnd()*3)
+  for(let i=0;i<52;i++)if(i<8||i>14&&i%5<2)tree(d*(42+rnd()*14),0,-32+5*i,7+rnd()*12)
+  for(let i=0;i<16;i++)tree(-43+6*i,0,117+d*(176+rnd()*10),8+rnd()*8)
+  for(let z of [-9,27,76,98,141,157,180,201,248,264])tree(d*(24+rnd()*2),0,z,6+rnd()*3)
  }
  const canopy=new T.InstancedMesh(new T.PlaneGeometry(),leaves,crowns.length)
  crowns.forEach(([mat,tint],i)=>{canopy.setMatrixAt(i,mat);canopy.setColorAt(i,tint)})
@@ -119,21 +119,22 @@ export function batch(p){
  }
 }
 export function land(p){
- const rnd=random(674),meadow=make({map:tile('leafy_grass',42,42),roughness:.98,vertexColors:true})
- meadow.color.setRGB(.57,1.38,.4)
- const ground=new T.PlaneGeometry(440,440,108,108)
+ const rnd=random(674),meadow=make({map:tile('leafy_grass',68,68),roughness:.98,vertexColors:true})
+ meadow.color.setRGB(.49,1.38,.31)
+ const ground=new T.PlaneGeometry(710,710,150,150)
  ground.rotateX(-pi/2)
  const v=ground.attributes.position,cols=[]
  for(let i=0;i<v.count;i++){
-  let x=v.getX(i),z=v.getZ(i),r=Math.hypot(x,Math.max(0,Math.abs(z)-62)),h=Math.max(0,Math.min(1,(r-75)/39))
+  let x=v.getX(i),z=v.getZ(i),r=Math.hypot(x,Math.max(0,Math.abs(z)-194)),h=Math.max(0,Math.min(1,(r-159)/111))
   const w=.82+.115*C(x*.17+z*.1)+.103*S(z*.35+x*.26)+.084*rnd()
-  cols.push(w,w,w);v.setY(i,-.029+h*(12+8*S(x*.067+z*.046)+5*C(z*.13)+3*C(x*.124)+.85*rnd()))
+  cols.push(w,w,w);v.setY(i,-.029+h*(24+12*S(x*.067+z*.046)+5*C(z*.13)+3*C(x*.124)+.85*rnd()))
  }
  ground.setAttribute('color',new T.Float32BufferAttribute(cols,3));ground.computeVertexNormals()
- mesh(p,ground,meadow,0,0,55);grove(p,rnd)
+ mesh(p,ground,meadow,0,0,112);grove(p,rnd)
 }
 export function tar(x,y){
  let m=make({color:0xffffff,roughness:.94,map:tile('asphalt_02',x,y)})
- m.color.setRGB(2.05,2.21,2.56)
+ m.color.setRGB(1.64,1.76,2.11)
+ m.bumpMap=m.map;m.bumpScale=.018
  return m
 }
