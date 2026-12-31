@@ -1,3 +1,5 @@
+import {exitHatch,helmetKit} from './dive.js'
+export {overlay} from './dive.js'
 export {preload} from './shipwright.js'
 import {T,V,group as G,box as B,ball as S,cyl as C,ring as O,pi,tau,random,basic,flat,art,ease,clip,bump,mix,stroke,line} from './king/studio.js'
 import {person} from './studio/actors.js'
@@ -11,21 +13,31 @@ export const reviewTimes=[0,.6,1.6,2.4,3.1,3.6,4.1,4.62,5.11,6.28,7.03,7.87,8.41
 const keys=[],beats=[]
 function K(t,x,y,d,a=0,h=.16,z=.2,roll=0){keys.push([t,x,y,z,d,a,h,roll])}
 function beat(action,reaction,camera){beats.push({at:keys.at(-1)[0],action,reaction,camera})}
-K(0,-8.94,2.02,9.81,.16,.68)
-beat('Fire at both ends of the cutaway','Diver recoils, pivots and scrambles to the right','Drop to his eye level')
-K(.9,-8.51,1.96,6.88,.17,.23,.31,.052)
-K(1.64,-7.86,1.29,5.76,.17,.19,.3,-.036)
-K(2.63,-7.3,1.29,4.85,.24,.24)
-K(3.15,-7.08,1.42,6.75,.19,.61)
-K(3.64,-13,1.3,23,.14,6)
-beat('Follow the umbilical below the waves','The reef surrounds the pipeline','Dive off the stern')
-K(3.97,-24,-16,13,.08,3)
-K(4.84,-24,-150,12,.01,2.4)
-K(5.18,-23.82,bed+2.34,6.72,-.14,.78)
-beat('Diver turns a stubborn valve','The wheel jerks under his hand','Push to hand and lamp')
-K(5.83,-23.74,bed+2.52,5.48,-.12,.27)
-K(6.66,-23.71,bed+2.55,5.96,.18,.48)
-K(7.43,-26.41,bed+2.31,7.47,.31,1.12)
+K(0,-3,2.1,33,-1.218,32,-3.4)
+beat('Drone over the burning diving support vessel','Find the diver by the chamber door','Arc down to the cutaway cabin')
+K(.41,-4.68,2.16,30.3,-1.01,23.73,-2.8)
+K(.86,-10.8,2.45,21.4,-.51,8.62,-1.23)
+K(1.28,-16.04,2.24,8.46,-.12,.98,.17)
+beat('Diver looks back at the marked exit','Alternating hand plants carry him toward the opposite end','Keep the left-hand exit and moving diver together')
+K(1.58,-15.95,2.26,7.39,-.09,.373,.33)
+K(1.92,-15.46,1.91,8.94,-.037,.49,.33)
+K(2.5,-14.928,1.87,10.15,.078,.781,.29)
+K(3.16,-14.041,1.94,13.398,.127,1.37,.22)
+K(3.423,-13.681,1.94,14.7,.101,2.381,.26)
+beat('Dive into the ocean alongside the hull','Trace the two directions of the long pipe','Fly over the seabed then orbit toward the repair')
+K(3.71,-18.46,-8.7,17.34,.191,5.42,.31)
+K(4.13,-25.7,-108.56,10.47,1.06,25.5,-1.1)
+K(4.495,-21.1,bed+1.06,6.95,1.49,37.37,-1.62)
+K(4.87,-18.023,bed+1.1,6.74,1.507,25.63,-1.52)
+K(5.147,-21.61,bed+1.43,7.84,1.22,13.69,-1.23)
+K(5.485,-23.95,bed+2.14,7.36,.38,2.41,-.25)
+beat('Seat the ratchet on the repair sleeve','The seam closes and the bubble jet stops','Push to the bolt, then follow him to the bell')
+K(5.755,-23.928,bed+2.1,5.85,.182,.88,-.19)
+K(6.115,-23.782,bed+2.032,5.35,.021,.42,-.142)
+K(6.556,-23.776,bed+2.036,5.523,-.068,.431,-.127)
+K(6.93,-23.991,bed+2.073,6.14,-.131,.536,-.178)
+K(7.169,-24.534,bed+2.26,7.5,-.096,.78,-.12)
+K(7.56,-26.459,bed+2.37,8.39,.131,.837)
 K(7.8,-27.4,bed+2.45,8.96,.265,.66)
 beat('Winch pulls up the bell','Water sheds from the steel frame','Ride with the diver')
 K(8.61,-25.35,-85.55,9.5,.21,.27)
@@ -114,9 +126,9 @@ export const cameraObstacles=[
  {name:'sea floor',center:[-24,bed-1.3,-3],size:[110,2.6,58],margin:.05}
 ]
 export const visualPlan={
- locations:[['Fire drill',.53,'Emergency lamps on the pressurized module'],['Pipeline',6,'Marine growth on the bolted flange'],['Gantry',9.52,'Two falls and a yellow lifting eye'],['Living quarters',13.2,'Mattress, locker and shower'],['Mess',18.24,'Pass-through food lock'],['Engine bay',29.75,'Cylinder bank and klaxon'],['Control',40,'Depth gauge and bubble demonstration'],['Escape',54.65,'Orange hull, seal and sea reflections']].map(([name,at,detail])=>({name,at,detail})),
+ locations:[['Fire drill',1.51,'Emergency lamps on the pressurized module'],['Pipeline',6,'Marine growth on the bolted flange'],['Gantry',9.52,'Two falls and a yellow lifting eye'],['Living quarters',13.2,'Mattress, locker and shower'],['Mess',18.24,'Pass-through food lock'],['Engine bay',29.75,'Cylinder bank and klaxon'],['Control',40,'Depth gauge and bubble demonstration'],['Escape',54.65,'Orange hull, seal and sea reflections']].map(([name,at,detail])=>({name,at,detail})),
  actions:[
- {from:5.32,to:6.6,event:'Loosen the red wheel',actor:'diver',prop:'grip',contact:'valve handle'},
+ {from:5.57,to:6.94,event:'Tighten the leaking split sleeve',actor:'diver',prop:'grip',contact:'ratchet grip'},
  {from:16.51,to:17.58,event:'Run with soup',actor:'cook',prop:'tray',contact:'serving tray'},
  {from:20.03,to:21.66,event:'Chef shakes the ladle',actor:'cook',prop:'ladle',contact:'ladle handle'},
  {from:54,to:55.52,event:'Answer the joke with a wave',actor:'diver',prop:'band',contact:'wrist seal'}
@@ -143,10 +155,7 @@ export function build(wide){
  const {environment}=buildYard(room,cast),sub=ocean(room,cast),boat=launch(room),alarm=trouble(room,cast)
  const diver=person(cast,'diver',0,{color:0x087fa2}),cook=person(cast,'cook',1,{color:0xfff3d9})
  const [dl,dr]=hands(diver),[cl,cr]=hands(cook)
- const mask=G(diver.head)
- rim(mask,yellow,0,0,.263,.655,.067);rim(mask,black,0,0,.276,.588,.032)
- for(let d of [-1,1])line(S(mask,metal,.676*d,.03,0,.102,.184,.231))
- S(mask,black,0,-.386,.414,.256,.115,.095)
+ const suit=helmetKit(diver,dl,dr),hatch=exitHatch(room)
  const band=G(dr);line(S(band,yellow,0,0,0,.089,.079,.073))
  const ladle=G(cr)
  C(ladle,wood,0,.185,0,.038,.559)
@@ -192,7 +201,7 @@ export function build(wide){
  const dockLight=glow(room,-4.96,2.78,1.48,.68,.69,0x7aff88)
  function pose(t,i){
   path(camera,t,i);camera.focus=t>=37.93&&t<=46.67?camera.position.distanceTo(V(t<41?2.69:3.14,t<41?2.89:1,-.897)):12
-  alarm(t);environment(t,camera);boat.pose(t)
+  hatch(t);alarm(t);environment(t,camera);boat.pose(t)
   const bx=-27.5+3.5*ease(7.53,9.4,t)+2.05*ease(9.48,10.22,t)
   let by=mix(bed,camera.position.y-3.08,ease(7.8,8.07,t))*(1-ease(9.17,9.46,t))
   by=Math.min(0,Math.max(bed,by))
@@ -226,22 +235,22 @@ export function build(wide){
   }
   port.scale.setScalar(.00001+.99999*ease(26.3,27.35,t))
   // The alarm is a flash-forward. Return to the original point in time out of view.
-  let x=seq(t,0,-8.41,.79,-8.66,3.46,-7.96),y=0,z=.43,crawl=ease(.42,1.32,t),run=0
-  let L,R,em=t<.54?'shock':t<1.33?'panic':'rage',tilt=0,lean=0,yaw=0,turn=.19,nod=0
-  mask.visible=t>=4.04&&t<10.84
-  mask.scale.setScalar(1-.998*ease(10.22,10.84,t))
+  let x=-15.33-.184*bump(t,1.26,.573)+3.53*ease(1.809,3.452,t),y=0,z=.525,crawl=ease(1.455,1.974,t),run=0
+  let L,R,em=t<1.34?'shock':t<1.91?'panic':t<2.57?'rage':t<2.88?'panic':'rage',tilt=-.188*bump(t,1.32,.54),lean=0,yaw=0,turn=-.487+.77*ease(1.384,1.653,t),nod=0
+
   const cutlery=ease(12.44,12.83,t)-ease(13.48,13.76,t)
   snores.forEach((o,k)=>{const f=(t-13.58-k*.116)/.643
    o.visible=f>0&&f<1;o.position.set(-12.09+f*.5,3.37+f*.74,.51);o.scale.setScalar(.001+Math.sin(pi*clip(f))*(1.17-.21*k))})
   spoon.scale.setScalar(cutlery+.001);kettle.scale.setScalar(cutlery+.001)
   spoon.visible=kettle.visible=t>12.44&&t<13.78
   if(t>=4.04&&t<10.26){
-   const loading=ease(6.74,7.79,t)
-   x=mix(-24.68,bx,loading);y=by;z=.26+.2*loading;crawl=0;run=bump(t,6.74,1.05)
-   lean=.135*Math.sin(t*8);nod=.23*Math.cos(t*8);turn=.31*Math.cos(t*6);tilt=.131*Math.sin(t*8)
-   em=t<5.48?'doubt':t<6.16?'rage':t<6.69?'shock':t<7.9?'grin':t<9.2?'panic':'smirk'
-   L=[-.64,1.67+.55*Math.cos(t*8),.33]
-   R=({body})=>body.worldToLocal(sub.grip.localToWorld(V(0,0,.168))).lerp(V(.67,1.76,.29),ease(6.62,6.94,t)).toArray()
+   const loading=ease(7.04,7.918,t)
+   x=mix(-24.641,bx,loading);y=by;z=.235+.21*loading;crawl=0;run=bump(t,7.04,.878)
+   const push=bump(t,5.447,.376)+bump(t,5.997,.34)+bump(t,6.511,.383)
+   lean=.091*Math.sin(t*8)-.054*push;nod=.102+.179*push;turn=.18+.177*Math.cos(t*6);tilt=.076*Math.sin(t*8)
+   em=t<5.48?'doubt':t<6.039?'rage':t<6.29?'shock':t<6.86?'rage':t<7.1?'shock':t<7.92?'grin':t<9.2?'panic':'smirk'
+   L=[-.591-.121*push,1.741+.354*Math.cos(t*8),.27]
+   R=({body})=>body.worldToLocal(sub.grip.localToWorld(V(0,0,0))).lerp(V(.617,1.747,.243),ease(7,7.231,t)).toArray()
   }else if(t>=10.26&&t<31.7){
    z=.46-.62*ease(11.4,13.05,t)+.32*bump(t,14.38,1.97)
    x=seq(t,10.26,-21.95,10.68,-21.8,11.22,-19.86,11.87,-17.11,12.94,-12.86,14.09,-12.53,15.04,-9,15.58,-8.99,17.8,-6.968,25.87,-6.972,29.4,-8.3,31.7,-7.01)
@@ -270,13 +279,15 @@ export function build(wide){
   }
   if(crawl>0){
    const down=d=>({body})=>{
-    let hand=V(.71+d*.281*Math.sin(t*13),.073+.18*Math.max(0,Math.cos(t*13)*d),.32*d)
+    const cycle=13.27*t
+    let hand=V(.71+d*.381*Math.sin(cycle),.073+.253*Math.max(0,Math.cos(cycle)*d),.329*d)
     hand.sub(body.position).applyQuaternion(body.quaternion.clone().invert())
     return V(d*.58,1.71,.21).lerp(hand,crawl).toArray()
    }
-   L=down(-1);R=down(1);lean=-1.13*crawl;tilt=.64*crawl;turn=.073
+   L=down(-1);R=down(1);lean=-(1.228+.039*Math.sin(26.54*t))*crawl;tilt=.841*crawl;turn=.173-.41*bump(t,2.34,.576)
   }
   diver(t,x,z,em,{skipInk:true,y,run,L,R,crawl,turn,nod,tilt,lean,yaw,look:t<25?.71:-.49,hop:.11*bump(t,15,.47)+.13*bump(t,25.25,.35),jump:.135*bump(t,14.95,.49),scale:t>=50.28?.823:1})
+  suit(t)
   if(cutlery>0){
     kettle.quaternion.copy(dl.getWorldQuaternion(new T.Quaternion())).invert()
     spoon.quaternion.copy(dr.getWorldQuaternion(new T.Quaternion())).invert()
@@ -302,7 +313,15 @@ export function build(wide){
    for(let j=0;j<k;j++)report('crew '+k,'crew '+j,dist(crew[k].head,crew[j].head)-1.18)
    report('crew '+k,'chef',dist(crew[k].head,cook.head)-1.16)
   }
-  if(t>=5.3&&t<=6.61)report('hand','valve handle',.18-dist(dr,sub.grip))
+  if(t>=5.47&&t<=6.99){
+   report('hand','ratchet grip',.012-dist(dr,sub.grip))
+   report('diver helmet','socket boss',dist(diver.head,sub.socket)-1.083)
+   report('clamp','lower seam',sub.lid.position.y)
+  }
+  if(t>=1.27&&t<=3.46){
+   report('feet','exit hatch',Math.min(...diver.feet.map(f=>pos(f).z))+.158)
+   report('helmet','rear bulkhead',pos(diver.head).z+.43)
+  }
   if(t>=16.41&&t<18.065)report('hand','serving tray',.011-pos(cl).distanceTo(tray.localToWorld(V(-.51,-.093,.22))))
   if(t>19&&t<26)report('hand','ladle handle',.01-dist(cr,ladle))
   if(t>53)report('hand','wrist seal',.01-dist(dr,band))

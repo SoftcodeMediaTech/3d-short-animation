@@ -1,3 +1,4 @@
+import {pipeline} from './dive.js'
 import {capsule,bellShell,benthos,fishBody} from './shipwright.js'
 import {T,V,group as G,box as B,ball as S,cyl as C,ring as O,random,pi,tau,art,mesh,basic,stroke,flat,bump,ease,clip} from './king/studio.js'
 import {iron,ivory,marine,yellow,oxide,wood,rock,floor,metal,black,red,hot,gold,blue,rim,disk,bar,label,bolts,ao,glow} from './yard.js'
@@ -21,19 +22,7 @@ export function ocean(room,cast){
   }
  }
  for(let i=0;i<108;i++)S(reef,rock,r()*16-8,0,2+r()*3,.09+r()*.18,.087,.12)
- const pipe=G(reef,0,0,-1.62)
- bar(pipe,marine,[-1.62,1.068,0],[23,1.068,0],.88)
- stroke(pipe,marine,.88,[-34,1.068,-3.69],[-5.96,1.068,-3.69],[-2.7,1.068,-3.28],[-1.98,1.068,-1.15],[-1.62,1.068,0])
- for(let x=-1.1;x<18;x+=3.38){
-  bar(pipe,yellow,[x,1.068,0],[x+.225,1.068,0],.98)
-  B(pipe,iron,x+.11,.25,0,.62,.49,2.25,.05)
-  for(let a=0;a<tau;a+=pi/5)bar(pipe,metal,[x-.041,1.068+.92*Math.sin(a),.92*Math.cos(a)],[x+.274,1.068+.92*Math.sin(a),.92*Math.cos(a)],.048)
- }
- const valve=G(reef,.8,2.03,.56)
- C(pipe,iron,.8,2,0,.243,.464);bar(reef,metal,[.8,2.03,-1.62],[.8,2.03,.586],.131)
- rim(valve,red,0,0,0,.55,.081);disk(valve,metal,0,0,.012,.14,.166)
- for(let j=0;j<3;j++)B(valve,red,0,0,0,.07,1.05,.065).rotation.z=j*pi/3
- const grip=G(valve,0,.55,.166);disk(grip,black,0,0,0,.081,.35)
+ const repair=pipeline(reef)
  const fish=Array.from({length:15},(_,i)=>{
   const f=G(reef);fishBody(f,i)
   return f
@@ -66,14 +55,14 @@ export function ocean(room,cast){
  disk(bell,marine,0,2.97,-1.12,.816,.133);rim(bell,metal,0,2.97,-1.003,.861,.101);bolts(bell,0,2.97,-.96,.846)
  label(bell,0,4.174,-.71,1.716,.329,'BELL   02','#f6b625','#132333')
  let lt=glow(bell,0,4.05,.15,2.72,1.42)
- return {valve,grip,bell,update(t,bx,by){
+ return {...repair,bell,update(t,bx,by){
   bell.position.set(bx,by,0)
   cables.forEach((o,i)=>{let h=9.85-by-6.01;o.scale.y=h;o.position.set(bx,9.85-h/2,i?.465:-.465)})
   reef.visible=t>3.4&&t<8.9
   lt.material.opacity=.34+.15*Math.sin(8*t)
-  valve.rotation.z=-1.08+.89*Math.sin(8.2*t)*ease(4,4.85,t)*(1-ease(6.48,6.96,t))
+  repair.update(t)
   fish.forEach((o,i)=>{o.position.set((t-5.96)*2.9+i*.5-4,4.6+Math.sin(i*5+t*2)*.37,-3.74-i*.32);o.rotation.y=.32*Math.sin(12*t+i)})
-  bubbles.forEach((o,i)=>{let u=(i*.117+t*.72)%1;o.position.set(-1.1-.32*Math.sin(i+u*7),2.89+4*u,.33+.271*Math.sin(11*i));o.scale.setScalar(.25+.84*Math.sin(pi*u))})
+  bubbles.forEach((o,i)=>{let u=(i*.117+t*.72)%1;o.position.set(-1.557-.287*Math.sin(i+u*7),3.46+4*u,-.286+.177*Math.sin(11*i));o.scale.setScalar((.22+.53*Math.sin(pi*u))*(1-ease(6.629,7.186,t)))})
  }}
 }
 export function trouble(room,cast){
@@ -104,9 +93,9 @@ export function trouble(room,cast){
   for(const [i,{o,smoke,x,u,z}] of plumes.entries()){
    const f=(u+t*(smoke?.38:1.61))%1,h=smoke?3.5+f*11:.2+f*2.26
    let xx=t<4?-11+8*x:9.6+4.6*x
-   if(t<4)xx=x<.77?-11.42+1.84*x:-4.11+x
+   if(t<4)xx=x<.341?-19.5+x*2.94:x<.6?-9.27+(x-.341)*6.14:1.1+(x-.6)*23
    o.visible=fire>.005
-   o.position.set(xx+Math.sin(t*6+i)*.21-(smoke?f*(t<4?4:8):0),h,-1.58+z*.56)
+   o.position.set(xx+Math.sin(t*6+i)*.21-(smoke?f*(t<4?4:8):0),h+(t<4&&x>.599?5.64:0),-1.58+z*.56)
    let s=fire*(smoke?4.7+f*5:1.31*(1-f*.59));o.scale.set(s,s*(smoke?1:2.3),1)
    o.material.rotation=(smoke?f*2:.27*Math.sin(t*9+i));o.material.opacity=(smoke?.72:.94)*(1-f**3)*fire
   }

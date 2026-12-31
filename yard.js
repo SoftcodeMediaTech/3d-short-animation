@@ -273,8 +273,8 @@ export function buildYard(room,cast){
    if(sun.userData.zone!==zone){sun.shadow.needsUpdate=true;sun.userData.zone=zone}
    sky.material.uniforms.wind.value=t*.00029;sky.position.copy(cam.position);sky.visible=cam.position.y>sea+.06;surface.visible=sky.visible
    if(water){water.visible=cam.position.y>sea+.06&&(t<4.41||t>8.3&&t<11.04||t>25.7&&t<33.2||t>47.1);water.material.uniforms.time.value=t}
-   room.background=new T.Color(0x0a5375);room.fog.color.set(0xc8edff).lerp(new T.Color(0x086184),deep);room.fog.density=.009+.037*deep;cast.fog=room.fog
-   sun.target.position.y=deep*bed;sun.position.y=22+deep*bed
+   room.background=new T.Color(0x0a5375);room.fog.color.set(0xc8edff).lerp(new T.Color(0x086184),deep);room.fog.density=.009+.037*deep-.032*deep*ease(3.89,4.349,t)*(1-ease(5.089,5.66,t));cast.fog=room.fog
+   sun.target.position.y=deep*bed;sun.position.y=22+deep*bed;sun.target.position.x=-23*deep;sun.position.x=-14-23*deep
    needle.rotation.z=-2.36+.06*Math.sin(9*t)+1.9*ease(41,42.3,t)-1.9*ease(46,47,t)
    const stop=ease(43.65,44.78,t)
    cells.forEach((c,i)=>{const x=((t*.86+i*.214)%2.74)-1.37;c.position.set(x*(1-stop)+(-.24-i*.083)*stop,.21*Math.sin(i*11+t*2),.16);c.rotation.z=Math.sin(i+t*3)*.5;c.rotation.y=.66*Math.sin(t*3.11+i)})
