@@ -1,10 +1,16 @@
 name: Rickclips Studio
 on:
   workflow_dispatch:
+    inputs:
+      opening:
+        description: 'Reuse approved frames 456 to 1825 from Marlin and render eight new opening reels'
+        type: boolean
+        default: false
   push:
     branches: ['render/**']
 permissions:
   contents: read
+  actions: read
 jobs:
   picture:
     runs-on: ubuntu-latest
@@ -24,6 +30,8 @@ jobs:
       - run: npm ci --ignore-scripts --no-fund --no-audit && npm run doctor && npm test
       - run: bash studio/atmosphere.sh
       - run: npm run chunk -- ${{ matrix.part }}
+        env:
+          MARLIN_OPENING: ${{ inputs.opening && '1' || '0' }}
       - uses: actions/upload-artifact@v4
         with:
           name: chunk-${{ matrix.part }}
@@ -46,8 +54,18 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           pattern: chunk-*
-          path: out
+          path: ${{ inputs.opening && 'revised' || 'out' }}
           merge-multiple: true
+      - if: inputs.opening
+        uses: actions/download-artifact@v4
+        with:
+          run-id: 53033138427
+          github-token: ${{ github.token }}
+          pattern: chunk-*
+          path: approved
+          merge-multiple: true
+      - if: inputs.opening
+        run: node studio/opening.mjs
       - run: npm run join && node studio/inspect.mjs
       - uses: actions/upload-artifact@v4
         with:

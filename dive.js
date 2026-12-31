@@ -30,8 +30,8 @@ export function exitHatch(room){
  label(g,0,3.347,.266,1.816,.773,'EXIT','#00833f','#ffffff')
  B(g,hot,0,3.855,.194,1.654,.092,.181,.043)
  for(let k=0;k<12;k++)B(g,k%2?black:yellow,k*.177-.971,.147,.19,.172,.129,.084).rotation.z=.16
- label(g,2.805,4.332,.121,3.747,.483,'PRESSURE CHAMBER','#00233c','#f8fbee')
- label(g,3.57,-.751,2.684,6.154,.623,'SATURATION DIVING','#073446','#f8fbee')
+
+ label(g,3.57,-3.04,2.684,5.65,.52,'MARLIN   •   SAT 02','#073446','#f8fbee')
  // Hull flare, rail and anchor pocket form the profile of the support ship.
  const P=[],idx=[],uv=[]
  const rows=[[0,15.74,6.38,5.17],[-.46,15.74,6.296,5.15],[-2.77,15.713,5.371,5.074],[-4.83,15.38,3.224,4.79],[-5.81,14.99,2.316,4.247]]
@@ -127,8 +127,8 @@ export function pipeline(reef){
  for(let k of [-1,1])disk(lid,metal,k*.384,.686,1.038,.071,.127)
  const socket=G(lid,0,.683,1.093)
  disk(socket,black,0,0,-.028,.232,.109)
- let nut=C(socket,metal,0,0,.069,.186,.193,.186,6);nut.rotation.x=pi/2
- B(socket,yellow,0,.128,.176,.046,.074,.022)
+ let nut=C(socket,metal,0,0,.155,.186,.341,.186,6);nut.rotation.x=pi/2
+ disk(socket,black,0,0,.341,.108,.03);B(socket,ivory,0,0,.361,.122,.041,.014)
  const ratchet=G(socket,0,0,.224)
  rim(ratchet,metal,0,0,0,.233,.073)
  rim(ratchet,red,0,0,.054,.24,.035)
@@ -136,7 +136,7 @@ export function pipeline(reef){
  B(ratchet,red,-.881,0,0,.53,.184,.142,.065)
  for(let i=0;i<5;i++)B(ratchet,black,-1.063+.091*i,0,.003,.019,.191,.147,.008)
  const grip=G(ratchet,-.914,0,.042)
- const leak=G(run,.298,1.27,1.152)
+ const leak=G(run,1.209,1.257,1.235)
  const jets=Array.from({length:56},(_,i)=>{
   const a=G(leak)
   rim(a,0x99eafc,0,0,0,.072,.009)
@@ -151,7 +151,7 @@ export function pipeline(reef){
    const relax=ease(5.82,5.992,t)+ease(6.327,6.506,t)
    const done=pulse/3
    lid.position.y=.193*(1-done);ratchet.rotation.z=-.407+.913*(pulse-relax)
-   nut.rotation.y=.915*pulse;socket.position.z=1.103-.061*done
+   socket.rotation.z=.915*pulse;ratchet.rotation.z-=socket.rotation.z;socket.position.z=1.103-.061*done
    lamp.material=done>.984?green:scarlet;glowLamp.material.color.set(done>.984?0x21ffa9:0xf84a13)
    jets.forEach((a,i)=>{
     const f=(t*1.26+i*.1381)%1,strength=1-ease(6.398,6.85,t-f*.487)
@@ -206,17 +206,17 @@ export function helmetKit(diver,dl,dr){
    const a=curve.getPoint(j/28),b=curve.getPoint((j+1)/28),v=b.clone().sub(a)
    o.position.copy(a).lerp(b,.5);o.scale.y=v.length()+.012;o.quaternion.setFromUnitVectors(V(0,1,0),v.normalize())
   })
-  cord.scale.setScalar(1-ease(7.52,7.875,t))
+  cord.position.copy(start).multiplyScalar(ease(7.52,7.875,t));cord.scale.setScalar(1-ease(7.52,7.875,t))
  }
 }
 
 // Location straps leave the lower caption track and hands unobstructed.
 export function overlay(ctx,t,{W,H}){
- const slates=[[0,1.12,'DIVE SUPPORT VESSEL','DSV MARLIN'],[1.17,3.31,'PRESSURE CHAMBER','ON DECK'],[4.28,7.27,'100 m BELOW SEA LEVEL','SUBSEA PIPELINE']]
+ const slates=[[0,1.12,'DIVE SUPPORT VESSEL','DSV MARLIN'],[1.17,3.31,'PRESSURE CHAMBER','ON DECK'],[4.28,5.57,'100 m BELOW SEA LEVEL','SUBSEA PIPELINE']]
  for(const [a,b,title,where] of slates){
   if(t<a||t>b)continue
   const alpha=(a?ease(a,a+.126,t):1)*(1-ease(b-.143,b,t))
-  ctx.save();ctx.globalAlpha=alpha;ctx.translate(W*.071,H*.113-11*(1-alpha))
+  ctx.save();ctx.globalAlpha=alpha;ctx.translate(W*.071,H*.105-11*(1-alpha))
   ctx.font='900 48px "DejaVu Sans",sans-serif'
   const width=ctx.measureText(title).width+64
   ctx.fillStyle='rgba(3,21,34,.86)';ctx.fillRect(0,0,width,132)

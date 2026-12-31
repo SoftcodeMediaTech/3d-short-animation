@@ -13,30 +13,30 @@ export const reviewTimes=[0,.6,1.6,2.4,3.1,3.6,4.1,4.62,5.11,6.28,7.03,7.87,8.41
 const keys=[],beats=[]
 function K(t,x,y,d,a=0,h=.16,z=.2,roll=0){keys.push([t,x,y,z,d,a,h,roll])}
 function beat(action,reaction,camera){beats.push({at:keys.at(-1)[0],action,reaction,camera})}
-K(0,-3,2.1,33,-1.218,32,-3.4)
+K(0,-2,1.92,39.6,-1.131,36.5,-3.4)
 beat('Drone over the burning diving support vessel','Find the diver by the chamber door','Arc down to the cutaway cabin')
-K(.41,-4.68,2.16,30.3,-1.01,23.73,-2.8)
+K(.41,-4.68,2.16,33.6,-1.01,24.93,-2.8)
 K(.86,-10.8,2.45,21.4,-.51,8.62,-1.23)
 K(1.28,-16.04,2.24,8.46,-.12,.98,.17)
 beat('Diver looks back at the marked exit','Alternating hand plants carry him toward the opposite end','Keep the left-hand exit and moving diver together')
-K(1.58,-15.95,2.26,7.39,-.09,.373,.33)
-K(1.92,-15.46,1.91,8.94,-.037,.49,.33)
-K(2.5,-14.928,1.87,10.15,.078,.781,.29)
-K(3.16,-14.041,1.94,13.398,.127,1.37,.22)
-K(3.423,-13.681,1.94,14.7,.101,2.381,.26)
+K(1.58,-15.78,2.26,8.45,-.09,.373,.33)
+K(1.92,-15.533,1.91,10.57,-.017,.49,.33)
+K(2.5,-15.024,1.87,12.997,.018,.781,.29)
+K(3.16,-14.264,1.94,15.616,.031,1.37,.22)
+K(3.423,-14.16,1.94,16.8,.101,2.381,.26)
 beat('Dive into the ocean alongside the hull','Trace the two directions of the long pipe','Fly over the seabed then orbit toward the repair')
 K(3.71,-18.46,-8.7,17.34,.191,5.42,.31)
 K(4.13,-25.7,-108.56,10.47,1.06,25.5,-1.1)
-K(4.495,-21.1,bed+1.06,6.95,1.49,37.37,-1.62)
-K(4.87,-18.023,bed+1.1,6.74,1.507,25.63,-1.52)
+K(4.495,-13.1,bed+1.06,6.95,1.49,44.37,-1.62)
+K(4.87,-17.123,bed+1.1,6.74,1.507,27.63,-1.52)
 K(5.147,-21.61,bed+1.43,7.84,1.22,13.69,-1.23)
-K(5.485,-23.95,bed+2.14,7.36,.38,2.41,-.25)
+K(5.485,-24.056,bed+2.14,7.36,.22,2.41,-.25)
 beat('Seat the ratchet on the repair sleeve','The seam closes and the bubble jet stops','Push to the bolt, then follow him to the bell')
-K(5.755,-23.928,bed+2.1,5.85,.182,.88,-.19)
-K(6.115,-23.782,bed+2.032,5.35,.021,.42,-.142)
-K(6.556,-23.776,bed+2.036,5.523,-.068,.431,-.127)
-K(6.93,-23.991,bed+2.073,6.14,-.131,.536,-.178)
-K(7.169,-24.534,bed+2.26,7.5,-.096,.78,-.12)
+K(5.755,-24.033,bed+2.1,6.538,.112,.88,-.19)
+K(6.115,-24.075,bed+2.032,6.315,.021,.42,-.142)
+K(6.556,-24.04,bed+2.036,6.535,-.068,.431,-.127)
+K(6.93,-24.031,bed+2.073,6.418,-.131,.536,-.178)
+K(7.169,-24.381,bed+2.26,7.68,-.096,.78,-.12)
 K(7.56,-26.459,bed+2.37,8.39,.131,.837)
 K(7.8,-27.4,bed+2.45,8.96,.265,.66)
 beat('Winch pulls up the bell','Water sheds from the steel frame','Ride with the diver')
@@ -235,7 +235,7 @@ export function build(wide){
   }
   port.scale.setScalar(.00001+.99999*ease(26.3,27.35,t))
   // The alarm is a flash-forward. Return to the original point in time out of view.
-  let x=-15.33-.184*bump(t,1.26,.573)+3.53*ease(1.809,3.452,t),y=0,z=.525,crawl=ease(1.455,1.974,t),run=0
+  let x=-15.33-.184*bump(t,1.26,.573)+2.751*ease(1.809,3.452,t),y=0,z=.525,crawl=ease(1.455,1.974,t),run=0
   let L,R,em=t<1.34?'shock':t<1.91?'panic':t<2.57?'rage':t<2.88?'panic':'rage',tilt=-.188*bump(t,1.32,.54),lean=0,yaw=0,turn=-.487+.77*ease(1.384,1.653,t),nod=0
 
   const cutlery=ease(12.44,12.83,t)-ease(13.48,13.76,t)
@@ -318,7 +318,10 @@ export function build(wide){
    report('diver helmet','socket boss',dist(diver.head,sub.socket)-1.083)
    report('clamp','lower seam',sub.lid.position.y)
   }
-  if(t>=1.27&&t<=3.46){
+  if(t>=1.27&&t<=3.41){
+   const face=pos(diver.head)
+   report('framing','visible face',1-Math.abs(face.project(camera).x)-1.24/camera.position.z)
+   report('framing','visible EXIT',1+V(-17.94,3.32,-.48).project(camera).x)
    report('feet','exit hatch',Math.min(...diver.feet.map(f=>pos(f).z))+.158)
    report('helmet','rear bulkhead',pos(diver.head).z+.43)
   }

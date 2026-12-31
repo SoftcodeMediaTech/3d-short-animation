@@ -95,9 +95,9 @@ export function trouble(room,cast){
    let xx=t<4?-11+8*x:9.6+4.6*x
    if(t<4)xx=x<.341?-19.5+x*2.94:x<.6?-9.27+(x-.341)*6.14:1.1+(x-.6)*23
    o.visible=fire>.005
-   o.position.set(xx+Math.sin(t*6+i)*.21-(smoke?f*(t<4?4:8):0),h+(t<4&&x>.599?5.64:0),-1.58+z*.56)
-   let s=fire*(smoke?4.7+f*5:1.31*(1-f*.59));o.scale.set(s,s*(smoke?1:2.3),1)
-   o.material.rotation=(smoke?f*2:.27*Math.sin(t*9+i));o.material.opacity=(smoke?.72:.94)*(1-f**3)*fire
+   o.position.set(xx+Math.sin(t*6+i)*.21-(smoke?f*(t<4?4:8):0),h+(t<4&&x>.599?5.64:0)+(t<4&&smoke?2.21:0),-1.58+z*.56)
+   let s=fire*(smoke?4.7+f*5:(t<4?2.15:1.31)*(1-f*.59));o.scale.set(s,s*(smoke?1:2.3),1)
+   o.material.rotation=(smoke?f*2:.27*Math.sin(t*9+i));o.material.opacity=(smoke?(t<4?.51:.72):.94)*(1-f**3)*fire
   }
   jets.forEach((o,i)=>{let d=i<36,u=(i*.071+t*(d?2.16:1.04))%1,k=d?ease(14.51,14.82,t)*(1-ease(15.68,16.16,t)):bump(t,52.12,1.61)
    o.visible=k>.01

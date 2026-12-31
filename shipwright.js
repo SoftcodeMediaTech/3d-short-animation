@@ -322,11 +322,11 @@ export function workDeck(g){
 // Non-repeating rippled seabed, plate coral and fine tapered blades.
 export function benthos(g){
  const r=random(2181)
- const surface=skin(g,rock,141,63,(u,v)=>{
-  let x=u*33-16,z=v*14-9
+ const surface=skin(g,rock,310,188,(u,v)=>{
+  let x=u*142-64,z=v*94-51
   const y=.058*Math.sin(x*4+z*5)+.113*Math.cos(x+Math.sin(z*3))+.017*Math.sin(z*27+4*Math.sin(x))+r()*.017
   return [x,-.019+y*ease(.24,2.8,Math.abs(z-.1)),z]
- },11,5)
+ },48,31)
  surface.material.color.set(0xaa966c)
  const grass=[],tint=[]
  for(let j=0;j<143;j++){
@@ -362,11 +362,6 @@ export function benthos(g){
    }
   }
  }
- for(let k=0;k<7;k++)disk(g,k%2?metal:iron,.8,2.03,-.55+.129*k,.242,.072)
- for(let d of [-1,1]){
-   conduit(g,metal,.037,[.8+d*.149,1.87,-.446],[.8+d*.582,1.74,-.444],[.8+d*.669,.99,-.387],[.8+d*.76,.71,-.704])
- }
- label(g,.76,1.005,-.667,1.386,.363,'GAS   •   017','#f0b324','#0d1d2a')
 }
 export function fishBody(g,i){
  const scales=new T.MeshPhysicalMaterial({color:i%3?0xfcaa26:0x39bdcf,roughness:.394,metalness:.257,clearcoat:.34})
