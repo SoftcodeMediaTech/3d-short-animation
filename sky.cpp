@@ -19,7 +19,7 @@ inline float n(float x,float y,float z){
 float density(float x,float y,float z,bool detail){
  if(y<1||y>2.12)return 0;
  float f=n(x*.78,1.85*y,z*.78)*.57+n(x*1.86,y*3.4,z*1.86)*.28+n(x*4.6,6*y,z*4.6)*.15;
- float p=f-.495f-.144f*powf(fabsf((y-1.45f)*1.66f),2);
+ float p=f-.643f-.144f*powf(fabsf((y-1.45f)*1.66f),2);
  if(p<-.09)return 0;
  if(detail)p+=(n(x*8,y*11,z*8)-.5f)*.101+(n(x*18,y*22,z*18)-.5f)*.055+(n(x*41,y*42,z*41)-.5f)*.024;
  return sat(p*7.4f)*s(sat((y-1)*7))*s(sat((2.12f-y)*3));
@@ -33,7 +33,7 @@ int main(){
  for(int j=0;j<H;j++)for(int i=0;i<W;i++){
   float phi=(float(i+.5)/W-.5)*2*pi,alt=(H-j-.5f)/H*pi*.5;
   float vx=cosf(alt)*sinf(phi),vy=sinf(alt),vz=-cosf(alt)*cosf(phi);
-  float t=expf(-4*vy),r=ler(.113,.855,t),g=ler(.34,.927,t),b=ler(.729,.994,t);
+  float t=expf(-5.61*vy),r=ler(.136,.799,t),g=ler(.367,.901,t),b=ler(.791,.985,t);
   float haze=s(sat((vy-.026f)*7));
   float wisps=sat((n(vx*4/vy,.2,vz*8/vy)+.36*n(vx*10/vy,2,vz*22/vy)-.75)*.45);
   float light=0,trans=1;
@@ -45,7 +45,7 @@ int main(){
     float dens=density(x,y,z,true);if(dens<=.001)continue;
     float tau=0;
     for(float h=.059;h<1.34;h*=1.74)tau+=density(x-.5*h,y+.72*h,z+.49*h,false)*h*5;
-    float l=.612+.206*(y-1)+.443*expf(-tau);
+    float l=.743+.181*(y-1)+.443*expf(-tau);
     float absorbed=trans*(1-expf(-dens*step*12.f));trans-=absorbed;light+=absorbed*l;
    }
   }

@@ -36,7 +36,7 @@ function viewport(g,x,y,z,w,h,slant=0){
  }
  for(let i=0;i<2;i++){
   let a=-w*.39+i*w*.21,b=a+w*(i?.04:.16)
-  outline(frame,0x437290,.182,[[a,-h*.455],[b,-h*.455],[b+slant+.28,h*.46],[a+slant+.28,h*.46]],.004,0)
+  outline(frame,0x42648d,.204,[[a,-h*.455],[b,-h*.455],[b+slant+.28,h*.46],[a+slant+.28,h*.46]],.004,0)
  }
  for(let d of [-1,1])for(let e of [-1,1])disk(frame,ivory,(w*.5+.047)*d+(e===1?slant:0),(h*.5+.04)*e,.094,.027,.027)
  return frame
@@ -136,7 +136,7 @@ export function coast(g){
   return .56*Math.sin(x*.29+Math.cos(.23*z))+.31*Math.sin(x*.63+.54*z)+.13*Math.sin(x*1.51+z*.83)+.07*Math.cos(3.9*x+1.9*z)
  }
  for(let layer=0;layer<3;layer++){
-  let elev=(x,v)=>-6.31+(7+layer*7.6+4.6*Math.cos(x*.088+3*layer)+4*f(x*.43,v*14))*Math.sin(pi*v)**.57+f(x,12*v)*1.47
+  let elev=(x,v)=>-6.31+(6.6+layer*5.26+4.6*Math.cos(x*.088+3*layer)+4*f(x*.43,v*14))*Math.sin(pi*v)**.57+f(x,12*v)*1.47
   let xyz=(u,v)=>{let x=272*u-136;return [x,elev(x,v),-53-24*layer-32*v+3*f(x*.53,layer)]}
   const ridge=skin(g,0xffffff,370,36,xyz,21,5)
   const cols=[],pt=ridge.geometry.attributes.position
@@ -152,23 +152,249 @@ export function coast(g){
   for(let j=0;j<1550;j++){
    const [x,y,z]=xyz(.18+.64*r(),.114+r()*.35)
    if(y< -2.5)continue
-   const h=1+2.92*r(),c=new T.Color(j%2?0x183726:0x315622)
+   const h=.73+2.41*r(),c=new T.Color(j%2?0x183726:0x315622)
    c.multiplyScalar(.61+.8*r())
-   for(let a=0;a<6;a++){
-    let az=a*tau/6,rad=h*(.14+.077*r())
-    trees.push(x+rad*Math.sin(az),y-.51,z+rad*Math.cos(az),x+rad*Math.sin(az+1.1),y-.51,z+rad*Math.cos(az+1.1),x,y+h,z)
-    for(let l of [.36,.61,1.25])tint.push(c.r*l,c.g*l,c.b*l)
+   const dx=.13*(r()-.5)*h
+   for(let k=0;k<8;k++)for(let a=0;a<5;a++){
+    const v=k/8,az=(a+r()*.32)*tau/5+k,rad=h*(.122+.143*r())*(1-.8*v)
+    const base=y-.196+h*v,top=y+h*(.44+.612*v)
+    trees.push(x+dx*v+rad*Math.sin(az),base+.116*r(),z+rad*Math.cos(az),x+dx*v+rad*Math.sin(az+1.43),base-.116*r(),z+rad*Math.cos(az+1.43),x+dx,top,z)
+    for(let l of [.29+r()*.29,.57+r()*.42,1.17+r()*.52])tint.push(c.r*l,c.g*l,c.b*l)
    }
   }
   const geo=new T.BufferGeometry()
   geo.setAttribute('position',new T.Float32BufferAttribute(trees,3));geo.setAttribute('color',new T.Float32BufferAttribute(tint,3));geo.computeVertexNormals()
   mesh(g,geo,new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide}))
  }
- const tower=G(g,9,-4.94,-51)
+ const tower=G(g,6,-5.77,-51)
  for(let i=0;i<4;i++)C(tower,i%2?ivory:oxide,0,1.395+2.79*i,0,1.876-i*.21,2.79,2.086-i*.21,48)
  C(tower,black,0,11.24,0,1.97,.26,1.65)
  C(tower,hot,0,12.14,0,.927,1.55)
  for(let i=0;i<10;i++){const a=tau*i/10;C(tower,iron,.95*Math.cos(a),12.19,.95*Math.sin(a),.061,1.67)}
  C(tower,oxide,0,13.34,0,.108,.97,1.38);O(tower,black,0,12.08,0,1.78,.055)
  for(let i=0;i<7;i++)disk(tower,black,0,1.26+i*1.49,1.98-.11*i,.217,.115)
+}
+// Rolled pressure vessel, ring stiffeners, cable tray, wet head and berth textiles.
+export function habitat(g){
+ const cavity=(t,r)=>[2.59-r*Math.cos(t),.095-r*Math.sin(t)]
+ const wall=ivory.clone();wall.color.set(0xbac7c3)
+ for(let x=-18.95;x<-5.81;x+=2.19){
+  skin(g,wall,16,32,(u,v)=>[x+2.197*u,...cavity(.245+v*2.69,2.703)],1,3)
+  for(let r of [2.65,2.608]){
+   const p=Array.from({length:33},(_,i)=>[x,...cavity(.267+2.63*i/32,r)])
+   stroke(g,r>2.62?iron:metal,r>2.62?.103:.062,...p)
+  }
+  for(let i=0;i<13;i++){
+   let [y,z]=cavity(.412+i*.194,2.54)
+   disk(g,metal,x,y,z,.039,.063)
+  }
+  for(let k=0;k<3;k++){
+   const a=.52+k*.081,b=2.64-k*.081
+   for(let t of [a,b]){
+    let [y,z]=cavity(t,2.527)
+    bar(g,[black,oxide,metal][k],[x,y,z],[x+2.19,y,z],.039)
+   }
+  }
+  for(let y of [1.9,3.6])B(g,metal,x+1.085,y,-2.257,2.087,.039,.091,.015)
+ }
+ // Upholstery folds and pinched binding at the bunk ladder
+ const quilt=new T.MeshStandardMaterial({color:0x146773,...relief('linen',6,1),roughness:.96})
+ for(let y of [.58,2.14]){
+  skin(g,quilt,60,19,(u,v)=>[-14.074+u*2.72,y+.569-.45*Math.pow(v,4)+.021*Math.sin(u*63+v)+.038*Math.cos(15*u-3*v),-2.061+1.257*(1-(1-v)**2)+.024*Math.cos(u*57)],2,1)
+  for(let i=0;i<3;i++){
+   const p=Array.from({length:28},(_,k)=>[-14.077+k*.1,y+.162+i*.037+.021*Math.sin(k*2.33+1)+.038*Math.cos(k*.556-3),-.779+.024*Math.cos(k*2.11)])
+   stroke(g,i===1?oxide:ivory,.015,...p)
+  }
+  for(let k=0;k<6;k++)disk(g,metal,-14.07+k*.668,y,-.922,.033,.044)
+  for(let d of [-1,1])bar(g,metal,[-13.012+d*.943,y+.4,-.69],[-13.012+d*.943,y+.934,-.69],.042)
+  bar(g,metal,[-13.96,y+.922,-.69],[-12.069,y+.922,-.69],.041)
+  B(g,wood,-11.17,y-.061,-.877,1.74,.17,.053,.024)
+  label(g,-10.965,y,-.828,.682,.185,y<1?'BUNK  04':'BUNK  03')
+ }
+ for(let x of [-14.256,-13.704])bar(g,metal,[x,.019,-.53],[x,3.32,-.53],.046)
+ for(let j=0;j<7;j++)bar(g,metal,[-14.26,.311+j*.47,-.531],[-13.704,.311+j*.47,-.531],.045)
+ for(let x of [-15.83,-15.03]){
+  label(g,x,2.56,-1.29,.467,.204,x<-15.5?'J.   LIN':'D.   LEE','#e2b335','#152d38')
+  for(let i=0;i<4;i++)B(g,metal,x-.28,.38+i*.796,-1.319,.063,.105,.069,.025)
+ }
+ for(let d of [-1,1]){
+  conduit(g,d<0?oxide:marine,.061,[-9+d*.36,.17,-1.51],[-9+d*.36,1.98,-1.78],[-9+d*.319,2.1,-1.694],[-9,2.14,-1.488])
+  finish(g,d<0?red:blue,-9+d*.31,1.82,-1.68,.136)
+  bar(g,metal,[-9+d*.31,1.81,-1.62],[-9+d*.31,1.81,-1.37],.061)
+  rim(g,d<0?red:marine,-9+d*.31,1.81,-1.366,.155,.032)
+ }
+ conduit(g,metal,.031,[-9,2.11,-1.461],[-8.76,1.48,-1.222],[-8.311,1.17,-1.57],[-8.28,3.38,-1.63])
+ for(let i=0;i<3;i++){
+  C(g,metal,-9,4.151+i*.061,.26,.422-i*.079,.062,.443-i*.079)
+  C(g,i===1?oxide:marine,-9.665+i*.199,2.754,-1.514,.085,.351,.096)
+  C(g,ivory,-9.665+i*.199,2.95,-1.514,.052,.06)
+ }
+ B(g,metal,-9.476,2.514,-1.564,.898,.058,.39,.015)
+ // Inspection / food lock in section, opposing clamps and air bleed
+ for(let d of [-1,1]){
+  for(let j=0;j<2;j++){
+   let x=-5.6+d*(.435+j*.093)
+   const p=Array.from({length:19},(_,i)=>[x,1.988+1.073*Math.cos(i*pi/18),.224-1.077*Math.sin(i*pi/18)])
+   stroke(g,j?metal:iron,.077,...p)
+  }
+  for(let y of [1.17,2.94]){B(g,metal,-5.6+d*.382,y,1.461,.145,.437,.136,.036);disk(g,iron,-5.6+d*.382,y,1.554,.058,.07)}
+  for(let i=0;i<4;i++)disk(g,metal,-5.6+d*.402,3.38+i*.48,1.463,.053,.053)
+ }
+ for(let j=0;j<7;j++)B(g,iron,-5.6,3.24+.067*j,1.453,.563,.033,.044,.014)
+ finish(g,metal,-5.6,4.22,1.478,.331)
+ disk(g,ivory,-5.6,4.22,1.518,.27,.039)
+ bar(g,red,[-5.6,4.22,1.55],[-5.47,4.392,1.55],.021)
+ for(let k=0;k<3;k++)finish(g,[0x3dd69d,red,gold][k],-5.88+k*.28,.52,1.47,.081)
+ for(let k=0;k<6;k++)B(g,k%2?yellow:black,-6.012+k*.164,2.734,1.468,.159,.175,.034).rotation.z=.15
+}
+export function workDeck(g){
+ // Coamings, dog fasteners, stencilling, wire runs and a galley draining bench.
+ for(let x of [-2.88,6.27,11.7]){
+  for(let d of [-1,1]){
+   const pts=[[x+d*1.117,.184,-2.669],[x+d*1.121,2.87,-2.669],[x+d*.99,3.734,-2.669],[x,3.915,-2.669]]
+   stroke(g,metal,.057,...pts)
+   for(let j=0;j<4;j++){
+    let y=.519+j*.931
+    disk(g,iron,x+d*.972,y,-2.617,.094,.162)
+    bar(g,metal,[x+d*.991,y,-2.509],[x+d*.728,y+.105,-2.509],.042)
+   }
+   bar(g,black,[x+d*.792,.284,-2.572],[x+d*.792,3.691,-2.572],.019)
+  }
+  disk(g,metal,x,1.61,-2.366,.116,.145)
+  disk(g,red,x,1.61,-2.227,.053,.167)
+  finish(g,gold,x+.866,3.601,-2.484,.087)
+ }
+ for(let x of [-4.46,.887,4.992,7.59,12.99]){
+  for(let i=0;i<3;i++){
+   const u=x+.114*i
+   conduit(g,[metal,oxide,black][i],.041,[u,.127,-2.55],[u,3.428,-2.592],[u+.169,3.722,-2.651],[u+.31,4.319,-2.733])
+  }
+  for(let i=0;i<4;i++)B(g,iron,x+.107,.714+i*.813,-2.538,.447,.064,.074,.021)
+ }
+ for(let i=0;i<3;i++){
+  let y=.286+i*.443
+  B(g,wood,-.41,y,-1.264,1.888,.375,.064,.023)
+  bar(g,metal,[-.732,y+.03,-1.184],[-.088,y+.03,-1.184],.041)
+ }
+ B(g,wood,-.29,3.19,-2.39,2.142,.125,.566,.022)
+ for(let i=0;i<6;i++){
+   const x=-1.137+i*.324
+   C(g,i%3?ivory:marine,x,3.435,-2.269,.112,.329)
+   rim(g,metal,x+.098,3.46,-2.262,.078,.017)
+   C(g,wood,x,3.611,-2.269,.114,.044)
+ }
+ for(let j=0;j<6;j++){
+  let x=-1.22+j*.214
+  bar(g,metal,[x,3.056,-2.317],[x,2.69,-2.317],.018)
+  S(g,j%2?metal:wood,x,2.611,-2.317,.079,.126,.029)
+ }
+ for(let x of [8,9,10,13.6,14.6]){
+  C(g,ivory,x,2.011,-2,.392,.189)
+  label(g,x,1.241,-1.597,.496,.224,'FOAM','#faf0bc','#a03424')
+  conduit(g,black,.04,[x,2.765,-2],[x-.415,2.571,-1.813],[x-.39,1.89,-1.836],[x-.349,.699,-2])
+ }
+ for(let k=0;k<9;k++){
+   let x=-4.8+k*2.39
+   const pts=[[x,4.885,-.65],[x+.81,4.674,-.64],[x+1.98,4.717,-.62],[x+2.389,4.884,-.65]]
+   stroke(g,black,.047,...pts)
+   for(let d of [-1,1])bar(g,metal,[x,5.122,-.61],[x+d*.341,4.91,-.61],.039)
+ }
+ for(let x of [1.711,4.576]){
+  for(let j=0;j<7;j++)disk(g,metal,x,1.989+.314*j,-1.194,.033,.049)
+  for(let j=0;j<3;j++)bar(g,metal,[x+.108*j,4.001,-1.891],[x+.108*j,4.705,-1.891],.039)
+ }
+ for(let j=0;j<10;j++){
+   const x=1.86+.279*j
+   rim(g,metal,x,.37,-1.173,.094,.017)
+   B(g,ivory,x,.225,-1.259,.142,.034,.02)
+ }
+ for(let j=0;j<11;j++){
+   const x=2.69+.818*Math.sin(j*tau/11),y=2.89+.818*Math.cos(j*tau/11)
+   disk(g,iron,x,y,-.88,.031,.031)
+   B(g,metal,x,y,-.859,.037,.006,.013).rotation.z=j
+ }
+ for(let x of [1.28,5.04])conduit(g,metal,.057,[x,.216,-1.69],[x,.491,-1.202],[x,3.52,-1.211],[x,3.96,-1.71])
+ for(let j=0;j<3;j++){
+  const x=2.24+j*.32
+  finish(g,j===0?red:0x00b983,x,1.971,-1.167,.056)
+ }
+}
+// Non-repeating rippled seabed, plate coral and fine tapered blades.
+export function benthos(g){
+ const r=random(2181)
+ const surface=skin(g,rock,141,63,(u,v)=>{
+  let x=u*33-16,z=v*14-9
+  const y=.058*Math.sin(x*4+z*5)+.113*Math.cos(x+Math.sin(z*3))+.017*Math.sin(z*27+4*Math.sin(x))+r()*.017
+  return [x,-.019+y*ease(.24,2.8,Math.abs(z-.1)),z]
+ },11,5)
+ surface.material.color.set(0xaa966c)
+ const grass=[],tint=[]
+ for(let j=0;j<143;j++){
+  const x=r()*26-13,z=-3.26-r()*6.73
+  if(x>-6&&x<-.67)continue
+  for(let i=0;i<11;i++){
+   let x0=x+r()*.48,z0=z+r()*.48,w=.022+r()*.059,h=r()*1.7+.46,dx=r()*.75-.375
+   for(let k=0;k<5;k++){
+    const vertex=(t,d)=>[x0+t*dx+.119*Math.sin(6*t+i)+w*d*(1-t),-.12+h*t,z0+t*t*.27]
+    const t=.2*k
+    grass.push(...vertex(t,-1),...vertex(t,1),...vertex(t+.2,1),...vertex(t,-1),...vertex(t+.2,1),...vertex(t+.2,-1))
+    for(let m=0;m<6;m++)tint.push(.016+.064*t,.09+.365*t,.063+.107*t)
+   }
+  }
+ }
+ const geo=new T.BufferGeometry()
+ geo.setAttribute('position',new T.Float32BufferAttribute(grass,3));geo.setAttribute('color',new T.Float32BufferAttribute(tint,3));geo.computeVertexNormals()
+ mesh(g,geo,new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide}))
+ for(let j=0;j<82;j++){
+  const x=r()*15-7,z=r()*5-2.8
+  if((x>-6&&x<.02&&z<1.69)||(x<1.55&&z>1))continue
+  const a=new T.IcosahedronGeometry(.051+r()*.237,1),p=a.attributes.position
+  for(let i=0;i<p.count;i++){let k=1+.236*Math.cos(p.getX(i)*18+p.getZ(i)*15);p.setXYZ(i,p.getX(i)*k,p.getY(i)*.629,p.getZ(i)*k)}
+  a.computeVertexNormals();mesh(g,a,rock,x,.016,z)
+ }
+ for(let x of [-1,2.36]){
+  for(let d of [-1,1]){
+   const t=x+.169*d
+   bar(g,iron,[t,1.068,-1.62],[t+.083,1.068,-1.62],1.03)
+   for(let j=0;j<12;j++){
+    const y=1.068+.973*Math.sin(j*pi/6),z=-1.62+.973*Math.cos(j*pi/6)
+    bar(g,metal,[t-.061,y,z],[t+.187,y,z],.066)
+   }
+  }
+ }
+ for(let k=0;k<7;k++)disk(g,k%2?metal:iron,.8,2.03,-.55+.129*k,.242,.072)
+ for(let d of [-1,1]){
+   conduit(g,metal,.037,[.8+d*.149,1.87,-.446],[.8+d*.582,1.74,-.444],[.8+d*.669,.99,-.387],[.8+d*.76,.71,-.704])
+ }
+ label(g,.76,1.005,-.667,1.386,.363,'GAS   •   017','#f0b324','#0d1d2a')
+}
+export function fishBody(g,i){
+ const scales=new T.MeshPhysicalMaterial({color:i%3?0xfcaa26:0x39bdcf,roughness:.394,metalness:.257,clearcoat:.34})
+ skin(g,scales,25,13,(u,v)=>{
+  const a=tau*v,w=Math.pow(Math.sin(u*pi),.71)*(.64+.62*u)
+  return [u*.713-.381,.158*Math.cos(a)*w,.097*Math.sin(a)*w]
+ })
+ outline(g,oxide,-.006,[[-.327,0],[-.555,.138],[-.518,0],[-.56,-.137]],.01,.004)
+ outline(g,i%3?yellow:marine,-.008,[[-.15,.076],[-.12,.219],[.117,.119]],.009,.003)
+ outline(g,oxide,.09,[[-.026,0],[-.167,-.113],[.078,-.036]],.008,.003)
+ disk(g,ivory,.198,.041,.079,.035,.015);disk(g,black,.208,.042,.09,.021,.013)
+ stroke(g,ivory,.012,[.11,.105,.059],[.086,0,.099],[.107,-.09,.074])
+}
+export function deckplate(){
+ const m=art(1024,1024,(g,w,h)=>{
+ const r=random(8422)
+ g.fillStyle='#96aaac';g.fillRect(0,0,w,h)
+ for(let k=0;k<58000;k++){g.fillStyle=k%2?'#06252e12':'#efcea614';g.fillRect(r()*w,r()*h,2+r()*5,r()*3)}
+ for(let i=0;i<18;i++)for(let j=0;j<73;j++){
+  g.save();g.translate(29+57*i,7+j*14)
+  g.rotate((i+j)%2?.157:-.157)
+  g.beginPath();g.ellipse(0,0,14,1.4,0,0,tau);g.fillStyle='#39555577';g.fill();g.translate(0,-1.05);g.beginPath();g.ellipse(0,0,13,.82,0,0,tau);g.fillStyle='#dce7e5ae';g.fill();g.restore()
+ }
+ for(let i=0;i<40;i++){
+  let x=r()*1024,y=r()*1024,b=g.createRadialGradient(x,y,0,x,y,60+r()*120)
+  b.addColorStop(0,i%2?'#1d384330':'#75452223');b.addColorStop(1,'#39454500')
+  g.fillStyle=b;g.fillRect(x-200,y-200,400,400)
+ }
+ })
+ return new T.MeshStandardMaterial({color:0x90b2b6,map:m,metalness:.34,roughness:.53,bumpMap:m,bumpScale:.109,...relief('steel',2,3)})
 }

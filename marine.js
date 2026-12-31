@@ -1,15 +1,15 @@
-import {capsule,bellShell} from './shipwright.js'
+import {capsule,bellShell,benthos,fishBody} from './shipwright.js'
 import {T,V,group as G,box as B,ball as S,cyl as C,ring as O,random,pi,tau,art,mesh,basic,stroke,flat,bump,ease,clip} from './king/studio.js'
 import {iron,ivory,marine,yellow,oxide,wood,rock,floor,metal,black,red,hot,gold,blue,rim,disk,bar,label,bolts,ao,glow} from './yard.js'
 export const bed=-176
 export function ocean(room,cast){
  const r=random(880),reef=G(room,-24,bed,0)
- B(reef,rock,0,-1.3,-3,110,2.6,58)
+ B(reef,rock,0,-1.51,-3,110,2.6,58);benthos(reef)
  for(let i=0;i<102;i++){
   let x=r()*54-27,z=-4-r()*22,k=r()*3+.18
   const o=mesh(reef,new T.IcosahedronGeometry(k,1),rock,x,-.31,z)
   o.scale.set(1,.51+r(),1.16);o.rotation.z=r()*4
-  for(let d of [-1,1])bar(reef,i%2?0x108f84:0x33aa76,[x,0,z+k],[x+d*.35,k+.43+r(),z+k],.067)
+  r();r()
  }
  for(let i=0;i<50;i++){
   const x=r()*18-9,z=r()*6-3
@@ -35,8 +35,7 @@ export function ocean(room,cast){
  for(let j=0;j<3;j++)B(valve,red,0,0,0,.07,1.05,.065).rotation.z=j*pi/3
  const grip=G(valve,0,.55,.166);disk(grip,black,0,0,0,.081,.35)
  const fish=Array.from({length:15},(_,i)=>{
-  const f=G(reef);S(f,i%3?gold:0x74d6ff,0,0,0,.37,.18,.115)
-  S(f,0xff794b,-.34,0,0,.129,.202,.041);S(f,black,.19,.04,.097,.039)
+  const f=G(reef);fishBody(f,i)
   return f
  })
  const bubbles=Array.from({length:31},(_,i)=>{
@@ -65,7 +64,7 @@ export function ocean(room,cast){
   cables.push(C(room,black,0,0,0,.042,1))
  }
  disk(bell,marine,0,2.97,-1.12,.816,.133);rim(bell,metal,0,2.97,-1.003,.861,.101);bolts(bell,0,2.97,-.96,.846)
- label(bell,0,4.43,-1.18,1.97,.436,'BELL   02','#f6b625','#132333')
+ label(bell,0,4.174,-.71,1.716,.329,'BELL   02','#f6b625','#132333')
  let lt=glow(bell,0,4.05,.15,2.72,1.42)
  return {valve,grip,bell,update(t,bx,by){
   bell.position.set(bx,by,0)

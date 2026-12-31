@@ -1,4 +1,4 @@
-import {atmosphere,coast} from './shipwright.js'
+import {atmosphere,coast,habitat,workDeck,deckplate} from './shipwright.js'
 import {relief} from './studio/environment.js'
 import {T,V,mesh,group as G,box as B,cyl as C,ball as S,ring as O,rod,pi,tau,basic,art,random,stroke,flat,ease,clip,bump} from './king/studio.js'
 import {reflections,grain,edgeLight} from './studio/surfaces.js'
@@ -36,7 +36,7 @@ function finish(col,style='steel',metal=.35,r=.48){
  m.wrapS=m.wrapT=T.RepeatWrapping
  return new T.MeshStandardMaterial({color:col,map:m,...relief(wood?"oak":stone?"rock":"steel",wood?2:1,wood?3:1),aoMap:occlusionMap,aoMapIntensity:.76,roughness:r,metalness:metal,bumpMap:m,bumpScale:wood?.16:.07})
 }
-export const iron=finish(0x3b5569),ivory=finish(0xe6e4ce),marine=finish(0x086078),yellow=finish(0xf4a60e),oxide=finish(0xc84320),wood=finish(0xc7874c,'wood',0,.69),rock=finish(0x738684,'stone',0,.79),floor=finish(0x4c7882,'deck',.28,.38)
+export const iron=finish(0x3b5569),ivory=finish(0xe6e4ce),marine=finish(0x086078),yellow=finish(0xf4a60e),oxide=finish(0xc84320),wood=finish(0xc7874c,'wood',0,.69),rock=finish(0x738684,'stone',0,.79),floor=deckplate()
 export const metal=new T.MeshStandardMaterial({color:0xb1c4ce,metalness:.83,roughness:.24,bumpMap:grain('steel'),bumpScale:.025}),black=0x142134,red=0xb41d1d,hot=basic(0xfffbe6),gold=0xfbaa0c,blue=0x055069
 export const rim=(g,m,x,y,z,r,s)=>{let a=O(g,m,x,y,z,r,s);a.rotation.x=0;return a}
 export const disk=(g,m,x,y,z,r,h)=>{let a=C(g,m,x,y,z,r,h);a.rotation.x=pi/2;return a}
@@ -60,11 +60,17 @@ export function dial(p,x,y,z,r,text){
  disk(g,black,0,0,0,r*1.13,.18)
  rim(g,metal,0,0,.108,r*1.02,r*.087)
  const map=art(512,512,g=>{
- g.fillStyle='#fff3d4';g.fillRect(0,0,512,512);g.translate(256,256)
+ let dialFace=g.createRadialGradient(256,296,11,256,256,256);dialFace.addColorStop(0,'#fffdec');dialFace.addColorStop(.84,'#e4ddbf');dialFace.addColorStop(1,'#847d61')
+ g.fillStyle=dialFace;g.fillRect(0,0,512,512);g.translate(256,256)
+ for(let j=0;j<3;j++){
+   g.beginPath();g.arc(0,0,189,2.321+j*1.59,3.91+j*1.59);g.strokeStyle=['#138473','#d99411','#be2517'][j];g.lineWidth=6;g.stroke()
+ }
+ g.fillStyle='#3c4b50';g.textAlign='center';g.font='bold 18px DejaVu Sans';g.fillText('SAT  /  02',0,-78)
+ g.fillStyle='#293542';g.fillRect(-70,57,140,32);g.fillStyle='#fff8e9';g.font='bold 23px DejaVu Sans';g.fillText('1  1 . 0   bar',0,81)
  for(let j=0;j<51;j++){
  g.save();g.rotate(-2.39+j*.0956);g.fillStyle=j>39?'#e52c11':'#182332';g.fillRect(-3,-237,7,j%5?19:43);g.restore()
  }
- g.fillStyle='#0c2132';g.textAlign='center';g.font='bold 36px DejaVu Sans';g.fillText(text,0,118,302)
+ g.fillStyle='#0c2132';g.textAlign='center';g.font='bold 36px DejaVu Sans';g.fillText(text,0,132,239)
  g.font='bold 28px DejaVu Sans';for(let i=0;i<6;i++){let a=-2.39+i*.956;g.fillText(''+(i*20),Math.sin(a)*161,-Math.cos(a)*161+10)}
  })
  const f=mesh(g,new T.CircleGeometry(r,64),basic(0xffffff,{map}),0,0,.101)
@@ -105,12 +111,13 @@ export function buildYard(room,cast){
  if(typeof window!=='undefined'){
  const shader={...Reflector.ReflectorShader,uniforms:{...Reflector.ReflectorShader.uniforms,time:{value:0}},
  vertexShader:'varying vec3 wp;\n'+Reflector.ReflectorShader.vertexShader.replace('void main() {','void main() {\nwp=(modelMatrix*vec4(position,1.)).xyz;'),
- fragmentShader:'varying vec3 wp;uniform float time;\n'+Reflector.ReflectorShader.fragmentShader.replace('vec4 base = texture2DProj( tDiffuse, vUv );',`vec4 uv=vUv;float w=sin(8.*wp.z+time*3.+cos(wp.x*2.))+0.5*sin(24.*wp.z-time*4.+wp.x*3.)+.24*sin(48.*wp.z+6.*wp.x+time*5.);
- uv.xy+=vec2(.006,.022)*w*vUv.w;vec4 base=texture2DProj(tDiffuse,uv);`).replace(/gl_FragColor = vec4\( blendOverlay.*;/,'gl_FragColor=vec4(mix(vec3(.004,.17,.24)*(1.+.26*w),base.rgb,.36)+.66*smoothstep(1.48,1.71,w),1.);')}
+ fragmentShader:'varying vec3 wp;uniform float time;\n'+Reflector.ReflectorShader.fragmentShader.replace('vec4 base = texture2DProj( tDiffuse, vUv );',`vec4 uv=vUv;float w=sin(8.*wp.z+time*3.+cos(wp.x*2.))+0.5*sin(24.*wp.z-time*4.+wp.x*3.)+.31*sin(48.*wp.z+6.*wp.x+time*5.+3.*cos(3.2*wp.x+sin(wp.z)))+.21*sin(wp.x*13.+wp.z*12.+time*2.);
+ uv.xy+=vec2(.006,.022)*w*vUv.w;vec4 base=texture2DProj(tDiffuse,uv);`).replace(/gl_FragColor = vec4\( blendOverlay.*;/,'gl_FragColor=vec4(mix(vec3(.002,.119,.216)*(1.+.31*w),pow(max(base.rgb,vec3(0.)),vec3(1.78)),.325)+.61*smoothstep(1.69,1.91,w),1.);')}
  water=new Reflector(new T.PlaneGeometry(470,420),{textureWidth:540,textureHeight:864,shader,multisample:0,clipBias:.002})
  water.rotation.x=-pi/2;water.position.y=sea;room.add(water)
  }
  const vessel=G(room)
+ habitat(vessel);workDeck(vessel)
  B(vessel,marine,-2,-2.9,-3.3,36,5.34,10.2,.54)
  B(vessel,oxide,-2,-5.32,-3.3,35.85,1.26,10.14,.47)
  for(let y of [-.66,-3.86])B(vessel,ivory,-2,y,1.83,35.3,.139,.12)
@@ -241,8 +248,9 @@ export function buildYard(room,cast){
  B(lumen,black,0,0,0,3.046,1.004,.061,.027)
  B(lumen,0x670d23,0,0,.04,2.93,.85,.026)
  for(let d of [-1,1])bar(lumen,oxide,[-1.45,.399*d,.12],[1.45,.399*d,.12],.061)
- const cells=Array.from({length:13},(_,i)=>{let c=G(lumen);S(c,0xf22524,0,0,0,.097,.062,.027);rim(c,red,0,0,.02,.05,.018).scale.x=1.62;return c})
- const gas=Array.from({length:39},(_,i)=>{let c=G(lumen,.31+.396*Math.sin(i*3.9),.258*Math.sin(i*12.89),.237+.003*i);S(c,0x6bcdf4,0,0,0,.094);S(c,hot,-.027,.04,.074,.024);return c})
+ const cells=Array.from({length:13},(_,i)=>{let c=G(lumen);const profile=[0,.014,.039,.058,.077,.093,.099,.093,.077,.058,.039,.014,0].map((v,j)=>new T.Vector2(v,[.011,.012,.018,.024,.026,.019,0,-.019,-.026,-.024,-.018,-.012,-.011][j]))
+ const cell=mesh(c,new T.LatheGeometry(profile,22),edgeLight(new T.MeshPhysicalMaterial({color:0xe82323,roughness:.374,clearcoat:.29}),.123));cell.rotation.x=pi/2;cell.scale.z=.654;return c})
+ const gas=Array.from({length:39},(_,i)=>{let c=G(lumen,.31+.396*Math.sin(i*3.9),.258*Math.sin(i*12.89),.237+.003*i);S(c,new T.MeshPhysicalMaterial({color:0x6bcdf4,transparent:true,opacity:.613,roughness:.136,clearcoat:.78}),0,0,0,.094);rim(c,0xb6f9ff,0,0,.021,.089,.004);S(c,hot,-.027,.04,.074,.024);return c})
  // Industrial support equipment on far deck
  rail(vessel,-19,15,5.65,-1.79)
  room.traverse(o=>{if(o.isMesh&&!o.material.isMeshBasicMaterial&&!o.material.isShaderMaterial){o.receiveShadow=true;o.castShadow=true}})
@@ -259,7 +267,7 @@ export function buildYard(room,cast){
    sun.target.position.y=deep*bed;sun.position.y=22+deep*bed
    needle.rotation.z=-2.36+.06*Math.sin(9*t)+1.9*ease(41,42.3,t)-1.9*ease(46,47,t)
    const stop=ease(43.65,44.78,t)
-   cells.forEach((c,i)=>{const x=((t*.86+i*.214)%2.74)-1.37;c.position.set(x*(1-stop)+(-.24-i*.083)*stop,.21*Math.sin(i*11+t*2),.16);c.rotation.z=Math.sin(i+t*3)*.5})
+   cells.forEach((c,i)=>{const x=((t*.86+i*.214)%2.74)-1.37;c.position.set(x*(1-stop)+(-.24-i*.083)*stop,.21*Math.sin(i*11+t*2),.16);c.rotation.z=Math.sin(i+t*3)*.5;c.rotation.y=.66*Math.sin(t*3.11+i)})
    gas.forEach((g,i)=>g.scale.setScalar(.001+ease(41.68+i*.059,42.68+i*.059,t)*(.6+(i%4)*.188)))
  }}
 }
