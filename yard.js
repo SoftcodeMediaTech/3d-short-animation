@@ -271,7 +271,7 @@ export function buildYard(room,cast){
    sun.shadow.autoUpdate=moving
    const zone=(t>=10.26?1:0)+(t>=19.5?1:0)+(t>=27.38?1:0)
    if(sun.userData.zone!==zone){sun.shadow.needsUpdate=true;sun.userData.zone=zone}
-   sky.material.uniforms.wind.value=t*.00029;sky.position.copy(cam.position);sky.visible=deep<.95;surface.visible=deep<.95
+   sky.material.uniforms.wind.value=t*.00029;sky.position.copy(cam.position);sky.visible=cam.position.y>sea+.06;surface.visible=sky.visible
    if(water){water.visible=cam.position.y>sea+.06&&(t<4.41||t>8.3&&t<11.04||t>25.7&&t<33.2||t>47.1);water.material.uniforms.time.value=t}
    room.background=new T.Color(0x0a5375);room.fog.color.set(0xc8edff).lerp(new T.Color(0x086184),deep);room.fog.density=.009+.037*deep;cast.fog=room.fog
    sun.target.position.y=deep*bed;sun.position.y=22+deep*bed

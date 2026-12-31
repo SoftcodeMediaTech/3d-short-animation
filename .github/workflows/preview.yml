@@ -2,6 +2,11 @@ name: Review frames
 on:
   workflow_dispatch:
     inputs:
+      master:
+        description: 'Optional original render run for the Marlin waterline correction'
+        type: string
+        required: false
+        default: ''
       times:
         description: 'Sample times in seconds, separated by commas. Leave blank for story review times or shot starts.'
         type: string
@@ -9,6 +14,7 @@ on:
         default: ''
 permissions:
   contents: read
+  actions: read
 jobs:
   samples:
     runs-on: ubuntu-latest
@@ -41,3 +47,36 @@ jobs:
             renders/direction.json
           retention-days: 3
           if-no-files-found: error
+  waterline:
+    if: inputs.master == '53033138427'
+    needs: samples
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci --ignore-scripts --no-fund --no-audit && npm run doctor && npm test
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: 53033138427
+          github-token: ${{ github.token }}
+          pattern: chunk-*
+          path: out
+          merge-multiple: true
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: review-frames-*
+          path: fixes
+          merge-multiple: true
+      - run: node studio/waterline.mjs && npm run join && node studio/inspect.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rickclips-video
+          path: renders/
+          if-no-files-found: error
+          retention-days: 30
+          compression-level: 0
