@@ -10,10 +10,10 @@ export const reviewTimes=[0,.6,1.6,2.4,3.1,3.6,4.1,4.62,5.11,6.28,7.03,7.87,8.41
 const keys=[],beats=[]
 function K(t,x,y,d,a=0,h=.16,z=.2,roll=0){keys.push([t,x,y,z,d,a,h,roll])}
 function beat(action,reaction,camera){beats.push({at:keys.at(-1)[0],action,reaction,camera})}
-K(0,-7.2,2.02,7.21,.16,.54)
+K(0,-8.94,2.02,9.81,.16,.68)
 beat('Fire at both ends of the cutaway','Diver recoils, pivots and scrambles to the right','Drop to his eye level')
-K(.9,-7.75,1.96,5.77,.17,.23,.31,.052)
-K(1.64,-7.98,1.29,4.42,.17,.19,.3,-.036)
+K(.9,-8.51,1.96,6.88,.17,.23,.31,.052)
+K(1.64,-7.86,1.29,5.76,.17,.19,.3,-.036)
 K(2.63,-7.3,1.29,4.85,.24,.24)
 K(3.15,-7.08,1.42,6.75,.19,.61)
 K(3.64,-13,1.3,23,.14,6)
@@ -62,11 +62,11 @@ K(26.41,-1,3.45,25.9,-.06,4.6)
 K(27.18,11.13,2.44,8.69,-.13,.93)
 beat('A fire breaks out near the engine room','The alarm catches the watch crew off guard','Track from the warning lamp to the running crew')
 K(27.98,11.5,2.67,7.31,.14,.042)
-K(28.72,8.43,3.97,2.76,.1,-.23,-2.33,.06)
+K(28.72,8.43,3.97,3.91,.1,-.23,-2.33,.06)
 K(29.58,8.1,2.97,8.52,.29,.11)
 K(30.27,6.42,2.31,8.18,.19,.32)
 K(31.34,9.79,2.09,7.91,.21,.13,.54,-.06)
-K(31.96,11.91,2.4,9.5,.18,1.21)
+K(31.96,12.57,2.4,11.5,.18,1.21)
 K(32.57,1.94,2.38,12.74,-.12,1.52)
 K(33.14,-3.48,2.29,6.07,-.19,.45)
 beat('Cook checks the inspection port','An empty berth stares back','Move along his line of sight')
@@ -99,7 +99,7 @@ beat('Diver waves through the port','He gives the cook one last nod','Pull out t
 K(54.78,23.72,-2.99,4.38,.075,.11,1.15)
 K(55.64,24.36,-2.98,4.75,-.06,.14,1.14)
 K(56.71,25.17,-3.37,13.4,-.21,2.44)
-K(58.09,25.85,-3.61,23.51,-.44,5.56)
+K(58.09,21.21,-1.66,32.86,.41,9.96)
 K(59.1,26.96,-3.14,12.69,-.24,1.75)
 K(59.94,27.67,-2.98,4.81,-.035,.18,1.27)
 K(duration,28.4,-3,4.52,.025,.13,1.21)
@@ -150,7 +150,12 @@ export function build(wide){
  const ladle=G(cr)
  C(ladle,wood,0,.185,0,.038,.559)
  S(ladle,metal,0,.566,.021,.193,.142,.077)
- const tray=trayModel(cast),gate=G(room,-5.26,1.996,.282),inner=G(room,-5.947,1.996,.282)
+ const tray=trayModel(cast),gate=G(room,-5.017,1.996,.282),inner=G(room,-6.183,1.996,.282)
+ tray.scale.set(.676,.91,.812)
+ const slideTable=G(room)
+ B(slideTable,iron,0,-.046,0,1.138,.092,.835,.032)
+ for(let i=0;i<7;i++)bar(slideTable,metal,[-.519+.173*i,.007,-.39],[-.519+.173*i,.007,.39],.017)
+ for(let d of [-1,1])bar(slideTable,iron,[.047,-.11,d*.276],[1.315,-.11,d*.276],.056)
  for(const g of [gate,inner]){
   B(g,iron,0,0,0,.102,1.097,1.899,.03)
   B(g,metal,0,0,.968,.117,1.09,.055)
@@ -158,7 +163,10 @@ export function build(wide){
  }
  const spoon=G(dr);C(spoon,metal,0,.156,0,.023,.31);S(spoon,ivory,0,.321,0,.109,.064,.074)
  const kettle=G(dl);C(kettle,red,0,.09,0,.239,.224,.132);C(kettle,ivory,0,.202,0,.212,.039)
- const tinyHat=G(cook.hat)
+ const snores=Array.from({length:3},()=>{const g=G(cast)
+ for(let d of [-1,1])B(g,ivory,0,d*.119,0,.22,.046,.041,.01)
+ B(g,ivory,0,0,0,.051,.293,.04).rotation.z=-.72
+ return g})
  const fumes=[]
  for(let d of [-1,1])for(let i=0;i<6;i++){
    const o=S(cast,ivory,0,0,0,1);fumes.push({o,d,i})
@@ -170,6 +178,10 @@ export function build(wide){
  const crew=Array.from({length:6},(_,i)=>person(cast,'deck',i+3,{color:[0xb83724,0x174d72,0xd26914][i%3]}))
  room.traverse(o=>{if(o.isMesh&&o.material.isMeshStandardMaterial){o.receiveShadow=true;o.castShadow=true}});const subjects={diver,cook,ladle,grip:sub.grip,band,gate,tray,helmet:diver.hat}
  const gear=G(room)
+ B(gear,iron,-19.455,-.07,.16,.91,.14,2.61,.033)
+ for(let k=0;k<6;k++)B(gear,k%2?yellow:black,-19.84+.15*k,-.063,1.481,.146,.118,.05)
+ for(let k=0;k<3;k++)ao(gear,-15.7+k*3.22,.023,-1.01,4.52,2.88,true)
+ for(let k=0;k<5;k++)ao(gear,-2.6+k*3.57,.023,-1.78,5.22,3.16,true)
  for(let j=0;j<6;j++){
   const x=6.88+j*1.326;B(gear,wood,x,5.98,-.436,1.246,1.21,.985,.038)
   for(let d of [-1,1])B(gear,iron,x+d*.434,5.98,.089,.07,1.23,.066)
@@ -183,23 +195,25 @@ export function build(wide){
   by=Math.min(0,Math.max(bed,by))
   sub.update(t,bx,by)
   const p=shrug(t),j=jab(t),s=salute(t),w=shock(t)
-  const chefX=seq(t,15.75,.481,17.73,-4.157,19.36,-4.181,21.22,-4.211,24.8,-4.032,27,-1.4,29.74,4.94,31.28,6.18,33.54,-4.07,35.96,-4.11,39,-.12,43,11.22,47.16,14.996)
-  const walk=bump(t,15.75,1.98)+bump(t,24.8,4.94)+bump(t,29.74,1.54)+bump(t,31.28,2.26)+bump(t,35.96,7.04)+bump(t,43,4.16)
+  const chefX=seq(t,15.75,.481,17.73,-4.157,19.36,-4.181,21.22,-4.211,24.8,-4.032,27,-1.4,29.74,4.94,31.28,6.18,33.54,-4.07,35.96,-4.11,39,-.91,46.71,-.81,48.72,6.12,50.71,14.14)
+  const walk=bump(t,15.75,1.98)+bump(t,24.8,4.94)+bump(t,29.74,1.54)+bump(t,31.28,2.26)+bump(t,35.96,3.04)+bump(t,46.71,2.01)+bump(t,48.72,1.99)
   const serving=ease(17.22,18.14,t),push=ease(17.69,18.24,t),slide=ease(18.55,19.12,t)
-  const tx=mix(chefX,-5.56,push)-1.37*slide,ty=mix(1.637+.074*walk*Math.sin(t*15),1.489,serving)
-  tray.position.set(tx,ty,1.79-1.4*ease(16.25,17.52,t)+.87*slide);tray.rotation.z=.047*walk*Math.cos(18*t)*(1-serving)
+  const tx=mix(chefX,-5.6,push)-1.385*slide,ty=mix(1.637+.074*walk*Math.sin(t*15),1.49,serving)
+  const receive=ease(19.09,19.49,t)
+  slideTable.position.set(-6.985,1.432,.73+.36*receive)
+  tray.position.set(tx,ty,1.79-1.06*ease(16.25,17.52,t)+.36*receive);tray.rotation.z=.047*walk*Math.cos(18*t)*(1-serving)
   const ang=seq(t,15.7,-.36,17.47,-.056,18.23,-.325,19.43,-.224,22.24,.08,24.6,-.41,26.8,.71,30,.81,31.41,-.68,33.83,-.34,35.66,-.24,36.42,.65)
   const servingHand=(d,normal)=>({body})=>{
    const loc=body.worldToLocal(tray.localToWorld(V(d*.51,-.093,.22)))
    return loc.lerp(V(...normal),ease(d>0?17.62:18.06,d>0?17.99:18.44,t)).toArray()
   }
   let state=t<16.68?'smirk':t<17.34?'shock':t<18.47?'doubt':t<19.8?'grin':t<20.31?'doubt':t<21.1?'rage':t<24.55?'talk':t<25.62?'laugh':t<27.25?'doubt':t<34.74?'panic':t<35.27?'shock':t<36.31?'cry':'panic'
-  const cz=1.16-.96*ease(16.25,17.52,t)+.93*ease(25,26,t)
+  const cz=1.16-1.14*ease(16.25,17.52,t)+1.14*ease(25,26,t)+.19*ease(49,50,t)
   cook(t,chefX,cz,state,{skipInk:true,tilt:.13*p.head-.16*w.head+.096*Math.sin(6*t),turn:-.29+.39*j.head+.21*Math.sin(t*5),look:t<25?-.7:1,lookY:t<19?.63:-.31,nod:.21*Math.sin(t*6),flush:.96*bump(t,19.92,2.2),lean:.09*Math.sin(6*t)+.083*p.body+.21*w.body,yaw:ang,run:walk,hop:.23*p.hat+.16*bump(t,21.1,.52)+.24*bump(t,35.1,.45),
    L:servingHand(-1,[-.57-.47*j.hand-.25*w.hand,1.59+.39*Math.sin(t*5)+.97*j.hand+1.14*w.hand,.31]),
    R:servingHand(1,[.626+.21*Math.cos(7*t)+.17*j.hand,1.64+.31*Math.sin(9*t)+1.076*p.hand+.65*j.hand+.94*w.hand,.444])})
-  ladle.visible=t>=15.65;ladle.rotation.z=-.65+.36*Math.sin(t*12)-.42*p.hand
-  gate.position.y=1.996+1.224*(1-ease(18.19,18.43,t));inner.position.y=1.996+1.224*(ease(18.43,18.63,t)-ease(19.11,19.39,t))
+  ladle.visible=true;ladle.rotation.z=-.65+.36*Math.sin(t*12)-.42*p.hand
+  gate.position.y=1.996+1.224*(1-ease(18.24,18.39,t));inner.position.y=1.996+1.224*(ease(18.39,18.55,t)-ease(19.12,19.39,t))
   dockLight.material.opacity=.8*bump(t,18.35,.76)
   for(let {o,d,i:k} of fumes){
    let a=(t*2+k*.166)%1,b=bump(t,20.14,1.34);o.visible=b>.01
@@ -207,27 +221,33 @@ export function build(wide){
   }
   port.scale.setScalar(.00001+.99999*ease(26.3,27.35,t))
   // The alarm is a flash-forward. Return to the original point in time out of view.
-  let x=seq(t,0,-8.41,.79,-8.66,3.46,-7.96),y=0,z=.22,crawl=ease(.42,1.32,t),run=0
+  let x=seq(t,0,-8.41,.79,-8.66,3.46,-7.96),y=0,z=-.16,crawl=ease(.42,1.32,t),run=0
   let L,R,em=t<.54?'shock':t<1.33?'panic':'rage',tilt=0,lean=0,yaw=0,turn=.19,nod=0
-  mask.visible=t>=4.04&&t<10.69
-  spoon.visible=kettle.visible=t>12.57&&t<13.78
+  mask.visible=t>=4.04&&t<10.84
+  mask.scale.setScalar(1-.998*ease(10.22,10.84,t))
+  const cutlery=ease(12.44,12.83,t)-ease(13.48,13.76,t)
+  snores.forEach((o,k)=>{const f=(t-13.58-k*.116)/.643
+   o.visible=f>0&&f<1;o.position.set(-12.09+f*.5,3.37+f*.74,.51);o.scale.setScalar(.001+Math.sin(pi*clip(f))*(1.17-.21*k))})
+  spoon.scale.setScalar(cutlery+.001);kettle.scale.setScalar(cutlery+.001)
+  spoon.visible=kettle.visible=t>12.44&&t<13.78
   if(t>=4.04&&t<10.26){
    const loading=ease(6.74,7.79,t)
-   x=mix(-24.68,bx,loading);y=by;crawl=0;run=bump(t,6.74,1.05)
+   x=mix(-24.68,bx,loading);y=by;z=.26+.2*loading;crawl=0;run=bump(t,6.74,1.05)
    lean=.135*Math.sin(t*8);nod=.23*Math.cos(t*8);turn=.31*Math.cos(t*6);tilt=.131*Math.sin(t*8)
    em=t<5.48?'doubt':t<6.16?'rage':t<6.69?'shock':t<7.9?'grin':t<9.2?'panic':'smirk'
    L=[-.64,1.67+.55*Math.cos(t*8),.33]
    R=({body})=>body.worldToLocal(sub.grip.localToWorld(V(0,0,.168))).lerp(V(.67,1.76,.29),ease(6.62,6.94,t)).toArray()
   }else if(t>=10.26&&t<31.7){
+   z=.46-.62*ease(11.4,13.05,t)+.32*bump(t,14.38,1.97)
    x=seq(t,10.26,-21.95,10.68,-21.8,11.22,-19.86,11.87,-17.11,12.94,-12.86,14.09,-12.53,15.04,-9,15.58,-8.99,17.8,-6.968,25.87,-6.972,29.4,-8.3,31.7,-7.01)
    run=bump(t,11.83,1.11)+bump(t,14.09,.95)+bump(t,15.58,2.22)+bump(t,25.87,3.53)+bump(t,29.4,2.3)
    crawl=ease(10.26,10.75,t)-ease(11.73,12.43,t)
-   yaw=run*.55;turn=.28*Math.sin(4*t);nod=.106*Math.sin(t*6)
-   em=t<11?'grin':t<12.51?'doubt':t<13.33?'talk':t<13.8?'grin':t<14.46?'shy':t<15.18?'shock':t<16?'laugh':t<18.31?'doubt':t<19.81?'grin':t<25.09?'doubt':t<25.38?'smirk':t<27.1?'grin':'panic'
+   yaw=(1-crawl)*run*.72;turn=.28*Math.sin(4*t);nod=.106*Math.sin(t*6)
+   em=t<11?'grin':t<12.51?'doubt':t<13.33?'talk':t<13.8?'grin':t<14.46?'grin':t<15.18?'shock':t<16?'laugh':t<18.31?'doubt':t<19.81?'grin':t<25.09?'doubt':t<25.38?'smirk':t<27.1?'grin':'panic'
    if(t>12.4&&t<14.49){
     const bite=bump(t,12.71,.84),nap=bump(t,13.5,1.01)
     L=[-.43,.98+1.02+.49*nap,.61];R=[.65-.59*bite-.34*nap,1.88+.65*bite+.56*nap,.61]
-    lean=-.32*nap;tilt=.24*nap;nod=.16*bite
+    lean=-.44*nap;tilt=-.34*nap;nod=.16*bite+.27*nap
    }else if(t>=14.49&&t<16.03){
     L=[-.73,2.45+.51*Math.sin(t*16),.31];R=[.78,2.55+.47*Math.cos(t*16),.412];lean=.123*Math.sin(14*t)
    }else if(t>=16.03){
@@ -236,7 +256,7 @@ export function build(wide){
     turn=.36;nod=.34*(bump(t,24.938,.337)+bump(t,25.34,.351))-.13;tilt=.038*Math.sin(t*6)
    }
   }else if(t>=31.7&&t<50.28){
-   x=seq(t,31.7,-7.01,36.1,-7,49.95,22);z=seq(t,31.7,.22,32.53,-5.34,48.7,-5.34,50.28,.41);y=.1;crawl=.95;em='panic'
+   x=seq(t,31.7,-7.01,33.07,-7,48.26,14.44,49.96,22);z=seq(t,31.7,-.16,32.74,-4.92,47.23,-4.92,48.99,.52,50.28,.61);y=.318*ease(47.23,49.96,t);crawl=.96*(ease(32.82,33.31,t)-ease(49.48,50.27,t));run=bump(t,31.7,1.14);em='panic'
   }else if(t>=50.28){
    const anchor=boat.boat.localToWorld(V(0,.318,.61))
    x=anchor.x;y=anchor.y;z=anchor.z;turn=-.17+.2*Math.sin(t*5);lean=.119*Math.sin(6*t);tilt=.118*Math.sin(7*t);nod=.29*bump(t,59.75,.4)
@@ -256,10 +276,10 @@ export function build(wide){
   crew.forEach((a,k)=>{
     let top=k>2,u=top?k-3:k
     let prog=ease(28.25+.11*u,33.15+.11*u,t)
-    let cx=top?-13.3+u*6.01+20*prog:6.15-u*2.44+8.42*prog
+    let cx=top?-13.3+u*6.01+14.31*prog:6.15-u*2.44+7.52*prog
     const movement=bump(t,28.25+.11*u,4.9)
     const mode=t<27.42?['smirk','talk','doubt'][u]:t<28.72?'shock':'panic'
-    a(t,cx,top?-3.044:-.41,mode,{skipInk:true,y:top?5.43:0,yaw:movement?.97:-.41,run:movement*1.16,scale:top?.85:.936,lean:-.17*movement,turn:.4*Math.sin(t*5+k),nod:.12*Math.sin(t*4+k),look:movement?1:-.7,L:[-.499,1.96+.43*Math.sin(t*12+k),.37],R:[.491,2.25+.44*Math.cos(t*12+k),.46]})
+    a(t,cx,top?-2.75:-.41,mode,{skipInk:true,y:top?5.74:0,yaw:movement?.97:-.41,run:movement*1.16,scale:top?.85:.936,lean:-.17*movement,turn:.4*Math.sin(t*5+k),nod:.12*Math.sin(t*4+k),look:movement?1:-.7,L:[-.499,1.96+.43*Math.sin(t*12+k),.37],R:[.491,2.25+.44*Math.cos(t*12+k),.46]})
   })
  }
  function contacts(report,t){
@@ -277,6 +297,15 @@ export function build(wide){
   if(t>19&&t<26)report('hand','ladle handle',.01-dist(cr,ladle))
   if(t>53)report('hand','wrist seal',.01-dist(dr,band))
   if(t>10.7&&t<30.3)report('helmet','ceiling',4.79-pos(diver.head).y-.84)
+  if(t>=47.1)report('chef','coupling',15-pos(cook.head).x-.57)
+  if(t>=17.45){
+   for(let hatch of [gate,inner]){
+    const dx=Math.abs(tray.position.x-hatch.position.x)
+    report('tray',hatch===gate?'galley hatch':'habitat hatch',Math.max(dx-.547,hatch.position.y-.55-tray.position.y-.36))
+   }
+  }
+  for(let a of crew.slice(3))report('crew on roof','ship edge',15.24-a.root.position.x-.58)
+  if(t>10.7&&t<30.3)report('diver','bulkhead',-6.11-pos(diver.head).x-.57)
   if(t>17.65&&t<19.21)report('meal','channel floor',tray.position.y-.04-1.44)
  }
  return {room,cast,camera,pose,subjects,contacts}

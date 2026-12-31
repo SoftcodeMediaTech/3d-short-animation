@@ -12,7 +12,7 @@ export function ocean(room,cast){
  }
  for(let i=0;i<50;i++){
   const x=r()*18-9,z=r()*6-3
-  if(Math.abs(x)<2.65)continue
+  if(x<2.65&&x>-6.1)continue
   const o=G(reef,x,0,z);let c=[0xff6940,0xcf3473,0x00ada4,0xf6ce42][i%4]
   for(let d=-2;d<=2;d++){let h=.36+r()*.87
    stroke(o,c,.055,[0,0,0],[d*.121,h*.54,0],[d*.15,h,0])
@@ -21,8 +21,9 @@ export function ocean(room,cast){
  }
  for(let i=0;i<108;i++)S(reef,rock,r()*16-8,0,2+r()*3,.09+r()*.18,.087,.12)
  const pipe=G(reef,0,0,-1.62)
- bar(pipe,marine,[-34,1.068,0],[23,1.068,0],.88)
- for(let x=-18;x<18;x+=3.38){
+ bar(pipe,marine,[-1.62,1.068,0],[23,1.068,0],.88)
+ stroke(pipe,marine,.88,[-34,1.068,-3.69],[-5.96,1.068,-3.69],[-2.7,1.068,-3.28],[-1.98,1.068,-1.15],[-1.62,1.068,0])
+ for(let x=-1.1;x<18;x+=3.38){
   bar(pipe,yellow,[x,1.068,0],[x+.225,1.068,0],.98)
   B(pipe,iron,x+.11,.25,0,.62,.49,2.25,.05)
   for(let a=0;a<tau;a+=pi/5)bar(pipe,metal,[x-.041,1.068+.92*Math.sin(a),.92*Math.cos(a)],[x+.274,1.068+.92*Math.sin(a),.92*Math.cos(a)],.048)
@@ -54,8 +55,8 @@ export function ocean(room,cast){
  B(bell,iron,0,2.38,-1.45,3.83,4.89,.4,.2)
  for(let d of [-1,1]){
   B(bell,yellow,0,2.39+2.51*d,-.09,4.22,.23,3.13,.107)
-  B(bell,metal,d*1.974,2.36,-.63,.113,4.84,1.6)
-  C(bell,yellow,d*1.89,2.372,1.23,.091,4.79)
+  B(bell,metal,d*1.974,2.36,-.92,.113,4.84,.86)
+  C(bell,yellow,d*1.89,2.372,1.419,.074,4.79)
   B(bell,black,0,2.396+2.512*d,1.48,3.977,.075,.019)
   C(bell,oxide,d*1.37,1.94,-.841,.251,3.34)
   for(let y of [.6,1.84,3.14])C(bell,metal,d*1.37,y,-.84,.273,.113)
@@ -102,8 +103,8 @@ export function trouble(room,cast){
   warn.position.set(t<4?-9:t<33?8:-4,3.66,1.88);warn.intensity=fire*(3+11*p)
   for(const [i,{o,smoke,x,u,z}] of plumes.entries()){
    const f=(u+t*(smoke?.38:1.61))%1,h=smoke?3.5+f*11:.2+f*2.26
-   let xx=t<4?-11+9*x:9.6+4.6*x
-   if(t<4&&x>.19&&x<.82)xx=x<.5?-11+x:-3+x
+   let xx=t<4?-11+8*x:9.6+4.6*x
+   if(t<4)xx=x<.77?-11.42+1.84*x:-4.11+x
    o.visible=fire>.005
    o.position.set(xx+Math.sin(t*6+i)*.21-(smoke?f*(t<4?4:8):0),h,-1.58+z*1.47)
    let s=fire*(smoke?4.7+f*5:1.31*(1-f*.59));o.scale.set(s,s*(smoke?1:2.3),1)
@@ -143,8 +144,17 @@ export function launch(room){
  bolts(boat,0,2.773,1.968,1.397,24)
  label(boat,0,.983,1.65,2.43,.5,'RESCUE  02','#fff2c9','#1a2634')
  // Hoop and umbilical trunk end at the port docking flange
- B(room,marine,6.2,2.63,-5.6,21.2,3.5,3.81,.47)
- B(room,ivory,15.11,2.49,-2.63,1.5,3.33,5.91,.3)
+ B(room,marine,5.1,3.67,-5.1,20.5,1.42,2.58,.24)
+ B(room,marine,5.1,1.54,-6.36,20.5,3.07,.19,.07)
+ B(room,ivory,15.11,2.49,-3.12,1.5,3.33,4.82,.3)
+ for(let i=0;i<8;i++){
+   bar(room,i%2?yellow:iron,[14.99+.089*i,2.51,-.19],[15.08+.089*i,2.51,-.19],1.14)
+ }
+ bar(room,iron,[15.515,2.51,-.19],[15.71,2.51,-.19],1.21)
+ for(let k=0;k<12;k++){
+   let a=k*pi/6
+   bar(room,metal,[15.705,2.51+1.08*Math.cos(a),-.19+1.08*Math.sin(a)],[15.76,2.51+1.08*Math.cos(a),-.19+1.08*Math.sin(a)],.066)
+ }
  const foam=Array.from({length:33},(_,i)=>S(room,i%3?0x9adfef:hot,0,0,0,.69,.09,.34))
  return {boat,pose(t){
   const w=ease(50.38,52.66,t),q=Math.max(0,t-52.61),x=22+.78*q,y=-5.77*w+w*(.18*Math.sin(3*q)-.51*Math.exp(-q*2)*Math.sin(8*q))

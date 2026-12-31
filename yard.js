@@ -1,7 +1,15 @@
 import {T,V,mesh,group as G,box as B,cyl as C,ball as S,ring as O,rod,pi,tau,basic,art,random,stroke,flat,ease,clip,bump} from './king/studio.js'
 import {reflections,grain,edgeLight} from './studio/surfaces.js'
 import {Reflector} from 'three/addons/objects/Reflector.js'
-const rng=random(845)
+const occlusionMap=art(256,256,g=>{
+ g.fillStyle='#fff';g.fillRect(0,0,256,256)
+ for(let i=0;i<4;i++){
+   let a=g.createLinearGradient(0,0,0,22)
+   a.addColorStop(0,'#0007');a.addColorStop(.24,'#0003');a.addColorStop(1,'#0000')
+   g.fillStyle=a;g.fillRect(0,0,256,22);g.translate(256,0);g.rotate(pi/2)
+ }
+})
+occlusionMap.colorSpace=T.NoColorSpace
 function finish(col,style='steel',metal=.35,r=.48){
  const wood=style==='wood',stone=style==='stone',rand=random(85)
  const m=art(512,512,(g,w,h)=>{
@@ -24,7 +32,7 @@ function finish(col,style='steel',metal=.35,r=.48){
  }
  })
  m.wrapS=m.wrapT=T.RepeatWrapping
- return new T.MeshStandardMaterial({color:col,map:m,roughness:r,metalness:metal,bumpMap:m,bumpScale:wood?.16:.07})
+ return new T.MeshStandardMaterial({color:col,map:m,aoMap:occlusionMap,aoMapIntensity:.76,roughness:r,metalness:metal,bumpMap:m,bumpScale:wood?.16:.07})
 }
 export const iron=finish(0x3b5569),ivory=finish(0xe6e4ce),marine=finish(0x086078),yellow=finish(0xf4a60e),oxide=finish(0xc84320),wood=finish(0xc7874c,'wood',0,.69),rock=finish(0x738684,'stone',0,.79),floor=finish(0x4c7882,'deck',.28,.38)
 export const metal=new T.MeshStandardMaterial({color:0xb1c4ce,metalness:.83,roughness:.24,bumpMap:grain('steel'),bumpScale:.025}),black=0x142134,red=0xb41d1d,hot=basic(0xfffbe6),gold=0xfbaa0c,blue=0x055069
@@ -88,6 +96,7 @@ export function buildYard(room,cast){
  room.environment=cast.environment=reflections(true);room.environmentIntensity=.46;cast.environmentIntensity=.59
  room.fog=new T.FogExp2(0xc4e8f8,.011);cast.fog=new T.FogExp2(0xc4e8f8,.011)
  const sky=mesh(room,new T.SphereGeometry(410,32,24),new T.ShaderMaterial({side:T.BackSide,depthWrite:false,vertexShader:'varying vec3 dir;void main(){dir=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying vec3 dir;void main(){float h=clamp(normalize(dir).y,0.,1.);gl_FragColor=vec4(mix(vec3(.88,.946,.98),vec3(.085,.36,.81),pow(h,.53)),1.);}' }))
+ sky.renderOrder=2000
  const surface=G(room)
  for(let i=0;i<25;i++){
   const x=-142+i*12,h=rand()*12+2
@@ -126,10 +135,10 @@ export function buildYard(room,cast){
  // Wheelhouse and masts
  for(let i=0;i<3;i++){
   let y=2.1+i*4.21
-  B(vessel,i===2?ivory:marine,5,y,-7,17-i*2,4.19,5,.19)
+  B(vessel,i===2?ivory:marine,5,y,i?-7:-8.04,17-i*2,4.19,i?5:2.92,.19)
   B(vessel,ivory,5,y+2.01,-6.7,17.4-i*2,.23,6.2,.06)
   rail(vessel,-3+i,13-i,y+2.22,-3.83)
-  for(let x=-2+i;x<=12-i;x+=1.94){
+  for(let x=-2+i;i>0&&x<=12-i;x+=1.94){
    B(vessel,iron,x,y+.41,-4.44,1.64,1.53,.25,.1);B(vessel,0x093157,x,y+.41,-4.29,1.39,1.27,.09,.06)
    B(vessel,0x4b9aad,x-.34,y+.5,-4.234,.145,1.05,.017).rotation.z=-.29
   }
@@ -142,25 +151,32 @@ export function buildYard(room,cast){
  for(let x of [-10,12]){C(vessel,iron,x,6,-7,.82,12);C(vessel,oxide,x,10,-7,.86,1.75);C(vessel,black,x,11.95,-7,.85,.45)}
  rail(vessel,-19,-4,0,-5.1)
  // Cutaway saturation habitat. Outer crown, pressure rings, copper services.
- B(vessel,iron,-11.5,2.68,-2.81,15,5.4,.36,.16)
+ const escapeDoor=G(vessel)
+ B(vessel,iron,-13.67,2.68,-2.81,10.66,5.4,.36,.16)
+ B(vessel,iron,-4.97,2.68,-2.81,1.94,5.4,.36,.16)
+ B(escapeDoor,iron,-7.14,2.68,-2.81,2.4,5.4,.36,.12)
+ B(vessel,iron,-7.1,2.3,-6.31,5.6,4.6,.27)
+ B(vessel,marine,-7.1,4.62,-4.73,5.6,.18,3.05)
+
  for(let x=-18.92;x<-4.1;x+=1.87){
-  B(vessel,ivory,x+.93,2.59,-2.55,1.858,5.04,.13,.05)
-  for(let y of [.4,1.66,3.6,4.8])disk(vessel,metal,x+.164,y,-2.47,.046,.043)
-  B(vessel,marine,x+.93,.77,-2.463,1.86,1.49,.07)
-  B(vessel,metal,x+.93,1.55,-2.46,1.87,.082,.12)
-  ao(vessel,x+.93,.2,-2.38,3.6,1.13)
+  const panel=x>-8.5&&x<-6.85?escapeDoor:vessel
+  B(panel,ivory,x+.93,2.59,-2.55,1.858,5.04,.13,.05)
+  for(let y of [.4,1.66,3.6,4.8])disk(panel,metal,x+.164,y,-2.47,.046,.043)
+  B(panel,marine,x+.93,.77,-2.463,1.86,1.49,.07)
+  B(panel,metal,x+.93,1.55,-2.46,1.87,.082,.12)
+  ao(panel,x+.93,.2,-2.38,3.6,1.13)
  }
  tubes(vessel,-18.82,14.6,4.34,-2.22)
  B(vessel,iron,-11.5,5.235,-.8,15,.34,4.4,.125)
  B(vessel,marine,-11.5,5.52,-.8,15,.4,3.5,.19)
  for(let x=-18.8;x<-4;x+=2.9){
-  B(vessel,metal,x,2.53,-2.27,.16,4.99,.21,.05)
+  if(x<-8.34||x>-5.94)B(vessel,metal,x,2.53,-2.27,.16,4.99,.21,.05)
   B(vessel,metal,x,5.12,-.64,.18,.19,3.4)
   B(vessel,iron,x+1.35,4.94,-.57,1.92,.19,.55,.062)
   B(vessel,hot,x+1.35,4.83,-.57,1.71,.075,.41)
   glow(vessel,x+1.35,4.76,-.25,3.35,1.02,0xffeca5)
  }
- for(let x of [-16.9,-12.5,-7.0])pane(vessel,x,3.21,-2.409,.653)
+ for(let x of [-16.9,-12.5,-7.0])pane(x===-7?escapeDoor:vessel,x,3.21,-2.409,.653)
  // Bunk, striped mattress, personal locker, shower, drain
  for(let y of [.58,2.14]){
   B(vessel,wood,-12.28,y,-1.57,4.09,.32,1.27,.055)
@@ -179,10 +195,10 @@ export function buildYard(room,cast){
  for(let i=0;i<8;i++)B(vessel,metal,-9+i*.11-.39,.015,.2,.07,.03,1.2)
  label(vessel,-7,4.14,-2.08,2,.37,'SAT   02')
  // Airlock bulkhead and inspection window
- B(vessel,marine,-5.6,.696,-.49,.58,1.392,3.85,.05)
- B(vessel,marine,-5.6,3.87,-.49,.58,2.47,3.85,.05)
+ B(vessel,marine,-5.6,.696,-.49,1.014,1.392,3.85,.05)
+ B(vessel,marine,-5.6,3.87,-.49,1.014,2.47,3.85,.05)
  B(vessel,iron,-5.6,2,-1.57,.54,1.3,1.6)
- B(vessel,metal,-5.6,1.39,.27,1.15,.1,1.93,.032)
+ B(vessel,metal,-5.6,1.39,.27,1.29,.1,1.93,.032)
  for(let y of [1.29,2.7])B(vessel,yellow,-5.6,y,.16,.84,.117,2.51,.035)
  label(vessel,-5.6,1,1.46,.86,.31,'LOCK')
  // Work deck
@@ -197,6 +213,8 @@ export function buildYard(room,cast){
   glow(vessel,x+1.07,4.11,-2.85,2.35,1.08)
  }
  B(vessel,iron,5,5.23,-1.93,20.5,.22,3.54)
+ B(vessel,marine,5.55,5.54,-1.98,19.44,.4,3.61,.044)
+ rail(vessel,-4.23,15.12,5.74,-1.25)
  for(let x of [-2.88,6.27,11.7]){
   B(vessel,ivory,x,2,-2.89,2.29,3.93,.206,.13)
   B(vessel,iron,x,2,-2.74,2.05,3.74,.106,.16)
@@ -233,7 +251,12 @@ export function buildYard(room,cast){
  rail(vessel,-19,15,5.65,-1.79)
  room.traverse(o=>{if(o.isMesh&&!o.material.isMeshBasicMaterial&&!o.material.isShaderMaterial){o.receiveShadow=true;o.castShadow=true}})
  return {needle,environment(t,cam){
+   escapeDoor.position.y=5.45*(ease(30.85,31.68,t)-ease(32.64,33.42,t))
    let deep=1-ease(-11,-5.9,cam.position.y)
+   const moving=deep>0||t>7.51&&t<10.27||t>18.2&&t<19.52||t>26.29&&t<27.39||t>30.81&&t<33.56||t>50.35
+   sun.shadow.autoUpdate=moving
+   const zone=(t>=10.26?1:0)+(t>=19.5?1:0)+(t>=27.38?1:0)
+   if(sun.userData.zone!==zone){sun.shadow.needsUpdate=true;sun.userData.zone=zone}
    sky.position.copy(cam.position);sky.visible=deep<.95;surface.visible=deep<.95
    if(water){water.visible=cam.position.y>sea+.06&&(t<4.41||t>8.3&&t<11.04||t>25.7&&t<33.2||t>47.1);water.material.uniforms.time.value=t}
    room.background=new T.Color(0x0a5375);room.fog.color.set(0xc8edff).lerp(new T.Color(0x086184),deep);room.fog.density=.009+.037*deep;cast.fog=room.fog
