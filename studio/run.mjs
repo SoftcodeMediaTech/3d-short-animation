@@ -45,7 +45,7 @@ try{
    return b
   }
   if(preview){
-   for(const n of samples)writeFileSync(dir+'/'+String(n).padStart(6,'0')+'.jpg',await draw(n))
+   for(const [j,n] of samples.entries())if(!process.env.REVIEW_PART||j%8===Number(process.env.REVIEW_PART)-1)writeFileSync(dir+'/'+String(n).padStart(6,'0')+'.jpg',await draw(n))
   }else for(const part of parts){
    const [start,end]=bounds(part)
    const proc=spawn(binary('ffmpeg'),['-v','error','-f','image2pipe','-framerate',String(fps),'-vcodec','mjpeg','-i','-','-an','-c:v','libx264','-threads','2','-crf','15','-preset','fast','-pix_fmt','yuv420p','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-vf','scale=in_range=full:out_range=tv:out_color_matrix=bt709','-video_track_timescale','30000','-y',dir+'/'+part+'.mp4'],{stdio:['pipe','inherit','inherit']})

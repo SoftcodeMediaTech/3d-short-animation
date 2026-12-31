@@ -5,7 +5,7 @@ import {buildYard,iron,marine,metal,ivory,wood,yellow,oxide,black,hot,gold,red,b
 import {ocean,bed,launch,trouble} from './marine.js'
 import {duration,captions} from './timing.js'
 export * from './timing.js'
-export const sfx=[]
+export {sfx} from './effects.js'
 export const reviewTimes=[0,.6,1.6,2.4,3.1,3.6,4.1,4.62,5.11,6.28,7.03,7.87,8.41,9.23,9.85,10.44,11.3,11.86,12.33,13.1,13.61,14.12,14.53,15.19,15.87,16.42,17.21,17.89,18.89,19.55,20.83,21.57,22.42,23.69,24.42,25.25,25.61,26.42,27.66,28.81,29.63,30.4,31.25,32.37,33.4,34.45,35.26,36.18,37.2,38.59,40.33,41.45,42.89,44.24,45.87,46.96,47.89,49.1,50.52,51.23,52.1,52.73,53.69,54.83,55.52,56.48,57.48,58.6,59.74,60.8]
 const keys=[],beats=[]
 function K(t,x,y,d,a=0,h=.16,z=.2,roll=0){keys.push([t,x,y,z,d,a,h,roll])}
@@ -168,7 +168,7 @@ export function build(wide){
  for(const [r,m,h] of [[1.164,black,.134],[1.266,metal,.079],[1.031,metal,.049]])rim(port,m,0,0,0,r,h)
  for(let i=0;i<16;i++)disk(port,ivory,1.151*Math.sin(i*pi/8),1.151*Math.cos(i*pi/8),.13,.04,.063)
  const crew=Array.from({length:6},(_,i)=>person(cast,'deck',i+3,{color:[0xb83724,0x174d72,0xd26914][i%3]}))
- const subjects={diver,cook,ladle,grip:sub.grip,band,gate,tray,helmet:diver.hat}
+ room.traverse(o=>{if(o.isMesh&&o.material.isMeshStandardMaterial){o.receiveShadow=true;o.castShadow=true}});const subjects={diver,cook,ladle,grip:sub.grip,band,gate,tray,helmet:diver.hat}
  const gear=G(room)
  for(let j=0;j<6;j++){
   const x=6.88+j*1.326;B(gear,wood,x,5.98,-.436,1.246,1.21,.985,.038)

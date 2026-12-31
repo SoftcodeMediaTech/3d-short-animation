@@ -1,7 +1,7 @@
 // Original procedural Foley. No speech, downloaded media or music samples.
 import {rate} from './score.mjs'
 const pi=Math.PI,tau=2*pi,clamp=x=>Math.max(0,Math.min(1,x))
-const durations={drill:.8,rotor:6,vent:1.6,sonar:.97,pump:2.3,bubbles:1.7,surf:2.2,whoosh:.32,clang:.72,tick:.085,thump:.38,rattle:.58,scrape:.59,puff:.21,splash:.69,rumble:1.4,clack:.16}
+const durations={spring:.43,zip:.21,slide:.39,plop:.13,siren:.67,foot:.16,sizzle:.74,glass:.49,drill:.8,rotor:6,vent:1.6,sonar:.97,pump:2.3,bubbles:1.7,surf:2.2,whoosh:.32,clang:.72,tick:.085,thump:.38,rattle:.58,scrape:.59,puff:.21,splash:.69,rumble:1.4,clack:.16}
 export function planFx(seconds,events=[],gain=1){
  if(!Array.isArray(events)||!Number.isFinite(gain)||gain<0||gain>2)throw Error('Daftar atau gain SFX')
  return events.map(e=>{
@@ -27,6 +27,20 @@ export function renderFx(seconds,cues){
    const air=hi-lo,mid=lo-deep,beat=(u*cycles)%1
    let v
    switch(type){
+    case 'spring':case 'zip':case 'slide':case 'plop':case 'siren':{
+     // Pitched Foley with continuous phase. Spring releases accelerate as travel falls.
+     const hz=type==='spring'?323+(165*Math.cos(39*u-13*u*u)+154)*Math.exp(-2*u)
+       :type==='slide'?1310*Math.pow(.214,u)+39*Math.sin(t*35)
+       :type==='zip'?360+1210*u*u+62*Math.sin(t*58)
+       :type==='plop'?301+928*(1-Math.exp(-u*3.2)):611+242*Math.sin(5.9*u)
+     phase+=tau*pitch*hz/rate
+     const env=type==='spring'?Math.exp(-3*u):type==='plop'?Math.exp(-4*u):type==='siren'?clamp(9*u)*clamp(8-8*u):Math.sin(u*pi)
+     v=(Math.sin(phase)+.21*Math.sin(phase*2)+.092*Math.sin(phase*3)+.15*air)*env*.67
+     break
+    }
+    case 'sizzle':v=(.43*air+.72*mid+1.78*deep+((raw>.975)?.85:0))*Math.sin(pi*u);break
+    case 'glass':v=(.52*Math.sin(theta*1258)+.34*Math.sin(theta*1982)+.26*Math.sin(theta*2722))*Math.exp(-6*u)+mid*Math.exp(-66*u);break
+    case 'foot':v=(.61*Math.sin(theta*103)+.35*Math.sin(theta*184)+air*.62+mid)*Math.exp(-13*u)+.35*air*Math.exp(-10*Math.abs(u-.41));break
     case 'drill':{
      const rpm=clamp(s*11)*clamp((duration-s)*5)
      phase+=tau*pitch*(83+137*rpm+6*Math.sin(t*41)+3*mid)/rate
