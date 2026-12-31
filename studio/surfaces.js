@@ -63,7 +63,11 @@ export function edgeLight(mat,strength){
  mat.onBeforeCompile=shader=>{
   shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>',`
    float edge=dot(normal,normalize(vViewPosition));
+   // Thin-layer approximation: backlit transmission through the curved rim
+   float transmission=pow(max(0.,dot(normal,vec3(0.63,0.60,-0.49))),2.);
+   outgoingLight+=vec3(.68,.24,.085)*transmission*(.15+.85*diffuseColor.r);
    float sweep=smoothstep(.25,.82,dot(normal.xy,vec2(-.76,.65)));
+   outgoingLight+=vec3(.22,.32,.38)*pow(clamp(1.-edge,0.,1.),3.0);
    float width=fwidth(edge)*.6+.009;
    float line=1.-smoothstep(.014,.014+width,abs(edge-.412));
    outgoingLight+=vec3(.86,.91,1.)*sweep*(.082*(1.-smoothstep(.27,.85,edge))+line)*${strength.toFixed(3)};

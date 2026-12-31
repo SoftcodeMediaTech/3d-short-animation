@@ -1,25 +1,31 @@
 import {launchBrowser} from './browser.mjs'
 import {spawn} from 'node:child_process'
 import {once} from 'node:events'
-import {mkdirSync,writeFileSync,readFileSync,realpathSync} from 'node:fs'
+import {existsSync,mkdirSync,writeFileSync,readFileSync,realpathSync} from 'node:fs'
 import {createServer} from 'node:http'
 import {resolve,extname,sep} from 'node:path'
-import {frames,fps,formats,starts,bounds,potato,binary} from './config.mjs'
+import {frames,fps,formats,starts,bounds,potato,binary,story,directionFrames} from './config.mjs'
 const [cmd,arg]=process.argv.slice(2),preview=cmd==='preview'
 if(!preview&&cmd!=='chunk'&&cmd!=='render')throw Error('preview detik,detik | chunk 1..8 | render')
 const parts=cmd==='render'?Array.from({length:8},(_,i)=>i+1):preview?[]:[Number(arg)]
 for(const part of parts)bounds(part)
-const samples=preview?[...new Set((arg?arg.split(',').map(Number):starts).map(t=>Math.round(t*fps)))]:[]
+const samples=preview?[...new Set((arg?arg.split(',').map(Number):story.reviewTimes??starts).map(t=>Math.round(t*fps)))]:[]
+if(preview&&!arg){
+ for(const f of directionFrames)if(!samples.includes(f))samples.push(f)
+ samples.sort((a,b)=>a-b)
+}
 if(samples.some(n=>!Number.isInteger(n)||n<0||n>=frames))throw Error('Waktu pratinjau di luar video')
 const server=createServer((req,res)=>{
  try{
   const file=realpathSync(resolve('.'+req.url.split('?')[0]))
   if(!file.startsWith(process.cwd()+sep))throw Error()
-  const mime={'.html':'text/html','.js':'text/javascript','.json':'application/json','.jpg':'image/jpeg','.png':'image/png','.i16':'application/octet-stream'}[extname(file)]
+  const mime={'.html':'text/html','.js':'text/javascript','.json':'application/json','.hdr':'application/octet-stream','.jpg':'image/jpeg','.png':'image/png','.i16':'application/octet-stream'}[extname(file)]
   if(!mime)throw Error()
   res.writeHead(200,{'Content-Type':mime});res.end(readFileSync(file))
  }catch{res.writeHead(404);res.end()}
 })
+if(process.env.GITHUB_ACTIONS==='true'&&story.parkAssets&&existsSync('studio/park-assets.mjs'))await import('./park-assets.mjs')
+if(process.env.GITHUB_ACTIONS==='true'&&story.agoraAssets)await import('./agora-assets.mjs')
 const browser=await launchBrowser()
 try{
  server.listen(0,'127.0.0.1');await once(server,'listening')

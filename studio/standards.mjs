@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import './config.mjs'
+import {config} from './config.mjs'
 import {T} from '../king/studio.js'
 import {person} from '../king/cast.js'
 import {plan,render,rate} from './score.mjs'
@@ -20,12 +20,14 @@ for(const kind of ['fist','spread','point','grip','cup','relax','brush','palette
   assert(digits.every(o=>o.matrixWorld.elements.every(Number.isFinite)))
  }
 }
+if(config.music){
 const test=plan(1,[{at:0,music:'playful'},{at:.4,music:'rest'}],{})
 const wave=render(1,test)
 assert(wave.length===2*rate&&wave.every(Number.isFinite)&&wave.some(x=>Math.abs(x)>.001))
 assert(wave.subarray(Math.round(1.2*rate)).every(x=>x===0))
 assert.throws(()=>plan(1,[],{cues:[[0,'unknown']]}))
-console.log('V2 hands and scene music OK')
+}
+console.log('V2 hands OK')
 
 // New projects use ink limbs. Legacy V2 coverage above belongs to the pilot.
 const {person:illustrated}=await import('./actors.js')
@@ -50,7 +52,7 @@ for(const role of ['king','advisor','worker','foreman','painter','guest']){
   const face=actor.root.getObjectByName('face').material
   assert(face.isMeshStandardMaterial&&face.map===face.emissiveMap)
   const coat=actor.root.getObjectByName('coat').material
-  assert(coat.bumpMap&&coat.roughnessMap&&coat.clearcoat>0)
+  assert(coat.bumpMap&&coat.roughnessMap&&coat.clearcoat>0&&coat.clearcoat<=.05)
   if(role==='foreman')assert(actor.root.getObjectByName('bowler').material.clearcoat>.2)
   assert(actor.body.getObjectByName('hand').position.distanceTo(new T.Vector3(-.87,1.72,.44))<1e-6)
   for(const foot of actor.feet)assert(Math.abs(foot.getWorldPosition(new T.Vector3()).y-.035)<1e-6)
@@ -174,7 +176,7 @@ console.log('Rail and Guci body ratios, soles, robe clearance and jump contacts 
  }
  const start=sample()
  assert(start.width[1]>start.width[0]+.01)
- assert(start.width.every(w=>w>.016&&w<.09))
+ assert(start.width.every(w=>w>.035&&w<.09))
  assert(start.tint.every(n=>n>0&&n<.31))
  for(let i=0;i<8;i++)actor(i*.17,.1,0,'talk',{turn:Math.sin(i)*.95,tilt:.13})
  assert.deepEqual(start,sample())

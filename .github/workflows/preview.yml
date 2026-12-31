@@ -1,25 +1,18 @@
 name: Review frames
 on:
   workflow_dispatch:
-  push:
-    branches: [studio/tess-descent]
+    inputs:
+      times:
+        description: 'Sample times in seconds, separated by commas. Leave blank for story review times or shot starts.'
+        type: string
+        required: false
+        default: ''
 permissions:
   contents: read
 jobs:
   samples:
-    strategy:
-      matrix:
-        include:
-          - batch: 1
-            times: "56.71,56.89,57.11,57.26,57.38,57.47,57.57,57.66,57.76,57.83"
-          - batch: 2
-            times: "57.9,57.97,58.03,58.09,58.14,58.18,58.24,58.3,58.36,58.42"
-          - batch: 3
-            times: "58.5,58.59,58.67,58.76,58.84,58.93,59.03,59.11,59.19,59.27"
-          - batch: 4
-            times: "59.33,59.4,59.48,59.57,59.63,59.75,59.89,60,60.08,60.2,60.34,60.7,61.34"
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
         with:
@@ -28,9 +21,15 @@ jobs:
         with:
           node-version: 22
       - run: npm ci --ignore-scripts --no-fund --no-audit && npm run doctor && npm test
-      - run: npm run preview -- ${{ matrix.times }}
+      - run: npm run preview -- "$TIMES"
+        env:
+          TIMES: ${{ inputs.times }}
       - uses: actions/upload-artifact@v4
         with:
-          name: review-${{ matrix.batch }}
-          path: renders/check/short/
-          retention-days: 2
+          name: review-frames
+          path: |
+            renders/check/
+            renders/contacts.json
+            renders/direction.json
+          retention-days: 3
+          if-no-files-found: error
