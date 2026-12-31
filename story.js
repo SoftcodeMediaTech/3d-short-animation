@@ -1,3 +1,4 @@
+export {preload} from './shipwright.js'
 import {T,V,group as G,box as B,ball as S,cyl as C,ring as O,pi,tau,random,basic,flat,art,ease,clip,bump,mix,stroke,line} from './king/studio.js'
 import {person} from './studio/actors.js'
 import {cameraPath,gesture} from './studio/direction.js'

@@ -1,3 +1,5 @@
+import {atmosphere,coast} from './shipwright.js'
+import {relief} from './studio/environment.js'
 import {T,V,mesh,group as G,box as B,cyl as C,ball as S,ring as O,rod,pi,tau,basic,art,random,stroke,flat,ease,clip,bump} from './king/studio.js'
 import {reflections,grain,edgeLight} from './studio/surfaces.js'
 import {Reflector} from 'three/addons/objects/Reflector.js'
@@ -32,7 +34,7 @@ function finish(col,style='steel',metal=.35,r=.48){
  }
  })
  m.wrapS=m.wrapT=T.RepeatWrapping
- return new T.MeshStandardMaterial({color:col,map:m,aoMap:occlusionMap,aoMapIntensity:.76,roughness:r,metalness:metal,bumpMap:m,bumpScale:wood?.16:.07})
+ return new T.MeshStandardMaterial({color:col,map:m,...relief(wood?"oak":stone?"rock":"steel",wood?2:1,wood?3:1),aoMap:occlusionMap,aoMapIntensity:.76,roughness:r,metalness:metal,bumpMap:m,bumpScale:wood?.16:.07})
 }
 export const iron=finish(0x3b5569),ivory=finish(0xe6e4ce),marine=finish(0x086078),yellow=finish(0xf4a60e),oxide=finish(0xc84320),wood=finish(0xc7874c,'wood',0,.69),rock=finish(0x738684,'stone',0,.79),floor=finish(0x4c7882,'deck',.28,.38)
 export const metal=new T.MeshStandardMaterial({color:0xb1c4ce,metalness:.83,roughness:.24,bumpMap:grain('steel'),bumpScale:.025}),black=0x142134,red=0xb41d1d,hot=basic(0xfffbe6),gold=0xfbaa0c,blue=0x055069
@@ -95,15 +97,9 @@ export function buildYard(room,cast){
  const key=new T.DirectionalLight(0xffe6bc,2.32);key.position.set(-6,9,7);cast.add(key,new T.HemisphereLight(0xe8f9ff,0xe4ad8b,1.35))
  room.environment=cast.environment=reflections(true);room.environmentIntensity=.46;cast.environmentIntensity=.59
  room.fog=new T.FogExp2(0xc4e8f8,.011);cast.fog=new T.FogExp2(0xc4e8f8,.011)
- const sky=mesh(room,new T.SphereGeometry(410,32,24),new T.ShaderMaterial({side:T.BackSide,depthWrite:false,vertexShader:'varying vec3 dir;void main(){dir=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying vec3 dir;void main(){float h=clamp(normalize(dir).y,0.,1.);gl_FragColor=vec4(mix(vec3(.88,.946,.98),vec3(.085,.36,.81),pow(h,.53)),1.);}' }))
- sky.renderOrder=2000
+ const sky=atmosphere(room)
  const surface=G(room)
- for(let i=0;i<25;i++){
-  const x=-142+i*12,h=rand()*12+2
-  S(surface,rock,x,sea-1,-73-rand()*15,15,h,10)
-  for(let j=0;j<6;j++)S(surface,0x518563,x-7+rand()*14,sea+h*.74-2,-69,4,2+rand()*2,3)
-  if(i%2===0)for(let k=0;k<7;k++)S(surface,ivory,x+k*2.8,h+7+rand()*3,-58,3.6,1+rand()*2,3)
- }
+ coast(surface)
  // Haze and wave normals over a real mirrored projection of the vessel
  let water
  if(typeof window!=='undefined'){
@@ -111,7 +107,7 @@ export function buildYard(room,cast){
  vertexShader:'varying vec3 wp;\n'+Reflector.ReflectorShader.vertexShader.replace('void main() {','void main() {\nwp=(modelMatrix*vec4(position,1.)).xyz;'),
  fragmentShader:'varying vec3 wp;uniform float time;\n'+Reflector.ReflectorShader.fragmentShader.replace('vec4 base = texture2DProj( tDiffuse, vUv );',`vec4 uv=vUv;float w=sin(8.*wp.z+time*3.+cos(wp.x*2.))+0.5*sin(24.*wp.z-time*4.+wp.x*3.)+.24*sin(48.*wp.z+6.*wp.x+time*5.);
  uv.xy+=vec2(.006,.022)*w*vUv.w;vec4 base=texture2DProj(tDiffuse,uv);`).replace(/gl_FragColor = vec4\( blendOverlay.*;/,'gl_FragColor=vec4(mix(vec3(.004,.17,.24)*(1.+.26*w),base.rgb,.36)+.66*smoothstep(1.48,1.71,w),1.);')}
- water=new Reflector(new T.PlaneGeometry(470,420),{textureWidth:384,textureHeight:576,shader,multisample:0,clipBias:.002})
+ water=new Reflector(new T.PlaneGeometry(470,420),{textureWidth:540,textureHeight:864,shader,multisample:0,clipBias:.002})
  water.rotation.x=-pi/2;water.position.y=sea;room.add(water)
  }
  const vessel=G(room)
@@ -257,7 +253,7 @@ export function buildYard(room,cast){
    sun.shadow.autoUpdate=moving
    const zone=(t>=10.26?1:0)+(t>=19.5?1:0)+(t>=27.38?1:0)
    if(sun.userData.zone!==zone){sun.shadow.needsUpdate=true;sun.userData.zone=zone}
-   sky.position.copy(cam.position);sky.visible=deep<.95;surface.visible=deep<.95
+   sky.material.uniforms.wind.value=t*.00029;sky.position.copy(cam.position);sky.visible=deep<.95;surface.visible=deep<.95
    if(water){water.visible=cam.position.y>sea+.06&&(t<4.41||t>8.3&&t<11.04||t>25.7&&t<33.2||t>47.1);water.material.uniforms.time.value=t}
    room.background=new T.Color(0x0a5375);room.fog.color.set(0xc8edff).lerp(new T.Color(0x086184),deep);room.fog.density=.009+.037*deep;cast.fog=room.fog
    sun.target.position.y=deep*bed;sun.position.y=22+deep*bed

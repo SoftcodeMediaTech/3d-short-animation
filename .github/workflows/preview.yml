@@ -28,6 +28,7 @@ jobs:
         with:
           node-version: 22
       - run: npm ci --ignore-scripts --no-fund --no-audit && npm run doctor && npm test
+      - run: bash studio/atmosphere.sh
       - run: npm run preview -- "$TIMES"
         env:
           TIMES: ${{ inputs.times }}

@@ -1,3 +1,4 @@
+import {capsule,bellShell} from './shipwright.js'
 import {T,V,group as G,box as B,ball as S,cyl as C,ring as O,random,pi,tau,art,mesh,basic,stroke,flat,bump,ease,clip} from './king/studio.js'
 import {iron,ivory,marine,yellow,oxide,wood,rock,floor,metal,black,red,hot,gold,blue,rim,disk,bar,label,bolts,ao,glow} from './yard.js'
 export const bed=-176
@@ -52,12 +53,12 @@ export function ocean(room,cast){
  }
  // Diving bell on two cables. Open front for the continuous sectional view.
  const bell=G(room),cables=[]
- B(bell,iron,0,2.38,-1.45,3.83,4.89,.4,.2)
+ bellShell(bell)
  for(let d of [-1,1]){
-  B(bell,yellow,0,2.39+2.51*d,-.09,4.22,.23,3.13,.107)
+
   B(bell,metal,d*1.974,2.36,-.92,.113,4.84,.86)
   C(bell,yellow,d*1.89,2.372,1.419,.074,4.79)
-  B(bell,black,0,2.396+2.512*d,1.48,3.977,.075,.019)
+
   C(bell,oxide,d*1.37,1.94,-.841,.251,3.34)
   for(let y of [.6,1.84,3.14])C(bell,metal,d*1.37,y,-.84,.273,.113)
   bar(bell,iron,[d*1.48,4.94,0],[0,6.02,0],.126)
@@ -119,30 +120,8 @@ export function trouble(room,cast){
  }
 }
 export function launch(room){
- const boat=G(room),paint=edgeLight(new T.MeshStandardMaterial({color:0xff5906,roughness:.315,metalness:.137}),.61)
- // Cylindrical pressure cell in its own buoyant orange shell
- B(boat,paint,0,-.21,-.28,10.48,1.31,4.03,.642)
- B(boat,paint,0,2.125,-1.38,9.84,4.72,2.32,1.08)
- B(boat,paint,0,4.47,-.15,9.79,.74,3.63,.342)
- for(let d of [-1,1]){
-  S(boat,paint,d*4.65,1.91,-.42,1.63,2.72,2.065)
-  B(boat,paint,d*2.91,2.26,.32,2.926,4.23,2.47,.43)
-  B(boat,black,d*2.75,2.63,1.551,1.91,1.26,.092,.045)
-  B(boat,0x173655,d*2.75,2.63,1.618,1.69,1.082,.089,.044)
-  B(boat,0x699ab8,d*2.75,2.63,1.671,.55,1.04,.018).rotation.z=.27
-  B(boat,ivory,d*3.46,4.32,.16,.345,.945,3.22,.132)
-  C(boat,iron,d*3.87,5.18,-.077,.055,1.43)
-  S(boat,red,d*3.87,5.93,-.077,.116)
-  for(let j=0;j<3;j++)B(boat,black,d*(2.28+j*.46),1.36,1.61,.3,.068,.037)
- }
- B(boat,black,0,.341,1.688,10.69,.177,.189,.078)
- B(boat,paint,0,1.063,1.4,3.46,1.29,.43,.15)
- B(boat,paint,0,4.19,1.4,3.46,.6,.43,.15)
- disk(boat,blue,0,2.76,-.133,1.66,.092)
- rim(boat,iron,0,2.773,1.695,1.38,.245);rim(boat,metal,0,2.773,1.837,1.372,.137)
- rim(boat,black,0,2.773,1.918,1.206,.053)
- bolts(boat,0,2.773,1.968,1.397,24)
- label(boat,0,.983,1.65,2.43,.5,'RESCUE  02','#fff2c9','#1a2634')
+ const boat=G(room)
+ capsule(boat)
  // Hoop and umbilical trunk end at the port docking flange
  B(room,marine,5.1,3.67,-5.1,20.5,1.42,2.58,.24)
  B(room,marine,5.1,1.54,-6.36,20.5,3.07,.19,.07)

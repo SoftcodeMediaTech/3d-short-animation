@@ -1,0 +1,174 @@
+import {T,V,mesh,group as G,box as B,cyl as C,ball as S,ring as O,pi,tau,basic,art,random,stroke,flat,ease,clip,bump} from './king/studio.js'
+import {iron,ivory,marine,yellow,oxide,wood,rock,metal,black,red,hot,gold,blue,rim,disk,bar,label,bolts,ao,glow} from './yard.js'
+import {relief} from './studio/environment.js'
+import {edgeLight} from './studio/surfaces.js'
+// Loft panels between station curves. Normals and metric UVs are baked once.
+function skin(g,m,n,h,point,rx=1,ry=1){
+ const p=[],uv=[],idx=[],geo=new T.BufferGeometry()
+ for(let j=0;j<=h;j++)for(let i=0;i<=n;i++){
+  const u=i/n,v=j/h
+  p.push(...point(u,v));uv.push(u*rx,v*ry)
+  if(i<n&&j<h){const a=j*(n+1)+i,b=a+n+1;idx.push(a,a+1,b,b,a+1,b+1)}
+ }
+ geo.setAttribute('position',new T.Float32BufferAttribute(p,3));geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
+ geo.setIndex(idx);geo.computeVertexNormals()
+ const material=m.isMaterial?m.clone():new T.MeshStandardMaterial({color:m})
+ material.side=T.DoubleSide
+ return mesh(g,geo,material)
+}
+function outline(g,m,z,points,d=.05,r=.02,hole=null){
+ let s=new T.Shape()
+ s.moveTo(...points[0])
+ for(let p of points.slice(1))s.lineTo(...p)
+ s.closePath()
+ if(hole){const h=new T.Path();h.absarc(...hole,0,tau,true);s.holes.push(h)}
+ return mesh(g,new T.ExtrudeGeometry(s,{depth:d,bevelEnabled:r>0,bevelSize:r,bevelThickness:r,bevelSegments:3,curveSegments:48}),m,0,0,z)
+}
+function finish(g,m,x,y,z,r){
+ const n=disk(g,m,x,y,z,r,.029);rim(g,metal,x,y,z+.021,r*.96,.013);return n
+}
+function conduit(g,m,r,...points){return stroke(g,m,r,...points)}
+function viewport(g,x,y,z,w,h,slant=0){
+ const frame=G(g,x,y,z)
+ for(const [pad,c,o] of [[.12,metal,0],[.061,black,.067],[0,0x102c45,.122]]){
+  let a=w/2+pad,b=h/2+pad
+  outline(frame,c,o,[[-a+.09,-b],[a-.09,-b],[a,-b+.09],[a+slant,b-.09],[a+slant-.09,b],[-a+slant+.09,b],[-a+slant,b-.09],[-a,-b+.09]])
+ }
+ for(let i=0;i<2;i++){
+  let a=-w*.39+i*w*.21,b=a+w*(i?.04:.16)
+  outline(frame,0x437290,.182,[[a,-h*.455],[b,-h*.455],[b+slant+.28,h*.46],[a+slant+.28,h*.46]],.004,0)
+ }
+ for(let d of [-1,1])for(let e of [-1,1])disk(frame,ivory,(w*.5+.047)*d+(e===1?slant:0),(h*.5+.04)*e,.094,.027,.027)
+ return frame
+}
+export function capsule(g){
+ const enamel=edgeLight(new T.MeshStandardMaterial({color:0xff5606,metalness:.235,roughness:.34,...relief('steel',3,1)}),.55)
+ // Moulded composite double shell. Keel, hard chine, sheer and recessed glasshouse.
+ const stations=[[-1.01,3.67,.33,-.48],[-.87,4.42,.94,-.45],[-.46,5.53,1.67,-.26],[.06,6.11,2.11,-.23],[.36,6.26,2.25,-.22],[.62,6.26,2.26,-.22],[.81,6.13,2.16,-.21],[1.17,5.92,2.09,-.2],[1.61,5.64,2.02,-.2],[3.68,4.45,1.99,-.2],[4.15,4.06,1.94,-.2],[4.42,3.83,1.85,-.2],[4.65,3.54,1.47,-.2],[4.79,3.21,.77,-.2],[4.81,2.94,.01,-.2]]
+ function loft(u,v,side){
+  const [y,w,b,z]=stations[Math.round(v*(stations.length-1))],a=u*pi/2
+  return [side*(1.57+(w-1.57)*Math.sin(a)),y+.14*u*u,z+b*Math.pow(Math.max(0,Math.cos(a)),.58)]
+ }
+ for(let d of [-1,1]){
+  skin(g,enamel,36,14,(u,v)=>loft(d>0?u:1-u,v,d),2,2)
+  skin(g,enamel,36,14,(u,v)=>{let [x,y,z]=loft(d<0?u:1-u,v,d);return [x,y,-.4-z]},2,2)
+ }
+ skin(g,enamel,14,14,(u,v)=>{const [y,w,b,z]=stations[Math.round(v*14)];return [3.14*u-1.57,y,z-b]},1,2)
+ for(let [start,end] of [[0,7],[11,14]])skin(g,enamel,6,end-start,(u,v)=>{let [y,w,b,z]=stations[Math.round(start+(end-start)*v)];return [3.14*u-1.57,y,z+b]})
+ outline(g,enamel,1.583,[[-1.57,1.15],[1.57,1.15],[1.57,4.44],[-1.57,4.44]],.248,.018,[0,2.773,1.23])
+ disk(g,0x103145,0,2.76,-1.52,1.86,.07)
+ rim(g,iron,0,2.773,1.88,1.376,.195)
+ rim(g,metal,0,2.773,2.012,1.372,.109)
+ rim(g,black,0,2.773,2.061,1.216,.054)
+ bolts(g,0,2.773,2.127,1.387,28)
+ for(let i=0;i<16;i++){const a=i*pi/8;disk(g,ivory,1.531*Math.cos(a),2.773+1.531*Math.sin(a),1.877,.023,.025)}
+ const lens=new T.MeshPhysicalMaterial({color:0x8ac5f0,opacity:.092,transparent:true,roughness:.07,metalness:.54,depthWrite:false})
+ disk(g,lens,0,2.773,2.038,1.18,.012)
+ for(let i=0;i<3;i++)rim(g,iron,0,2.773,1.44-.36*i,1.292,.041)
+ for(let d of [-1,1]){
+  const galley=viewport(g,d*3.15,2.989,1.685,1.617,1.125,-d*.39)
+  galley.rotation.y=d*.136
+  conduit(g,metal,.057,[d*1.71,4.45,1.36],[d*1.86,4.84,1.36],[d*3.35,4.81,1.11],[d*3.73,4.23,.94])
+  for(let j=0;j<5;j++)B(g,black,d*(2.43+.245*j),1.875,1.802-j*.033,.134,.41,.074,.033).rotation.z=-d*.32
+  B(g,ivory,d*1.891,2.83,1.814,.249,1.79,.046,.019)
+  for(let j=0;j<3;j++)B(g,red,d*1.893,2.19+j*.61,1.845,.24,.223,.016)
+  finish(g,hot,d*4.63,2.01,1.49,.163)
+  for(let j=0;j<3;j++){
+   let x=d*(1.39+1.42*j),z=2.135-.123*j
+   bar(g,metal,[x,.85,z],[x,1.08,z],.078)
+   conduit(g,ivory,.034,[x,.949,z+.074],[x+d*.72,.528,z+.071],[x+d*1.42,.949,z-.049])
+  }
+  for(let j=0;j<2;j++)O(g,iron,d*2.61,4.896,.27-j*.42,.223,.055).rotation.x=0
+  C(g,metal,d*2.71,5.41,-.15,.034,1.38,.067)
+  C(g,red,d*2.71,6.13,-.15,.085,.173)
+ }
+ for(let [y,r,m] of [[.46,.14,black],[.675,.043,metal],[.19,.038,ivory]]){
+   const pts=Array.from({length:33},(_,i)=>{let u=i/16-1;return [6.24*u,y+.12*u*u,2.071-1.98*Math.pow(Math.max(0,(Math.abs(u)-.247)/.753),3.1)]})
+   stroke(g,m,r,...pts)
+ }
+ label(g,0,.983,1.976,2.43,.5,'RESCUE  02','#fff2c9','#1a2634')
+ label(g,3.11,1.287,1.871,1.83,.28,'HYPERBARIC','#df4205','#ffffff')
+ label(g,-3.11,1.287,1.871,1.83,.28,'DSV  MARLIN','#df4205','#ffffff')
+ C(g,black,.2,4.89,-.3,.48,.18);C(g,ivory,.2,5.151,-.3,.303,.38,.423)
+ for(let d of [-1,1])C(g,d>0?red:0x00ba83,d*3.32,4.788,.083,.104,.229)
+}
+export function bellShell(bell){
+ const paint=new T.MeshStandardMaterial({color:0xe6ad26,metalness:.48,roughness:.355,...relief('steel',3,2)})
+ skin(bell,marine,64,12,(u,v)=>[2.02*Math.cos(pi*u),4.825*v,-.41-1.41*Math.sin(pi*u)],4,3)
+ const roof=new T.LatheGeometry([[.001,5.64],[.62,5.59],[1.38,5.34],[1.86,5.07],[2.074,4.85],[2.089,4.72],[2,4.676],[.001,4.676]].map(q=>new T.Vector2(...q)),64)
+ roof.computeVertexNormals();let top=mesh(bell,roof,paint,0,0,-.127);top.scale.z=.82
+ for(let y of [.16,4.76]){
+  const rim=O(bell,paint,0,y,-.1,2.03,.119);rim.scale.y=.832
+  const seal=O(bell,black,0,y+.11,-.1,2.016,.043);seal.scale.y=.836
+  for(let i=0;i<23;i++){let a=i*tau/23;C(bell,metal,2.01*Math.cos(a),y+.13,1.69*Math.sin(a)-.1,.043,.064,.043,6)}
+ }
+ let base=C(bell,iron,0,-.123,-.101,2.09,.238);base.scale.z=.829
+ for(let d of [-1,1]){
+  for(let j=0;j<3;j++)conduit(bell,j===0?red:j===1?metal:yellow,.039,[d*(1.34+j*.09),3.44,-.88],[d*(1.49+j*.11),3.74,-.88],[d*1.19,4.29+j*.11,-1.02],[0,4.57,-1.25])
+  for(let j=0;j<4;j++)C(bell,black,d*1.89,.42+j*1.32,1.419,.105,.132)
+  conduit(bell,iron,.094,[d*1.89,.23,1.419],[d*1.71,-.17,1.16],[d*.83,-.319,.92],[0,-.311,.92])
+  rim(bell,metal,d*1.49,5.38,0,.194,.059)
+  finish(bell,hot,d*1.187,5.05,1.021,.156)
+ }
+ for(let j=0;j<10;j++)bar(bell,metal,[-1.24,.006,-.53+.136*j],[1.24,.006,-.53+.136*j],.014)
+}
+// Coastline with an exposed tidal shelf, cliff strata, wooded ridges and beacon.
+let atlas
+export async function preload(){
+ atlas=await new T.TextureLoader().loadAsync('/atmosphere.jpg')
+ atlas.wrapS=T.RepeatWrapping;atlas.colorSpace=T.NoColorSpace
+}
+export function atmosphere(room){
+ const sky=mesh(room,new T.SphereGeometry(396,48,32),new T.ShaderMaterial({
+ uniforms:{atlas:{value:atlas},wind:{value:0}},side:T.BackSide,depthWrite:false,
+ vertexShader:'varying vec3 ray;void main(){ray=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+ fragmentShader:`uniform sampler2D atlas;uniform float wind;varying vec3 ray;
+ void main(){vec3 v=normalize(ray);float u=.5+atan(v.x,-v.z)*.15915494;
+ vec3 col=texture2D(atlas,vec2(u+wind,asin(clamp(v.y,0.,1.))*.63661977)).rgb;
+ gl_FragColor=vec4(col,1.);}`
+ }))
+ sky.frustumCulled=false;sky.renderOrder=2000
+ return sky
+}
+export function coast(g){
+ const r=random(17841)
+ function f(x,z){
+  return .56*Math.sin(x*.29+Math.cos(.23*z))+.31*Math.sin(x*.63+.54*z)+.13*Math.sin(x*1.51+z*.83)+.07*Math.cos(3.9*x+1.9*z)
+ }
+ for(let layer=0;layer<3;layer++){
+  let elev=(x,v)=>-6.31+(7+layer*7.6+4.6*Math.cos(x*.088+3*layer)+4*f(x*.43,v*14))*Math.sin(pi*v)**.57+f(x,12*v)*1.47
+  let xyz=(u,v)=>{let x=272*u-136;return [x,elev(x,v),-53-24*layer-32*v+3*f(x*.53,layer)]}
+  const ridge=skin(g,0xffffff,370,36,xyz,21,5)
+  const cols=[],pt=ridge.geometry.attributes.position
+  for(let i=0;i<pt.count;i++){
+   const y=pt.getY(i),x=pt.getX(i),z=pt.getZ(i)
+   const c=new T.Color(y< -4?0xa6875c:y<-1+2*f(x*.54,z)||y>12?0x716754:layer?0x244853:0x4c7726)
+   c.multiplyScalar(.77+.24*f(x,z)+.41*r());cols.push(c.r,c.g,c.b)
+  }
+  ridge.geometry.setAttribute('color',new T.Float32BufferAttribute(cols,3))
+  Object.assign(ridge.material,relief('rock'),{vertexColors:true,roughness:.93})
+  if(layer)continue
+  const trees=[],tint=[]
+  for(let j=0;j<1550;j++){
+   const [x,y,z]=xyz(.18+.64*r(),.114+r()*.35)
+   if(y< -2.5)continue
+   const h=1+2.92*r(),c=new T.Color(j%2?0x183726:0x315622)
+   c.multiplyScalar(.61+.8*r())
+   for(let a=0;a<6;a++){
+    let az=a*tau/6,rad=h*(.14+.077*r())
+    trees.push(x+rad*Math.sin(az),y-.51,z+rad*Math.cos(az),x+rad*Math.sin(az+1.1),y-.51,z+rad*Math.cos(az+1.1),x,y+h,z)
+    for(let l of [.36,.61,1.25])tint.push(c.r*l,c.g*l,c.b*l)
+   }
+  }
+  const geo=new T.BufferGeometry()
+  geo.setAttribute('position',new T.Float32BufferAttribute(trees,3));geo.setAttribute('color',new T.Float32BufferAttribute(tint,3));geo.computeVertexNormals()
+  mesh(g,geo,new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide}))
+ }
+ const tower=G(g,9,-4.94,-51)
+ for(let i=0;i<4;i++)C(tower,i%2?ivory:oxide,0,1.395+2.79*i,0,1.876-i*.21,2.79,2.086-i*.21,48)
+ C(tower,black,0,11.24,0,1.97,.26,1.65)
+ C(tower,hot,0,12.14,0,.927,1.55)
+ for(let i=0;i<10;i++){const a=tau*i/10;C(tower,iron,.95*Math.cos(a),12.19,.95*Math.sin(a),.061,1.67)}
+ C(tower,oxide,0,13.34,0,.108,.97,1.38);O(tower,black,0,12.08,0,1.78,.055)
+ for(let i=0;i<7;i++)disk(tower,black,0,1.26+i*1.49,1.98-.11*i,.217,.115)
+}
