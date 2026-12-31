@@ -63,9 +63,17 @@ export function edgeLight(mat,strength){
  mat.onBeforeCompile=shader=>{
   shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>',`
    float edge=dot(normal,normalize(vViewPosition));
-   // Thin-layer approximation: backlit transmission through the curved rim
-   float transmission=pow(max(0.,dot(normal,vec3(0.63,0.60,-0.49))),2.);
-   outgoingLight+=vec3(.68,.24,.085)*transmission*(.15+.85*diffuseColor.r);
+   // Normalised diffusion on curved thin surfaces. Chord length increases
+   // toward the centre, with longer scattering distance in the red band.
+   #if NUM_DIR_LIGHTS > 0
+     vec3 lightVector=directionalLights[0].direction;
+     float chord=2.0*max(.013,edge);
+     vec3 radius=vec3(.245,.131,.083);
+     vec3 diffuseProfile=.25*exp(-chord/radius)+.75*exp(-chord/(3.0*radius));
+     float backlit=pow(max(0.,dot(-lightVector,normalize(vViewPosition)-normal*.54)),2.);
+     float wrap=clamp((dot(normal,lightVector)+.46)*.685,0.,1.);
+     outgoingLight+=diffuseProfile*(.18*wrap+.39*backlit)*diffuseColor.rgb*directionalLights[0].color;
+   #endif
    float sweep=smoothstep(.25,.82,dot(normal.xy,vec2(-.76,.65)));
    outgoingLight+=vec3(.22,.32,.38)*pow(clamp(1.-edge,0.,1.),3.0);
    float width=fwidth(edge)*.6+.009;

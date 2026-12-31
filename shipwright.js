@@ -105,7 +105,7 @@ export function bellShell(bell){
  let base=C(bell,iron,0,-.123,-.101,2.09,.238);base.scale.z=.829
  for(let d of [-1,1]){
   for(let j=0;j<3;j++)conduit(bell,j===0?red:j===1?metal:yellow,.039,[d*(1.34+j*.09),3.44,-.88],[d*(1.49+j*.11),3.74,-.88],[d*1.19,4.29+j*.11,-1.02],[0,4.57,-1.25])
-  for(let j=0;j<4;j++)C(bell,black,d*1.89,.42+j*1.32,1.419,.105,.132)
+  for(let j=0;j<4;j++)C(bell,black,d*1.89,.42+j*1.32,d>0?-.487:1.419,.105,.132)
   conduit(bell,iron,.094,[d*1.89,.23,1.419],[d*1.71,-.17,1.16],[d*.83,-.319,.92],[0,-.311,.92])
   rim(bell,metal,d*1.49,5.38,0,.194,.059)
   finish(bell,hot,d*1.187,5.05,1.021,.156)
@@ -293,7 +293,7 @@ export function workDeck(g){
   label(g,x,1.241,-1.597,.496,.224,'FOAM','#faf0bc','#a03424')
   conduit(g,black,.04,[x,2.765,-2],[x-.415,2.571,-1.813],[x-.39,1.89,-1.836],[x-.349,.699,-2])
  }
- for(let k=0;k<9;k++){
+ for(let k=0;k<8;k++){
    let x=-4.8+k*2.39
    const pts=[[x,4.885,-.65],[x+.81,4.674,-.64],[x+1.98,4.717,-.62],[x+2.389,4.884,-.65]]
    stroke(g,black,.047,...pts)

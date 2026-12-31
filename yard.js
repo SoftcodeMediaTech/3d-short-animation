@@ -101,6 +101,11 @@ export function buildYard(room,cast){
  sun.shadow.normalBias=.023;sun.shadow.bias=-.00027
  room.add(sun,sun.target,new T.HemisphereLight(0xf5fbff,0xcba19b,1.46))
  const key=new T.DirectionalLight(0xffe6bc,2.32);key.position.set(-6,9,7);cast.add(key,new T.HemisphereLight(0xe8f9ff,0xe4ad8b,1.35))
+ key.castShadow=true;key.shadow.mapSize.set(1024,1024);key.shadow.normalBias=.024;key.shadow.bias=-.00035
+ Object.assign(key.shadow.camera,{left:-9,right:9,top:6,bottom:-6,near:.1,far:34});key.shadow.camera.updateProjectionMatrix()
+ cast.add(key.target)
+ const shadowFloor=mesh(cast,new T.PlaneGeometry(35,4.41),new T.ShadowMaterial({color:0x081329,opacity:.31,depthWrite:false}),-1.5,.017,-.231)
+ shadowFloor.rotation.x=-pi/2;shadowFloor.receiveShadow=true
  room.environment=cast.environment=reflections(true);room.environmentIntensity=.46;cast.environmentIntensity=.59
  room.fog=new T.FogExp2(0xc4e8f8,.011);cast.fog=new T.FogExp2(0xc4e8f8,.011)
  const sky=atmosphere(room)
@@ -256,6 +261,11 @@ export function buildYard(room,cast){
  room.traverse(o=>{if(o.isMesh&&!o.material.isMeshBasicMaterial&&!o.material.isShaderMaterial){o.receiveShadow=true;o.castShadow=true}})
  return {needle,environment(t,cam){
    escapeDoor.position.y=5.45*(ease(30.85,31.68,t)-ease(32.64,33.42,t))
+   const sx=t>=4&&t<8?-24:t>50?23:cam.position.x
+   const sy=t>=4&&t<8?bed:0
+   key.target.position.set(sx,sy,0);key.position.set(sx-6,sy+9,7)
+   shadowFloor.visible=t<3.79||(t>4.65&&t<7.82)||(t>10.28&&t<50.66)
+   shadowFloor.position.set(sy?-24:-1.5,sy+.017,-.231)
    let deep=1-ease(-11,-5.9,cam.position.y)
    const moving=deep>0||t>7.51&&t<10.27||t>18.2&&t<19.52||t>26.29&&t<27.39||t>30.81&&t<33.56||t>50.35
    sun.shadow.autoUpdate=moving

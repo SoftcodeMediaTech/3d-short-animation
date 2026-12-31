@@ -56,7 +56,7 @@ export function ocean(room,cast){
  for(let d of [-1,1]){
 
   B(bell,metal,d*1.974,2.36,-.92,.113,4.84,.86)
-  C(bell,yellow,d*1.89,2.372,1.419,.074,4.79)
+  C(bell,yellow,d*1.89,2.372,d>0?-.487:1.419,.074,4.79)
 
   C(bell,oxide,d*1.37,1.94,-.841,.251,3.34)
   for(let y of [.6,1.84,3.14])C(bell,metal,d*1.37,y,-.84,.273,.113)
@@ -106,15 +106,15 @@ export function trouble(room,cast){
    let xx=t<4?-11+8*x:9.6+4.6*x
    if(t<4)xx=x<.77?-11.42+1.84*x:-4.11+x
    o.visible=fire>.005
-   o.position.set(xx+Math.sin(t*6+i)*.21-(smoke?f*(t<4?4:8):0),h,-1.58+z*1.47)
+   o.position.set(xx+Math.sin(t*6+i)*.21-(smoke?f*(t<4?4:8):0),h,-1.58+z*.56)
    let s=fire*(smoke?4.7+f*5:1.31*(1-f*.59));o.scale.set(s,s*(smoke?1:2.3),1)
    o.material.rotation=(smoke?f*2:.27*Math.sin(t*9+i));o.material.opacity=(smoke?.72:.94)*(1-f**3)*fire
   }
   jets.forEach((o,i)=>{let d=i<36,u=(i*.071+t*(d?2.16:1.04))%1,k=d?ease(14.51,14.82,t)*(1-ease(15.68,16.16,t)):bump(t,52.12,1.61)
    o.visible=k>.01
    if(d)o.position.set(-9+(.27+.67*u)*Math.sin(i*73),4.1-3.96*u,.19+Math.cos(i*4.8)*(.23+u*.49))
-   else o.position.set(22+(i%2?1:-1)*(3.21+u*3.44),-5.61+Math.sin(u*pi)*(1.91+i%5)*k,2.16+Math.cos(i*27))
-   o.scale.setScalar(d?.021:.131);o.scale.y*=d?4:2.38;o.rotation.z=d?.13*Math.sin(i*7):u*pi
+   else o.position.set(22+(i%2?1:-1)*(3.1+u*3.28+.4*Math.sin(i)),-5.61+Math.sin(u*pi)*(1.91+i%5)*k,2.16+Math.cos(i*27))
+   o.scale.setScalar(d?.021:.033+.042*Math.sin(26*i)**2);o.scale.y*=d?4:2.38;o.rotation.z=d?.13*Math.sin(i*7):u*pi
   })
  }
 }
@@ -133,11 +133,44 @@ export function launch(room){
    let a=k*pi/6
    bar(room,metal,[15.705,2.51+1.08*Math.cos(a),-.19+1.08*Math.sin(a)],[15.76,2.51+1.08*Math.cos(a),-.19+1.08*Math.sin(a)],.066)
  }
- const foam=Array.from({length:33},(_,i)=>S(room,i%3?0x9adfef:hot,0,0,0,.69,.09,.34))
+ const collar=G(room,15.71,2.51,-.19)
+ bar(collar,iron,[0,0,0],[1.09,0,0],1.01)
+ for(let j=0;j<11;j++){
+  const x=j*.099
+  bar(collar,j===10||j===0?oxide:j%2?metal:black,[x,0,0],[x+.093,0,0],j%2?1.062:1.114)
+ }
+ for(let d of [-1,1]){
+  bar(collar,yellow,[0,d*.71,.87],[1.088,d*.71,.87],.111)
+  bar(collar,metal,[.046,d*.72,.95],[.91,d*.72,.95],.056)
+  bar(boat,iron,[-5.199,d*.765+2.51,-.19],[-4.193,d*.765+2.51,-.19],.364)
+ }
+ bar(boat,black,[-5.203,2.51,-.19],[-4.96,2.51,-.19],1.105)
+ bar(boat,paintForLock(),[-5.092,2.51,-.19],[-4.366,2.51,-.19],1.082)
+ function paintForLock(){return new T.MeshStandardMaterial({color:0xe54809,roughness:.379,metalness:.32})}
+ const foamMap=art(512,256,g=>{
+   const rnd=random(267)
+   for(let j=0;j<1920;j++){
+    const a=rnd()*tau,b=rnd(),cx=256+202*Math.cos(a)*b,cy=128+91*Math.sin(a)*b,sz=(1-b)*19+1+rnd()*4
+    g.fillStyle=j%2?'#fffefac0':'#c6f5ffb9';g.beginPath();g.ellipse(cx,cy,sz*1.72,sz,0,0,tau);g.fill()
+   }
+ })
+ const rng=random(73)
+ const foam=Array.from({length:39},(_,i)=>{
+  const o=new T.Sprite(new T.SpriteMaterial({map:foamMap,color:0xe5fbff,transparent:true,depthWrite:false}))
+  room.add(o);return {o,u:rng(),w:rng(),phase:rng()*tau}
+ })
  return {boat,pose(t){
   const w=ease(50.38,52.66,t),q=Math.max(0,t-52.61),x=22+.78*q,y=-5.77*w+w*(.18*Math.sin(3*q)-.51*Math.exp(-q*2)*Math.sin(8*q))
   boat.position.set(x,y,0);boat.rotation.z=w*(.095*Math.sin(q*6)*Math.exp(-q)+.035*Math.sin(2.5*q))
-  foam.forEach((o,i)=>{o.visible=t>52.23;o.position.set(x-6.4+i*.395,-5.77+.08*Math.sin(i+t*7),1.83+.42*Math.sin(i*5+3*t));o.scale.y=.084+.27*bump(t,52.43,1.24)})
+  collar.scale.x=1-ease(50.25,50.573,t)*.996
+  const impact=ease(52.01,52.28,t)
+  foam.forEach(({o,u,w,phase},i)=>{
+   const plume=bump(t,52.079+u*.301,.71+w*.51)
+   o.visible=t>52.01
+   o.position.set(x-6.2+i*.323+plume*(i-19)*.108,-5.807+.061*Math.sin(phase+t*7)+plume*(.27+u*.57+Math.abs(i-19)*.077),2.24+.31*Math.sin(i*5+3*t))
+   o.scale.set((2.28+u)*impact,.28+u*.36+plume*(1.69+2.11*w),1)
+   o.material.rotation=.012*Math.cos(t+phase)-.043*(i-19)*plume
+   o.material.opacity=impact*(.58+.376*plume)
+  })
  }}
 }
-import {edgeLight} from './studio/surfaces.js'

@@ -66,7 +66,7 @@ K(27.98,11.5,2.67,7.31,.14,.042)
 K(28.72,8.43,3.97,3.91,.1,-.23,-2.33,.06)
 K(29.58,8.1,2.97,8.52,.29,.11)
 K(30.27,6.42,2.31,8.18,.19,.32)
-K(31.34,9.79,2.09,7.91,.21,.13,.54,-.06)
+K(31.34,9.31,2.09,7.91,.21,.13,.54,-.06)
 K(31.96,12.57,2.4,11.5,.18,1.21)
 K(32.57,1.94,2.38,12.74,-.12,1.52)
 K(33.14,-3.48,2.29,6.07,-.19,.45)
@@ -156,14 +156,16 @@ export function build(wide){
  const slideTable=G(room)
  B(slideTable,iron,0,-.046,0,1.138,.092,.835,.032)
  for(let i=0;i<7;i++)bar(slideTable,metal,[-.519+.173*i,.007,-.39],[-.519+.173*i,.007,.39],.017)
- for(let d of [-1,1])bar(slideTable,iron,[.047,-.11,d*.276],[1.315,-.11,d*.276],.056)
+ for(let d of [-1,1])bar(slideTable,iron,[.047,-.11,d*.276],[.857,-.11,d*.276],.056)
  for(const g of [gate,inner]){
   B(g,iron,0,0,0,.102,1.097,1.899,.03)
   B(g,metal,0,0,.968,.117,1.09,.055)
   B(g,red,0,.067,1.04,.176,.26,.068,.031)
  }
  const spoon=G(dr);C(spoon,metal,0,.156,0,.023,.31);S(spoon,ivory,0,.321,0,.109,.064,.074)
- const kettle=G(dl);C(kettle,red,0,.09,0,.239,.224,.132);C(kettle,ivory,0,.202,0,.212,.039)
+ const kettle=G(dl);C(kettle,red,0,.14,0,.279,.235,.147);C(kettle,ivory,0,.256,0,.283,.036)
+ C(kettle,oxide,0,.28,0,.247,.015)
+ for(let k=0;k<7;k++)S(kettle,k%2?0x87ac32:gold,.17*Math.sin(k*4),.301,.127*Math.cos(k*5),.042,.033,.052)
  const snores=Array.from({length:3},()=>{const g=G(cast)
  for(let d of [-1,1])B(g,ivory,0,d*.119,0,.22,.046,.041,.01)
  B(g,ivory,0,0,0,.051,.293,.04).rotation.z=-.72
@@ -201,7 +203,9 @@ export function build(wide){
   const serving=ease(17.22,18.14,t),push=ease(17.69,18.24,t),slide=ease(18.55,19.12,t)
   const tx=mix(chefX,-5.6,push)-1.385*slide,ty=mix(1.637+.074*walk*Math.sin(t*15),1.49,serving)
   const receive=ease(19.09,19.49,t)
-  slideTable.position.set(-6.985,1.432,.73+.36*receive)
+  const extension=ease(17.32,18.24,t)
+  slideTable.position.set(-5.631-1.354*extension,1.432,.73+.36*receive)
+  slideTable.scale.x=.035+.965*extension
   tray.position.set(tx,ty,1.79-1.06*ease(16.25,17.52,t)+.36*receive);tray.rotation.z=.047*walk*Math.cos(18*t)*(1-serving)
   const ang=seq(t,15.7,-.36,17.47,-.056,18.23,-.325,19.43,-.224,22.24,.08,24.6,-.41,26.8,.71,30,.81,31.41,-.68,33.83,-.34,35.66,-.24,36.42,.65)
   const servingHand=(d,normal)=>({body})=>{
@@ -222,7 +226,7 @@ export function build(wide){
   }
   port.scale.setScalar(.00001+.99999*ease(26.3,27.35,t))
   // The alarm is a flash-forward. Return to the original point in time out of view.
-  let x=seq(t,0,-8.41,.79,-8.66,3.46,-7.96),y=0,z=-.16,crawl=ease(.42,1.32,t),run=0
+  let x=seq(t,0,-8.41,.79,-8.66,3.46,-7.96),y=0,z=.43,crawl=ease(.42,1.32,t),run=0
   let L,R,em=t<.54?'shock':t<1.33?'panic':'rage',tilt=0,lean=0,yaw=0,turn=.19,nod=0
   mask.visible=t>=4.04&&t<10.84
   mask.scale.setScalar(1-.998*ease(10.22,10.84,t))
@@ -247,7 +251,7 @@ export function build(wide){
    em=t<11?'grin':t<12.51?'doubt':t<13.33?'talk':t<13.8?'grin':t<14.46?'grin':t<15.18?'shock':t<16?'laugh':t<18.31?'doubt':t<19.81?'grin':t<25.09?'doubt':t<25.38?'smirk':t<27.1?'grin':'panic'
    if(t>12.4&&t<14.49){
     const bite=bump(t,12.71,.84),nap=bump(t,13.5,1.01)
-    L=[-.43,.98+1.02+.49*nap,.61];R=[.65-.59*bite-.34*nap,1.88+.65*bite+.56*nap,.61]
+    L=[-.39,1.65+.44*bite+.49*nap,.61];R=[.65-.53*bite-.34*nap,1.88+.59*bite+.56*nap,.61]
     lean=-.44*nap;tilt=-.34*nap;nod=.16*bite+.27*nap
    }else if(t>=14.49&&t<16.03){
     L=[-.73,2.45+.51*Math.sin(t*16),.31];R=[.78,2.55+.47*Math.cos(t*16),.412];lean=.123*Math.sin(14*t)
@@ -273,6 +277,11 @@ export function build(wide){
    L=down(-1);R=down(1);lean=-1.13*crawl;tilt=.64*crawl;turn=.073
   }
   diver(t,x,z,em,{skipInk:true,y,run,L,R,crawl,turn,nod,tilt,lean,yaw,look:t<25?.71:-.49,hop:.11*bump(t,15,.47)+.13*bump(t,25.25,.35),jump:.135*bump(t,14.95,.49),scale:t>=50.28?.823:1})
+  if(cutlery>0){
+    kettle.quaternion.copy(dl.getWorldQuaternion(new T.Quaternion())).invert()
+    spoon.quaternion.copy(dr.getWorldQuaternion(new T.Quaternion())).invert()
+    spoon.rotateZ(.24+.32*bump(t,12.71,.84))
+  }
   diver.ground.visible=t<31.7
   crew.forEach((a,k)=>{
     let top=k>2,u=top?k-3:k
