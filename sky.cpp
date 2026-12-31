@@ -39,7 +39,7 @@ int main(){
   float light=0,trans=1;
   if(haze>0){
    float step=min(.154f,.039f/vy);
-   float offset=.4f+.12f*lattice[(i*63+j*723)&262143];
+   float offset=lattice[(i*63+j*723)&262143];
    for(float d=1/vy+step*offset;d<2.12f/vy&&trans>.013;d+=step){
     float x=vx*d+5,y=vy*d,z=vz*d-.21f;
     float dens=density(x,y,z,true);if(dens<=.001)continue;
