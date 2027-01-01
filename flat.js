@@ -1,0 +1,175 @@
+import {gesture} from './studio/direction.js'
+import {T,group,box,disc,cyl,ball,bar,metal,mat,worn,lit,gold,dark,ink,blue,alloy,jade,sunny,hot,cream,shadow,batch,pi,S,C,on,Q,ease,lerp,mesh,aura,surface,seed,sign,scr,texture,text,ring,weave,tube,V} from './production.js'
+import {interior} from './interior.js'
+import {mountNateWalker} from './NateWalker.js'
+import {sofa,remote} from './props.js'
+
+function handset(p){
+ const cell=group(p)
+ box(cell,ink,0,0,0,.181,.326,.027,.013)
+ const cards=[false,true].map(success=>sign(cell,0,0,.014,.163,.303,(c,w,h)=>{
+  c.fillStyle='#fff6df';c.fillRect(0,0,w,h);c.fillStyle='#192a40';c.fillRect(0,0,w,h*.138)
+  text(c,'QuickCart',w*.5,h*.079,h*.061,'#ffcc58')
+  text(c,'TV Remote',w*.5,h*.214,h*.057,'#172235')
+  c.fillStyle='#1f2942';c.beginPath();c.roundRect(w*.355,h*.288,w*.29,h*.332,w*.056);c.fill()
+  c.fillStyle='#f84935';c.beginPath();c.arc(w*.43,h*.326,w*.029,0,7);c.fill()
+  c.fillStyle='#a6b4cc';c.beginPath();c.arc(w*.5,h*.403,w*.081,0,7);c.fill()
+  for(let i=0;i<3;i++)for(let j=0;j<3;j++){c.fillStyle='#fff';c.fillRect(w*(.4+j*.081),h*(.48+i*.04),w*.042,h*.016)}
+  text(c,'$12.99',w*.5,h*.715,h*.055,'#222942')
+  c.fillStyle=success?'#137953':'#ffbf42';c.beginPath();c.roundRect(w*.075,h*.787,w*.85,h*.143,40);c.fill()
+  text(c,success?'Ordered!':'Buy now',w*.5,h*.86,h*.062,success?'#ffffff':'#241830')
+ },0,512))
+ return {cell,cards}
+}
+function brokenGlass(cast){
+ const r=seed(4852),p=group(cast)
+ const pieces=Array.from({length:94},(_,i)=>{
+  const g=new T.BufferGeometry(),u=.032+.136*r(),v=.054+.214*r()
+  g.setAttribute('position',new T.Float32BufferAttribute([u*.5,0,0,-u*.6,-v*.44,0,0,v*.73,0],3))
+  g.computeVertexNormals()
+  const m=mat(i%5?0xaceeff:0xffffff,.075,.44,{side:T.DoubleSide,transparent:true,depthWrite:false,opacity:.61})
+  const o=mesh(p,g,m,0,0,0)
+  return {o,x:-2.73+2.17*r(),y:.89+r()*1.69,vx:r()*3.25-.5,vy:r()*4,vz:1.65+3*r(),delay:r()*.17}
+ })
+ return t=>{
+  p.visible=t>29.53&&t<30.88
+  for(const {o,x,y,vx,vy,vz,delay} of pieces){
+   const d=t-29.53-delay,y2=y+vy*d-6*d*d
+   o.visible=d>0&&y2>.038&&!(y2<1.15&&Math.abs(x+vx*d)<1.48&&Math.abs(-1.11+vz*d)<.6)
+   o.position.set(x+vx*d,y2,-1.11+vz*d);o.rotation.set(d*vy*2,vx*d*3,d*vz*2);o.material.opacity=.77*(1-ease(30.36,30.81,t))
+  }
+ }
+}
+function plaid(cast){
+ const map=texture(512,512,(c,w,h)=>{
+  const r=seed(311);c.fillStyle='#f5b052';c.fillRect(0,0,w,h)
+  for(let i=0;i<2;i++){
+   c.translate(w,0);c.rotate(pi/2)
+   for(let j=0;j<4;j++){
+    for(const [dx,width,color] of [[0,46,'#b64338aa'],[12,21,'#63293795'],[48,6,'#fff5cd'],[86,3,'#732837']]){
+     c.fillStyle=color;c.fillRect(128*j+dx,0,width,h)
+    }
+   }
+   for(let j=0;j<512;j++){c.fillStyle='rgba(48,10,26,'+r()*.14+')';c.fillRect(j,0,1,h)}
+  }
+ })
+ const geo=new T.PlaneGeometry(1,1,64,46),m=weave(0xffffff,4)
+ m.side=T.DoubleSide;m.map=map
+ const blanket=mesh(cast,geo,m,0,0,0)
+ blanket.frustumCulled=false
+ const p=geo.attributes.position,uv=geo.attributes.uv
+ return t=>{
+  const slip=ease(30.72,31.56,t),drop=ease(31.01,32.12,t),pull=ease(35.04,36.35,t),tug=ease(36.64,37.58,t)
+  const hide=ease(51.52,53.51,t),peek=Q(t,16.36,17.57,19.38,21)
+  const corner=V()
+  for(let j=0;j<p.count;j++){
+   const u=uv.getX(j),v=uv.getY(j),fold=.025*S(u*36+v*4)+.013*C(v*37-u*10)+.004*S(u*84)
+   const breathe=.018*S(t*2.2-u*1.56)
+   const hood=hide*(1-ease(.1,.39,u))
+   let x=-.166+.923*u+.034*S(12*v)+.085*(1-u)*Q(t,12.63,13.32,15.6,16.4)-hood*.624
+   let y=.648+.374*S(.08+v*3.29)+fold+.083*ease(.48,.77,u)+breathe-.237*ease(.69,.91,v)-.103*ease(.82,1,u)+.34*hood
+   let z=-.006+.74*v+.039*S(14*u); x=lerp(x,-.63+1.43*u,drop)
+   if(peek){x-=.606*u*peek;z-=.083*peek}
+   y=lerp(y,.072+.72*fold+.038*S(v*pi),drop);z=lerp(z,.691+v*.736,slip)
+   if(pull>0){
+    const lift=pull*(1-ease(.01,.93,u))*(.34+.66*v)
+    x-=.392*lift;z-=.478*lift;y+=.759*lift
+    const bite=ease(.54,1,u)*tug
+    x+=.048*bite;z-=bite*(.174+.59*v);y=lerp(y,.068+fold*.37+.029*S(4*v),bite)
+   }
+   if(t>48){
+    x=-.194+1.035*u-1.063*hood-.347*hide*S(pi*u)+.026*S(13*v)
+    z=.012+.721*v+.021*S(11*u)+.095*hide*v
+    y=.655+.407*S(.22+v*2.98)+fold+.073*ease(.48,.77,u)+breathe-.221*ease(.69,.91,v)-.061*ease(.82,1,u)+hide*(.361*(1-ease(.12,.61,u))+.118*S(pi*u))-.24*hide*ease(.8,1,v)
+   }
+   if(j===0)corner.set(x,y,z)
+   p.setXYZ(j,x,y,z)
+  }
+  p.needsUpdate=true;geo.computeVertexNormals()
+  return corner
+ }
+}
+export function build(room,cast,view){
+ const {curtains,glass,screen}=interior(room,cast)
+ const {p,lever,knob,handle}=sofa(cast);handle.mesh=p.children.find(o=>o.isMesh&&o.geometry.type==='CylinderGeometry')
+ lever.position.x=-.269;knob.position.set(-.288,.302,.662);handle(lever.position.toArray(),knob.position.toArray())
+ box(p,weave(0xfac26d),-1.014,.748,.241,.52,.279,.58,.114).rotation.z=-.29
+ box(p,weave(0xa74c35),1.019,.837,.031,.347,.479,.231,.097).rotation.z=-.36
+ shadow(p,-.147,.24,2.59,.84,.591,.56)
+ const cradle=group(p,-.075,.724,.209),hero=mountNateWalker(cradle,{worldScale:1})
+ const {cell,cards}=handset(p)
+ const first=remote(p);first.rotation.set(-1.46,.006,2.91);first.position.set(.318,.617,.413)
+ const second=remote(p);second.position.set(-1.842,.667,.146);second.rotation.set(-1.48,0,.072)
+ const drape=plaid(p),breakWindow=brokenGlass(cast)
+ const wand=group(p),shaft=tube(wand,0x9e6434,[0,0,0],[1,0,0],.017)
+ const tip=ball(wand,cream,0,0,0,.032),pommel=ball(wand,0x6e331e,0,0,0,.03)
+ const paws=[-1,1].map(d=>{
+  const foot=group(p)
+  ball(foot,0xce672d,0,.005,-.089,.052,.049,.145)
+  for(let i=-1;i<=1;i++){
+   ball(foot,0xfde6bb,i*.025,.008,.014,.025,.035,.044)
+   ball(foot,0xf2a08b,i*.024,-.002,.054,.009,.009,.006)
+  }
+  return foot
+ })
+ const pulse=group(room,-1.67,1.736,-1.108)
+ const glint=aura(pulse,0xc8f1ff,0,0,0,4.936,3.81)
+ const mark=group(wand),hem=group(p)
+ const answer=gesture(12.53,{eyes:3,head:8,body:11,hand:16,hold:72,release:15})
+ const snag=gesture(34.005,{eyes:3,head:7,body:11,hand:17,hold:169,release:11})
+ const shock=gesture(29.495,{eyes:2,head:4,body:6,hand:7,hold:6,release:12})
+ const flecks=new T.BufferGeometry()
+ const dust=Float32Array.from({length:510},seed(582))
+ for(let j=0;j<dust.length;j+=3){dust[j]=dust[j]*2.45-2.65;dust[j+1]=.3+dust[j+1]*2.3;dust[j+2]=dust[j+2]*1.55-1.14}
+ flecks.setAttribute('position',new T.BufferAttribute(dust,3))
+ const particles=new T.Points(flecks,new T.PointsMaterial({size:.006,color:0xffe2a1,transparent:true,opacity:.5,depthWrite:false}))
+ room.add(particles)
+ Object.assign(view,{pommel,nate:hero,phone:cell,remote:first,staff:mark,hem,tip,paws,sofa:p,window:glass,screen:screen.a})
+ const sceneLights=[room,cast].map(scene=>[scene.getObjectByName('Sunlight'),scene.getObjectByName('Warm rim'),scene.children.find(o=>o.isHemisphereLight)])
+ return t=>{
+  for(const [i,[sun,rim,fill]] of sceneLights.entries()){
+   const dim=t>20
+   sun.intensity=i?(dim?1.64:2.58):dim?1.04:2.41
+   sun.color.set(dim?0xb0ccff:0xffe1b2);rim.intensity=i?(dim?1.52:1.09):.36
+   fill.intensity=i?(dim?.67:.93):dim?.49:.69
+   fill.color.set(dim?0xa2c6fa:0xd1e4ff)
+  }
+  glint.material.opacity=.55*Q(t,29.46,29.57,29.58,29.78);const gust=Q(t,29.5,29.84,30,31.84)
+  curtains.forEach((o,i)=>o.rotation.set(-gust*(.34+.087*S(21*t)),.034*S(t*1.6+i),gust*.117*S(t*17+i)))
+  glass.visible=t<29.55;breakWindow(t)
+  screen.glare.material.opacity=Q(t,26.12,26.14,26.17,26.67)*.69
+  particles.position.set(.083*S(t*.83)+.12*gust,.054*S(t*.71),.047*C(t)+.72*gust)
+  particles.material.opacity=t>20?.18+.47*gust:.51
+  const active=answer(t),jerk=shock(t),hook=snag(t)
+  const phone=active.hand,tap=Q(t,14.1,14.45,14.52,14.88)
+  const reach=Q(t,15.953,16.81,17.17,17.93),fish=hook.hand,tug=Q(t,36.71,37.63,40,41),lift=ease(35.04,36.35,t)
+  const yawn=Q(t,10.22,10.72,11.29,11.95)
+  const blink=Q(t,7.76,7.84,7.88,7.97)+Q(t,12,12.07,12.18,12.4)+Q(t,17,17.12,17.22,17.36)+Q(t,23,23.72,24.17,24.49)+Q(t,30,30.08,30.26,30.57)+Q(t,33.21,33.31,33.47,33.58)+Q(t,52.7,52.82,54,55)
+  const mood=[[0,'doze'],[7.47,'sleepy'],[8.8,'smug'],[10.43,'yawn'],[11.42,'sleepy'],[12.97,'focus'],[14.52,'happy'],[15.52,'bored'],[16.4,'doubt'],[17.55,'deadpan'],[20,'wink'],[25.61,'smug'],[27,'sleepy'],[29.81,'sideeye'],[31.28,'doubt'],[32.76,'angry'],[34.41,'focus'],[35.728,'iknow'],[36.82,'doubletake'],[37.66,'doubt'],[38.91,'calm'],[50,'smug']].filter(k=>k[0]<=t).at(-1)[1]
+  const settle=.022*S(t*2.1)
+  cradle.rotation.set(0,1.132-.387*hook.body-.138*active.body,1.259+settle+.054*jerk.body-.088*hook.body,'ZYX')
+  const posL=[.201-.28*phone,.828+.173*phone,.155+.246*phone],posR=[-.281-.194*fish+.035*reach,.83+.203*phone-.176*reach+.049*fish,.185+.203*phone-.024*fish+.112*lift*fish+.128*reach]
+  hero(t,0,0,mood,{y:-.654,pose:'rest',pitch:-.044-.02*yawn+.074*active.body+.052*jerk.body,turn:-.79-.16*hook.head+.48*active.head-.22*Q(t,8.44,8.94,10.16,10.41),look:.53*hook.eyes+.57*reach-.24*active.eyes-.68*jerk.eyes+.08*S(2*t),lookY:.35*fish+.24*reach,blink,nod:.082+.24*fish+.132*phone-.104*yawn,tilt:-.2+.073*C(2.36*t),hands:{
+   L:{target:posL,kind:phone?'point':'relax',pole:[1,-.61,.01],rotation:[-.4,0,.57]},
+   R:{target:posR,kind:fish||phone?'grip':reach?'point':'relax',pole:[-1,-.51,.13],rotation:[-.42,-.29,-.079]}
+  },feet:{L:[.089,.184,.102+.019*S(2*t)],R:[-.113,.124,.165+.149*hook.body+.026*S(t*2.1)]}})
+  hero.head.userData.expression=mood;p.updateWorldMatrix(true,true)
+  const point=hero.arms[0].marker.getWorldPosition(V())
+  cell.visible=phone>0;cell.scale.setScalar(.972+.028*phone)
+  cell.position.copy(point).add(V(-.04,.087,.029));cell.rotation.set(-.31,-.302,-.073-.105*tap)
+  cards[0].visible=t<14.47;cards[1].visible=!cards[0].visible
+  const corner=drape(t);hem.position.copy(corner);mark.position.copy(point).lerp(corner,.204)
+  wand.visible=fish>0
+  const end=V(-.621,.125,1.381).lerp(corner,Math.max(lift,ease(34.74,35.05,t)))
+  end.y+=.49*(1-fish);end.z-=.013*tug
+  tip.position.copy(end);pommel.position.copy(point).lerp(end,-.2)
+  shaft(pommel.position.toArray(),end.toArray())
+  paws.forEach((foot,i)=>{
+   const k=ease(36.65+.39*i,37.13+.385*i,t)
+   foot.visible=t>=36.58&&t<41
+   foot.position.set(.713+.11*i+.011*S(t*14+i),.104+.003*k+.006*S(t*13+i),.424+.244*k+.027*S(t*13+i)*k)
+   foot.rotation.x=.089+.21*S(t*9+i)
+  })
+  lever.visible=knob.visible=handle.mesh.visible=t<52.01
+ }
+}
