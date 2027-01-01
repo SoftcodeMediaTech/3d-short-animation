@@ -82,12 +82,14 @@ void main(){
  #include <colorspace_fragment>
 }`
 export function cinema(renderer,room,cast,camera,W,H,live=false){
+ // Resolve nearby opaque surfaces first to reduce hidden fragment work in software WebGL.
+ if(renderer.setOpaqueSort)renderer.setOpaqueSort((a,b)=>a.groupOrder-b.groupOrder||a.renderOrder-b.renderOrder||a.z-b.z||a.material.id-b.material.id||a.id-b.id)
  renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=.994
  const main=new T.WebGLRenderTarget(W,H,{type:T.HalfFloatType,samples:0,depthTexture:new T.DepthTexture(W,H,T.UnsignedIntType)})
  const w=Math.round(W/3),h=Math.round(H/3)
  const mirror=new T.WebGLRenderTarget(w,h,{type:T.HalfFloatType})
  const reflected=camera.clone(),mirrorVP=new T.Matrix4()
- const porchMirror=new T.WebGLRenderTarget(Math.round(W/4),Math.round(H/4),{type:T.HalfFloatType})
+ const deck=room.userData.orbitalDeck===true; const porchMirror=new T.WebGLRenderTarget(Math.round(W/(deck?4:2)),Math.round(H/(deck?4:2)),{type:T.HalfFloatType})
  const porchVP=new T.Matrix4(),frustum=new T.Frustum(),pv=new T.Matrix4()
  const roadBounds=new T.Box3(new T.Vector3(-55,-.13,4.24),new T.Vector3(55,-.097,14.39))
  const wetSpots=[-1,1].map(s=>new T.Box3(new T.Vector3(s*1.126-.794,-.004,0),new T.Vector3(s*1.126+.794,.003,2.31)))
@@ -116,7 +118,7 @@ export function cinema(renderer,room,cast,camera,W,H,live=false){
   frustum.setFromProjectionMatrix(pv.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse))
   const hasRoad=camera.position.y<12&&frustum.intersectsBox(roadBounds)&&camera.position.y>-.11
   uniforms.reflectionOn.value=hasRoad?1:0
-  const hasPorch=camera.position.y>12 && frustum.intersectsBox(new T.Box3(new T.Vector3(-4,11.99,4),new T.Vector3(5,12.01,10)))
+  const hasPorch=deck ? camera.position.y>12 && frustum.intersectsBox(new T.Box3(new T.Vector3(-4,11.99,4),new T.Vector3(5,12.01,10))) : camera.position.y>0&&wetSpots.some(b=>b.distanceToPoint(camera.position)<9&&frustum.intersectsBox(b))
   uniforms.porchOn.value=hasPorch?1:0
   function reflect(below,target,vp){
    reflected.position.copy(camera.position);reflected.position.y=2*below-camera.position.y
@@ -143,7 +145,7 @@ export function cinema(renderer,room,cast,camera,W,H,live=false){
    }
   }
   if(hasRoad)reflect(-.112,mirror,mirrorVP)
-  if(hasPorch)reflect(12.0,porchMirror,porchVP)
+  if(hasPorch)reflect(deck?12.0:-.0005,porchMirror,porchVP)
   renderer.autoClear=true;renderer.setRenderTarget(null);renderer.render(fx,screen)
  }
  render.dispose=()=>{

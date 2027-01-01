@@ -44,8 +44,8 @@ export function company(room,cast,lounge){
   medal.visible=t>45.31&&t<47.2;found.visible=t>49.58&&t<51.32
   const delivery=e(62.29,64.23),read=q(57.83,58.58,62.4,63.08),chime=q(55.88,56.18,56.29,56.44)+q(56.43,56.64,56.78,56.99)
   if(on(driver.root,t,53.58,68.74)){
-   driver(t,-2.39+1.159*delivery,.28+.15*delivery,t<57?'smirk':t<63.41?'doubt':t<65.34?'talk':t<67.36?'shock':'grin',
-   {scale:.746,run:.672*S(delivery*pi),nod:.31*read-.079,turn:-.24+.541*S(t*2.3),lean:-.08*chime,L:[-.4,1.13+.217*read,.43],R:[.55+.124*chime,1.129+.588*chime,.36],jump:.06*chime})
+   driver(t,-2.39+.691*delivery,.28+.15*delivery,t<57?'smirk':t<63.41?'doubt':t<65.34?'talk':t<67.36?'shock':'grin',
+   {scale:.469,run:.672*S(delivery*pi),nod:.31*read-.079,turn:-.24+.541*S(t*2.3),lean:-.08*chime,L:[-.4,1.89+.217*read,.43],R:[.55+.124*chime,1.99+.588*chime,.36],jump:.06*chime})
   }
   ringBell.visible=chime>.11;ringBell.scale.setScalar(.61+chime*.942)
   order.visible=read>.16;order.position.set(-2.746,1.047+.11*read,.719);order.rotation.y=.4
@@ -57,10 +57,10 @@ export function company(room,cast,lounge){
     const asleep=t>140?1:0
     a.pose(t,-8.22+d*(2.86-raid*1.82+.08*asleep),.127,1.42,{s:1.03,yaw:-d*.632,walk:1-raid,turn:-.319*d,anger:1-asleep,rest:asleep,sit:asleep,drop:asleep,L:[-.421,.148-.39*asleep,.488],phase:i});return
    }
-   if(!on(a.root,t,63.38+.077*i,87.66))return
+   if(!on(a.root,t,63.38+.077*i,i<4?87.66:82.67))return
    const m=e(63.38+.079*i,66.11+.085*i),g=j===0?arms:j===1?legs:0
-   const lo=d*(1.816+j*.37)+.08*S(t*3+i)
-   let x=lerp(-2.71,lo,m),z=lerp(-1.027,.249+.475*j,m),y=.03
+   const lo=d*(1.816+j*.484)+.08*S(t*3+i)
+   let x=lerp(-2.71,lo,m),z=lerp(-1.027,.249+.292*j,m),y=.03
    if(i===1)x-=q(67.01,67.83,77.61,77.89)*.353
    if(t>77.5&&i<4){
     x=lerp(x,-.615+.794*d,g);z=lerp(z,j===0?.459:1.014,g)
@@ -74,20 +74,20 @@ export function company(room,cast,lounge){
   cargo.visible=t>65.44&&t<67.01;cargo.position.set(1.353,2.182,.143)
   fighter.visible=t>=148.38&&t<154.23;fighter.position.set(-6.485+blast*7,.88+blast*10,1.756+blast*4);fighter.rotation.z=.06+.91*blast
   if(t>39.59&&t<51.8||t>=147.7&&t<154.17){
-   carter(t,-8.22+1.976*escape+blast*7,1.296+.495*escape+blast*4,escape?'smirk':raid>.34?'panic':t>44?'grin':'talk',{scale:.761,y:.121+.818*escape+blast*10,pitch:-.091,lean:.08*S(t*4),nod:.139*S(t*4.5),turn:.423*S(t*2.09),run:.81*S(escape*pi),jump:raid*.061*S(t*11),L:[-.62,1.101+.711*raid,.38],R:[.67,1.49+.307*S(6*t),.372]})
+   carter(t,-8.22+1.777*escape+blast*7,1.296+.495*escape+blast*4,escape?'smirk':raid>.34?'panic':t>44?'grin':'talk',{scale:.515,y:.121+.818*escape+blast*10,pitch:-.091,lean:.08*S(t*4),nod:.139*S(t*4.5),turn:.423*S(t*2.09),run:.81*S(escape*pi),jump:raid*.061*S(t*11),L:[-.62,1.934+.711*raid,.38],R:[.67,2.079+.307*S(6*t),.372]})
   }else if(t>=182.28&&t<209.52){
    const scream=q(191.38,192.31,193.67,194.1)
    carter(t,-3.71+3.94*dive-2.206*bounce,7.8-.305*dive-1.242*bounce,t<185.42?'rage':t<187?'shock':t<191.28?'doubt':t<194?'rage':'panic',
-   {scale:.693,y:12.024,yaw:.758,run:1-dive+.431*shove,jump:.614*S(dive*pi)+.311*S(bounce*pi),turn:-.16+.343*S(t*3),lean:-.893*dive+.935*bounce-.19*shove,
-   pitch:.32*shove,nod:-.204+.17*S(t*4),flush:scream,L:[-.533,1.14+.8*scream,.378],R:[.611,1.274+.665*scream,.547+.25*shove]})
+   {scale:.507,y:12.024,yaw:.444,run:1-dive+.431*shove,jump:.614*S(dive*pi)+.311*S(bounce*pi),turn:-.293+.199*S(t*3),lean:-.752*dive+.791*bounce-.19*shove,
+   pitch:.32*shove,nod:-.204+.17*S(t*4),flush:scream,L:[-.533,2.04+.8*scream,.378],R:[.611,2.174+.665*scream,.547+.25*shove]})
   }else if(t>238.16&&t<248.66){
    let ask=q(241.63,242.44,246.02,247.1)
-   carter(t,-1.99,.514,t<242?'doubt':t<246.67?'talk':'shock',{scale:.686,y:.031,turn:.461,nod:-.138+.091*S(t*6),lean:-.26*ask,R:[.683,1.061+.302*ask,.33]})
+   carter(t,-1.99,.514,t<242?'doubt':t<246.67?'talk':'shock',{scale:.486,y:.031,turn:.461,nod:-.138+.091*S(t*6),lean:-.26*ask,R:[.683,1.861+.302*ask,.33]})
   }else carter.root.visible=false
   if(on(pres.root,t,237.41,248.99)){
    const u=e(237.46,239.03)
-   pres(t,2.64-1.176*u,.408,t<240.61?'grin':'shock',{scale:.728,y:.023,turn:-.542,run:1-u,lean:.086*u,L:[-.866,1.537,.45],R:[.597,1.241,.259]})
-   medalGift.visible=true;medalGift.position.set(1.934-u,.876,.723)
+   pres(t,2.64-1.078*u,.408,t<240.61?'grin':'shock',{scale:.498,y:.023,turn:-.542,run:1-u,lean:.086*u,L:[-.866,2.08,.45],R:[.597,1.88,.259]})
+   medalGift.visible=true;medalGift.position.set(2.137-u,.869,.723)
   }else medalGift.visible=false
   screen.visible=t>49.12&&t<51.46;screen.position.set(-8.22,2.28-.841*raid,1.683);glow.scale.setScalar(.038+.012*S(t*22))
  }

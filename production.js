@@ -33,8 +33,8 @@ export function home(room,cast){
  const wood=surface('timber',0xffc290,3,1,.65),walnut=surface('timber',0xc27b55,2,1),wall=surface('stucco',0xeac6a3,4,2),bricks=surface('brick',0xffefe9,2,2),white=surface('stucco',0xfff2cb)
  const fabric=weave(0xb44732),darkblue=0x224354
  // Daylight cuts through the living-room bay.
- box(house,wood,1,-.105,.9,9,.202,6.65)
- for(let j=0;j<16;j++)box(house,0x62392a,1,-.002,-2.25+j*.44,9,.004,.008)
+ box(house,wood,1,-.103,.9,9,.218,6.65)
+ for(let j=0;j<16;j++)box(house,0x62392a,1,.0069,-2.25+j*.44,9,.004,.008)
  box(house,wall,-2.53,1.72,-1.6,2.26,3.5,.18)
  box(house,wall,3.56,1.72,-1.6,4.32,3.5,.18)
  box(house,bricks,0,.37,-1.6,2.83,.8,.19)
@@ -58,8 +58,8 @@ export function home(room,cast){
  ball(door,gold,.45,1.06,.132,.06);scr(door,0,1.74,.096,.43,.18,'317','#142238','#ffdb85')
  box(door,dark,.81,1.24,.1,.13,.21,.07,.025);disc(door,sunny,.81,1.24,.15,.036)
  // Rug with stepped chevrons.
- box(house,weave(0xd47843),0,.011,.65,3.68,.021,2.25,.01)
- sign(house,0,.023,.65,3.64,2.21,(c,w,h)=>{
+ box(house,weave(0xd47843),0,.015,.65,3.68,.021,2.25,.01)
+ sign(house,0,.027,.65,3.64,2.21,(c,w,h)=>{
  c.fillStyle='#bf5e39';c.fillRect(0,0,w,h);c.strokeStyle='#f7c583';c.lineWidth=5
  for(let i of [8,17,41])c.strokeRect(i,i,w-2*i,h-2*i)
  for(let j=0;j<9;j++)for(let k=0;k<5;k++){c.save();c.translate(w*.108+j*w*.098,h*.17+k*h*.165);c.rotate(pi*.25);c.fillStyle=(k+j)%2?'#3b5261':'#ffd994';c.fillRect(-18,-18,36,36);c.strokeRect(-22,-22,44,44);c.restore()}}).rotation.x=-pi/2
@@ -74,7 +74,7 @@ export function home(room,cast){
  box(house,walnut,2.44,2.08,-1.45,.92,1.21,.1)
  sign(house,2.44,2.08,-1.39,.826,1.117,(c,w,h)=>{c.fillStyle='#edc188';c.fillRect(0,0,w,h);for(let i=0;i<5;i++){c.fillStyle=['#c34924','#fff1b7','#396070','#334158','#1a2340'][i];c.beginPath();c.arc(w*.47,h*(.32+i*.105),w*(.26+.022*i),0,7);c.fill()}text(c,'PACIFIC',w*.5,h*.93,61,'#252638')})
  place(house,'hosta',{at:[2.38,1.28,-1.12],scale:.79});place(house,'hosta',{at:[-1.67,.01,-.64],scale:1.09,variant:1})
- const set=tv(p,-2.41,1.04,.14,1.23,.73);set.a.rotation.y=.56
+ const set=tv(p,-2.41,1.04,.14,1.12,.704);set.a.rotation.y=.56
  box(house,walnut,-2.41,.28,.14,1.48,.54,.55,.05).rotation.y=.56
  // Kitchen.
  for(let j=0;j<4;j++){

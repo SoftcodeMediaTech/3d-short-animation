@@ -50,7 +50,7 @@ export function sky(room,cast){
  const guards=[imperial(cast),imperial(cast)]
  return t=>{
   p.visible=t<92||t>235&&t<254
-  mother.visible=t<92;mother.rotation.y=t*.14;mother.position.set(1.32*S(.73*t),8.75+S(t)*.36,1.85+3.96*ease(18.75,21.7,t))
+  mother.visible=t<91.51;mother.rotation.y=t*.14;mother.position.set(1.32*S(.73*t),8.75+S(t)*.36+9.3*ease(89.51,91.4,t),1.85+3.96*ease(18.75,21.7,t))
   beam.visible=t<6.1||t>82.1&&t<92
   visitors.forEach((f,i)=>{f.visible=t<91;f.position.x=13*S(t*.36+2.37*i);f.rotation.z=.14*S(t+i)})
   jets.forEach((f,i)=>{f.visible=t>27&&t<30.51;f.position.set((t-28.36-.29*i)*12,3.63+.48*i,2.52-.811*i);f.rotation.z=-.099;f.rotation.x=.27})
@@ -58,9 +58,9 @@ export function sky(room,cast){
   people.forEach((a,i)=>{
    if(on(a.root,t,0,6.58)||on(a.root,t,21.5,24.2)){
     const s=t>20?0:ease(3.23+.084*i,4.31+.086*i,t)
-    a(t,((i%4)-1.5)*1.01,9.23-Math.floor(i/4)*1.22,i%3===0?'cry':'panic',{y:-.111,scale:.69,nod:-.27+.34*s,pitch:s*.31,turn:.296*S(t*4+i),jump:-s*.59,lean:.078*S(6*t+i),L:[-.64,1.87+.47*S(7*t+i),.3],R:[.57,2.28+.33*C(6*t+i),.32]})
+    a(t,((i%4)-1.5)*1.01,9.23-Math.floor(i/4)*1.22,i%3===0?'cry':'panic',{y:-.111,scale:.488,nod:-.14+.23*s,pitch:s*.31,turn:.296*S(t*4+i),jump:-s*.91,lean:.078*S(6*t+i),L:[-.64,2.41+.47*S(7*t+i),.3],R:[.57,2.69+.33*C(6*t+i),.32]})
    }})
-  guards.forEach((a,i)=>{if(on(a.root,t,0,6.1)||on(a.root,t,21.42,24))a.pose(t,(i?1:-1)*2.4,-.11,9.01,{yaw:i?-.73:.73,anger:1,L:[-.48,.32,.46],s:1.19,turn:.33*S(t+i)})})
+  guards.forEach((a,i)=>{if(on(a.root,t,0,6.1)||on(a.root,t,21.42,24))a.pose(t,(i?1:-1)*2.4,-.11,9.01,{yaw:i?-.73:.73,anger:1,L:[-.48,.32,.46],s:1.04,turn:.33*S(t+i)})})
  }
 }
 export function orbital(room,cast){
@@ -69,7 +69,7 @@ export function orbital(room,cast){
  const backdrop=box(cosmos,lit(0x060d24),0,0,-23,195,92,.2)
  for(let j=0;j<870;j++)ball(cosmos,j%3?litStar:blue,r()*77-31,r()*32-12,-22+r()*6,.013+r()**3*.073, .02,.02,true)
  const earth=planet(cosmos),fleet=Array.from({length:20},(_,j)=>saucer(cosmos,(r()-.5)*23,2+r()*5,-3-r()*4,.24+r()*.62))
- batch(q)
+ 
  for(let i=-8;i<=17;i++){
   box(q,steel,i*1.38,-.097,0,1.369,.193,9.32,.013)
   box(q,alloy,i*1.38,.006,-2.53,1.37,.012,1.162)
@@ -98,11 +98,11 @@ export function orbital(room,cast){
  scr(portrait,0,.611,.034,2.29,.179,'TARGET   /   EARTH     01','#a72b30','#ffebcd')
  const feed=group(readout,0,0,.14)
  scr(feed,0,.583,0,2.29,.178,'LIVE    •    PLANET   418','#0b5557','#84ffff')
- const warning=group(p,0,2.82,-1.52)
+ const warning=group(p,-.603,2.842,-1.05)
  const ticker=scr(warning,0,0,0,3.11,.412,'FLEET   •   ARMED','#971d2b','#fff4e3')
  const timeBoard=group(warning,0,-.504,0)
  const times=['60','30','15','05','04','03','02','01'].map(n=>scr(timeBoard,0,0,0,1.17,.561,'00·'+n,'#47152b','#ffbd62'))
- const cancelled=scr(p,0,2.46,-.96,2.89,.45,'ATTACK  CANCELLED','#0c513b','#82ffbb')
+ const cancelled=scr(p,-.566,2.798,-.907,2.925,.45,'ATTACK  CANCELLED','#0c513b','#82ffbb')
  const counter=['12 FT','417  WORLDS','600 YRS  AWAKE','1,000,000   LINKED'].map(n=>scr(p,-1.27,2.19,-.941,1.82,.352,n,'#122d49','#ffd37a'))
  const signal=group(p),soldiers=Array.from({length:8},()=>imperial(cast))
  for(let d of [-1,1])for(let i=0;i<5;i++)ball(signal,light,d*(1.11+.22*i),1.137+.081*i,.161,.032)
@@ -114,7 +114,7 @@ export function orbital(room,cast){
   for(let j=0;j<14;j++){let h=.87+r()*1.62
    box(gallery,0x395275,cx-2.21+.34*j,h/2,-2.032,.31,h,.287)
    for(let k=0;k<h*4;k++)box(gallery,j%3?sunny:blue,cx-2.21+.34*j,.141+k*.223,-1.88,.126,.064,.03)}
-  scr(gallery,cx,2.79,-.586,2.42,.338,n)
+  scr(gallery,cx,2.61,-.494,2.42,.28,n)
  }
  const tower=group(gallery,4.16,0,-.92)
  box(tower,0x985938,0,1.18,0,.685,2.4,.62)
@@ -162,7 +162,7 @@ export function orbital(room,cast){
     y=.069;s=.977
     if(i===0){x=5.85;z=.09;o={turn:.15,rest:fall,drop:fall,nod:.39*fall,L:[-.36,-.067-.32*fall,.36],R:[.36,.14-.52*fall,.36]}}
     else if(i<4){let u=ease(139.61+i*.161,140.81+i*.173,t);x=10.1+(i-2)*(1.483-u*.642);z=.59-u*.824;y+=.119*u;o={sit:u,drop:u,tilt:.12*(i-2),walk:1-u,rest:u*.74}}
-    else{let u=ease(144.1+.26*(i-4),145.62+.178*(i-4),t);x=13.55+(i-4)*1.24;z=-1.23+u*1.37;y+=.51*u+.38*S(pi*u);s=.84;o={walk:1-u,rest:u,lean:-.994*u,nod:.382*u,sit:u*.82,phase}}
+    else{let u=ease(144.1+.26*(i-4),145.62+.178*(i-4),t);x=13.55+(i-4)*1.24;z=-1.23+u*1.39;y+=.51*u+.38*S(pi*u);s=.84;o={walk:1-u,rest:u,lean:-.994*u,nod:.382*u,sit:u*.82,phase}}
    }else{
     const cold=Q(t,105.5,106,106.86,107.4),hop=Q(t,108.39,108.8,111.25,111.6)
     const relax=Q(t,131.6+i*.21,132.86+i*.21,135.3,135.61)

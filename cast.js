@@ -5,7 +5,7 @@ skin.name=plum.name='Skin'
 export function imperial(p,king=false){
  const root=group(p),body=group(root),head=group(body),suit=king?gold:porcelain,face=king?plum:skin,iris=king?0xffbe41:0x53f3ed
  const cape=group(body)
- if(king){cyl(cape,0x892d4b,0,-.215,-.165,.288,.806,.526,30).scale.z=.46;ball(body,0xa22238,0,.118,-.038,.41,.238,.294)}
+ if(king){cyl(cape,0x892d4b,0,-.215,-.287,.251,.806,.429,30).scale.z=.28;ball(body,0xa22238,0,.134,-.091,.38,.176,.236)}
  ball(body,dark,0,-.074,0,.262,.371,.185)
  ball(body,suit,0,.047,.035,.297,.207,.182)
  cyl(body,dark,0,-.217,0,.262,.104,.242).scale.z=.739
@@ -105,12 +105,12 @@ export function human(p,role,index=0){
    disc(a.hat,general?gold:cream,0,.535,.59,.099)
   }
   if(general){
-   for(const d of [-1,1])box(a.body,gold,d*.36,1.29,0,.29,.062,.44,.023)
-   for(let i=0;i<16;i++){const x=.073+(i%4)*.077,y=1.231-Math.floor(i/4)*.092
-    box(a.body,[0xb63a38,0x286490,cream][i%3],x,y,.263,.068,.077,.024)
-    disc(a.body,gold,x,y-.033,.292,.031)}
+   for(const d of [-1,1])box(a.body,gold,d*.36,2.317,0,.29,.062,.44,.023)
+   for(let i=0;i<16;i++){const x=.018+(i%4)*.071,y=2.219-Math.floor(i/4)*.092
+    box(a.body,[0xb63a38,0x286490,cream][i%3],x,y,.348,.068,.077,.024)
+    disc(a.body,gold,x,y-.033,.371,.031)}
   }
-  if(exec)box(a.body,0xc42c32,0,1.04,.295,.091,.506,.042)
+  if(exec)box(a.body,0xc42c32,0,2.04,.331,.091,.506,.042)
  }
  return a
 }
@@ -136,7 +136,7 @@ export function feline(p){
  for(let j=-1;j<=1;j++)ball(head,stripe,j*.038,.118,.084,.012,.055,.019)
  for(let j=0;j<9;j++)ball(tail,j>6?white:j%2?stripe:fur,.053*j-.004*j*j,-.024*j+.006*j*j,.019*j,.051)
  function pose(t,sleep,call){
-  body.scale.y=1-.28*sleep+.028*S(4*t)+.009*sleep*S(49*t);head.position.y=.143-.135*sleep+.029*call;head.rotation.set(-.26*call,-.26+.19*S(3*t),-.16*sleep+.11*S(3*t))
+  body.scale.y=1-.146*sleep+.028*S(4*t)+.009*sleep*S(49*t);head.position.y=.143-.097*sleep+.029*call;head.rotation.set(-.26*call,-.26+.19*S(3*t),-.16*sleep+.11*S(3*t))
   mouth.scale.y=.008+.036*call;for(let e of eyes)e.scale.y=.036-.031*sleep
   tail.rotation.y=-.72+.6*S(t*2.7)-1.42*sleep
  }
