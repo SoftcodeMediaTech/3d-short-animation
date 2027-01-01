@@ -68,7 +68,9 @@ function plaid(cast){
    const hood=hide*(1-ease(.1,.39,u))
    let x=-.166+.923*u+.034*S(12*v)+.085*(1-u)*Q(t,12.63,13.32,15.6,16.4)-hood*.624
    let y=.648+.374*S(.08+v*3.29)+fold+.083*ease(.48,.77,u)+breathe-.237*ease(.69,.91,v)-.103*ease(.82,1,u)+.34*hood
-   let z=-.006+.74*v+.039*S(14*u); x=lerp(x,-.63+1.43*u,drop)
+   const shoeLift=ease(.335,.635,u)*(1-ease(.873,1,u))*(1-peek)
+   y+=shoeLift*(.114+.108*ease(.58,.79,v))+.041*ease(.58,.78,v)
+   let z=-.006+.786*v+.019*S(14*u)+shoeLift*.062*ease(.19,.72,v); x=lerp(x,-.63+1.43*u,drop)
    if(peek){x-=.606*u*peek;z-=.083*peek}
    y=lerp(y,.072+.72*fold+.038*S(v*pi),drop);z=lerp(z,.691+v*.736,slip)
    if(pull>0){
@@ -101,11 +103,14 @@ export function build(room,cast,view){
  const first=remote(p);first.rotation.set(-1.46,.006,2.91);first.position.set(.318,.617,.413)
  const second=remote(p);second.position.set(-1.842,.667,.146);second.rotation.set(-1.48,0,.072)
  const drape=plaid(p),breakWindow=brokenGlass(cast)
- const wand=group(p),shaft=tube(wand,0x9e6434,[0,0,0],[1,0,0],.017)
+ const wand=group(p)
+ const sections=[[0x63301e,.024],[gold,.026],[0xb57132,.018],[gold,.02],[0xb5cdd2,.013]].map(([material,r])=>tube(wand,material,[0,0,0],[1,0,0],r))
  const tip=ball(wand,cream,0,0,0,.032),pommel=ball(wand,0x6e331e,0,0,0,.03)
  const paws=[-1,1].map(d=>{
   const foot=group(p)
-  ball(foot,0xce672d,0,.005,-.089,.052,.049,.145)
+  ball(foot,0xd37432,0,.001,-.174,.048,.045,.238)
+  for(let j=0;j<3;j++)ball(foot,0xa14722,0,.003,-.104-j*.059,.05,.044,.017)
+  ball(foot,0xffe4b7,0,.004,-.013,.051,.038,.049)
   for(let i=-1;i<=1;i++){
    ball(foot,0xfde6bb,i*.025,.008,.014,.025,.035,.044)
    ball(foot,0xf2a08b,i*.024,-.002,.054,.009,.009,.006)
@@ -137,7 +142,7 @@ export function build(room,cast,view){
   glint.material.opacity=.55*Q(t,29.46,29.57,29.58,29.78);const gust=Q(t,29.5,29.84,30,31.84)
   curtains.forEach((o,i)=>o.rotation.set(-gust*(.34+.087*S(21*t)),.034*S(t*1.6+i),gust*.117*S(t*17+i)))
   glass.visible=t<29.55;breakWindow(t)
-  screen.glare.material.opacity=Q(t,26.12,26.14,26.17,26.67)*.69
+  screen.glare.material.opacity=Q(t,26.31,26.44,26.74,27.21)*.84
   particles.position.set(.083*S(t*.83)+.12*gust,.054*S(t*.71),.047*C(t)+.72*gust)
   particles.material.opacity=t>20?.18+.47*gust:.51
   const active=answer(t),jerk=shock(t),hook=snag(t)
@@ -152,23 +157,32 @@ export function build(room,cast,view){
   hero(t,0,0,mood,{y:-.654,pose:'rest',pitch:-.044-.02*yawn+.074*active.body+.052*jerk.body,turn:-.79-.16*hook.head+.48*active.head-.22*Q(t,8.44,8.94,10.16,10.41),look:.53*hook.eyes+.57*reach-.24*active.eyes-.68*jerk.eyes+.08*S(2*t),lookY:.35*fish+.24*reach,blink,nod:.082+.24*fish+.132*phone-.104*yawn,tilt:-.2+.073*C(2.36*t),hands:{
    L:{target:posL,kind:phone?'point':'relax',pole:[1,-.61,.01],rotation:[-.4,0,.57]},
    R:{target:posR,kind:fish||phone?'grip':reach?'point':'relax',pole:[-1,-.51,.13],rotation:[-.42,-.29,-.079]}
-  },feet:{L:[.089,.184,.102+.019*S(2*t)],R:[-.113,.124,.165+.149*hook.body+.026*S(t*2.1)]}})
+  },feet:{L:[.089,.184,.102+.019*S(2*t)],R:[-.113,.124,.18+.172*hook.body+.015*S(t*2.1)]}})
   hero.head.userData.expression=mood;p.updateWorldMatrix(true,true)
   const point=hero.arms[0].marker.getWorldPosition(V())
-  cell.visible=phone>0;cell.scale.setScalar(.972+.028*phone)
-  cell.position.copy(point).add(V(-.04,.087,.029));cell.rotation.set(-.31,-.302,-.073-.105*tap)
+  // Fold up out of the hoodie at the wrist. Keep the grip fixed through the turn.
+  const show=Q(t,12.44,13.28,15.45,16.24)
+  cell.visible=t<19.24
+  cell.rotation.set(lerp(1.52,-.31,show),-.302,lerp(-1.58,-.073,show)-.105*tap)
+  cell.position.copy(point).sub(V(.04,-.087,-.012).applyQuaternion(cell.quaternion))
+
   cards[0].visible=t<14.47;cards[1].visible=!cards[0].visible
   const corner=drape(t);hem.position.copy(corner);mark.position.copy(point).lerp(corner,.204)
-  wand.visible=fish>0
+  wand.visible=t>=33.967&&t<40.27
   const end=V(-.621,.125,1.381).lerp(corner,Math.max(lift,ease(34.74,35.05,t)))
-  end.y+=.49*(1-fish);end.z-=.013*tug
-  tip.position.copy(end);pommel.position.copy(point).lerp(end,-.2)
-  shaft(pommel.position.toArray(),end.toArray())
+  const extend=ease(33.967,34.87,t)
+  end.lerp(point.clone().add(V(.035,-.01,.047)),1-extend);end.z-=.013*tug
+  end.y+=.154*Math.sin(extend*pi)
+  const dir=end.clone().sub(point).normalize(),reachOut=end.distanceTo(point)
+  tip.position.copy(end);pommel.position.copy(point).addScaledVector(dir,-.103)
+  const a=Math.min(.171,reachOut*.39),b=a+(reachOut-a)*.51
+  const knots=[-.103,a-.014,a,b-.012,b,reachOut].map(d=>point.clone().addScaledVector(dir,d).toArray())
+  sections.forEach((seg,i)=>seg(knots[i],knots[i+1]))
   paws.forEach((foot,i)=>{
    const k=ease(36.65+.39*i,37.13+.385*i,t)
    foot.visible=t>=36.58&&t<41
    foot.position.set(.713+.11*i+.011*S(t*14+i),.104+.003*k+.006*S(t*13+i),.424+.244*k+.027*S(t*13+i)*k)
-   foot.rotation.x=.089+.21*S(t*9+i)
+   foot.rotation.x=.019+.055*S(t*9+i)
   })
   lever.visible=knob.visible=handle.mesh.visible=t<52.01
  }

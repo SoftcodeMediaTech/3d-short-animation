@@ -9,5 +9,6 @@
   "music": false,
   "sfx": true,
   "sfxGain": 1.73,
-  "requireContacts": true
+  "requireContacts": true,
+  "partition": [0, 136, 325, 548, 682, 860, 1065, 1319, 1620]
 }

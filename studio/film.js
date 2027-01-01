@@ -107,8 +107,7 @@ function scene(t,i){
 const lens=' "DejaVu Sans",sans-serif'
 window.paint=frame=>{
  const t=frame/30,i=indexAt(t)
- if(story.classicEffects&&!projectEnvironment)classicScene(t,i)
- else scene(t,i)
+ scene(t,i)
  accents(t)
  story.overlay?.(ctx,t,{W,H,wide,lens})
  drawCaption(ctx,track,t,wide,story.captionY)

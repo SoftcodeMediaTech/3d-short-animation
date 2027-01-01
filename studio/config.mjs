@@ -27,6 +27,11 @@ export const fps=30,frames=Math.round(duration*fps),chunks=8
 assert(Number.isSafeInteger(frames)&&frames>=chunks,'Durasi minimum 8 frame')
 export function bounds(i){
  assert(Number.isInteger(i)&&i>=1&&i<=chunks,'Bagian 1 sampai 8')
+ if(config.partition){
+  const cuts=config.partition
+  assert(cuts.length===chunks+1&&cuts[0]===0&&cuts[chunks]===frames&&cuts.every((x,j)=>Number.isInteger(x)&&(!j||cuts[j-1]<x)))
+  return cuts.slice(i-1,i+1)
+ }
  return [Math.floor((i-1)*frames/chunks),Math.floor(i*frames/chunks)]
 }
 import {reviewFrames} from './visual.js'
