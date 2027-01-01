@@ -1,20 +1,21 @@
-import {pipeline} from './dive.js'
+import {pipeline,pressureLock,deepLighting} from './dive.js'
 import {capsule,bellShell,benthos,fishBody} from './shipwright.js'
 import {T,V,group as G,box as B,ball as S,cyl as C,ring as O,random,pi,tau,art,mesh,basic,stroke,flat,bump,ease,clip} from './king/studio.js'
 import {iron,ivory,marine,yellow,oxide,wood,rock,floor,metal,black,red,hot,gold,blue,rim,disk,bar,label,bolts,ao,glow} from './yard.js'
 export const bed=-176
 export function ocean(room,cast){
  const r=random(880),reef=G(room,-24,bed,0)
+ const waterLight=deepLighting(room,reef,cast)
  B(reef,rock,0,-1.51,-3,110,2.6,58);benthos(reef)
  for(let i=0;i<102;i++){
-  let x=r()*54-27,z=-4-r()*22,k=r()*3+.18
+  let x=r()*54-27,z=-7.54-r()*22,k=r()**2*2.22+.18
   const o=mesh(reef,new T.IcosahedronGeometry(k,1),rock,x,-.31,z)
-  o.scale.set(1,.51+r(),1.16);o.rotation.z=r()*4
+  o.scale.set(.91,.32+.58*r(),1.137);o.rotation.z=r()*.63
   r();r()
  }
  for(let i=0;i<50;i++){
   const x=r()*18-9,z=r()*6-3
-  if(x<2.65&&x>-6.1)continue
+  if((x<2.65&&x>-6.1)||z<-.4)continue
   const o=G(reef,x,0,z);let c=[0xff6940,0xcf3473,0x00ada4,0xf6ce42][i%4]
   for(let d=-2;d<=2;d++){let h=.36+r()*.87
    stroke(o,c,.055,[0,0,0],[d*.121,h*.54,0],[d*.15,h,0])
@@ -23,8 +24,8 @@ export function ocean(room,cast){
  }
  for(let i=0;i<108;i++)S(reef,rock,r()*16-8,0,2+r()*3,.09+r()*.18,.087,.12)
  const repair=pipeline(reef)
- const fish=Array.from({length:15},(_,i)=>{
-  const f=G(reef);fishBody(f,i)
+ const fish=Array.from({length:5},(_,i)=>{
+  const f=G(reef);fishBody(f,i);f.scale.setScalar(.53+.061*i)
   return f
  })
  const bubbles=Array.from({length:31},(_,i)=>{
@@ -37,10 +38,10 @@ export function ocean(room,cast){
  room.add(new T.Points(particles,new T.PointsMaterial({color:0xcdfcff,size:.045,transparent:true,opacity:.56})))
  for(let j=0;j<35;j++){
   let x=-24+r()*19-9,y=-13-j*4.6
-  const a=glow(room,x,y,-8-r()*8,1.5+r()*4,32,0x64f9ff,.23);a.material.rotation=-.25
+  const a=glow(room,x,y,-8-r()*8,1.5+r()*4,32,0x64f9ff,.062);a.material.rotation=-.25
  }
  // Diving bell on two cables. Open front for the continuous sectional view.
- const bell=G(room),cables=[]
+ const bell=G(room),cables=[],pressurize=pressureLock(bell)
  bellShell(bell)
  for(let d of [-1,1]){
 
@@ -57,6 +58,7 @@ export function ocean(room,cast){
  let lt=glow(bell,0,4.05,.15,2.72,1.42)
  return {...repair,bell,update(t,bx,by){
   bell.position.set(bx,by,0)
+  pressurize(t,bx);waterLight(t)
   cables.forEach((o,i)=>{let h=9.85-by-6.01;o.scale.y=h;o.position.set(bx,9.85-h/2,i?.465:-.465)})
   reef.visible=t>3.4&&t<8.9
   lt.material.opacity=.34+.15*Math.sin(8*t)
@@ -70,15 +72,38 @@ export function trouble(room,cast){
  const smokeMap=art(256,256,g=>{
  for(let j=0;j<86;j++){let x=128+r()*107-54,y=128+r()*107-54,d=23+r()*50,a=g.createRadialGradient(x,y,0,x,y,d);a.addColorStop(0,'#ffffff64');a.addColorStop(.5,'#e6e1df47');a.addColorStop(1,'#ffffff00');g.fillStyle=a;g.fillRect(x-d,y-d,d*2,d*2)}
  })
- const flameMap=art(256,512,g=>{
- let a=g.createLinearGradient(0,477,60,24);a.addColorStop(0,'#fffde1');a.addColorStop(.25,'#ffda28');a.addColorStop(.62,'#ff6600');a.addColorStop(1,'#fe170055')
- g.fillStyle=a;g.beginPath();g.moveTo(128,508);g.bezierCurveTo(-90,378,156,213,51,15);g.quadraticCurveTo(159,118,143,252);g.quadraticCurveTo(219,186,194,87);g.bezierCurveTo(297,207,222,480,128,508);g.fill()
+ // Billows have different shear profiles. Premade textures keep the distorted
+ // flame fronts deterministic across independently rendered frames.
+ const lobes=Array.from({length:6},(_,k)=>art(160,320,(ctx,w,h)=>{
+   const grain=Float32Array.from({length:4096},()=>r()-.5)
+   function noise(u,v){
+    const i=Math.floor(u),j=Math.floor(v),a=ease(0,1,u-i),b=ease(0,1,v-j)
+    const at=(x,y)=>grain[(x+64*y)&4095]
+    return (at(i,j)*(1-a)+at(i+1,j)*a)*(1-b)+(at(i,j+1)*(1-a)+at(i+1,j+1)*a)*b
+   }
+   const rgba=new Uint8ClampedArray(w*h*4)
+   for(let j=0;j<h;j++)for(let i=0;i<w;i++){
+    const q=1-j/h,x=i/w-.5,id=(j*w+i)*4
+    const bend=.18*Math.sin(10*q+2*k)*q+.13*noise(x*5,q*7)+.035*noise(x*13,q*15)
+    const turbulence=(noise((x+bend)*10,q*6)+.55*noise(x*32,q*17)+.27*noise(x*70,q*53))
+    const heat=.9-q-2.27*Math.abs(x+bend)+(.39+.19*q)*turbulence
+    rgba[id]=255;rgba[id+1]=50+204*ease(.01,.61,heat)
+    rgba[id+2]=15+195*ease(.41,.92,heat)
+    rgba[id+3]=255*ease(-.08,.18,heat)*ease(0,.12,q)*ease(0,.09,1-q)*ease(.5,.38,Math.abs(x))
+   }
+   const im=ctx.createImageData(w,h);if(im){im.data.set(rgba);ctx.putImageData(im,0,0)}
+ }))
+ const plumes=Array.from({length:72},(_,i)=>{
+  const smoke=i%3===0
+  const o=new T.Sprite(new T.SpriteMaterial({map:smoke?smokeMap:lobes[Math.floor(r()*6)],color:smoke?0x39333c:0xffffff,transparent:true,depthWrite:false,fog:true,toneMapped:false}))
+  cast.add(o);return {o,smoke,x:r(),u:r(),z:r(),rate:.66+r()*.71}
  })
- const plumes=Array.from({length:92},(_,i)=>{
-  let smoke=i%3===0
-  const o=new T.Sprite(new T.SpriteMaterial({map:smoke?smokeMap:flameMap,color:smoke?0x423b42:0xffffff,transparent:true,depthWrite:false,fog:true,toneMapped:false}))
-  cast.add(o);return {o,smoke,x:r(),u:r(),z:r()}
+ const sparks=Array.from({length:51},(_,i)=>{
+  const o=B(cast,basic(i%3?0xff9c19:0xffed91),0,0,0,.012,.082,.012)
+  return {o,s:r(),x:r()-.5,rate:.45+.63*r()}
  })
+ const burn=glow(cast,11.71,1.01,-1.74,5.27,4.56,0xff6d19)
+ burn.material.blending=T.AdditiveBlending
  const alarm=G(room,8.43,3.9,-2.66)
  disk(alarm,black,0,0,0,.323,.269);const bulb=S(alarm,basic(0xff3613),0,0,.19,.245)
  const a=glow(alarm,0,0,.46,3.81,3.81,0xff2010)
@@ -88,17 +113,35 @@ export function trouble(room,cast){
  return t=>{
   const fire=1-ease(2.97,3.86,t)+ease(27.17,27.9,t),p=.57+.42*Math.sin(16*t)
   a.material.opacity=fire*p;bulb.material.color.set(fire*p>.46?0xffad12:0x9d0e07)
-  light.position.set(t<4?-8:10,2.38,1.24);light.intensity=fire*(19+13*p)
-  warn.position.set(t<4?-9:t<33?8:-4,3.66,1.88);warn.intensity=fire*(3+11*p)
-  for(const [i,{o,smoke,x,u,z}] of plumes.entries()){
-   const f=(u+t*(smoke?.38:1.61))%1,h=smoke?3.5+f*11:.2+f*2.26
-   let xx=t<4?-11+8*x:9.6+4.6*x
-   if(t<4)xx=x<.341?-19.5+x*2.94:x<.6?-9.27+(x-.341)*6.14:1.1+(x-.6)*23
+  const blink=.47+.21*Math.sin(23*t)+.17*Math.sin(13.926*t)+.13*Math.sin(32.8*t)
+  const start=t<4
+  light.position.set(start?-18.03:11.7,1.7,-.87);light.intensity=fire*(35+33*blink)
+  warn.position.set(start?-16:t<33?9.8:t<38?-5:11.7,2.5,.92);warn.intensity=fire*(6+9*p+4*blink)
+  burn.visible=fire>.005;burn.position.x=start?-19.23:11.71
+  burn.material.opacity=(.24+.25*blink)*fire
+  for(const [i,{o,smoke,x,u,z,rate}] of plumes.entries()){
    o.visible=fire>.005
-   o.position.set(xx+Math.sin(t*6+i)*.21-(smoke?f*(t<4?4:8):0),h+(t<4&&x>.599?5.64:0)+(t<4&&smoke?2.21:0),-1.58+z*.56)
-   let s=fire*(smoke?4.7+f*5:(t<4?2.15:1.31)*(1-f*.59));o.scale.set(s,s*(smoke?1:2.3),1)
-   o.material.rotation=(smoke?f*2:.27*Math.sin(t*9+i));o.material.opacity=(smoke?(t<4?.51:.72):.94)*(1-f**3)*fire
+   if(!o.visible)continue
+   const f=(u+t*rate*(smoke?.272:.94))%1
+   const x0=start?(x<.34?-19.4+2.1*x:x<.6?-9+(x-.34)*4.4:6.2+(x-.6)*11):10.75+1.94*x
+   const roof=start&&x>.599?5.71:0
+   const jet=1+.25*Math.sin(7.51*t+9*x)+.21*Math.sin(11.2*t+33*x)
+   const height=(start?5.4:3.82)*(.45+.61*jet)*(.7+z*.5)
+   const y=smoke?2.6+f*13:height*.4+f*f*1.06
+   const drift=smoke?(f*f*8+.26*Math.sin(4*t+i)):(.162*Math.sin(t*7+i)+f*.18)
+   o.position.set(x0-drift,roof+y,-2.41+z*.49+(smoke?.26:0))
+   const w=fire*(smoke?3.91+f*5.7:(start?2.31:1.58)*(.9+.22*jet-.34*f))
+   o.scale.set(w,smoke?w*.88:height*fire,1)
+   o.material.rotation=smoke?f*2+.22*i:.17*Math.sin(t*7+i)+.1*f
+   o.material.opacity=(smoke?.66*(1-f*f):.87*(1-f**3))*ease(0,.12,f)*fire
   }
+  sparks.forEach(({o,s,x,rate},i)=>{
+   const a=(s+t*rate)%1
+   o.visible=fire>.04
+   o.position.set((start?-19.02:11.7)+1.71*x-.76*a*a+.14*Math.sin(8*t+i),.3+4.74*a,-1.81+.08*x)
+   o.rotation.z=.41*a+.35*Math.sin(11*t+i)
+   o.scale.setScalar(fire*1.44*Math.sin(a*pi))
+  })
   jets.forEach((o,i)=>{let d=i<36,u=(i*.071+t*(d?2.16:1.04))%1,k=d?ease(14.51,14.82,t)*(1-ease(15.68,16.16,t)):bump(t,52.12,1.61)
    o.visible=k>.01
    if(d)o.position.set(-9+(.27+.67*u)*Math.sin(i*73),4.1-3.96*u,.19+Math.cos(i*4.8)*(.23+u*.49))

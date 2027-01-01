@@ -1,3 +1,4 @@
+export {pressureLock,deepLighting} from './subsea.js'
 import {T,V,group as G,box as B,cyl as C,ball as S,ring as O,pi,tau,mesh,basic,stroke,random,ease,clip,mix,bump} from './king/studio.js'
 import {iron,metal,ivory,marine,oxide,wood,rock,yellow,red,black,hot,gold,bar,rim,disk,label,glow,bolts,ao} from './yard.js'
 import {relief} from './studio/environment.js'
@@ -136,7 +137,29 @@ export function pipeline(reef){
  B(ratchet,red,-.881,0,0,.53,.184,.142,.065)
  for(let i=0;i<5;i++)B(ratchet,black,-1.063+.091*i,0,.003,.019,.191,.147,.008)
  const grip=G(ratchet,-.914,0,.042)
+ // Weathered weld beads, rust scabs and clusters of limpet shells.
+ const rust=steel.clone();rust.color.set(0x78422b);rust.roughness=.89
+ const chalk=ivory.clone();chalk.color.set(0xc3ad88)
+ const scale=new T.InstancedMesh(new T.IcosahedronGeometry(1,1),rust,420)
+ const shells=new T.InstancedMesh(new T.CylinderGeometry(.35,1,1,8),chalk,320)
+ const crowns=new T.InstancedMesh(new T.CylinderGeometry(.25,.26,1,8),iron,320)
+ run.add(scale,shells,crowns)
+ for(let i=0;i<420;i++){
+   const a=.68*Math.sin(Math.floor(i/13)*1.79)+.36*randomize(),x=2.78+Math.floor(i/13)*.412+.459*randomize()
+   const sn=Math.sin(a),cs=Math.cos(a),w=.018+.072*randomize()
+   obj.position.set(x,1.068+.871*sn,cs*.871);obj.rotation.set(-a,0,0);obj.scale.set(w*1.53,.723*w,.028)
+   obj.updateMatrix();scale.setMatrixAt(i,obj.matrix)
+   if(i<320){
+    obj.position.set(x,1.068+.902*sn,cs*.902);obj.rotation.x=pi/2-a;obj.scale.set(.562*w,.773*w,.562*w)
+    obj.updateMatrix();shells.setMatrixAt(i,obj.matrix)
+    obj.position.y+=sn*w*.344;obj.position.z+=cs*w*.344;obj.scale.y=.013
+    obj.updateMatrix();crowns.setMatrixAt(i,obj.matrix)
+   }
+ }
  const leak=G(run,1.209,1.257,1.235)
+ const mist=mesh(leak,new T.ConeGeometry(.293,2.73,21,1,true),basic(0xafedff,{transparent:true,opacity:.166,depthWrite:false,blending:T.AdditiveBlending}))
+ mist.rotation.z=pi;mist.position.set(0,1.365,.101)
+ const seam=glow(leak,0,.026,.004,.542,.128,0xb1f4ff,.67)
  const jets=Array.from({length:56},(_,i)=>{
   const a=G(leak)
   rim(a,0x99eafc,0,0,0,.072,.009)
@@ -150,6 +173,11 @@ export function pipeline(reef){
    const pulse=ease(5.44,5.82,t)+ease(5.992,6.327,t)+ease(6.506,6.887,t)
    const relax=ease(5.82,5.992,t)+ease(6.327,6.506,t)
    const done=pulse/3
+   const flow=1-ease(6.364,6.884,t)
+   mist.scale.set(.71+.26*Math.sin(t*24),flow,flow)
+   mist.position.y=1.365*flow;mist.material.opacity=flow*(.128+.048*Math.sin(t*26))
+   mist.rotation.z=pi+.086*Math.sin(t*14)
+   seam.material.opacity=.69*flow
    lid.position.y=.193*(1-done);ratchet.rotation.z=-.407+.913*(pulse-relax)
    socket.rotation.z=.915*pulse;ratchet.rotation.z-=socket.rotation.z;socket.position.z=1.103-.061*done
    lamp.material=done>.984?green:scarlet;glowLamp.material.color.set(done>.984?0x21ffa9:0xf84a13)
@@ -194,9 +222,10 @@ export function helmetKit(diver,dl,dr){
  const cord=G(diver.root)
  const hose=Array.from({length:28},(_,j)=>C(cord,j%4?yellow:iron,0,0,0,.032,1,.032,10))
  return t=>{
-  const equipped=t>3.83&&t<10.74,seal=1-ease(10.16,10.74,t)
+  const equipped=t>3.83&&t<10.54,seal=1-ease(10.232,10.54,t)
   for(let g of [helmet,pack,...gloves,...boots]){g.visible=equipped;g.scale.setScalar(.0001+seal)}
-  diver.hat.scale.setScalar(.001+1-ease(3.87,4.06,t)+ease(10.18,10.65,t))
+  diver.hat.scale.setScalar(.001+1-ease(3.87,4.06,t)+ease(10.3,10.561,t))
+  if(t>4.48&&t<7.55)diver.root.parent.userData.helmetLamp?.(helmet.localToWorld(V(0,.75,.565)))
   const u=ease(7.01,7.82,t)
   cord.visible=equipped&&t<7.875
   if(!cord.visible)return

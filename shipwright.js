@@ -137,12 +137,16 @@ export function coast(g){
  }
  for(let layer=0;layer<3;layer++){
   let elev=(x,v)=>-6.31+(6.6+layer*5.26+4.6*Math.cos(x*.088+3*layer)+4*f(x*.43,v*14))*Math.sin(pi*v)**.57+f(x,12*v)*1.47
-  let xyz=(u,v)=>{let x=272*u-136;return [x,elev(x,v),-53-24*layer-32*v+3*f(x*.53,layer)]}
+  let xyz=(u,v)=>{
+   const x=286*u-143
+   const inlet=4*f(x*.25,v*3+layer)+2.6*f(x*.67,v*8+layer)
+   return [x,elev(x,v)-.45*layer+layer*.62*f(x*.86,v*21),-63-23*layer-31*v+inlet]
+  }
   const ridge=skin(g,0xffffff,370,36,xyz,21,5)
   const cols=[],pt=ridge.geometry.attributes.position
   for(let i=0;i<pt.count;i++){
    const y=pt.getY(i),x=pt.getX(i),z=pt.getZ(i)
-   const c=new T.Color(y< -4?0xa6875c:y<-1+2*f(x*.54,z)||y>12?0x716754:layer?0x244853:0x4c7726)
+   const c=new T.Color(y< -4?0x735d42:y<-1+2*f(x*.54,z)||y>12?0x5f5a48:layer?0x183743:0x355a25)
    c.multiplyScalar(.77+.24*f(x,z)+.41*r());cols.push(c.r,c.g,c.b)
   }
   ridge.geometry.setAttribute('color',new T.Float32BufferAttribute(cols,3))
@@ -152,7 +156,7 @@ export function coast(g){
   for(let j=0;j<1550;j++){
    const [x,y,z]=xyz(.18+.64*r(),.114+r()*.35)
    if(y< -2.5)continue
-   const h=.73+2.41*r(),c=new T.Color(j%2?0x183726:0x315622)
+   const h=(.57+1.96*r())*(.88+.2*f(x,z)),c=new T.Color(j%2?0x143622:0x244a1f)
    c.multiplyScalar(.61+.8*r())
    const dx=.13*(r()-.5)*h
    for(let k=0;k<8;k++)for(let a=0;a<5;a++){
@@ -166,13 +170,38 @@ export function coast(g){
   geo.setAttribute('position',new T.Float32BufferAttribute(trees,3));geo.setAttribute('color',new T.Float32BufferAttribute(tint,3));geo.computeVertexNormals()
   mesh(g,geo,new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide}))
  }
- const tower=G(g,6,-5.77,-51)
+ // Stratified breakwater supporting the light and scattered skerries.
+ const granite=new T.MeshStandardMaterial({color:0x534d43,...relief('rock',3,2),roughness:.91})
+ function outcrop(x,y,z,w,h,d){
+  const phase=r()*tau
+  skin(g,granite,21,9,(u,v)=>{
+    const a=tau*u, l=Math.cos(a), k=Math.sin(a)
+    const ripple=1+.12*Math.cos(3*a+phase)+.094*Math.sin(7*a+phase)+.044*Math.cos(15*a+2*phase+v*7)
+    const f=(1-.43*v-.57*v**6)*ripple
+    return [x+w*(l*f+.1*v),y+h*v*(1+.12*Math.sin(a+phase)*(1-v)),z+d*k*f]
+  })
+ }
+ outcrop(6,-6.7,-55,5.1,2.33,8.2)
+ for(let j=0;j<36;j++){
+  const a=tau*r(),radius=3.1+3.04*r()
+  outcrop(6+radius*Math.sin(a),-6.55,-54+radius*Math.cos(a),.36+1.64*r(),.82+r()*1.48,.82+r()*1.12)
+ }
+ for(let j=0;j<54;j++)outcrop(-65+r()*128,-6.47,-59-r()*6,1.12+3.25*r(),.77+r()*1.65,1.32+2*r())
+ const tower=G(g,6,-4.49,-54)
+ C(tower,iron,0,.11,0,2.19,.41,2.42)
+ for(let i=0;i<14;i++){
+  const a=tau*i/14
+  C(tower,black,1.78*Math.cos(a),11.72,1.78*Math.sin(a),.034,.81)
+ }
+ C(tower,metal,0,14.11,0,.043,.94)
+ S(tower,red,0,14.62,0,.104)
+
  for(let i=0;i<4;i++)C(tower,i%2?ivory:oxide,0,1.395+2.79*i,0,1.876-i*.21,2.79,2.086-i*.21,48)
  C(tower,black,0,11.24,0,1.97,.26,1.65)
  C(tower,hot,0,12.14,0,.927,1.55)
  for(let i=0;i<10;i++){const a=tau*i/10;C(tower,iron,.95*Math.cos(a),12.19,.95*Math.sin(a),.061,1.67)}
  C(tower,oxide,0,13.34,0,.108,.97,1.38);O(tower,black,0,12.08,0,1.78,.055)
- for(let i=0;i<7;i++)disk(tower,black,0,1.26+i*1.49,1.98-.11*i,.217,.115)
+ for(let i=0;i<7;i++)disk(tower,black,0,1.26+i*1.49,1.999-.112*i,.162,.068)
 }
 // Rolled pressure vessel, ring stiffeners, cable tray, wet head and berth textiles.
 export function habitat(g){
@@ -248,6 +277,62 @@ export function habitat(g){
  for(let k=0;k<6;k++)B(g,k%2?yellow:black,-6.012+k*.164,2.734,1.468,.159,.175,.034).rotation.z=.15
 }
 export function workDeck(g){
+ // Rub rails, caged vents and navigational equipment on the aft-facing bridge.
+ const stern=G(g,-20.014,-2.42,-3.29)
+ stern.rotation.y=-pi/2
+ for(const side of [-1,1]){
+  const bridge=G(g,5+side*6.52,10.89,-7)
+  bridge.rotation.y=side*pi/2
+  for(const x of [-1.53,0,1.53])viewport(bridge,x,0,.007,1.16,1.36,.06)
+  bar(bridge,iron,[-2.38,-1.14,.04],[2.38,-1.14,.04],.064)
+  bar(bridge,metal,[-2.37,1.03,.16],[2.37,1.03,.16],.052)
+  for(let j=0;j<2;j++){
+   const x=5+side*(j?2.77:6.15)
+   bar(g,iron,[5,17.2,-6],[x,12.63,-6.46],.031)
+  }
+  for(const x of [-10,12]){
+   bar(g,iron,[x+.53*side,11.78,-6.922],[x+.53*side,12.57,-7.33],.202)
+   C(g,black,x+.53*side,12.59,-7.33,.22,.107)
+  }
+  const x=3.87*side
+  B(stern,iron,x,-.07,.033,.7,3.5,.095,.044)
+  B(stern,black,x,-.065,.184,.53,3.27,.29,.127)
+  for(let j=0;j<7;j++)B(stern,iron,x,-1.39+.44*j,.306,.52,.093,.066,.018)
+  for(let j=0;j<3;j++)B(stern,j===1?black:yellow,x-1.129*side,1.359+.19*j,.112,.98,.161,.051).rotation.z=-.26*side
+ }
+ C(g,metal,5,17.4,-6,.146,.67)
+ B(g,ivory,5,17.86,-6,4.42,.38,.34,.098).rotation.y=.32
+ C(g,black,3.11,12.84,-7.54,.61,.42)
+ S(g,ivory,3.11,13.74,-7.54,1.02,1.07,1.02)
+ C(g,metal,3.11,13.68,-7.54,1.025,.063)
+ for(let j=0;j<2;j++){
+   const x=5.4+j*1.23
+   B(g,iron,x,12.95,-8.22,1.05,.59,1.06,.062)
+   for(let i=0;i<5;i++)B(g,black,x,12.75+.087*i,-7.673,.84,.046,.036)
+ }
+ for(let y of [-1.5,1.668])B(stern,ivory,0,y,.032,9.1,.126,.081)
+ label(stern,0,.554,.069,4.67,1.05,'MARLIN','#075a72','#fff8e3')
+ label(stern,0,-.574,.068,2.83,.469,'DIVE SUPPORT','#075a72','#fff8e3')
+ for(const x of [-19,5,13]){
+   for(const d of [-1,1])B(g,iron,x+.299*d,-2.71,1.97,.073,4.48,.091)
+   for(let j=0;j<11;j++)bar(g,j===0||j===10?yellow:metal,[x-.288,-.523-.429*j,1.969],[x+.288,-.523-.429*j,1.969],.04)
+ }
+ // Scuppers and tide-stained plating below the continuous sheer stripe.
+ const tide=art(1024,140,(c,w,h)=>{
+   const rng=random(230871)
+   for(let i=0;i<800;i++){
+    const x=w*rng(),y=h*(.7+rng()*.46),l=8+125*rng()
+    c.fillStyle=i%4?'#31231911':'#eea77216';c.fillRect(x,y-l,rng()*2,l)
+   }
+ })
+ const stains=new T.MeshStandardMaterial({map:tide,transparent:true,depthWrite:false,roughness:.89})
+ flat(g,stains,-2,-4.28,1.818,34.95,.64)
+ for(let j=0;j<7;j++){
+  const x=-17+5*j
+  B(g,iron,x,-.994,1.834,.78,.223,.113,.056)
+  B(g,black,x,-.994,1.903,.635,.147,.037,.052)
+ }
+
  // Coamings, dog fasteners, stencilling, wire runs and a galley draining bench.
  for(let x of [-2.88,6.27,11.7]){
   for(let d of [-1,1]){

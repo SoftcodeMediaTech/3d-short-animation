@@ -1,6 +1,6 @@
 import {atmosphere,coast,habitat,workDeck,deckplate} from './shipwright.js'
 import {relief} from './studio/environment.js'
-import {T,V,mesh,group as G,box as B,cyl as C,ball as S,ring as O,rod,pi,tau,basic,art,random,stroke,flat,ease,clip,bump} from './king/studio.js'
+import {T,V,mesh,group as G,box as B,cyl as C,ball as S,ring as O,rod,pi,tau,basic,art,random,stroke,flat,ease,clip,bump,mix} from './king/studio.js'
 import {reflections,grain,edgeLight} from './studio/surfaces.js'
 import {Reflector} from 'three/addons/objects/Reflector.js'
 const occlusionMap=art(256,256,g=>{
@@ -66,12 +66,12 @@ export function dial(p,x,y,z,r,text){
    g.beginPath();g.arc(0,0,189,2.321+j*1.59,3.91+j*1.59);g.strokeStyle=['#138473','#d99411','#be2517'][j];g.lineWidth=6;g.stroke()
  }
  g.fillStyle='#3c4b50';g.textAlign='center';g.font='bold 18px DejaVu Sans';g.fillText('SAT  /  02',0,-78)
- g.fillStyle='#293542';g.fillRect(-70,57,140,32);g.fillStyle='#fff8e9';g.font='bold 23px DejaVu Sans';g.fillText('1  1 . 0   bar',0,81)
+ g.fillStyle='#293542';g.fillRect(-74,-57,148,34);g.fillStyle='#fff8e9';g.font='bold 22px DejaVu Sans';g.fillText('11.0 bar abs',0,-32,133)
  for(let j=0;j<51;j++){
  g.save();g.rotate(-2.39+j*.0956);g.fillStyle=j>39?'#e52c11':'#182332';g.fillRect(-3,-237,7,j%5?19:43);g.restore()
  }
- g.fillStyle='#0c2132';g.textAlign='center';g.font='bold 36px DejaVu Sans';g.fillText(text,0,132,239)
- g.font='bold 28px DejaVu Sans';for(let i=0;i<6;i++){let a=-2.39+i*.956;g.fillText(''+(i*20),Math.sin(a)*161,-Math.cos(a)*161+10)}
+ g.fillStyle='#0c2132';g.textAlign='center';g.font='bold 24px DejaVu Sans';g.fillText(text,0,92,142)
+ g.font='bold 28px DejaVu Sans';for(let i=0;i<6;i++){let a=-2.39+i*.956;g.fillText(''+(i*20),Math.sin(a)*155,-Math.cos(a)*155+10)}
  })
  const f=mesh(g,new T.CircleGeometry(r,64),basic(0xffffff,{map}),0,0,.101)
  const needle=G(g,0,0,.132);B(needle,red,0,.315*r,0,.049*r,.96*r,.018);disk(g,black,0,0,.16,.11*r,.052)
@@ -116,8 +116,34 @@ export function buildYard(room,cast){
  if(typeof window!=='undefined'){
  const shader={...Reflector.ReflectorShader,uniforms:{...Reflector.ReflectorShader.uniforms,time:{value:0}},
  vertexShader:'varying vec3 wp;\n'+Reflector.ReflectorShader.vertexShader.replace('void main() {','void main() {\nwp=(modelMatrix*vec4(position,1.)).xyz;'),
- fragmentShader:'varying vec3 wp;uniform float time;\n'+Reflector.ReflectorShader.fragmentShader.replace('vec4 base = texture2DProj( tDiffuse, vUv );',`vec4 uv=vUv;float w=sin(8.*wp.z+time*3.+cos(wp.x*2.))+0.5*sin(24.*wp.z-time*4.+wp.x*3.)+.31*sin(48.*wp.z+6.*wp.x+time*5.+3.*cos(3.2*wp.x+sin(wp.z)))+.21*sin(wp.x*13.+wp.z*12.+time*2.);
- uv.xy+=vec2(.006,.022)*w*vUv.w;vec4 base=texture2DProj(tDiffuse,uv);`).replace(/gl_FragColor = vec4\( blendOverlay.*;/,'gl_FragColor=vec4(mix(vec3(.002,.119,.216)*(1.+.31*w),pow(max(base.rgb,vec3(0.)),vec3(1.78)),.325)+.61*smoothstep(1.69,1.91,w),1.);')}
+ fragmentShader:`varying vec3 wp;uniform float time;
+ float seaRand(vec2 p){
+   vec3 a=fract(p.xyx*vec3(.1031,.11369,.13787));
+   a+=dot(a,a.yzx+19.19);
+   return fract((a.x+a.y)*a.z);
+ }
+ float seaNoise(vec2 p){
+   vec2 ij=floor(p),f=fract(p); f=f*f*(3.-2.*f);
+   return mix(mix(seaRand(ij),seaRand(ij+vec2(1.,0.)),f.x),
+              mix(seaRand(ij+vec2(0.,1.)),seaRand(ij+vec2(1.)),f.x),f.y)-.5;
+ }
+ `+Reflector.ReflectorShader.fragmentShader.replace('vec4 base = texture2DProj( tDiffuse, vUv );',`
+   vec2 seaPos=wp.xz;
+   vec2 drift=vec2(.24,-.42)*time;
+   vec2 warp=vec2(seaNoise(seaPos*.68+drift*.5),seaNoise(seaPos*.32-drift*.31));
+   vec2 p=seaPos+warp*.75;
+   float swell=sin(dot(p,vec2(1.19,3.84))+2.56*time)+.61*sin(dot(p,vec2(2.53,-2.78))+time*2.11);
+   float fine=1.-smoothstep(.02,.36,length(fwidth(seaPos)));
+   float chops=seaNoise(p*vec2(1.38,5.73)+drift*2.)+fine*.53*seaNoise(p*vec2(6.52,17.72)-drift*3.);
+   float slope=.44*swell+2.63*chops;
+   vec4 uv=vUv;
+   uv.xy+=vec2(.019*(warp.x+.49*chops),.023*slope)*vUv.w;
+   vec4 base=texture2DProj(tDiffuse,uv);
+   float grazing=1.-clamp(normalize(cameraPosition-wp).y,0.,1.);
+   float glints=smoothstep(1.25,1.94,slope)*smoothstep(-.18,.41,warp.y)*fine;
+   vec3 blueWater=mix(vec3(.001,.067,.103),vec3(.004,.177,.245),.49+.24*swell+.22*warp.y);
+   vec3 reflected=mix(blueWater*(1.+.34*slope),pow(max(base.rgb,vec3(0.)),vec3(1.61)),.23+.23*grazing*grazing);
+ `).replace(/gl_FragColor = vec4\( blendOverlay.*;/,'gl_FragColor=vec4(reflected+glints*.89,1.);')}
  water=new Reflector(new T.PlaneGeometry(470,420),{textureWidth:540,textureHeight:864,shader,multisample:0,clipBias:.002})
  water.rotation.x=-pi/2;water.position.y=sea;room.add(water)
  }
@@ -251,7 +277,20 @@ export function buildYard(room,cast){
  for(let i=0;i<10;i++)disk(vessel,i%3?yellow:red,1.86+.279*i,.37,-1.29,.082,.19)
  const lumen=G(vessel,3.12,1.01,-1.286)
  B(lumen,black,0,0,0,3.046,1.004,.061,.027)
- B(lumen,0x670d23,0,0,.04,2.93,.85,.026)
+ const tissue=art(1024,400,(g,w,h)=>{
+  const r=random(128)
+  let grad=g.createLinearGradient(0,0,0,h)
+  for(let [p,c] of [[0,'#f37a59'],[.13,'#aa2540'],[.43,'#420a22'],[.76,'#7a0a23'],[.95,'#ed4c43'],[1,'#ff9681']])grad.addColorStop(p,c)
+  g.fillStyle=grad;g.fillRect(0,0,w,h)
+  for(let j=0;j<810;j++){
+   let x=r()*w,y=r()*h
+   g.strokeStyle=j%3?'#f6726014':'#ffcba328';g.lineWidth=r()*3
+   g.beginPath();g.moveTo(x,y);g.bezierCurveTo(x+32,y+r()*18,x+74,y-13,x+145,y-5);g.stroke()
+  }
+ })
+ flat(lumen,basic(0xffffff,{map:tissue}),0,0,.066,2.93,.85)
+ const grit=Array.from({length:104},(_,k)=>S(lumen,k%4?0xf67373:0xffd8bb,0,0,.084,.001+.003*rand()))
+
  for(let d of [-1,1])bar(lumen,oxide,[-1.45,.399*d,.12],[1.45,.399*d,.12],.061)
  const cells=Array.from({length:13},(_,i)=>{let c=G(lumen);const profile=[0,.014,.039,.058,.077,.093,.099,.093,.077,.058,.039,.014,0].map((v,j)=>new T.Vector2(v,[.011,.012,.018,.024,.026,.019,0,-.019,-.026,-.024,-.018,-.012,-.011][j]))
  const cell=mesh(c,new T.LatheGeometry(profile,22),edgeLight(new T.MeshPhysicalMaterial({color:0xe82323,roughness:.374,clearcoat:.29}),.123));cell.rotation.x=pi/2;cell.scale.z=.654;return c})
@@ -275,9 +314,22 @@ export function buildYard(room,cast){
    if(water){water.visible=cam.position.y>sea+.06&&(t<4.41||t>8.3&&t<11.04||t>25.7&&t<33.2||t>47.1);water.material.uniforms.time.value=t}
    room.background=new T.Color(0x0a5375);room.fog.color.set(0xc8edff).lerp(new T.Color(0x086184),deep);room.fog.density=.009+.037*deep-.032*deep*ease(3.89,4.349,t)*(1-ease(5.089,5.66,t));cast.fog=room.fog
    sun.target.position.y=deep*bed;sun.position.y=22+deep*bed;sun.target.position.x=-23*deep;sun.position.x=-14-23*deep
-   needle.rotation.z=-2.36+.06*Math.sin(9*t)+1.9*ease(41,42.3,t)-1.9*ease(46,47,t)
-   const stop=ease(43.65,44.78,t)
-   cells.forEach((c,i)=>{const x=((t*.86+i*.214)%2.74)-1.37;c.position.set(x*(1-stop)+(-.24-i*.083)*stop,.21*Math.sin(i*11+t*2),.16);c.rotation.z=Math.sin(i+t*3)*.5;c.rotation.y=.66*Math.sin(t*3.11+i)})
-   gas.forEach((g,i)=>g.scale.setScalar(.001+ease(41.68+i*.059,42.68+i*.059,t)*(.6+(i%4)*.188)))
+   needle.rotation.z=-2.36+.06*Math.sin(9*t)
+   const stop=ease(43.38,45.38,t)
+   const clock=Math.min(t,43.38)+Math.max(0,Math.min(2,t-43.38))*(1-.5*stop)
+   grit.forEach((g,i)=>{g.position.x=(clock*.32+i*.427)%2.79-1.39;g.position.y=.36*Math.sin(t*.61+i*31.8)})
+   cells.forEach((c,i)=>{
+    const x=((clock*.61+i*.212)%2.74)-1.37
+    const trapped=x<.013?Math.min(x,-.097):x+.48
+    c.position.set(mix(x,trapped,stop),.213*Math.sin(i*11+clock*2),.167)
+    c.scale.setScalar(.82+.13*Math.sin(i*5.1))
+    c.rotation.z=Math.sin(i+t*3)*.5;c.rotation.y=.66*Math.sin(t*3.11+i)
+   })
+   gas.forEach((g,i)=>{
+    const u=ease(42.28+i*.055,43.35+i*.055,t)
+    g.position.x=.167+.172*Math.sin(i*3.9)+.034*Math.cos(3*t+i)
+    g.position.y=.262*Math.sin(i*12.89)+.031*Math.sin(i+t*2)
+    g.scale.setScalar(.001+u*(.32+(i%4)*.182))
+   })
  }}
 }
