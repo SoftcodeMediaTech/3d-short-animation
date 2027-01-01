@@ -90,9 +90,10 @@ export function home(room,cast){
  for(let j=0;j<4;j++){cyl(house,[cream,0x418190,0xb95333,cream][j],4.52+j*.23,1.145,-.99,.092,.31);cyl(house,gold,4.52+j*.23,1.315,-.99,.095,.043)}
  // Existing Rickclips 1.15 street kit.
  for(const id of ['road','sidewalks','skyline'])place(outside,id)
+ const maples=[]
  for(const d of [-1,1]){
  place(outside,'townhouse',{at:[d*5.89,0,-4.75],variant:d+2})
- place(outside,'maple',{at:[d*3.63,0,3.52],scale:.89,seed:803+d})
+ maples.push(place(p,'maple',{at:[d*3.63,0,3.52],scale:.89,seed:803+d}))
  place(outside,'boxwood',{at:[d*2.56,0,2.3],scale:.68})
  place(outside,'streetlight',{at:[d*6.82,0,3.58]})
  }
@@ -101,10 +102,14 @@ export function home(room,cast){
  place(outside,'car',{at:[5.7,-.11,6.83],variant:1});place(outside,'car',{at:[-5.3,-.11,6.69],variant:3})
  const glass=mat(0xb4e6ff,.04,.22,{transparent:true,opacity:.48,depthWrite:false,side:T.DoubleSide})
  const shards=Array.from({length:88},()=>{const m=mesh(p,new T.TetrahedronGeometry(.079),glass,0,0,0,1,.16,1.53);return [m,r()*2.46-1.23,.86+r()*1.89,r()*2-1,r()]})
- batch(house);batch(outside)
+ batch(house);batch(outside);maples.forEach(batch)
  return t=>{
   p.visible=t<93||t>234
   if(!p.visible)return
+  // The close tracking shot passes behind the right-hand trunk at the open side of the room.
+  // Only cull that foreground tree while the lens follows Nate through the kitchen.
+  const frame=Math.round(t*30)
+  maples[1].visible=frame<7466||frame>=7506
   set.glare.material.opacity=.83-.81*ease(20.13,21.94,t)
   cupboard.rotation.y=-1.79*Q(t,249.82,250.38,252.7,253.46)
   for(const [o,x,y,v,w] of shards){

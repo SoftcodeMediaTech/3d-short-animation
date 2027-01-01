@@ -16,7 +16,7 @@ if(preview&&!arg){
 }
 if(preview&&process.env.REVIEW_LANE){
  const lane=Number(process.env.REVIEW_LANE)
- const split=samples.filter((_,i)=>i%4===lane)
+ const split=samples.filter((_,i)=>i%8===lane)
  samples.splice(0,samples.length,...split)
 }
 if(samples.some(n=>!Number.isInteger(n)||n<0||n>=frames))throw Error('Waktu pratinjau di luar video')
