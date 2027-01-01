@@ -1,6 +1,6 @@
 // VO Alex Wright ×1.20. Audio remains off the public runner.
 export const duration=1826/30,accentTimes=[.47,15.09,21.22,25.17,28.63,35.58,52.9,59.9],flashTimes=[]
-export const captionY=t=>t>=41&&t<46.8?1510:1384
+export const captionY=t=>t>=57.1&&t<59.74?1530:t>=41&&t<46.8?1510:1384
 export const captions=`0 His ship
 .39 was on
 .69 FIRE,

@@ -6,7 +6,7 @@ export function overlay(ctx,t,opt){
  locations(ctx,t,opt)
  const cues=[
  [7.97,9.36,'SEALED BELL','ASCENT • 11 BAR'],
- [9.54,11.97,'PRESSURE MATCHED','BELL 02   /   SAT 02'],
+ [10.24,11.97,'PRESSURE MATCHED','BELL 02   /   SAT 02'],
  [17.42,19.1,'FOOD LOCK','11 BAR    |    1 BAR'],
  [26.01,27.37,'TWO DAYS LATER','ENGINE ROOM'],
  [41.55,44.23,'HELIUM BUBBLES','RAPID PRESSURE DROP'],
@@ -69,13 +69,13 @@ K(7.8,-27.4,bed+2.45,8.96,.265,.66)
 beat('Winch pulls up the bell','Water sheds from the steel frame','Ride with the diver')
 K(8.61,-25.35,-85.55,9.5,.21,.27)
 K(9.07,-24,-14.3,10.41,.13,.56)
-K(9.46,-24,2.31,12.77,.06,2.42)
-K(10.13,-22.03,2.11,8.54,.17,.92)
+K(9.46,-22.77,2.31,15.71,.08,2.32)
+K(10.13,-21.04,2.11,13.19,.13,.97)
 beat('Diver crawls out of the docked bell','He stands in the pressure habitat','Truck along the floor')
-K(10.36,-20.94,2.23,9.93,.16,.53)
-K(10.79,-20.73,1.59,7.49,.12,.38)
-K(11.12,-19.49,1.18,5.21,.08,.4)
-K(11.89,-16.55,1.42,6.48,.04,.6)
+K(10.36,-20.92,2.23,12.91,.125,.53)
+K(10.79,-20.45,1.75,10.16,.10,.38)
+K(11.12,-19.49,1.58,9.16,.08,.4)
+K(11.89,-16.55,1.42,8.22,.04,.6)
 K(12.46,-14.23,2.28,6.15,-.13,.24)
 K(13.17,-12.79,2.53,4.29,-.13,.21)
 beat('A quick bite followed by a nap','He jolts awake in the shower','Drift past his bunk')
@@ -143,8 +143,9 @@ K(56.31,24.87,-3.19,10.06,.01,1.08,.72)
 K(56.83,17.83,-1.69,21.52,.23,3.49,1.55)
 beat('Trace the sealed escape route on the hull model','The miniature diver crawls from his bunk into the lifeboat','Approach the emergency transfer model')
 K(57.37,12.35,-2.65,13.77,.062,.415,2.92)
-K(58.12,12.14,-2.62,12.98,.033,.15,2.92)
-K(58.92,12.46,-2.61,13.29,-.049,.281,2.92)
+K(57.81,11.15,-2.69,8.22,.033,.15,2.92)
+K(58.34,12.14,-2.62,8.43,.033,.15,2.92)
+K(58.97,13.41,-2.61,8.45,-.049,.281,2.92)
 K(59.57,12.41,-2.61,13.86,-.1,.6,2.96)
 beat('The chef finally gets the joke','His toque springs up','Tilt up from the model to his face')
 K(60.13,14.08,2.66,6.24,-.102,.36,1.35)
@@ -253,6 +254,11 @@ export function build(wide){
   const ang=seq(t,15.7,-.36,17.47,-.056,18.23,-.325,19.43,-.224,22.24,.08,24.6,-.41,26.8,.71,30,.81,31.41,-.68,33.83,-.34,35.66,-.24,36.42,.65,55,.42,59.72,-.37,60.21,.07)
   const servingHand=(d,normal)=>({body})=>{
    const loc=body.worldToLocal(tray.localToWorld(V(d*.51,-.093,.22)))
+   if(d<0&&t>19.2&&t<25.2){
+    const reach=ease(21.87,22.44,t)-ease(23.52,24.19,t)
+    const target=body.worldToLocal(V(-4.873,2.38+.274*Math.sin(t*6),.404))
+    return V(-.474,1.64+.27*Math.sin(t*5),.295).lerp(target,reach).toArray()
+   }
    return loc.lerp(V(...normal),ease(d>0?17.62:18.06,d>0?17.99:18.44,t)).toArray()
   }
   let state=t<16.68?'smirk':t<17.34?'shock':t<18.47?'doubt':t<19.8?'grin':t<20.31?'doubt':t<21.1?'rage':t<24.55?'talk':t<25.62?'laugh':t<27.25?'doubt':t<34.74?'panic':t<35.27?'shock':t<36.31?'cry':t<55.2?'panic':t<60.07?'doubt':t<60.51?'shock':'laugh'
@@ -332,10 +338,10 @@ export function build(wide){
   crew.forEach((a,k)=>{
     let top=k>2,u=top?k-3:k
     let prog=ease(28.25+.11*u,33.15+.11*u,t)
-    let cx=top?-13.3+u*6.01+14.31*prog:6.15-u*2.44+(9.08-.31*u)*prog
+    let cx=top?-13.3+u*6.01+14.31*prog:6.15-u*2.44+[7.51,5.43,5.26][u]*prog
     const movement=bump(t,28.25+.11*u,4.9)
     const mode=t<27.42?['smirk','talk','doubt'][u]:t<28.72?'shock':'panic'
-    a(t,cx,top?-2.75:-.245,mode,{skipInk:true,y:top?5.74:0,yaw:movement?.97:-.41,run:movement*1.16,scale:top?.85:.936,lean:-.17*movement,turn:.4*Math.sin(t*5+k),nod:.12*Math.sin(t*4+k),look:movement?1:-.7,L:[-.499,1.96+.43*Math.sin(t*12+k),.37],R:[.491,2.25+.44*Math.cos(t*12+k),.46]})
+    a(t,cx,top?-2.75:-.345,mode,{skipInk:true,y:top?5.74:0,yaw:movement?.97:-.41,run:movement*1.16,scale:top?.85:.936,lean:-.17*movement,turn:.4*Math.sin(t*5+k),nod:.12*Math.sin(t*4+k),look:movement?1:-.7,L:[-.499,1.96+.43*Math.sin(t*12+k),.37],R:[.491,2.25+.44*Math.cos(t*12+k),.46]})
   })
  }
  function contacts(report,t){
@@ -366,6 +372,7 @@ export function build(wide){
    report('feet','exit hatch',Math.min(...diver.feet.map(f=>pos(f).z))+.158)
    report('helmet','rear bulkhead',pos(diver.head).z+.43)
   }
+  if(t>=21.87&&t<=24.19)report('hand','chef side of airlock',pos(cl).x+5.01-.081)
   if(t>=16.41&&t<18.065)report('hand','serving tray',.011-pos(cl).distanceTo(tray.localToWorld(V(-.51,-.093,.22))))
   if(t>19&&t<26)report('hand','ladle handle',.01-dist(cr,ladle))
   if(t>53)report('hand','wrist seal',.01-dist(dr,band))

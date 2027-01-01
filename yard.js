@@ -66,15 +66,15 @@ export function dial(p,x,y,z,r,text){
    g.beginPath();g.arc(0,0,189,2.321+j*1.59,3.91+j*1.59);g.strokeStyle=['#138473','#d99411','#be2517'][j];g.lineWidth=6;g.stroke()
  }
  g.fillStyle='#3c4b50';g.textAlign='center';g.font='bold 18px DejaVu Sans';g.fillText('SAT  /  02',0,-78)
- g.fillStyle='#293542';g.fillRect(-74,-57,148,34);g.fillStyle='#fff8e9';g.font='bold 22px DejaVu Sans';g.fillText('11.0 bar abs',0,-32,133)
+ g.fillStyle='#293542';g.fillRect(-74,-59,148,34);g.fillStyle='#fff8e9';g.font='bold 22px DejaVu Sans';g.fillText('11.0 bar abs',0,-34,133)
  for(let j=0;j<51;j++){
  g.save();g.rotate(-2.39+j*.0956);g.fillStyle=j>39?'#e52c11':'#182332';g.fillRect(-3,-237,7,j%5?19:43);g.restore()
  }
  g.fillStyle='#0c2132';g.textAlign='center';g.font='bold 24px DejaVu Sans';g.fillText(text,0,92,142)
- g.font='bold 28px DejaVu Sans';for(let i=0;i<6;i++){let a=-2.39+i*.956;g.fillText(''+(i*20),Math.sin(a)*155,-Math.cos(a)*155+10)}
+ g.font='bold 28px DejaVu Sans';for(let i=0;i<6;i++){let a=-2.39+i*.956;g.fillText(''+(i*20),Math.sin(a)*155+(i===5?27:0),-Math.cos(a)*155+(i===5?-14:10))}
  })
  const f=mesh(g,new T.CircleGeometry(r,64),basic(0xffffff,{map}),0,0,.101)
- const needle=G(g,0,0,.132);B(needle,red,0,.315*r,0,.049*r,.96*r,.018);disk(g,black,0,0,.16,.11*r,.052)
+ const needle=G(g,0,0,.132);B(needle,red,0,.383*r,0,.039*r,.831*r,.018);disk(g,black,0,0,.16,.11*r,.052)
  return needle
 }
 function pane(g,x,y,z,r){
@@ -316,7 +316,7 @@ export function buildYard(room,cast){
    sun.target.position.y=deep*bed;sun.position.y=22+deep*bed;sun.target.position.x=-23*deep;sun.position.x=-14-23*deep
    needle.rotation.z=-2.36+.06*Math.sin(9*t)
    const stop=ease(43.38,45.38,t)
-   const clock=Math.min(t,43.38)+Math.max(0,Math.min(2,t-43.38))*(1-.5*stop)
+   const elapsed=clip((t-43.38)/2),clock=Math.min(t,43.38)+2*elapsed-elapsed*elapsed
    grit.forEach((g,i)=>{g.position.x=(clock*.32+i*.427)%2.79-1.39;g.position.y=.36*Math.sin(t*.61+i*31.8)})
    cells.forEach((c,i)=>{
     const x=((clock*.61+i*.212)%2.74)-1.37

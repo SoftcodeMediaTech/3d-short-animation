@@ -37,7 +37,7 @@ export function evacuation(room,cast){
   rim(capsule,metal,x,.216,.62,.297,.032)
   disk(capsule,0x1287b9,x,.216,.63,.253,.029)
  }
- B(panel,0x123845,0,-.206,.535,2.27,.81,.125)
+ B(panel,0x377284,0,-.206,.535,2.27,.81,.125)
  const lamps=[]
  for(let d of [-1,1]){
   B(panel,yellow,0,-.213+d*.454,.68,2.225,.095,.213,.04)
@@ -51,10 +51,10 @@ export function evacuation(room,cast){
  const token=person(cast,'diver',21,{color:0x087fa2})
  const shutters=[-.64,.64].map(x=>B(panel,iron,x,.707,.75,.085,.84,.203,.036))
  return t=>{
-  panel.visible=t<1.4||t>25.76&&t<33.1||t>48
+  panel.visible=true
   const p=ease(57.46,59.51,t),step=16*t,c=ease(57.28,57.64,t)-ease(59.44,59.72,t)
   const hand=d=>({body})=>V(d*.57,1.71,.21).lerp(V(.68+d*.35*Math.sin(step),.09+.204*Math.max(0,Math.cos(step)*d),.33*d).sub(body.position).applyQuaternion(body.quaternion.clone().invert()),c).toArray()
-  token(t,12.35-1.65+3.67*p,3.278,p<.95?'doubt':'grin',{scale:.283,skipInk:true,y:-3.208,crawl:c,lean:-1.237*c,tilt:.83*c,turn:.22,run:0,L:hand(-1),R:hand(1)})
+  token(t,12.35-1.65+3.67*p,3.278,p<.95?'doubt':'grin',{scale:.329,skipInk:true,y:-3.208,crawl:c,lean:-1.237*c,tilt:.83*c,turn:.22,run:0,L:hand(-1),R:hand(1)})
   token.root.visible=panel.visible;token.ground.visible=false
   lamps.forEach((m,k)=>m.color.set(t>56.88+k*.19?0x22ffb9:0x487777))
   shutters.forEach((b,k)=>b.position.y=-.218+.886*(ease(56.97+.07*k,57.36+.07*k,t)-ease(59.45+.054*k,59.68+.054*k,t)))
