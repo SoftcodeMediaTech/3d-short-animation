@@ -108,7 +108,7 @@ export function build(room,cast,view){
  const tip=ball(wand,cream,0,0,0,.032),pommel=ball(wand,0x6e331e,0,0,0,.03)
  const paws=[-1,1].map(d=>{
   const foot=group(p)
-  ball(foot,0xd37432,0,.001,-.174,.048,.045,.238)
+  ball(foot,0xd37432,0,.001,-.204,.048,.045,.213)
   for(let j=0;j<3;j++)ball(foot,0xa14722,0,.003,-.104-j*.059,.05,.044,.017)
   ball(foot,0xffe4b7,0,.004,-.013,.051,.038,.049)
   for(let i=-1;i<=1;i++){
@@ -165,6 +165,8 @@ export function build(room,cast,view){
   cell.visible=t<19.24
   cell.rotation.set(lerp(1.52,-.31,show),-.302,lerp(-1.58,-.073,show)-.105*tap)
   cell.position.copy(point).sub(V(.04,-.087,-.012).applyQuaternion(cell.quaternion))
+  // Keep the cuff behind the display as the screen turns towards the viewer.
+  cell.position.lerp(point.clone().add(V(-.04,.087,.029)),show)
 
   cards[0].visible=t<14.47;cards[1].visible=!cards[0].visible
   const corner=drape(t);hem.position.copy(corner);mark.position.copy(point).lerp(corner,.204)
