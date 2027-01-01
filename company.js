@@ -23,8 +23,8 @@ export function company(room,cast,lounge){
  for(let j=0;j<20;j++){c.fillStyle=j%3?'#fd6a37':'#53f6bd';c.fillRect(k()*w,k()*h,13,12)}
  c.strokeStyle='#57e394';c.lineWidth=3;for(let j=0;j<3;j++){c.beginPath();c.arc(w*.53,h*.5,41+j*44,0,7);c.stroke()}})
  scr(bunker,0,2.579,-1.143,2.66,.241,'STRATEGIC   COMMAND    •    B7')
- const medal=scr(bunker,-1.161,1.334,.067,1.012,.245,'16  MEDALS','#392720','#ffe6ad')
- const found=scr(bunker,0,2.162,-.246,2.64,.359,'LOCATED    /   00·08','#a22b31','#fff8de')
+ const medal=scr(bunker,-1.022,1.854,.359,1.14,.245,'16  MEDALS','#392720','#ffe6ad')
+ const found=scr(bunker,0,2.417,-.246,2.584,.359,'LOCATED    /   00·08','#a22b31','#fff8de')
  batch(bunker)
  const fighter=jet(cast)
  const order=group(cast);box(order,ink,0,0,0,.428,.561,.045,.02)

@@ -1,6 +1,6 @@
 import {backgroundAudit} from './background.mjs'
 import {execFileSync} from 'node:child_process'
-import {writeFileSync} from 'node:fs'
+import {writeFileSync,mkdirSync,readFileSync} from 'node:fs'
 import assert from 'node:assert/strict'
 import {binary,bounds,frames,fps,formats,starts,story,directionFrames} from './config.mjs'
 if(process.env.GITHUB_ACTIONS!=='true')throw Error('Review sheets require GitHub Actions')
@@ -12,6 +12,10 @@ for(const tag of formats){
  assert(times.every((t,i)=>Math.abs(t-i/fps)<.0001),'Discontinuous frame times')
  const joins=Array.from({length:7},(_,i)=>bounds(i+2)[0])
  const changes=starts.slice(1).map(t=>Math.ceil(t*fps))
+ // One decode for all the joined-frame, motion and critical-action sheets.
+ const tmp='out/review-'+tag
+ mkdirSync(tmp,{recursive:true})
+ execFileSync(binary('ffmpeg'),['-v','error','-i',file,'-an','-vf','scale='+(wide?'320:180':'180:320')+':flags=area','-threads','2','-q:v','2','-vsync','0','-start_number','0','-y',tmp+'/%06d.jpg'])
  function sheet(label,rows){
   if(!rows.length)return
   const cols=rows[0].length
@@ -24,8 +28,8 @@ for(const tag of formats){
   }
   for(let i=0;i<unique.length;i+=cols*10){
    const sample=unique.slice(i,i+cols*10)
-   const filter='select='+sample.map(n=>'eq(n\\,'+n+')').join('+')+',scale='+(wide?'320:180':'180:320')+',tile='+cols+'x'+sample.length/cols
-   execFileSync(binary('ffmpeg'),['-v','error','-i',file,'-an','-vf',filter,'-frames:v','1','-q:v','2','-y',name+'-'+label+'-'+(i/(cols*10)+1)+'.jpg'],{stdio:'inherit'})
+   const input=Buffer.concat(sample.map(n=>readFileSync(tmp+'/'+String(n).padStart(6,'0')+'.jpg')))
+   execFileSync(binary('ffmpeg'),['-v','error','-f','image2pipe','-vcodec','mjpeg','-i','pipe:0','-vf','tile='+cols+'x'+sample.length/cols,'-frames:v','1','-q:v','2','-y',name+'-'+label+'-'+(i/(cols*10)+1)+'.jpg'],{input})
   }
   return unique
  }

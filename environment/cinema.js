@@ -82,8 +82,6 @@ void main(){
  #include <colorspace_fragment>
 }`
 export function cinema(renderer,room,cast,camera,W,H,live=false){
- // Resolve nearby opaque surfaces first to reduce hidden fragment work in software WebGL.
- if(renderer.setOpaqueSort)renderer.setOpaqueSort((a,b)=>a.groupOrder-b.groupOrder||a.renderOrder-b.renderOrder||a.z-b.z||a.material.id-b.material.id||a.id-b.id)
  renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=.994
  const main=new T.WebGLRenderTarget(W,H,{type:T.HalfFloatType,samples:0,depthTexture:new T.DepthTexture(W,H,T.UnsignedIntType)})
  const w=Math.round(W/3),h=Math.round(H/3)

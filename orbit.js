@@ -102,7 +102,7 @@ export function orbital(room,cast){
  const ticker=scr(warning,0,0,0,3.11,.412,'FLEET   •   ARMED','#971d2b','#fff4e3')
  const timeBoard=group(warning,0,-.504,0)
  const times=['60','30','15','05','04','03','02','01'].map(n=>scr(timeBoard,0,0,0,1.17,.561,'00·'+n,'#47152b','#ffbd62'))
- const cancelled=scr(p,-.566,2.798,-.907,2.925,.45,'ATTACK  CANCELLED','#0c513b','#82ffbb')
+ const cancelled=scr(p,-.877,2.791,-.907,2.479,.45,'ATTACK  CANCELLED','#0c513b','#82ffbb')
  const counter=['12 FT','417  WORLDS','600 YRS  AWAKE','1,000,000   LINKED'].map(n=>scr(p,-1.27,2.19,-.941,1.82,.352,n,'#122d49','#ffd37a'))
  const signal=group(p),soldiers=Array.from({length:8},()=>imperial(cast))
  for(let d of [-1,1])for(let i=0;i<5;i++)ball(signal,light,d*(1.11+.22*i),1.137+.081*i,.161,.032)
@@ -114,7 +114,7 @@ export function orbital(room,cast){
   for(let j=0;j<14;j++){let h=.87+r()*1.62
    box(gallery,0x395275,cx-2.21+.34*j,h/2,-2.032,.31,h,.287)
    for(let k=0;k<h*4;k++)box(gallery,j%3?sunny:blue,cx-2.21+.34*j,.141+k*.223,-1.88,.126,.064,.03)}
-  scr(gallery,cx,2.61,-.494,2.42,.28,n)
+  scr(gallery,cx,2.72,-.494,2.42,.266,n)
  }
  const tower=group(gallery,4.16,0,-.92)
  box(tower,0x985938,0,1.18,0,.685,2.4,.62)

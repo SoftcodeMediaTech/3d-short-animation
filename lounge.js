@@ -107,19 +107,19 @@ export function lounge(cast,ship){
  const prop=group(p)
  scr(prop,0,0,0,.824,.219,'DAY  03','#93442a','#fff5d3')
  const mail=scr(p,-.511,1.92,0,1.57,.238,'SEND BY EMAIL?','#222741','#ffdeb2')
- const peace=group(p,-.504,2.647,-.323)
+ const peace=group(p,-.748,2.707,-.323)
  scr(peace,0,.29,0,2.37,.334,'PEACE   ACCORD','#184258','#ffdb79')
  scr(peace,-.379,-.07,0,1.61,.313,'2,000,000   SOFAS','#184258','#fffbe9')
  const ask=scr(peace,.828,-.07,0,.703,.313,'+ CAT','#184258','#fffbe9')
  const no=bar(peace,hot,[.48,-.223,.034],[1.17,.073,.034],.02)
  // Live feed is linked to the actual rig, with a separate replay camera pose.
- const mug=mountNateWalker(ship.portrait,{worldScale:1.96});ball(mug.head,0xf8b937,.036,-.164,.224,.028,.053,.019)
+ const mug=mountNateWalker(ship.portrait,{worldScale:1.96});ball(mug.head,0xf8b937,.036,-.164,.224,.019,.032,.019)
  const replay=feline(ship.feed)
  const portal=group(ship.feed)
  box(portal,0x2d8c89,0,-.34,0,2.29,.611,.21,.1)
  const runner=mountNateWalker(ship.feed,{worldScale:.61})
- const rev=scr(ship.feed,0,.436,.369,1.3,.115,'◀◀    REPLAY','#0b3849','#fff4ba')
- const go=scr(ship.feed,0,.436,.369,1.3,.115,'CAT   /   8x','#0b3849','#ffcf6f')
+ const rev=scr(ship.feed,0,.436,.382,1.3,.115,'◀◀    REPLAY','#0b3849','#fff4ba')
+ const go=scr(ship.feed,0,.436,.382,1.3,.115,'CAT   /   8x','#0b3849','#ffcf6f')
  const point=(obj)=>p.worldToLocal(obj.getWorldPosition(V()))
  const anchor=(o,who,offset=[0,0,0])=>o.position.copy(point(who)).add(V(...offset))
  const palm=nate.arms[1].marker;let lastHand,arm, reachTip
@@ -142,7 +142,7 @@ export function lounge(cast,ship){
   const take=mobile+order+q(239.97,240.43,241.52,242.09),squint=q(16.04,16.9,18.56,19.27)
   const lean=rec*.919+.065*S(t*1.73)-.37*tap.body-.344*stretch.body-.38*grab-.296*yank.body-.211*tap2
   const x=-.615+.217*stretch.body+.052*yank.body+4.211*e(247.95,249.96)
-  const feet={L:[.122,.537-.43*stand,.527*(1-stand)],R:[-.137,.468-.36*stand,.498*(1-stand)]}
+  const feet={L:[.122,.537-.43*stand+.127*squint,.527*(1-stand)],R:[-.137,.468-.36*stand,.498*(1-stand)]}
   let L=[.315,.729,.232],R=[-.311,.739,.193],kind='relax'
   const move=(v,a,k='open')=>{L=L.map((x,i)=>lerp(x,v[i],a));if(a>.25)kind=k}
   move([.047,.807,.104],rec)
@@ -175,7 +175,7 @@ export function lounge(cast,ship){
   knob.position.set(-.085-.127*e(217.66,218.36),.87-.041*e(217.66,218.36),.551)
   knob.position.lerp(point(palm).add(V(0,-.028,.033)),attached)
   handle(lever.position.toArray(),knob.position.toArray())
-  first.visible=t<77.84;first.position.set(-.467,.568,.625);first.rotation.set(-.433,.084,-1.389)
+  first.visible=t<77.84;first.position.set(-.378,.549,.627);first.rotation.set(-.38,.38,-1.242)
   second.visible=t>14.18&&t<77.84;second.position.set(-1.303,.942,.193);second.rotation.set(-1.16,.25,-.286)
   cell.visible=take>.05;anchor(cell,palm,[0,.118,.025]);cell.rotation.set(-.44,-.42,.12)
   on(prop,t,10.59,12.76);prop.position.set(.564,1.078,.107)
@@ -193,7 +193,7 @@ export function lounge(cast,ship){
   const chill=q(105.24,105.82,106.88,107.36),stub=q(107.39,108.12,108.56,109.27),bow=q(111.44,112.98,114.62,115.95),tired=q(96.93,97.9,101.7,102.19)
   const leanIn=q(199.12,200.87,201.72,202.51),rise=q(206.61,208.71,210.61,211.67),sleep=q(129.29,130.51,151.8,154.46)
   const handoff=q(159.77,160.48,161.61,162.27),handing=e(160.68,161.73),hold=q(197.95,198.94,201.93,202.85)
-  const kingX=lerp(1.406,.644,sit),kingZ=.652-.589*sit
+  const kingX=lerp(1.516,.644,sit),kingZ=.918-.855*sit
   const imperialHand=[-.38-.166*handing*handoff,-.28+.23*land+.218*hold+.155*handoff,.22+.296*hold+.177*handoff]
   const talk=q(113.25,113.38,114.53,114.82)+q(228.73,229.04,233.45,234.13)
   on(king.root,t,90.64,236.39)
@@ -202,6 +202,8 @@ export function lounge(cast,ship){
    anger:1-sit+q(166.2,167,191.6,192),lean:.384*bow+.316*leanIn-.13*sleep+.146*rise,tilt:.054*S(t*2.6)+.094*S(t*42)*chill-.194*stub,
    jump:.134*stub+.034*S(t*1.94)*sleep,L:imperialHand,R:[.351+.042*stime,-.287+.21*land+.544*chill+.627*talk,.237+.193*land+.257*stub],lift:up,talk:talk*(.554+.42*S(t*24)),
    rightFoot:[.201,.083+.381*stub+.408*up,.074+.414*sit+.218*up+.019*e(219.83,220.44)+.05352*press]})
+  // The pilot sees the Emperor through the transmission monitor until the lift docks.
+  if(t<92.08)king.root.visible=false
   const kingGrip=king.limbs[0].hand
   if(t>159.72&&t<162.33){
    const mid=point(kingGrip);slice.position.lerp(mid,e(159.83,160.52)).lerp(point(palm),e(161.03,161.97))
@@ -231,10 +233,10 @@ export function lounge(cast,ship){
   if(t>=165&&t<175)mug(t,0,.005,'deadpan',{y:-2.681,turn:.139*S(t*3),nod:.043*S(t*4),look:.84*S(4*t)})
   if(t>252.58){
    const zoom=q(257.88,259.07,261.25,262.16)
-   replay.root.position.set(.45-.07*zoom,-.173-.606*zoom,.26);replay.root.scale.setScalar(1.274+1.13*zoom);replay.pose(t,0,q(259.68,259.96,260.52,260.91))
+   replay.root.position.set(.45-.07*zoom,-.151-.559*zoom,.26);replay.root.scale.setScalar(1.274+1.13*zoom);replay.pose(t,0,q(259.68,259.96,260.52,260.91))
    rev.visible=t>=256.85&&t<258.23;go.visible=zoom>.55
-   runner(t,-.596+.894*q(255,256.8,257.06,257.78)+1.81*e(262.58,264.37),.278,'surprise',{y:-.619,pose:'run',heading:.76})
-   king.root.visible=true;king.pose(t,-1.242,12,5.16,{s:1.183,yaw:-.36,turn:-.33+.66*e(263.88,265.47),nod:.18-.28*e(264.33,265.58),rest:.504*e(264.47,266.3),L:[-.726,.237,.24],R:[.413,.281,.319],talk:.401*e(264,265)})
+   runner(t,-.724+.583*q(255,256.8,257.06,257.78)+1.252*e(262.58,263.82),.278,'surprise',{y:-.619,pose:'run',heading:.76})
+   king.root.visible=true;king.pose(t,-1.187,12,5.16,{s:1.183,yaw:-.36,turn:-.33+.66*e(263.88,265.47),nod:.18-.28*e(264.33,265.58),rest:.504*e(264.47,266.3),L:[-.726,.237,.24],R:[.413,.281,.319],talk:.401*e(264,265)})
   }
  }
  const gap=(a,b)=>a.getWorldPosition(V()).distanceTo(b.getWorldPosition(V()))
