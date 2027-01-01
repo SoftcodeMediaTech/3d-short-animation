@@ -1,0 +1,39 @@
+name: Nate Walker • Maple Avenue
+run-name: Maple Avenue • ${{ inputs.times == 'part1' && 'Part 01' || 'Lighting proofs' }}
+on:
+  workflow_dispatch:
+    inputs:
+      times:
+        description: 'part1 or a comma-separated list of frame times in seconds'
+        type: string
+        required: true
+permissions:
+  contents: read
+jobs:
+  film:
+    name: Camera ${{ matrix.lane }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      max-parallel: 8
+      matrix:
+        lane: [0, 1, 2, 3, 4, 5, 6, 7]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --no-fund --no-audit --ignore-scripts
+      - name: Render Three.js
+        env:
+          LANE: ${{ matrix.lane }}
+          TARGET: ${{ inputs.times }}
+        run: node capture.mjs "$TARGET"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: camera-${{ matrix.lane }}
+          path: out/*
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 3

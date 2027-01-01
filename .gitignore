@@ -1,0 +1,7 @@
+media/
+renders/
+work/
+node_modules
+local/
+out/
+.DS_Store
