@@ -5,3 +5,5 @@ media/
 .env*
 .DS_Store
 *.log
+work/
+local/

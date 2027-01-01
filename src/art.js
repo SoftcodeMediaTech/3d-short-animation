@@ -39,8 +39,8 @@ export function rod(p,c,from,to,r){
  o.scale.y=v.length();o.quaternion.setFromUnitVectors(V(0,1,0),v.normalize());return o
 }
 export function art(w,h,fn){
- const can=document.createElement('canvas');can.width=w;can.height=h
- const ctx=can.getContext('2d');fn(ctx,w,h)
+ const can=typeof document==='undefined'?{width:w,height:h}:document.createElement('canvas');can.width=w;can.height=h
+ if(can.getContext)fn(can.getContext('2d'),w,h)
  const m=new T.CanvasTexture(can);m.colorSpace=T.SRGBColorSpace;m.anisotropy=4
  return m
 }
