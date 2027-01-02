@@ -1,4 +1,5 @@
 import {T,group,box,disc,cyl,ball,bar,metal,mat,worn,lit,gold,dark,ink,blue,alloy,jade,sunny,hot,cream,shadow,batch,pi,S,C,on,Q,ease,lerp,mesh,aura,surface,seed,sign,scr,texture,text,ring,weave,tube,V} from './production.js'
+import {bridgeFittings} from './bridge.js'
 import {sprout} from './sprout.js'
 import {passenger} from './passenger.js'
 import {saucer} from './ships.js'
@@ -129,7 +130,7 @@ function chart(room){
  }
 }
 export function court(room,cast,view){
- const planet=chamber(room),pulse=chart(room)
+ const planet=chamber(room),pulse=chart(room),systems=bridgeFittings(room)
  const emperor=sprout(cast,true),head=emperor.head
  const regalia=group(head,0,.435,-.02)
  for(const h of [.009,.083])ring(regalia,gold,0,h,0,.219,.018).rotation.x=pi/2
@@ -175,7 +176,7 @@ export function court(room,cast,view){
  }
  Object.assign(view,{emperor,army,visitor:rig,crystal:jewel})
  return t=>{
-  planet.rotation.y=t*.067;pulse(t)
+  planet.rotation.y=t*.067;pulse(t);systems(t,Q(t,37.575,38.074,38.63,39.344))
   const relay=Q(t,47.909,48.638,50.968,51.717),chill=ease(51.119,51.678,t),freeze=ease(52.049,52.451,t)
   const yawn=Q(t,42.966,43.796,44.704,45.451)
   const land=1-ease(37.88,39.049,t)

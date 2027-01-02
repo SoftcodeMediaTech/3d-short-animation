@@ -41,7 +41,7 @@ export function build(){
   if(cache.has(name))return cache.get(name)
   const room=new T.Scene(),cast=new T.Scene(),living=name==='flat'
   const ext=name==='porch'||name==='skyway'
-  room.userData.bay=living?'flat':name==='court'?'bunker':name
+  room.userData.bay=living?'flat':name==='court'?'bridge':name
   if(ext){
    mapleAvenue(room,cast)
    room.backgroundIntensity=.437

@@ -51,7 +51,7 @@ vec3 coated(vec3 rgb,vec3 W,vec3 V,vec3 normal,float y,float type,mat4 vp,sample
  vec3 shade=.28*texture2D(mirrorMap,p).rgb;
  shade+=.18*(texture2D(mirrorMap,p+dx).rgb+texture2D(mirrorMap,p-dx).rgb+
               texture2D(mirrorMap,p+vec2(-dx.x,dx.y)).rgb+texture2D(mirrorMap,p+vec2(dx.x,-dx.y)).rgb);
- float wet=type>2.5?.038+.119*grazing:mix(.155+.245*grazing,.062+.171*grazing,wood)+desk*.041;
+ float wet=type>3.5?.265+.273*grazing:type>2.5?.038+.119*grazing:mix(.155+.245*grazing,.062+.171*grazing,wood)+desk*.041;
  return mix(rgb,min(shade,vec3(1.72)),wet*fall*(.57+.61*cloud));
 }
 void main(){
@@ -104,6 +104,25 @@ void main(){
   rgb=mix(rgb,nearby*.25,.61*coc);
  }
  rgb=airLight(rgb,W,V,length(p));
+ // Integrate the four pairs of cold overhead lamps along the view ray.
+ // End the integral at the first visible solid so the shafts stay behind the actors.
+ if(seconds>=37.9){
+  vec3 eye=invView[3].xyz;
+  float L=min(16.,length(p));
+  float offset=fract(dot(floor(gl_FragCoord.xy),vec2(.754877,.56984)));
+  float density=0.;
+  for(int j=0;j<20;j++){
+   vec3 loc=eye-V*L*(float(j)+offset)*.05;
+   float drop=5.32-loc.y;
+   float aisle=clamp(floor((loc.z+4.32)/2.52+.5),0.,3.);
+   vec2 axis=vec2(abs(loc.x)-4.719+.19*drop,loc.z+4.32-2.52*aisle);
+   float radius=.24+.287*max(0.,drop);
+   float radial=dot(axis,axis)/(radius*radius);
+   float v=1.-smoothstep(.0,1.,radial);
+   density+=v*smoothstep(.0,.17,drop)*(1.-smoothstep(3.94,5.28,drop))/(1.+max(drop,0.));
+  }
+  rgb+=vec3(.026,.121,.171)*density*L*.05;
+ }
  gl_FragColor=vec4(rgb,1.);
  #include <tonemapping_fragment>
  #include <colorspace_fragment>
@@ -120,10 +139,10 @@ export function cinema(renderer,room,cast,camera,W,H,live=false){
  const roadBounds=new T.Box3(new T.Vector3(-55,-.13,4.24),new T.Vector3(55,-.097,14.39))
  const wetSpots=[-1,1].map(s=>new T.Box3(new T.Vector3(s*1.126-.794,-.004,0),new T.Vector3(s*1.126+.794,.003,2.31)))
  const bay=room.userData.bay
- const finish=({flat:1,bunker:2,plaza:3})[bay]||0
+ const finish=({flat:1,bunker:2,bridge:4,plaza:3})[bay]||0
  const floorY=finish===1?-.0005:finish===3?-.003:0
  const bounds=(x,z,w,d,y)=>new T.Box3().setFromCenterAndSize(new T.Vector3(x,y,z),new T.Vector3(w,.005,d))
- const floors=finish===1?[bounds(-2.745,1.4,1.186,5.44,floorY),bounds(2.745,1.4,1.186,5.44,floorY),
+ const floors=finish===4?[bounds(0,.75,14.19,12.25,0)]:finish===1?[bounds(-2.745,1.4,1.186,5.44,floorY),bounds(2.745,1.4,1.186,5.44,floorY),
   bounds(0,-.52,4.27,1.4,floorY),bounds(0,3.474,4.26,1.31,floorY)]
   :finish===2?[bounds(0,.9,8.05,5.81,0)]:[bounds(0,-19,67,49,floorY)]
  const table=bounds(.058,2.923,2.09,.719,.446)
