@@ -62,8 +62,8 @@ function passengerAct(p,view){
   R=toward(R,toward([-.056,.901,.359],[-.56,.954,.128],ease(8.235,9.461,t)),assist)
   const expr=t<4.51?'sleepy':t<5.05?'doubletake':t<7.708?'bored':t<8.715?'doubt':t<10.54?'smug':t<12.21?'happy':t<18.87?'deadpan':t<19.611?'doubletake':t<23.4?'smug':t<49.81?'sideeye':t<50.65?'doubt':t<52.427?'angry':'bored'
   nate(t,0,0,expr,{y:-.654,pose:'rest',breath,lean:-.247*tap-.065*stretch+.025*S(3*t),
-   pitch:lerp(.05,-.143+.167*tap+.728*stretch,recline),turn:lerp(-.665,.238+.377*look-.263*offer+.218*stretch+.071*S(1.87*t),recline),
-   look:.256+.442*look+.253*tap+.327*stretch+.098*C(t*3),lookY:look*.412-.43*tap-.476*Number(finish),nod:.16+.235*tap-.365*look-.274*stretch+.041*C(t*2.5),tilt:.087*S(t*2.1)-.119*tap,
+   pitch:lerp(.05,-.143+.167*tap+.539*stretch,recline),turn:lerp(-.665,.238+.377*look-.263*offer+.218*stretch+.071*S(1.87*t),recline),
+   look:.256+.442*look+.253*tap+.327*stretch+.098*C(t*3),lookY:look*.412-.43*tap+.486*Number(finish),nod:.16+.235*tap-.365*look-.274*stretch+.041*C(t*2.5),tilt:.087*S(t*2.1)-.119*tap,
    hands:{L:{target:L,kind:tap>.1?'open':stretch>.15?'point':'relax',rotation:[-.123-1.22*tap-1.37*stretch,.123,.599-.544*tap]},R:{target:R,kind:'grip',rotation:[-.464,-.294,-.086]}},
    feet:{L:toward([.099,.184,.102],[.159,.421,.449],recline),R:toward([-.113,.159,.181],[-.138,.399,.408],recline)}})
   nate.head.userData.expression=expr
@@ -117,7 +117,7 @@ export function support(room,cast,view){
   E.pose(t,x,.298*(1-ease(3.454,3.991,t))+.53*sit-.159*sink,z,{
    s:1.952,yaw:-.897*move+.816*turn,walk:.58*Q(t,.129,.464,.582,.967)+.84*Q(t,2.989,3.441,5.118,5.453),phase:2.763,
    tilt:.189*wince+.042*S(3*t)+.079*cold*S(46*t)+.069*sleep,
-   nod:.502*wince+.212*move+.134*lean+.054*C(t*3.2)-.416*soft,
+   nod:.502*wince+.212*move+.047*lean+.054*C(t*3.2)-.416*soft,
    turn:-.061*move-.594*turn+.108*C(2*t)+.553*soft,lean:.128+1.013*lean+.722*Q(t,17.853,18.311,18.628,19.373)-.69*soft,
    stern:.88*speak,talk:1.85*speak*C(22*t),sit,sleepy:Math.max(wince*.749,sleep),rest:soft*.48,
    wave:.75*wince+.378*speak, jump:wince*.084*Math.abs(S(7*t))})

@@ -70,7 +70,7 @@ function airframe(cast){
    bar(panel,k===1?blue:jade,[-.231,y,d*(.068+k*.113)],[-.235,y,d*(.068+k*.113)],.039)
   }
  }
- box(frame,dark,.948,1.157,0,.149,.341,.439,.056)
+ box(frame,dark,.948,1.157,0,.149,.341,.394,.056)
  box(frame,alloy,.885,1.174,0,.167,.373,.473,.051)
  box(frame,lit(0xffaf48),.861,1.342,0,.068,.033,.311)
  const pilot=actor(body,6)
@@ -89,8 +89,8 @@ function airframe(cast){
  })
  batch(frame)
  return {body,pilot,run(t,up){
-  pilot(t,1.442,0,'focus',{heading:1.57,scale:.772,turn:.452*ease(43.99,44.724,t)-.597,nod:.137*S(t*5),pitch:.11,hands:{L:{target:[.154,1.25,.382]},R:{target:[-.158,1.273,.42]}}})
-  pilot.root.position.y=-.272
+  pilot(t,1.412,0,'focus',{heading:1.57,scale:.89,turn:.452*ease(43.99,44.724,t)-.597,nod:.137*S(t*5),pitch:.11,hands:{L:{target:[.154,1.25,.382]},R:{target:[-.158,1.273,.42]}}})
+  pilot.root.position.y=-.337
   canopy.rotation.z=.656*(1-ease(43.803,44.506,t))
   for(const p of plumes)p.scale.x=.21+1.841*ease(44.473,45.277,t)+.141*C(51*t)
   for(const leg of wheels){leg.rotation.z=-1.354*up;leg.visible=up<.927}

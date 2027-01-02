@@ -117,6 +117,14 @@ export function build(){
   }else if(loc==='showroom'){
    for(const q of s.shoppers)face(q,'battalion',.34)
    report('bed','frame',s.mat.position.y-.503)
+   for(const [j,q] of s.shoppers.slice(0,3).entries()){
+    const top=s.mat.position.y+.222*s.mat.scale.y
+    for(const limb of q.limbs){
+     const foot=at(limb.foot)
+     report('foot '+j+' '+limb.d,'mattress edge',Math.max(foot.z-.946,foot.y-.067-top))
+    }
+    if(j)report('shopper '+j,'neighbor',dist(q.head,s.shoppers[j-1].head)-.667)
+   }
   }else if(loc==='bunker'){
    face(s.carter,'Carter',.196)
    for(const q of s.watch)face(q,'watch',.144)

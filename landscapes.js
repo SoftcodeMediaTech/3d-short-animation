@@ -406,19 +406,24 @@ export function emporium(room,cast,v){
   mattress.scale.y=1-.283*compress;mattress.position.y=.563-.051*compress
   team.forEach((q,i)=>{
    const lane=i%3-1,row=Math.floor(i/3),lead=row===0
-   const run=ease(34.883+.258*row,38.68+.338*row,t)
+   const launch=38.02+.072*lane
+   const run=ease(34.883+.258*row,lead?launch+.128:38.68+.338*row,t)
    const entry=lane*(.863+.458*(1-run)),spread=ease(36.91+.197*row,38.62+.269*row,t)
    const side=lane||((row%2)?1:-1)
    const x=lead?entry-.097*spread*lane:lerp(entry,side*(lane?3.478:2.304),spread)
-   const z=lerp(6.112+1.014*row,lead?.261:1.155+(row-1)*.914,run)
-   const leap=lead?ease(38.183+.091*i,38.771+.086*i,t):0
-   const hop=lead?Math.max(0,S((t-38.524)*9.047+.404*i))*(1-ease(40.027,40.718,t))*.49:0
-   const cushion=lead?leap*(.751-.107*compress):0
-   const turn=lead?ease(38.033,38.876,t):spread*.38*side
+   // Clear the front rail before crossing its footprint. The three paths
+   // have different launch times, then settle to the same mattress height.
+   const flight=lead?Math.max(0,Math.min(1,(t-launch)/.729)):0
+   const leap=ease(0,1,flight)
+   const z=lerp(6.112+1.014*row,lead?1.321:1.308+(row-1)*.928,run)-1.054*leap
+   const bounce=(a,b,h)=>{const u=(t-a)/(b-a);return u<0||u>=1?0:4*h*u*(1-u)}
+   const hop=lead?bounce(launch+.729,39.398,.368)+bounce(39.452,40.104,.401)+bounce(40.153,40.656,.226):0
+   const cushion=flight*(.816-.128*compress)+2.54*flight*(1-flight)
+   const turn=lead?leap:spread*.38*side
    const rest=lead?ease(40.343,40.848,t):0
-   q.pose(t,x,cushion+.004,z,{yaw:pi*(1-turn),s:.804,phase:i*1.63,walk:(1-leap)*.915,rest,lean:.174-.567*rest,
-    jump:hop+.251*S(leap*pi),sit:rest,wave:.764*leap*(1-rest),nod:.092*S(t*4+i),tilt:.078*C(i+t*4)})
-   q.root.children.find(o=>o.material?.transparent).visible=leap<.24
+   q.pose(t,x,cushion+.004+.011*rest,z,{yaw:pi*(1-turn),s:.804,phase:i*1.63,walk:lead?.911*(1-ease(launch-.244,launch+.039,t)):.915*(1-run),rest,lean:.174-.567*rest,
+    jump:hop/.804,sit:rest,wave:.764*leap*(1-rest),nod:.092*S(t*4+i),tilt:.078*C(i+t*4)})
+   q.root.children.find(o=>o.material?.transparent).visible=flight<.178
   })
  }
 }
