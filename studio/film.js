@@ -12,6 +12,9 @@ const renderer=new T.WebGLRenderer({alpha:true,antialias:true,preserveDrawingBuf
 renderer.setSize(W,H)
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap
 renderer.debug.onShaderError=(gl,p,v,f)=>{throw Error([gl.getProgramInfoLog(p),gl.getShaderInfoLog(v),gl.getShaderInfoLog(f)].join('\n'))}
+if(new URLSearchParams(location.search).has("models")){
+ window.paint=(await import("./model-review.js")).review(renderer)
+}else{
 await Promise.all([story.preload?.(),prepareEnvironment()])
 const stage=build(wide)
 const {camera,pose}=stage
@@ -112,4 +115,6 @@ window.paint=frame=>{
  story.overlay?.(ctx,t,{W,H,wide,lens})
  drawCaption(ctx,track,t,wide,story.captionY)
  return canvas.toDataURL('image/jpeg',.968).split(',')[1]
+}
+
 }

@@ -1,64 +1,159 @@
-import {T,group,box,bar,ball,cyl,disc,mat,metal,ring,pi,ink,gold,cream,shadow,weave} from './production.js'
-import {mountNateWalker} from './NateWalker.js'
+import {T,group,box,disc,mat,metal,pi,ink,gold,cream,S,C,ease,lerp} from './production.js'
+import {form,plate,sweep,hinge,span,localPoint,boot} from './sculpt.js'
+import {portrait} from './faces.js'
 const civilian=[
- ['#ad6846','#9c2936','#602331','#322d42',0x27191e],
- ['#ffd2aa','#226594','#e8d8bb','#153451',0x9a471b],
- ['#ec9b77','#675277','#f6cc6c','#493741',0x382331],
- ['#ffd5ab','#268576','#234254','#55383d',0xe68743],
- ['#da997a','#485771','#f7d3a4','#384661',0x412428],
- ['#ab7257','#be7239','#302d36','#18343c',0x231c2b],
- ['#efaf83','#455949','#1b2d29','#353e3a',0x686364]
+ [0xbe7a54,0xb33432,0xf1d1a4,0x353447,0x27191e],
+ [0xffcfa4,0x226594,0xe8d8bb,0x203951,0xa55526],
+ [0xec9b77,0x735481,0xf6cc6c,0x493741,0x342333],
+ [0xffcaa4,0x268576,0x234254,0x55383d,0xcd6234],
+ [0xda997a,0x485771,0xf7d3a4,0x384661,0x412428],
+ [0x935f49,0xbf6632,0xe8d6bd,0x18343c,0x231c2b],
+ [0xefaf83,0x435844,0xf3ebd3,0x353e3a,0x686364]
 ]
-export function actor(p,id){
- const [skin,sleeves,jacket,jeans,hair]=civilian[id]
- const a=mountNateWalker(p,{worldScale:1,skin,sleeves,jacket,jeans,suit:true,outline:true})
- const h=a.head,b=a.body,m=mat(hair,.77),military=id===6
- a.hair.visible=false
- const cap=group(h,0,.016,0)
- ball(cap,m,0,.066,-.067,.238,.18,.196)
- if(id===0||id===2||id===5){
-  for(let i=0;i<13;i++)ball(cap,m,.192*Math.sin(i*2.4),.117+.035*Math.cos(i*7),.116*Math.cos(i*2.4)-.054,.087,.095,.099)
-  if(id===2)ball(cap,m,.15,.208,-.13,.116)
- }else{
-  for(let i=-3;i<=3;i++)ball(cap,m,i*.054,.17-.004*i*i,-.018,.099,.093,.161).rotation.z=.46
-  for(const d of [-1,1])ball(cap,m,.208*d,.047,-.053,.035,.116,.124)
-  if(!military)for(let j=0;j<3;j++)ball(cap,m,-.065+j*.063,.153+j*.012,.135,.135,.051,.057).rotation.z=.35
+const sides=[-1,1],leather=mat(0x211e26,.48),buckle=metal(0xc6bca4)
+function dress(body,h,uniform,guard){
+ if(guard){
+  form(h,0x475735,[[.014,.149,.16,-.012],[.062,.147,.161,-.016],[.154,.12,.133,-.022],[.192,.064,.082,-.016],[.195,.037,.051]],16,.7)
+  form(h,0x293627,[[.013,.152,.173,-.005],[.036,.155,.174,-.006]],16,.66)
+  box(h,0x64744e,0,.095,.147,.089,.041,.015,.003)
+  box(body,0x393727,0,.006,-.151,.294,.347,.147,.03)
+  box(body,0x585632,0,-.045,-.232,.257,.12,.055,.011)
+  for(let d of sides)box(body,0x374531,d*.108,.086,.127,.046,.302,.033,.01).rotation.z=-d*.14
+  return
  }
- if(id===1||id===4){
-  for(let d of [-1,1])ring(h,ink,d*.092,.003,.209,.082,.008).rotation.y=d*.34
-  bar(h,ink,[-.021,.008,.238],[.021,.008,.238],.006)
+ const hat=group(h,0,.128,0);hat.rotation.x=-.047
+ form(hat,uniform,[[-.03,.13,.142],[.012,.159,.18,.021],[.055,.167,.185,.026],[.071,.142,.169,.029]],24,.86)
+ form(hat,leather,[[-.062,.13,.143],[-.012,.135,.15]],24)
+ form(hat,0x15252b,[[-.068,.128,.081,.119],[-.06,.13,.087,.119],[-.052,.121,.084,.111]],20,.69)
+ sweep(hat,gold,[[-.13,-.035,0,.0045],[-.099,-.043,.098,.005],[0,-.048,.148,.005],[.099,-.043,.098,.005],[.13,-.035,0,.0045]])
+ disc(hat,gold,0,.01,.206,.03,.01);disc(hat,ink,0,.01,.213,.019,.006)
+ for(const d of sides){
+  const wing=group(hat);wing.scale.x=d
+  plate(wing,gold,[[.018,.011],[.075,.024],[.063,.008],[.026,-.002]],.206)
+  const ep=group(body,d*.17,.218,0);ep.rotation.z=-d*.17
+  box(ep,0x304435,0,0,0,.112,.032,.141,.006)
+  for(let j=-1;j<=1;j++)box(ep,gold,j*.026,.017,0,.013,.007,.132)
  }
- if(!military){
-  if(id%2===0)for(let i=0;i<2;i++)box(b,jacket,0,-.1-.029*i,.129,.234,.014,.009,.004)
-  else for(let j=0;j<3;j++)disc(b,jacket,0,-.049-.066*j,.134,.01,.009)
- }else{
-  const uniform=weave(0x364437)
-  for(let d of [-1,1]){
-   const ep=group(b,d*.153,.017,0)
-   box(ep,uniform,0,0,0,.097,.038,.17,.014)
-   for(let j=-1;j<=1;j++)box(ep,gold,j*.026,.02,0,.012,.008,.149)
-   ball(h,0xb5adb1,d*.057,-.106,.196,.065,.021,.022).rotation.z=-d*.24
-   ball(h,0xafa7a4,d*.084,.073,.198,.068,.017,.018).rotation.z=d*.18
-   box(b,uniform,d*.096,-.042,.108,.072,.118,.031,.012).rotation.z=-d*.61
+ const colors=[0xdc4c32,0x4077ac,0x179d80,0x993e52]
+ for(let i=0;i<16;i++){
+  const d=i<8?-1:1,j=i%4,row=(i>>2)%2
+  const badge=group(body,d*(.045+.035*j),.108-row*.086,.158-.0023*j*j)
+  badge.rotation.y=d*(.087+j*.077)
+  box(badge,colors[(i+row)%4],0,0,0,.031,.04,.01)
+  box(badge,cream,0,0,.006,.004,.036,.003)
+  disc(badge,i%3?gold:buckle,0,-.029,.009,.016,.009)
+  disc(badge,gold,0,-.029,.015,.009,.006)
+ }
+}
+function jacket(body,m,lining,trim,id,guard){
+ const service=id===6||guard
+ const w=service?.233:id===2||id===3?.188:.209
+ form(body,m,[[-.337,.172,.127],[-.308,.181,.128],[-.262,.174,.122],[-.175,w*.806,.112],[-.068,w*.899,.125],[.077,w,.14],[.163,w+.006,.127],[.201,w-.014,.108],[.238,.099,.084]],20,.72)
+ form(body,trim,[[-.332,.179,.131],[-.311,.183,.132]],16,.73)
+ const lapel=group(body,0,.01,.147)
+ plate(lapel,lining,[[-.091,.197],[.09,.197],[0,service?.054:-.289]],-.009,.015,.0015)
+ if(service)plate(lapel,ink,[[-.027,.191],[.027,.191],[.011,.163],[.023,.065],[0,.031],[-.023,.065],[-.011,.163]],.002)
+ for(const d of sides){
+  const flap=group(lapel);flap.scale.x=d
+  if(id===0||id===3||id===5){
+   form(flap,m,[[.134,.043,.063,-.043,.097],[.213,.076,.129,-.125,.103],[.267,.064,.108,-.124,.094]],12,.72)
+   sweep(flap,cream,[[.093,.175,.017,.004],[.078,.123,.021,.004],[.075,.041,.02,.004]])
+   box(flap,trim,.075,.033,.019,.01,.029,.011,.003)
+  }else{
+   plate(flap,trim,[[.078,.226],[.138,.163],[.091,.158],[.115,.135],[.011,service?.014:-.057]],.001,.015,.003)
+   plate(flap,m,[[.075,.226],[.13,.167],[.083,.158],[.108,.134],[.017,service?.023:-.046]],.012)
   }
-  const hat=group(h,0,.204,.003);hat.rotation.x=.102
-  cyl(hat,uniform,0,.032,0,.291,.105,.243,64).scale.z=.262
-  cyl(hat,ink,0,-.025,0,.253,.058,.248,64).scale.z=.227
-  ball(hat,0x17262b,0,-.053,.154,.236,.017,.154)
-  const braid=ring(hat,gold,0,-.034,0,.244,.008);braid.rotation.x=pi/2;braid.scale.y=.228
-  disc(hat,gold,0,.026,.246,.048,.022);disc(hat,ink,0,.026,.259,.029,.009)
-  for(let d of [-1,1])box(hat,gold,d*.053,.028,.258,.058,.018,.014).rotation.z=d*.29
-  for(let j=0;j<4;j++)disc(b,gold,0,-.096-.067*j,.13,.011,.013)
-  const colors=[0xdc4c32,0x4077ac,0x179d80,0x993e52]
-  for(let i=0;i<16;i++){
-   let d=i<8?-1:1,j=i%4,row=(i>>2)%2
-   let badge=group(b,d*(.038+.0325*j),-.109-row*.081,.138-j*j*.00275);badge.rotation.y=d*.24
-   box(badge,colors[(i+row)%4],0,0,0,.028,.039,.01)
-   box(badge,cream,0,0,.006,.004,.036,.003)
-   disc(badge,i%3?gold:metal(0xdddcdc),0,-.029,.009,.0157,.009)
-   disc(badge,gold,0,-.029,.015,.009,.006)
+  if(!service){
+   sweep(flap,trim,[[.085,.169,.011,.005],[.049,.037,.009,.005],[.029,-.074,-.009,.005],[.023,-.317,-.014,.005]])
+   box(flap,trim,.1,-.226,-.034,.014,.126,.015,.002).rotation.z=-.534
+   if(id===1||id===4)plate(flap,trim,[[.073,.06],[.154,.06],[.151,.031],[.107,.019],[.071,.033]],-.009)
+  }else{
+   box(flap,trim,.102,-.14,-.035,.108,.107,.014,.004)
+   box(flap,m,.101,-.102,-.023,.111,.037,.016,.004)
+   disc(flap,gold,.101,-.108,-.014,.007,.005)
   }
  }
- 
- return a
+ if(service){
+  for(let j=0;j<4;j++)disc(body,gold,0,.04-.076*j,j<2?.147:.132,.011,.015)
+  form(body,leather,[[-.275,.179,.13],[-.223,.178,.129]],16,.71)
+  box(body,gold,0,-.249,.137,.071,.049,.012,.004)
+ }
+}
+function palm(root,d,flesh){
+ const hand=group(root);hand.name='hand'
+ form(hand,flesh,[[-.026,.031,.024],[.026,.045,.029],[.067,.047,.023],[.083,.038,.02]],12,.66)
+ const digits=[]
+ for(let i=0;i<4;i++){
+  const f=group(hand,(i-1.5)*.021*d,.069,0),n=[.083,.093,.086,.064][i]
+  form(f,flesh,[[0,.011,.014],[n*.44,.0105,.012,.001],[n*.81,.009,.01,.005],[n*.94,.008,.009,.007],[n,.004,.006,.009]],8)
+  digits.push(f)
+ }
+ const thumb=group(hand,-.032*d,.018,.003)
+ form(thumb,flesh,[[0,.019,.019],[.033,.015,.017,.006],[.059,.013,.014,.012],[.068,.007,.008,.013]],9)
+ return (target,kind,raised,rotation)=>{
+  hand.position.fromArray(target)
+  hand.rotation.set(...(rotation??[raised?.14:2.73,raised?-.23*d:1.1*d,raised?-.16*d:0]))
+  digits.forEach((f,j)=>{
+   f.rotation.z=kind==='open'?(1.5-j)*.187*d:0
+   f.rotation.x=kind==='open'?.076:kind==='point'&&!j?.013:1.93
+   f.scale.y=kind==='open'||(kind==='point'&&!j)?1:.592
+  })
+  thumb.rotation.z=d*(kind==='open'?.894:.379);thumb.rotation.x=kind==='open'?.083:1.291
+ }
+}
+function tailored(root,body,d,flesh,m,trim,pants,service){
+ const arm=group(body),sleeve=group(body),thigh=group(root),leg=group(root)
+ const shoe=boot(root,leather,service?leather:trim,service?0x2e2c2a:0xe9d8bd)
+ if(!service)for(let i=0;i<3;i++)box(shoe,cream,0,.043-i*.006,.097+i*.012,.079,.008,.01,.002)
+ form(arm,m,[[-.136,.049,.054],[.033,.068,.071],[.162,.071,.074],[.222,.065,.069],[.513,.081,.084],[.89,.082,.091],[1.071,.073,.077],[1.154,.044,.06],[1.183,.023,.033]],14)
+ form(sleeve,m,[[-.017,.045,.049],[.162,.059,.06],[.189,.055,.056],[.27,.061,.062],[.608,.071,.072],[.802,.069,.068],[.906,.075,.076],[1.09,.057,.061],[1.16,.038,.044]],14)
+ form(sleeve,trim,[[.002,.049,.051],[.113,.052,.056]],12,.89)
+ if(service)for(let i=0;i<2;i++)form(sleeve,gold,[[.171+i*.055,.061,.062],[.191+i*.055,.061,.063]],12)
+ form(thigh,pants,[[-.135,.048,.053],[0,.084,.091],[.119,.081,.09],[.205,.085,.097],[.681,.094,.118],[.944,.099,.118],[1.122,.088,.097]],16)
+ form(leg,pants,[[-.065,.077,.077],[.049,.081,.08],[.086,.072,.074],[.163,.075,.079],[.32,.07,.075],[.61,.085,.092],[.871,.078,.087],[.924,.085,.091],[1.052,.082,.086],[1.133,.054,.056]],14)
+ return {d,arm,sleeve,thigh,leg,shoe,hand:palm(body,d,flesh)}
+}
+// Same performance interface as the story. The adults use a separate skeleton from Nate.
+export function actor(p,id,{guard=false}={}){
+ const [color,sleeves,lining,jeans,hair]=civilian[id],service=id===6||guard
+ const root=group(p),body=group(root),head=group(body)
+ root.name=guard?'Operator':id===6?'General Carter':'Resident '+(id+1)
+ body.name='Spine';head.name='Head'
+ const m=mat(guard?0x536244:sleeves,.84),denim=mat(guard?0x3c4a33:jeans,.87),trim=mat(m.color.clone().multiplyScalar(.52))
+ m.name='Jacket';denim.name='Denim'
+ const flesh=mat(color,.63);flesh.name='Skin'
+ form(body,flesh,[[.179,.077,.072],[.274,.069,.067],[.361,.076,.077,.007]],16)
+ form(root,denim,[[-.079,.124,.113],[.032,.171,.136],[.118,.159,.117]],16,.74).name='Hips'
+ jacket(body,m,lining,trim,id,guard)
+ if(service)dress(body,head,m,guard)
+ const face=portrait(head,color,hair,id,guard)
+ const limbs=sides.map(d=>tailored(root,body,d,flesh,m,trim,denim,service))
+ function pose(t,x,z,expression,o={}){
+  const {scale=1,heading=0,lift=0,pitch=0,turn=0,tilt=0,nod=0}=o
+  const kneel=o.kneel??Math.min(1,Math.max(0,-lift/.316)),breath=.006*S(t*4+id)
+  const pelvis=.927-.49*kneel
+  root.position.set(x,0,z);root.rotation.y=heading;root.scale.setScalar(scale)
+  root.getObjectByName('Hips').position.set(0,pelvis,-.059*kneel)
+  body.position.set(0,pelvis+.275+breath,.226*pitch-.052*kneel)
+  body.rotation.set(pitch,0,tilt)
+  head.position.set(0,.437,.027);head.rotation.set(nod-pitch*.59,turn,-tilt*.51)
+  face(t,expression,o)
+  for(const {d,arm,sleeve,thigh,leg,shoe,hand} of limbs){
+   const key=d>0?'L':'R'
+   const hip=[d*.089,pelvis,-.056*kneel],ankle=[d*.123,.08+.037*kneel,-.262*kneel]
+   const knee=hinge(hip,ankle,[d*.109,0,1],.434,.423)
+   const planted=[d*.136,.093,.181]
+   for(let j=0;j<3;j++)knee[j]=lerp(knee[j],planted[j],ease(.46,1,kneel))
+   span(thigh,hip,knee);span(leg,knee,ankle)
+   shoe.position.fromArray(ankle);shoe.rotation.set(-1.314*kneel,.14*d,0)
+   const goal=o.hands?.[key]??{},world=goal.target??[.279*d,pelvis-.088,.121]
+   const wrist=new T.Vector3(...world).sub(body.position).applyQuaternion(body.quaternion.clone().invert()).toArray()
+   const raised=world[1]>pelvis+.315
+   const shoulder=[(service?.225:.207)*d,.149,0]
+   const elbow=hinge(shoulder,wrist,[d*.343,-1,-.62],.306,.269)
+   span(arm,shoulder,elbow);span(sleeve,elbow,wrist)
+   hand(wrist,goal.kind??'grip',raised,goal.rotation)
+  }
+ }
+ return Object.assign(pose,{root,body,head,materials:{arm:m,denim},limbs})
 }

@@ -86,12 +86,12 @@ export function build(room,cast,view){
    if(t<6)a.pose(t,-3.6-(j%4)*1.17+1.212*t,-.103,j<4?8.313:11.676,{yaw:pi*.477,anger:1,walk:.84,phase:j+1.3,s:.924,turn:.168*S(j*2+t*2),lean:.09,nod:.046,R:[.33,.025,.48],L:[-.35,-.24,.19]})
   }
   if(squad.visible)troops.forEach((a,i)=>{
-   a.pose(t,-3.58-i*1.39+1.22*t,-.103,9.44+(i%2?1.069:0)+.067*t,{yaw:pi*.474,anger:1,walk:.81,phase:i,turn:-.24,s:i?.89:1.03})
+   a.pose(t,-3.58-i*1.39+1.22*t,-.103,9.44+(i%2?1.069:0)+.067*t,{yaw:pi*.474,anger:1,walk:.81,phase:i,turn:-.11,s:i?.915:1.03})
   })
   if(mob.visible)for(const {person:a,x,z,s,i} of crowd){
    const c=panic?1-ease(20.97+i*.073,21.91+i*.085,t):ease(3.47+i*.137,4.29+i*.137,t),lift=-.316*c,raise=ease(2.81+i*.13,3.64+i*.13,t)
-   const y=1.228+lift+(panic?.08*S(t*12+i):0),hands={}
-   for(const d of [-1,1])hands[d>0?'L':'R']={target:[d*(.35+.067*S(t*5+i)),lerp(.708,y,raise),.189],rotation:[-2.56,d*.63,-d*.21],kind:'open'}
+   const y=1.569+1.55*lift+(panic?.08*S(t*12+i):0),hands={}
+   for(const d of [-1,1])hands[d>0?'L':'R']={target:[d*(.35+.067*S(t*5+i)),lerp(.817,y,raise),.189],rotation:[2.8-2.68*raise,-d*.35,-d*.21],kind:'open'}
    a(t,x,z,panic?'yikes':c>.66?'worry':t>2.8+i*.16?'surprise':'doubt',{scale:s,pose:'rest',heading:-x*.156,lift,pitch:.32*c,turn:.12*S(t*2.5+i),nod:panic?-.5+.17*S(t*8+i):-.16+.34*c,tilt:.08*S(i+t*4),hands,speak:panic?.9:.32,feet:{L:[.121,.108,-.24*c],R:[-.111,.108,-.185*c]}})
   }
   fighters.forEach((a,i)=>{
