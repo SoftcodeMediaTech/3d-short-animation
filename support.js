@@ -36,7 +36,7 @@ function passengerAct(p,view){
  const {tray,wedge}=supper(p.p,order)
  const spot=group(cushions[1],-.6,.115,.168)
  const crust=group(wedge,-.018,.025,-.163)
- Object.assign(view,{nate,parcel:order.base,seat:cushions[1],spot,crust,rig:p})
+ Object.assign(view,{nate,parcel:order.base,seat:cushions[1],spot,crust,rig:p,tray,wedge})
  return (t,sink)=>{
   p.act(53.26667+t)
   const finish=t>40,recline=ease(4.42,7.435,t),touch=pat(t)
@@ -99,7 +99,7 @@ export function support(room,cast,view){
   return g
  })
  const relay=new T.PointLight(0x58e9ff,3.27,7,1.41);cast.add(relay)
- Object.assign(view,{E,army,stop,toe:E.limbs[1].foot})
+ Object.assign(view,{E,army,stop,toe:E.limbs[1].foot,systems,links,flare})
  const toe=group(E.limbs[1].foot,0,-.051,.227)
  view.toe=toe
  return t=>{

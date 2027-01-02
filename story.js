@@ -4,45 +4,46 @@ import {look} from './environment/lookdev.js'
 import {cinema} from './environment/cinema.js'
 import {registerPass} from './environment/runtime.js'
 import './environment/index.js'
-import {support} from './support.js'
-import {homeworld,london,tokyo,emporium} from './landscapes.js'
-import {build as bunker} from './bunker.js'
-import {sortie} from './sortie.js'
+import {holdout} from './holdout.js'
+import {orbit} from './orbit.js'
 import {at} from './takeout.js'
 import {shots,indexAt,operator} from './lens.js'
 export {duration,shots,indexAt} from './lens.js'
 export * from './timing.js'
 export const visualPlan={
  locations:[
- {name:'Imperial causeway',at:2.95,detail:'Ventilation louvers, linked breastplates, floor markings and gold kick plate'},
- {name:'Standing beds',at:15.56,detail:'Chipped standing stones, facets, crystals, ringed moon and gravel'},
- {name:'Recliner',at:19.36,detail:'Satin edging, piping, collapsed cushion, trim and the plaid'},
- {name:'Westminster',at:26.63,detail:'Two-storey bus, gilded stone tower, bridge rail and a scarlet phone booth'},
- {name:'Shibuya',at:32.7,detail:'Timber bench, wet pavement, hand-set bus sign, planters, lanterns and rain'},
- {name:'New York',at:35.17,detail:'Fire escapes, sliding glass front, layered brick and plants'},
- {name:'Sleep department',at:39.2,detail:'Stitched mattress, piping, quilted headboard and bedside lamps'},
- {name:'Bunker 07',at:42.3,detail:'Radar, guard chairs and sliding armored door'},
- {name:'Air base',at:44.76,detail:'Carter under glass, folding landing gear, brushed metal, hangars and runway lights'},
- {name:'Final slice',at:48.31,detail:'Cockpit tray, pepperoni, crumbs and an empty carton'}],
- actions:[{from:7.93,to:9.4,actor:'nate',prop:'parcel',event:'Move the box',contact:'box'}],
- analogy:{from:9.877,to:11.751,actors:['nate'],objects:['seat','parcel'],activity:'Offer a place beside him',fixed:'Carton resting on the left arm',changed:'Empty cushion yields to the palm',outcome:'The Emperor tries it',contacts:['pat'],returnTo:'seat',returnAt:19.46,consequence:'Everyone feels the padding'}
+ {name:'Couch and tray',at:1.37,detail:'Corrugated carton, upholstery, braided drawstrings, cheese and knurled bolts'},
+ {name:'Command alert',at:5.78,detail:'Red beacons wash the pipes and railings in the command gallery'},
+ {name:'Recognition bay',at:8.6,detail:'Recessed scanner, track, rivets, identity strip and a live capture'},
+ {name:'Earth orbit',at:15.944,detail:'Continent contours, lights, clouds, atmosphere, aim rings and gun turrets'},
+ {name:'Override console',at:20.161,detail:'Satin brass, milled shoulders, luminous switch and knurled base'},
+ {name:'Starboard hatch',at:22.603,detail:'Sliding metal doors, pneumatic cylinders, running rails and airlock'},
+ {name:'Defense shield',at:24.461,detail:'Impact waves travel across the triangular shield to the scanner'},
+ {name:'Under the couch',at:34.532,detail:'Tapered timber feet, woven upholstery, handle and polished deck'},
+ {name:'Lever and staff',at:38.117,detail:'Two grips, telescoping wood and metal end cap'},
+ {name:'Recliner',at:42.707,detail:'Seat stitching, metal rivets, backrest and dress uniform'},
+ {name:'The stowaway',at:50.976,detail:'Striped tail, eyelashes, whiskers and cream paws between the cushions'},
+ {name:'Witness gallery',at:54.79,detail:'Telemetry relays, instrument pods, medals and backlit ceiling'}],
+ actions:[{from:36.129,to:37.772,actor:'nate',prop:'hand',event:'Offer the telescoping cane',contact:'handle'}],
+ analogy:{from:1.154,to:2.118,actors:['nate'],objects:['parcel','wedge'],activity:'Pass the last slice',fixed:'The carton remains on the table',changed:'The slice comes within reach',outcome:'Nate takes a bite and the Emperor has a friend',contacts:['pizza'],returnTo:'parcel',returnAt:4.133,consequence:'Nate returns the favor with his cane'}
 }
-export const reviewTimes=[0,11,22,30,33,41,54,72,91,109,129,154,179,207,229,242,258,275,290,304,313,324,343,359,376,395,416,428,429,450,472,491,510,536,537,550,564,580,595,615,632,651,669,691,719,720,742,774,803,837,865,887,900,911,917,938,939,961,979,997,1018,1046,1047,1076,1093,1116,1134,1150,1167,1183,1204,1221,1236,1237,1263,1281,1300,1315,1316,1333,1348,1366,1380,1396,1404,1405,1425,1445,1464,1491,1512,1535,1554,1568,1581,1596].map(f=>f/30)
+export const reviewTimes=[0,9,18,23,30,38,47,54,62,74,88,102,119,130,138,154,169,187,207,221,244,261,281,299,323,345,357,371,384,399,419,441,442,457,474,490,510,525,533,534,562,583,605,624,651,668,685,701,712,719,727,733,743,761,783,798,818,831,854,873,891,912,929,951,972,989,1008,1028,1043,1053,1063,1081,1100,1122,1141,1155,1169,1187,1204,1215,1228,1241,1255,1277,1293,1308,1327,1347,1361,1382,1407,1433,1447,1458,1471,1490,1509,1524,1546,1563,1585,1599,1629,1656].map(f=>f/30)
 export const cameraObstacles=[
  ['Sofa back','court',[-1.3,1.01,3.131],[2.667,.57,.227]],
  ['Podium','court',[0,.138,0],[2.33,.281,2.3]],
  ['Window','court',[0,3,-5.29],[14,6,.26]],
- ['Obsidian','basalt',[0,.188,0],[1.182,.371,.831]],
- ['Parapet','westminster',[0,.39,-3.761],[19,.765,.338]],
- ['Shelter','shibuya',[0,2.498,-.155],[3.095,.176,1.611]],
- ['Lamp rail','showroom',[0,3.22,4.692],[18,.235,1.27]],
- ['Glass left','showroom',[-2.839,1.541,4.299],[1.805,3.082,.053]],
- ['Glass right','showroom',[2.839,1.541,4.299],[1.805,3.082,.053]],
- ['Mattress','showroom',[0,.444,-.178],[2.372,.565,1.778]],
- ['Command wall','bunker',[0,1.58,4.258],[8,3.315,.274]],
- ['Tarmac','runway',[0,-.22,0],[80,.44,28]]
+ ['Cabinet','court',[1.808,2.828,1.082],[4.013,2.802,.226]],
+ ['Override','court',[1.016,.42,4.659],[.762,.762,.753]],
+ ['Left console','court',[-5.72,.557,2.012],[.611,1.059,2.31]],
+ ['Right console','court',[5.72,.557,2.012],[.611,1.059,2.31]],
+ ['Column','court',[-1.91,1.449,-1.91],[.291,2.884,.365]],
+ ['Canopy','court',[0,6.44,.04],[9.443,.21,9.181]],
+ ['Starboard lock','court',[4.76,1.899,-4.35],[3.57,3.734,.228]],
+ ['Fuselage','court',[7.23,3,.7],[.17,8.42,13]],
+ ['Cloud deck','orbit',[0,-3.977,-1.84],[6.92,6.614,5.879]]
 ].map(([name,location,center,size])=>({name,location,center,size,margin:.025}))
-const makers={court:support,basalt:homeworld,westminster:london,shibuya:tokyo,showroom:emporium,bunker,runway:sortie}
+const makers={court:holdout,orbit}
+
 function receiver(cast,x,y,z,w,d,opacity){
  const plane=new T.Mesh(new T.PlaneGeometry(w,d),new T.ShadowMaterial({color:0x181125,opacity,depthWrite:false}))
  plane.position.set(x,y,z);plane.rotation.x=-Math.PI/2;plane.receiveShadow=true;cast.add(plane)
@@ -53,21 +54,16 @@ export function build(){
  function prepare(name){
   if(cache.has(name))return cache.get(name)
   const room=new T.Scene(),cast=new T.Scene(),bridge=name==='court',mil=name==='bunker'
-  const city=['westminster','shibuya','runway','basalt'].includes(name)
-  room.userData.bay=bridge?'bridge':name
+  const city=name==='orbit'
+  room.userData.bay=bridge?'bridge':'basalt'
   lightSet(room,'room');lightSet(cast,'stage')
   const play=makers[name](room,cast,subjects)
-  receiver(cast,0,.002,1.2,name==='runway'?79:21,24,bridge?.56:.43)
+  if(bridge)receiver(cast,0,.002,1.2,name==='runway'?79:21,24,bridge?.56:.43)
   if(bridge)receiver(cast,0,.294,0,2.49,2.476,.55)
   look(room,cast);registerPass(room,cinema)
   const [color,fog,density,span,roomKey,actorKey,rim]=({
    court:[0xabc7ec,0x354869,.037,7.09,1.76,2.43,0x9bd9ff],
-   basalt:[0xff985d,0x844862,.045,8,2.85,2.128,0x54e8ff],
-   westminster:[0xffd898,0xe3bfb0,.021,16,2.782,2.494,0xffbe68],
-   shibuya:[0xb0dbff,0x4b5884,.044,8,1.26,1.974,0xff859b],
-   showroom:[0xffe6b7,0xd0a180,.022,11,1.81,2.073,0xffd191],
-   bunker:[0x99cff2,0x1a384a,.036,5,1.613,2.035,0x80ecf8],
-   runway:[0xffcd91,0x94a1bd,.017,34,2.589,2.457,0xace5ff]
+   orbit:[0xffd39f,0x223562,.008,17,2.726,2.633,0x71d8ff]
   })[name]
   for(const s of [room,cast]){
    const key=s.getObjectByName('Sunlight'),actor=s===cast
@@ -77,7 +73,7 @@ export function build(){
    key.shadow.camera.updateProjectionMatrix()
    key.shadow.mapSize.setScalar(actor?1536:2048)
    key.shadow.normalBias=actor?.0025:.006
-   key.shadow.autoUpdate=actor||mil||bridge||name==='showroom'||name==='westminster'
+   key.shadow.autoUpdate=actor||city||mil||bridge||name==='showroom'||name==='westminster'
    key.shadow.needsUpdate=true
    s.fog=new T.FogExp2(fog,density)
    s.environmentIntensity=actor?.32:city?.35:.26
@@ -97,42 +93,27 @@ export function build(){
   const dist=(a,b)=>at(a).distanceTo(at(b))
   const face=(a,label,r)=>report('lens',label,dist(camera,a.head)-r)
   if(loc==='court'){
-   face(s.E,'Emperor',.822);face(s.nate,'Nate',.326)
-   report('plate','base',s.parcel.position.y-.629)
-   if(t>.981&&t<1.081)report('toe','obstacle',.198-dist(s.toe,s.stop))
-   if(t>=7.933&&t<8.062)report('hand','box',.13-dist(s.rig.left,s.parcel))
-   if([304,305,323,324,343,344].includes(Math.round(t*30)))report('hand','pat',.077-dist(s.rig.left,s.spot))
-   if(t>=19.099)report('cushion','frame',s.seat.position.y-.395)
-   if(t>46.79)report('hand','too far',dist(s.rig.left,s.crust)-.06)
-   for(const {a,j,d} of s.army)face(a,'guard '+d+' '+j,.392)
-  }else if(loc==='basalt'){
-   for(const {a} of s.rocks)face(a,'sleepers',.36)
-  }else if(loc==='westminster'){
-   face(s.guard,'London guard',.484)
-   if(t<29.791)for(let j=0;j<2;j++)report('hand','rifle '+j,.013-dist(s.guard.limbs[j].hand,[s.h1,s.h2][j]))
-   report('weapon','stone',s.gun.position.y-.112)
-   for(const {q} of s.team)face(q,'troops',.37)
-  }else if(loc==='shibuya'){
-   s.bench.forEach((q,j)=>{face(q,'commuter '+j,.369);if(j)report('passenger '+j,'neighbor',dist(q.head,s.bench[j-1].head)-.652)})
-  }else if(loc==='showroom'){
-   for(const q of s.shoppers)face(q,'battalion',.34)
-   report('bed','frame',s.mat.position.y-.503)
-   for(const [j,q] of s.shoppers.slice(0,3).entries()){
-    const top=s.mat.position.y+.222*s.mat.scale.y
-    for(const limb of q.limbs){
-     const foot=at(limb.foot)
-     report('foot '+j+' '+limb.d,'mattress edge',Math.max(foot.z-.946,foot.y-.067-top))
-    }
-    if(j)report('shopper '+j,'neighbor',dist(q.head,s.shoppers[j-1].head)-.667)
+   face(s.E,'Emperor',.836);face(s.nate,'Nate',.342)
+   for(const {a,j,d} of s.army)face(a,'guard '+d+' '+j,.39)
+   if(t>.599&&t<.917)report('hand','lift pizza',.011-dist(s.E.limbs[0].hand,s.goal))
+   if(t>=1.546&&t<1.724)report('hand','pizza',.113-dist(s.rig.left,s.wedge))
+   if(t>6.51&&t<12.611)face(s.scanned,'scan',.747)
+   if(s.root.visible&&t>6.6)report('lens','button',dist(camera,s.button)-.209)
+   if(t>21.963)face(s.carter,'Carter',.207)
+   if(t>24.213&&t<24.323)report('shield','right palm',.027-dist(s.palm,s.impact))
+   if(t>35.291){
+    report('staff','fixed length',.0001-Math.abs(.731-dist(s.start,s.end)))
+    report('stick','deck',Math.min(at(s.start).y,at(s.end).y)-.028)
    }
-  }else if(loc==='bunker'){
-   face(s.carter,'Carter',.196)
-   for(const q of s.watch)face(q,'watch',.144)
-  }else if(loc==='runway'){
-   face(s.fighter.pilot,'pilot',.148)
-   report('plane','pavement',s.fighter.body.position.y-1.399)
+   if(t>=35.292&&t<38.019)report('hand','handle',.006-dist(s.hand,s.rig.left))
+   if(t>=38.032)report('hand','emperor grip',.006-dist(s.E.limbs[1].hand,s.grip))
+   if(t>=40.292&&t<41.396)report('tip','two inches',.0005-Math.abs(dist(s.end,s.bull)-.0508))
+   if(t>41.747&&t<44.056)s.hands.forEach((h,j)=>report('hand','push '+j,.006-dist(h,s.grips[j])))
+   if(t>48.12)report('lens','kitten',dist(camera,s.catHead)-.171)
+  }else{
+   report('lens','Earth',dist(camera,s.earth)-5.85)
+   for(const {ship,j} of s.fleet)report('camera','saucer '+j,dist(camera,ship)-ship.scale.x)
   }
  }
  return {get room(){return active?.room},get cast(){return active?.cast},camera,subjects,pose,contacts}
 }
-
