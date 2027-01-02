@@ -3,17 +3,21 @@ import {cameraPath} from './studio/direction.js'
 export const duration=54
 // At each cut both scene and place change. Each scene has a single continuous dolly.
 const reel=[
-[0,'avenue','First contact','A landing patrol passes the burning taxi','Residents surrender at house 317','Crane down beside the lead scout then arc toward the knees',[
- [0,5.71,1.11,10.82,-5,3.86,9.43,48,.038],
- [1.06,4.09,1.19,10.21,-4,2.87,9.41,48,-.02],
- [1.76,2.78,1.04,10.73,-1.56,1.18,9.77,35,-.032],
- [2.28,2.75,.921,10.721,-.86,1.17,9.63,36,.017],
- [2.78,2.279,1.96,9.24,.074,1.156,5.52,44,.044],
- [3.48,.71,1.404,6.36,.08,1.055,2.34,33,.01],
- [4.68,-.42,.549,6.19,-.032,.794,2.322,35,-.015],
- [5.26,-.47,.597,5.933,.02,.798,2.319,35,0],
- [5.866666666666666,.134,1.597,5.113,.415,1.403,1.84,38,0]]],
-[176,'flat','Day three','Nate yawns, reaches for his phone and orders another remote','He gives up while the first remote is beneath his ankle','Glide past the table, pivot down on the hoodie and follow his hand',[
+[0,'avenue','First contact','A fleet descends across the grid','Patrols overrun a burning intersection','Dive from the skyline into the invasion, staying on the same avenue',[
+ [0,33.24,45.05,15.03,-7.44,1.04,8.17,55,.063],
+ [.66,24.41,37.13,13.29,-6.428,2.72,8.797,51,.039],
+ [1.22,12.415,18.9,11.07,-5.39,1.55,9.17,45,-.018],
+ [1.671,6.06,5.19,10.13,-4.211,1.432,9.633,44,-.051],
+ [2.14,4.32,2.09,10.82,-2.648,1.288,9.579,42,.015],
+ [2.76,2.3,.922,10.67,-.613,1.204,9.705,45,.022]]],
+[83,'plaza','Mass surrender','Citizens are already on their knees','Guards seal off the capitol','Descend across the rows to eye level with a terrified family',[
+ [2.77,-4.3,26.38,24.65,.23,1.33,-16.71,53,-.019],
+ [3.57,-2.77,20.17,18.428,0,1.22,-13.81,51,-.009],
+ [4.18,-1.99,10.118,10.85,0,.94,-7.19,46,.026],
+ [4.92,-.82,1.451,5.054,0,.724,-.211,35,.008],
+ [5.42,-.37,.593,4.105,.02,.718,.02,33,-.014],
+ [5.86,.13,.719,3.54,.061,.742,.035,36,0]]],
+[176,'flat','Day three','Nate yawns, reaches for his phone and orders another remote','The remote waits at the end of the table, in line with his shoes','Glide past the table, pivot down on the hoodie and follow his hand',[
  [5.87,.572,1.151,3.341,-.07,.941,.048,38,.014],
  [7.09,-.392,1.54,2.328,-.231,.854,.179,36,-.013],
  [7.85,-.538,2.521,1.543,-.318,.85,.238,37,-.115],

@@ -1,3 +1,4 @@
+import {invasion} from './urban.js'
 import {T,group,box,bar,ball,cyl,mat,lit,gold,ink,cream,shadow,batch,pi,S,C,ease,lerp,aura,seed,V} from './production.js'
 import {mapleAvenue} from './environment/index.js'
 import {car} from './environment/vehicles.js'
@@ -7,7 +8,8 @@ import {actor} from './people.js'
 import {imperial} from './legion.js'
 export function build(room,cast,view){
  mapleAvenue(room,cast)
- const burn=effects(cast,{blastAt:1.735}),r=seed(424)
+ const advance=invasion(room,cast)
+ const burn=effects(cast,{blastAt:1.82,fires:[[-5.75,12.715,.46,1],[5.3,12.64,.43,.94],[12.7,17.4,6.2,1.18],[-23,19,5.7,1.2],[25,9.9,.5,.83],[-2,24,5,1.4],[-25,5.2,1,1.4],[-14,-1,5.7,1.7],[18,-3,5.3,1.7],[-32,8,.51,1.25],[-19,12,.5,.91]]}),r=seed(424)
  for(const [n,x,z] of [[2,-5.7,12.65],[4,5.33,12.7],[0,-6.4,6.48],[1,10,6.44],[3,-13,11.4],[5,13.6,12.8],[1,19,6.4],[4,-19,5.8]]){
   const c=car(cast,n,z);c.drive(x);c.p.rotation.y=(z>10?pi:0)+(r()-.5)*.32
  }
@@ -25,7 +27,7 @@ export function build(room,cast,view){
  batch(fleet)
  const squad=group(cast)
  const troops=Array.from({length:5},()=>imperial(squad))
- const sentries=Array.from({length:3},()=>imperial(cast))
+ const sentries=Array.from({length:8},()=>imperial(cast))
  const mob=group(cast)
  const crowd=[[0,.07,2.48,1.04],[1,-1,2.21,.96],[2,1.13,2.34,1],[3,2.18,2.17,1.01],[4,-2.09,2.69,.9]].map(([i,x,z,s])=>{
   shadow(mob,x,z,.83,.54,.009,.72)
@@ -66,7 +68,7 @@ export function build(room,cast,view){
    scene.fog.color.set(0xe6c8a4).lerp(new T.Color(0x7487ae),shade)
   }
   room.backgroundIntensity=.81-.68*shade
-  burn(t)
+  burn(t);advance(t)
   const grow=ease(19.24,21.89,t)
   fleet.position.x=.51*t;fleet.position.z=S(t*.7)*2
   flagship.visible=!planes
@@ -81,10 +83,10 @@ export function build(room,cast,view){
   lightbelt.forEach((q,j)=>{const u=(t*.67+j*.25)%1;q.position.y=-2-u*5.1;q.scale.setScalar(.729+u*.94);q.material.opacity=.38*S(pi*u)})
   for(const [j,a] of sentries.entries()){
    a.root.visible=t<6
-   if(t<6)a.pose(t,[-1.177,.685,1.939][j],0,1.17,{anger:1,s:.915,turn:.23*S(j*2+t*2),lean:.09,nod:.16,R:[.33,.025,.48],L:[-.35,-.24,.19]})
+   if(t<6)a.pose(t,-3.6-(j%4)*1.17+1.212*t,-.103,j<4?8.313:11.676,{yaw:pi*.477,anger:1,walk:.84,phase:j+1.3,s:.924,turn:.168*S(j*2+t*2),lean:.09,nod:.046,R:[.33,.025,.48],L:[-.35,-.24,.19]})
   }
   if(squad.visible)troops.forEach((a,i)=>{
-   a.pose(t,-3.58-i*1.39+1.22*t,-.103,9.82+(i%2?1.35:-.29)+.086*t,{yaw:pi*.474,anger:1,walk:.81,phase:i,turn:-.24,s:i?.89:1.03})
+   a.pose(t,-3.58-i*1.39+1.22*t,-.103,9.44+(i%2?1.069:0)+.067*t,{yaw:pi*.474,anger:1,walk:.81,phase:i,turn:-.24,s:i?.89:1.03})
   })
   if(mob.visible)for(const {person:a,x,z,s,i} of crowd){
    const c=panic?1-ease(20.97+i*.073,21.91+i*.085,t):ease(3.47+i*.137,4.29+i*.137,t),lift=-.316*c,raise=ease(2.81+i*.13,3.64+i*.13,t)

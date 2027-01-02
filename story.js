@@ -1,3 +1,4 @@
+import {plaza} from './urban.js'
 import {T,V,mat,group,box,pi,S,C,ease,lerp} from './production.js'
 import {lightSet} from './src/finishes.js'
 import {look} from './environment/lookdev.js'
@@ -12,8 +13,9 @@ export * from './timing.js'
 export const visualPlan={
  locations:[
   {name:'Maple Avenue',at:.23,detail:'Brick terraces, parked vehicles, trees, landing column on wet asphalt'},
+  {name:'Court Square',at:4.76,detail:'Mass surrender below the capitol, alien sentries line the square'},
   {name:'317',at:11.44,detail:'Daylit lounge, woven rug, corduroy and pizza boxes'},
-  {name:'Umbra',at:22.96,detail:'Daylight drains away over the pots at the entrance'},
+ 
   {name:'Blue hour',at:30.45,detail:'Glass showers through the sash and the curtains billow'},
   {name:'Command',at:48.21,detail:'Conduit runs, radar consoles, hydraulic blast doors and trip lights'}
  ],
@@ -34,7 +36,7 @@ export const cameraObstacles=[
  {name:'Street lamp',location:'avenue',center:[-4.54,2.45,4.03],size:[.24,5,.24],margin:.1}
 ]
 export function build(wide=true){
- const camera=new T.PerspectiveCamera(38,16/9,.028,154)
+ const camera=new T.PerspectiveCamera(38,16/9,.028,260)
  const travel=operator(camera)
  const subjects={}
  const cache=new Map()
@@ -43,7 +45,7 @@ export function build(wide=true){
   const room=new T.Scene(),cast=new T.Scene()
   const ext=name==='avenue'
   if(!ext){lightSet(room,'room');lightSet(cast,'stage')}
-  const play=({flat:home,avenue:street,bunker:headquarters})[name](room,cast,subjects)
+  const play=({flat:home,avenue:street,bunker:headquarters,plaza})[name](room,cast,subjects)
   if(!ext){
    look(room,cast);registerPass(room,cinema)
    for(const s of [room,cast]){
@@ -55,13 +57,20 @@ export function build(wide=true){
     s.fog=new T.FogExp2(living?0xffcca1:0x426c86,living?.031:.073)
     s.environmentIntensity=s===cast?.32:.23
    }
+   if(name==='plaza')for(const s of [room,cast]){
+    const k=s.getObjectByName('Sunlight')
+    k.target.position.set(0,2,-13);k.position.set(-16,30,7)
+    Object.assign(k.shadow.camera,{left:-30,right:30,top:30,bottom:-30,near:1,far:90})
+    k.shadow.camera.updateProjectionMatrix();k.intensity=2.85;s.environmentIntensity=.48
+    s.children.find(o=>o.isHemisphereLight).intensity=.83
+   }
    if(livingRoom(name))subjects.paw=subjects.paws[1]
   }
   cache.set(name,{room,cast,play})
   return cache.get(name)
  }
  function livingRoom(name){return name==='flat'}
- if(typeof window==='undefined')for(const name of ['flat','avenue','bunker'])prepare(name)
+ if(typeof window==='undefined')for(const name of ['flat','avenue','plaza','bunker'])prepare(name)
  let active=cache.get('avenue')
  function pose(t,i=indexAt(t)){
   active=prepare(shots[i].location)
@@ -93,6 +102,8 @@ export function build(wide=true){
    }
   }else if(bay==='avenue'){
    if(t<5.84)report('lens','lead patrol',camera.position.distanceTo(pos(soldier.head))-.496)
+  }else if(bay==='plaza'){
+   report('civilians','mass surrender',subjects.total-2000)
   }else{
    report('lens','Carter head',camera.position.distanceTo(pos(carter.head))-.28)
    report('door','officer',pos(carter.body).z-pos(hatch).z-.395)
