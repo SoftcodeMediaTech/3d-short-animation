@@ -101,8 +101,8 @@ function palm(root,d,flesh){
   hand.rotation.set(...(rotation??[raised?.14:2.73,raised?-.23*d:1.1*d,raised?-.16*d:0]))
   digits.forEach((f,j)=>{
    f.rotation.z=kind==='open'?(1.5-j)*.187*d:0
-   f.rotation.x=kind==='open'?.076:kind==='point'&&!j?.013:1.93
-   f.scale.y=kind==='open'||(kind==='point'&&!j)?1:.592
+   f.rotation.x=kind==='open'?.076:kind==='point'&&!j?.013:2.155
+   f.scale.y=kind==='open'||(kind==='point'&&!j)?1:.72
   })
   thumb.rotation.z=d*(kind==='open'?.894:.379);thumb.rotation.x=kind==='open'?.083:1.291
  }
@@ -129,7 +129,8 @@ export function actor(p,id,{guard=false}={}){
  m.name='Jacket';denim.name='Denim'
  const flesh=mat(color,.63);flesh.name='Skin'
  form(body,flesh,[[.179,.077,.072],[.274,.069,.067],[.361,.076,.077,.007]],16)
- form(root,denim,[[-.083,.114,.087],[.013,.144,.105],[.082,.129,.09]],16,.74).name='Hips'
+ const pelvisMesh=form(root,denim,[[-.083,.114,.087],[.013,.144,.105],[.082,.129,.09]],16,.74)
+ pelvisMesh.name='Hips'
  jacket(body,m,lining,trim,id,guard)
  if(service)dress(body,head,m,guard)
  const face=portrait(head,color,hair,id,guard)
@@ -139,7 +140,7 @@ export function actor(p,id,{guard=false}={}){
   const kneel=o.kneel??Math.min(1,Math.max(0,-lift/.316)),breath=.006*S(t*4+id)
   const pelvis=.927-.49*kneel
   root.position.set(x,0,z);root.rotation.y=heading;root.scale.setScalar(scale)
-  root.getObjectByName('Hips').position.set(0,pelvis,-.059*kneel)
+  pelvisMesh.position.set(0,pelvis,-.059*kneel)
   body.position.set(0,pelvis+.275+breath,.226*pitch-.052*kneel)
   body.rotation.set(pitch,0,tilt)
   head.position.set(0,.437,.027);head.rotation.set(nod-pitch*.59,turn,-tilt*.51)
@@ -148,7 +149,7 @@ export function actor(p,id,{guard=false}={}){
    const key=d>0?'L':'R'
    const hip=[d*.089,pelvis,-.056*kneel],ankle=[d*.123,.08+.037*kneel,-.262*kneel]
    const knee=hinge(hip,ankle,[d*.109,0,1],.434,.423)
-   const planted=[d*.136,.093,.181]
+   const planted=[d*.136,.089,.181]
    for(let j=0;j<3;j++)knee[j]=lerp(knee[j],planted[j],ease(.46,1,kneel))
    span(thigh,hip,knee);span(leg,knee,ankle)
    shoe.position.fromArray(ankle);shoe.rotation.set(-1.314*kneel,.14*d,0)
@@ -156,7 +157,9 @@ export function actor(p,id,{guard=false}={}){
    const wrist=new T.Vector3(...world).sub(body.position).applyQuaternion(body.quaternion.clone().invert()).toArray()
    const raised=world[1]>pelvis+.315
    const shoulder=[(service?.225:.207)*d,.149,0]
-   const elbow=hinge(shoulder,wrist,[d*.343,-1,-.62],.306,.269)
+   // Bend toward the ground in surrender, keeping each elbow inside its own row.
+   const pole=raised&&!service?[d*.14,-.93,.79]:[d*.343,-1,-.62]
+   const elbow=hinge(shoulder,wrist,pole,.302,.266)
    span(arm,shoulder,elbow);span(sleeve,elbow,wrist)
    hand(wrist,goal.kind??'grip',raised,goal.rotation)
   }

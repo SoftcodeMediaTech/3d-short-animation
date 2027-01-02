@@ -123,14 +123,14 @@ export function build(room,cast,view){
   halo.material.opacity=.41+.18*C(t*15)
   const x=-.16-.616*scare
   carter(t,x,.23,scare>.38?'doubletake':order>.5?'angry':'focus',{pose:'rest',scale:1.026,heading:-.16+.46*order+scare*1.19,turn:.13*S(t*3)+.741*scare,nod:-.059+.037*S(t*5)+.045*wave,speak:order*(.42+.38*S(t*16)),pitch:.11*order-.086*scare,
-   hands:{L:{target:[.298+.148*order,.79+.557*order+.346*scare,.137+.216*order],rotation:[2.67-1.17*order,.21,-.66*order],kind:order>.3?'point':'grip'},R:{target:[-.3-.062*wave,.811+.601*wave+.388*scare,.096+.133*wave],rotation:[2.69-2.58*wave,0,.27*wave],kind:wave>.16?'open':'grip'}}})
+   hands:{L:{target:[.298+.148*order,.79+.557*order+.346*scare,.137+.216*order],rotation:[2.67-1.17*order-1.28*scare,.21+.65*scare,-.66*order],kind:order>.3?'point':'grip'},R:{target:[-.3-.062*wave,.811+.601*wave+.388*scare,.096+.133*wave],rotation:[2.69-2.58*wave-1.31*scare,-.53*scare,.27*wave],kind:wave>.16?'open':'grip'}}})
   shade.position.x=x
   for(let j=0;j<2;j++){
    let d=j?1:-1
    guards[j](t,d*2.224,-.259,'worry',{pose:'rest',scale:.964,heading:pi-d*(.146+scare*1.435),turn:.186*S(t*2),pitch:.09,hands:{R:{target:[-.233,.85,.283]},L:{target:[.233,.878,.317]}}})
    door[j].position.x=d*(.514+1.122*open)
    troops[j].root.visible=t>48.86
-   if(t>48.86)troops[j].pose(t,d*.446,-.001,-2.74+2.32*ease(49+j*.218,50.69+j*.43,t),{s:.974,walk:Q(t,49,49.21,50.39,50.93),anger:.95,phase:j,turn:-.317*d-.232,nod:.067, R:[.35,-.133,.375]})
+   if(t>48.86)troops[j].pose(t,d*.478,-.001,-2.74+2.32*ease(49+j*.218,50.69+j*.43,t),{s:.974,walk:Q(t,49,49.21,50.39,50.93),anger:.95,phase:j,turn:-.317*d-.232,nod:.067, R:[.35,-.133,.375]})
   }
  }
 }

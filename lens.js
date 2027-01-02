@@ -17,7 +17,7 @@ const reel=[
  [4.18,-1.99,10.118,10.85,0,.94,-7.19,46,.026],
  [4.92,-.82,1.451,5.054,0,.724,-.211,32,.008],
  [5.42,-.37,.593,3.91,.02,.666,.02,27.5,-.014],
- [5.86,.13,.719,3.41,.061,.769,.035,26,0]]],
+ [5.86,.13,.719,3.53,.061,.726,.035,26.8,0]]],
 [176,'flat','Day three','Nate orders a remote, then jets cross the eclipse as the lens exits and returns through the open sash','Nate opens one eye and fights a hidden cat for the plaid','Track the remote and fly through the open sash both ways, descend to the rug',[
  [5.87,.572,1.151,3.341,-.07,.941,.048,38,.014],
  [7.09,-.392,1.54,2.328,-.231,.854,.179,36,-.013],

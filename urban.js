@@ -198,7 +198,7 @@ export function plaza(room,cast,view){
   }
   for(const d of [-1,1]){
    if(front){
-    part('block',ink,fx+d*.05,fy-.02,bend+.165,.044,.014,.013,d*.081)
+    part('block',ink,fx+d*.05,fy-.02,bend+.173,.042,.014,.014,d*.081)
     part('block',h,fx+d*.05,fy+.018,bend+.174,.068,.012,.017,-d*.253)
     part('limb',f,fx+d*.119,fy-.021,bend+.041,.038,.072,.047)
     part('block',coat,d*.077,.864,bend*.57+.119,.048,.148,.039,-d*.52)
@@ -207,8 +207,8 @@ export function plaza(room,cast,view){
    part('limb',pants,d*.115,.294,.064,.211,.519,.215,d*.05,-.572)
    part('block',ink,d*.123,.082,-.323,.156,.149,.219)
    const up=.987+.16*r(),spread=.312+.046*r()
-   part('limb',jacket,d*.258,.746,bend*.39+.024,.153,.36,.161,-d*.437,-.13)
-   part('limb',jacket,d*.333,(.626+up)/2,bend+.065,.121,up-.565,.128,.098*d,.296)
+   part('limb',jacket,d*.248,.754,bend*.39+.063,.16,.35,.161,d*.396,-.51)
+   part('limb',jacket,d*(.307+spread)*.5,(.626+up)/2,bend+.097,.131,up-.551,.139,-.089*d,.227)
    part('chest',f,d*spread,up+.051,bend+.137,.091,.138,.059,-.167*d)
    if(front){
     for(let k=-1;k<3;k++)part('limb',f,d*(spread+k*.024),up+.139-.013*Math.abs(k),bend+.137,.021,.101,.024,-.176*d*k)
@@ -225,7 +225,8 @@ export function plaza(room,cast,view){
  detail.finish()
  const lead=Array.from({length:7},(_,i)=>{
   const x=(i-3)*1.031
-  shadow(cast,x,.11,.94,.79,.012,.75)
+  shadow(cast,x,.034,.89,.88,.009,.79)
+  for(const d of [-1,1])shadow(cast,x+.136*d,.176+.054*S(i),.365,.362,.008,.92)
   return actor(cast,[4,5,1,0,2,3,1][i])
  })
  const police=[-1,1].map(d=>imperial(cast))
@@ -235,9 +236,9 @@ export function plaza(room,cast,view){
   room.fog.color.set(0xe6af87);cast.fog.color.set(0xf6b377)
   flotilla.position.x=1.53*(t-3)
   for(let j=0;j<lead.length;j++){
-   const x=(j-3)*1.031,y=1.047+.044*S(t*4+j),hands={}
-   for(const d of [-1,1])hands[d>0?'L':'R']={target:[d*(.336+.036*S(t*6+j)),y+.053*S(8*t+d+j),.257],rotation:[-.147,-d*.33,-d*.21],kind:'open'}
-   lead[j](t,x,.054*S(j),j===3?'yikes':'worry',{scale:1+.047*S(6.94*j),pose:'rest',lift:-.316,pitch:.214+.067*S(t*2+j),heading:-x*.04,turn:.19*S(2*t+j),nod:.067+.16*S(t*3+j),hands,feet:{L:[.123,.108,-.241],R:[-.125,.108,-.199]}})
+   const x=(j-3)*1.031,y=1.064+.038*S(t*4+j),hands={}
+   for(const d of [-1,1])hands[d>0?'L':'R']={target:[d*(.346+.026*S(t*6+j)),y+.053*S(8*t+d+j),.257],rotation:[-.147,-d*.33,-d*.21],kind:'open'}
+   lead[j](t,x,.054*S(j),j===3?'yikes':'worry',{scale:1+.047*S(6.94*j),pose:'rest',lift:-.316,pitch:.214+.067*S(t*2+j),heading:-x*.04,turn:.19*S(2*t+j),nod:.107+.15*S(t*3+j)+.265*ease(5.12,5.84,t),hands,feet:{L:[.123,.108,-.241],R:[-.125,.108,-.199]}})
   }
   police.forEach((a,i)=>a.pose(t,(i?1:-1)*3.85,0,.865,{anger:1,turn:(i?-.6:.6),s:.944,walk:.03}))
  }
