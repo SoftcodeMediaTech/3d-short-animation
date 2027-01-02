@@ -421,7 +421,7 @@ export function emporium(room,cast,v){
    const cushion=flight*(.816-.128*compress)+2.54*flight*(1-flight)
    const turn=lead?leap:spread*.38*side
    const rest=lead?ease(40.343,40.848,t):0
-   q.pose(t,x,cushion+.004+.011*rest,z,{yaw:pi*(1-turn),s:.804,phase:i*1.63,walk:lead?.911*(1-ease(launch-.244,launch+.039,t)):.915*(1-run),rest,lean:.174-.567*rest,
+   q.pose(t,x,cushion+.004+.014*rest,z,{yaw:pi*(1-turn),s:.804,phase:i*1.63,walk:lead?.911*(1-ease(launch-.244,launch+.039,t)):.915*(1-run),rest,lean:.174-.567*rest,
     jump:hop/.804,sit:rest,wave:.764*leap*(1-rest),nod:.092*S(t*4+i),tilt:.078*C(i+t*4)})
    q.root.children.find(o=>o.material?.transparent).visible=flight<.178
   })
