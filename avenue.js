@@ -90,7 +90,7 @@ export function build(room,cast,view){
    if(t<6)a.pose(t,-3.6-flanks[j%4]+1.212*t,-.103,j<4?8.313:11.676,{yaw:pi*.477,walk:.84,phase:j+1.3,s:.924,turn:.168*S(j*2+t*2),lean:.09,nod:.046})
   }
   if(squad.visible)troops.forEach((a,i)=>{
-   a.pose(t,-3.58-column[i]+1.22*t,-.103,9.44+(i%2?1.069:0)+.067*t,{yaw:pi*.474,walk:.81,phase:i,turn:-.11,s:i?.899:1.003})
+   a.pose(t,-3.58-column[i]+1.22*t,-.103,9.44+(i%2?1.069:0)+.067*t,{yaw:pi*.474,walk:.81,phase:i,turn:-.11+.122*S(3*t+i*2),nod:-.116*ease(1.83,2.19,t)+.048*C(5*t+i),talk:.4+.37*S(8.1*t+i),s:i?.899:1.003})
   })
   if(mob.visible)for(const {person:a,x,z,s,i} of crowd){
    const c=panic?1-ease(20.97+i*.073,21.91+i*.085,t):ease(3.47+i*.137,4.29+i*.137,t),lift=-.316*c,raise=ease(2.81+i*.13,3.64+i*.13,t)

@@ -190,14 +190,32 @@ export function build(room,cast,view){
   const yawn=Q(t,10.22,10.72,11.29,11.95)
   const blink=Q(t,7.76,7.84,7.88,7.97)+Q(t,12,12.07,12.18,12.4)+Q(t,17,17.12,17.22,17.36)+Q(t,21.2,22.2,24.125,24.49)+Q(t,30,30.08,30.26,30.57)+Q(t,33.21,33.31,33.47,33.58)+Q(t,52.7,52.82,54,55)
   const mood=[[0,'doze'],[7.47,'sleepy'],[8.8,'smug'],[10.43,'yawn'],[11.42,'sleepy'],[12.97,'focus'],[14.52,'happy'],[15.52,'bored'],[16.4,'doubt'],[17.55,'deadpan'],[20,'wink'],[25.61,'smug'],[27,'sleepy'],[29.81,'sideeye'],[31.28,'doubt'],[32.76,'angry'],[34.41,'focus'],[35.31,'angry'],[36.505,'doubletake'],[36.74,'grit'],[37.2,'angry'],[37.41,'grit'],[38.03,'angry'],[38.22,'grit'],[38.78,'angry'],[39.12,'grit'],[50,'smug']].filter(k=>k[0]<=t).at(-1)[1]
-  const settle=.022*S(t*2.1)+.046*force
+  // The eyes commit first. His free hand and shoulders follow, even while
+  // the phone hand, hook, and fabric are constrained to their own targets.
+  const stretch=Q(t,9.92,10.78,11.07,11.94)
+  const flinch=Q(t,29.51,29.67,29.75,30.39)
+  const follow=Q(t,30.98,31.69,32.81,33.82)
+  const glance=Q(t,8.11,8.27,8.71,9.32)-.93*Q(t,12.29,12.6,13.57,14.09)
+     +.87*Q(t,15.61,15.79,16.88,17.19)-.66*Q(t,24.36,24.64,25.27,25.72)
+     -.68*Q(t,28.22,28.41,28.96,29.14)+.88*Q(t,32.47,32.65,33.48,33.97)
+     +.66*Q(t,36.31,36.55,37.72,38.11)-.79*Q(t,51.56,51.71,52.34,52.6)
+  const breathe=S(t*2.21+.43*S(t*1.18))+.26*S(t*4.43-.71)
+  const weight=(1-.76*fish)*(1-.84*phone)
+  const shrug=Q(t,17.077,17.37,17.58,18.16)+.72*Q(t,24.32,24.76,25.04,25.51)
+  const settle=.022*S(t*2.1)+.046*force+.011*weight*breathe
+  const squeeze=Q(t,9.54,9.61,9.65,9.74)+Q(t,15.36,15.43,15.47,15.58)+Q(t,28.84,28.92,28.96,29.12)
+  const toe=Q(t,6.32,6.57,6.77,7.34)+Q(t,10.19,10.84,11.2,11.94)+Q(t,31.7,31.99,32.12,32.42)
   cradle.position.set(-.075-.058*force,.724-.006*cat+.016*nate,.209+.024*cat)
   cradle.rotation.set(0,1.132-.387*hook.body-.138*active.body,1.259+settle+.054*jerk.body-.062*hook.body-.055*load+.024*cat,'ZYX')
   const posL=[.201-.28*phone,.828+.173*phone,.155+.246*phone-.094*load],posR=[-.281-.194*fish+.035*reach+.047*force,.83+.203*phone-.176*reach+.049*fish+.093*force,.185+.203*phone-.024*fish+.112*lift*fish-.063*force+.128*reach]
-  hero(t,0,0,mood,{y:-.654,pose:'rest',pitch:-.044-.02*yawn+.074*active.body+.052*jerk.body+.055*cat-.054*nate,turn:-.79-.16*hook.head+.17*load+.48*active.head-.22*Q(t,8.44,8.94,10.16,10.41),look:.53*hook.eyes+.57*reach-.24*active.eyes-.68*jerk.eyes+.08*S(2*t),lookY:.35*fish+.24*reach,blink,nod:.082+.24*fish-.145*load-.092*force+.132*phone-.104*yawn,tilt:-.2+.249*load+.06*cat+.073*C(2.36*t),hands:{
-   L:{target:posL,kind:phone?'point':'relax',pole:[1,-.61,.01],rotation:[-.4,0,.57]},
+  posL[1]+=.044*stretch+.024*shrug-.052*flinch+.029*force+.011*breathe
+  posL[2]+=.065*stretch+.038*shrug+.043*flinch+.016*S(2.8*t)
+  posR[1]+=weight*(.015*breathe-.028*flinch-.011*follow)
+  posR[2]+=.019*weight*flinch
+  hero(t,0,0,mood,{y:-.654,pose:'rest',breath:breathe,lean:weight*(.018*breathe+.017*shrug),pitch:-.044-.025*stretch+.036*flinch-.02*yawn+.074*active.body+.052*jerk.body+.055*cat-.054*nate,turn:-.79+.072*glance+.096*follow-.077*flinch-.16*hook.head+.17*load+.48*active.head-.22*Q(t,8.44,8.94,10.16,10.41),look:.292*glance+.53*hook.eyes+.57*reach-.24*active.eyes-.68*jerk.eyes+.08*S(2*t),lookY:.35*fish+.24*reach+.47*follow-.21*flinch+.055*S(3.41*t),blink:Math.max(blink,squeeze),nod:.082+.031*breathe+.109*follow-.064*flinch-.049*shrug+.24*fish-.145*load-.092*force+.132*phone-.104*yawn,tilt:-.2+.249*load+.06*cat+.073*C(2.36*t),hands:{
+   L:{target:posL,kind:phone?'point':'relax',pole:[1,-.61,.01],rotation:[-.4+.28*stretch+.13*shrug,.067*S(3.1*t),.57+.33*stretch+.25*flinch+.15*force]},
    R:{target:posR,kind:fish||phone?'grip':reach?'point':'relax',pole:[-1,-.51,.13],rotation:[-.42,-.29,-.079]}
-  },feet:{L:[.089,.184,.102+.019*S(2*t)],R:[-.113,.124,.18+.172*hook.body+.015*S(t*2.1)]}})
+  },feet:{L:[.089,.184,.102+.033*toe+.019*S(2*t)],R:[-.113,.124,.18+.172*hook.body+.015*S(t*2.1)]}})
   hero.head.userData.expression=mood;p.updateWorldMatrix(true,true)
   const point=hero.arms[0].marker.getWorldPosition(V())
   // Fold up out of the hoodie at the wrist. Keep the grip fixed through the turn.

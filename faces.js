@@ -84,11 +84,11 @@ export function portrait(h,skin,hair,id,guard){
   h.userData.expression=expression
   const fear=['worry','yikes','doubletake','surprise'].includes(expression)
   const shock=['doubletake','yikes','surprise'].includes(expression)
-  const close=ease(.986,1,S(t*2.8+id*5.1))
+  const close=ease(.985,1,S(t*(2.38+.114*(id%5))+id*5.1+.27*S(t*1.8)))
   const tension=fear?-.285:expression==='angry'?.367:.14
   for(let {eye,brow,look,shut,d} of eyes){
    eye.scale.y=Math.max(.006,(1-close)*(shock?1.21:fear?.99:.77));shut.visible=close>.65
-   look.position.set((-.001+.005*(o.turn||0)*d),fear?.003:-.001,0)
+   look.position.set(-.001+.007*(o.turn||0)+.0026*S(t*4.21+id),.0014*S(t*3.6+id)+(fear?.003:-.001),0)
    brow.rotation.z=tension+.047*S(3*t+d+id)
    brow.position.y=(fear?.05:.038)+.003*S(6*t+id)
   }

@@ -121,16 +121,22 @@ export function build(room,cast,view){
   alarm.visible=t>=47.27&&t<49.35
   alarm.position.y=2.28-2.07*ease(47.27,48.989,t)
   halo.material.opacity=.41+.18*C(t*15)
+  const count=Q(t,41.57,41.77,41.91,42.36)+.87*Q(t,42.51,42.65,42.72,43.13)
+  const glance=Q(t,40.33,40.83,41.21,41.9)-Q(t,43.35,43.6,44.34,44.97)
+  const listen=Q(t,47.16,47.58,48.73,49.49)
+  const recoil=Q(t,49.42,49.68,49.91,50.47)
   const x=-.16-.616*scare
-  carter(t,x,.23,scare>.38?'doubletake':order>.5?'angry':'focus',{pose:'rest',scale:1.026,heading:-.16+.46*order+scare*1.19,turn:.13*S(t*3)+.741*scare,nod:-.059+.037*S(t*5)+.045*wave,speak:order*(.42+.38*S(t*16)),pitch:.11*order-.086*scare,
-   hands:{L:{target:[.298+.148*order,.79+.557*order+.346*scare,.137+.216*order],rotation:[2.67-1.17*order-1.28*scare,.21+.65*scare,-.66*order],kind:order>.3?'point':'grip'},R:{target:[-.3-.062*wave,.811+.601*wave+.388*scare,.096+.133*wave],rotation:[2.69-2.58*wave-1.31*scare,-.53*scare,.27*wave],kind:wave>.16?'open':'grip'}}})
+  carter(t,x,.23,scare>.38?'doubletake':order>.5?'angry':'focus',{pose:'rest',scale:1.026,heading:-.16+.46*order+scare*1.19,tilt:.042*S(t*3.33)+.072*recoil,turn:.239*glance-.277*listen+.13*S(t*3)+.741*scare,nod:-.059+.068*count-.138*listen-.107*recoil+.043*S(t*5)+.045*wave,speak:.39*recoil+order*(.42+.38*S(t*16)),pitch:.11*order+.032*count-.086*scare-.054*recoil+.029*S(3.22*t),
+   hands:{L:{target:[.298+.148*order+.021*S(4*t),.79+.557*order+.346*scare+.065*count+.144*recoil+.072*listen,.137+.216*order+.037*count+.035*C(t*4.1)],rotation:[2.67-1.17*order-1.28*scare,.21+.65*scare,-.66*order],kind:order>.3?'point':'grip'},R:{target:[-.3-.062*wave-.026*S(t*3.4),.811+.601*wave+.388*scare+.081*recoil+.041*wave*S(t*8),.096+.133*wave+.118*listen+.022*S(4.56*t)],rotation:[2.69-2.58*wave-1.31*scare,-.53*scare,.27*wave],kind:wave>.16?'open':'grip'}}})
   shade.position.x=x
   for(let j=0;j<2;j++){
    let d=j?1:-1
-   guards[j](t,d*2.224,-.259,'worry',{pose:'rest',scale:.964,heading:pi-d*(.146+scare*1.435),turn:.186*S(t*2),pitch:.09,hands:{R:{target:[-.233,.85,.283]},L:{target:[.233,.878,.317]}}})
+   const react=Q(t,48.79+.155*j,49.18+.19*j,49.76,50.4)
+   const consoleBeat=Q(t,40.31+j*.39,40.82+j*.35,43.5+j,45.44+j)
+   guards[j](t,d*2.224,-.259,'worry',{pose:'rest',scale:.964,heading:pi-d*(.146+scare*1.435),turn:.236*S(t*2+2*j)+.36*react*d,tilt:.048*C(3*t+j),nod:.051*S(t*3+j)-.205*react,pitch:.088+.046*S(4*t+j)-.13*react,hands:{R:{target:[-.233,.85+.054*S(5*t+j)+.254*react,.283+.064*consoleBeat]},L:{target:[.233,.878+.047*C(4*t+j)+.162*react,.317+.027*C(2*t+j)]}}})
    door[j].position.x=d*(.514+1.122*open)
    troops[j].root.visible=t>48.86
-   if(t>48.86)troops[j].pose(t,d*.478,-.001,-2.74+2.32*ease(49+j*.218,50.69+j*.43,t),{s:.914,walk:Q(t,49,49.21,50.39,50.93),phase:j,turn:-.219*d-.113,nod:-.097,mirrorWave:true,wave:j*.86*ease(50.02,50.76,t)})
+   if(t>48.86)troops[j].pose(t,d*.478,-.001,-2.74+2.32*ease(49+j*.218,50.69+j*.43,t),{s:.914,walk:Q(t,49,49.21,50.39,50.93),phase:j,turn:-.219*d-.113+.13*S(4.43*t+j),nod:-.097+.079*S(t*6.05+j),talk:.37+.31*S(9*t),mirrorWave:true,wave:j*.86*ease(50.02,50.76,t)})
   }
  }
 }

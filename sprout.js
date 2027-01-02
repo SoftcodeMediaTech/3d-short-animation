@@ -115,8 +115,9 @@ export function sprout(p,emperor=false){
   const {s=1,yaw=0,turn=0,nod=0,tilt=0,rest=0,jump=0,talk=0,wave=0}=o
   root.position.set(x,y,z);root.scale.setScalar(s);root.rotation.y=yaw
   const {slow,angle,stride}=move(t,o)
-  head.rotation.set(nod-.034-.045*(o.walk??0)+.018*S(slow+.6)+.121*rest,
-   turn-.097*stride,-tilt*.42+.031*S(slow)+wave*.089)
+  const alert=(1-rest)*(1-.65*wave)
+  head.rotation.set(nod+.055*alert*S(1.61*slow+.9)-.034-.045*(o.walk??0)+.018*S(slow+.6)+.121*rest,
+   turn-.097*stride+.082*alert*C(.93*slow),-tilt*.42+.031*S(slow)+wave*.089)
   head.userData.expression=wave>.4?'greet':rest>.8?'sleep':'smile'
   antennas.forEach((a,i)=>{
    const d=i?1:-1
@@ -127,7 +128,7 @@ export function sprout(p,emperor=false){
    pivot.scale.y=Math.max(.006,1-blink);lid.visible=blink>.805
    pivot.visible=!lid.visible
   }
-  mouth.scale.y=1+.155*talk+.037*S(slow)
+  mouth.scale.y=1+.178*talk+.075*S(slow)+.029*alert*C(5.4*slow)
   mouth.scale.z=mouth.scale.y
   floor.material.opacity=.59*(1-jump)
  }

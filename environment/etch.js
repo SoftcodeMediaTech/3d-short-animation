@@ -81,7 +81,7 @@ vec3 airLight(vec3 c,vec3 world,vec3 viewDir,float dist){
  float ember=street*(.19+.81*smoothstep(1.70,2.15,seconds))*exp(-.067*length(q.xz-vec2(-4.,10.)));
  mist+=vec3(1.14,.25,.043)*ember;
  // A low, dusty layer builds up beyond the foreground at the plaza.
- fog*=mix(1.,.83,plaza);
+ fog*=mix(1.,.83,plaza)*mix(1.,.77,street);
  return mix(c,mist,fog)+mist*sun*.044*exterior;
 }
 float toneAt(vec2 uv){
@@ -109,6 +109,10 @@ vec3 paperFinish(vec3 c,float z){
  float grad=length(slope);
  float occl=max(max(jumpAt(spot-a,z),jumpAt(spot+a,z)),max(jumpAt(spot-b,z),jumpAt(spot+b,z)));
  float faint=abs(mid-dot(sides,vec4(.25)));
+ // Smoke and additive blast sprites don't write depth. Fade a hidden edge
+ // according to its visible contrast instead of inking through the smoke.
+ float streetInk=1.-step(2.7666,seconds);
+ occl*=mix(1.,.08+.92*smoothstep(.015,.094,grad+faint),streetInk);
  float key=max(smoothstep(.119,.394,grad+.43*faint),occl*.93);
  float echo=abs(toneAt(spot+vec2(-2.34,2.13)*px+shift*px)-mid);
  float y=clamp(printLuma(c),0.,1.);
@@ -116,8 +120,8 @@ vec3 paperFinish(vec3 c,float z){
  float dry=tooth.b-.5;
  float bias=clamp(.71+.39*broad.g+.29*dry-.18*tools.r,.45,1.);
  float band=(1.-smoothstep(.28,.82,y));
- float hatch=tools.r*band+tools.g*(1.-smoothstep(.12,.45,y))*.75;
- float ivory=tools.g*smoothstep(.37,.88,y);
+ float hatch=tools.r*band+tools.g*(1.-smoothstep(.13,.48,y))*.78;
+ float ivory=tools.g*smoothstep(.32,.85,y);
  vec3 ink=vec3(.061,.049,.119);
  vec3 paper=vec3(1.,.947,.811);
  // Split-print curve after the ACES shoulder, before the key is laid down.
@@ -127,8 +131,8 @@ vec3 paperFinish(vec3 c,float z){
  c=clamp(c*.954+vec3(.028,.021,.034),.01,1.);
  float wash=(.052*(fine.r-.5)+.026*(broad.g-.5)+.062*dry+.014*(tooth.a-.5));
  c+=wash*(.63+.37*y);
- c=mix(c,paper,(.133*ivory+.044*tools.g)*(.45+broad.g));
- c=mix(c,ink,clamp(.35*hatch+.067*tools.r,0.,.48));
+ c=mix(c,paper,(.145*ivory+.052*tools.g)*(.45+broad.g));
+ c=mix(c,ink,clamp(.42*hatch+.089*tools.r,0.,.53));
  float mark=key*(.66+.15*closeUp)*bias;
  float fringe=smoothstep(.14,.43,echo)*(.12+.16*fine.r);
  c=mix(c,ink,min(.87,mark+fringe*(1.-key)));
@@ -137,4 +141,3 @@ vec3 paperFinish(vec3 c,float z){
  return clamp(c,0.,1.);
 }
 `
-

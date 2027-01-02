@@ -1,3 +1,4 @@
+import {ensemble} from './ensembles.js'
 import {T,group,box,bar,ball,cyl,mat,lit,gold,dark,alloy,ink,cream,shadow,batch,pi,S,C,ease,lerp,aura,seed,V,surface,sign,text} from './production.js'
 import {profile} from './sculpt.js'
 import {actor} from './people.js'
@@ -9,7 +10,8 @@ import {maple} from './environment/district.js'
 
 // Component instancing keeps the crowd volumetric at every distance.
 // The same shirt, hair and skin selection is shared by all parts of a person.
-function parts(parent){
+function parts(parent,rig=null){
+ let joint=null
  const buckets=new Map(),cube=new T.BoxGeometry()
  const head=profile([[-.5,.21,.21,.16],[-.28,.404,.443,.021],[.12,.5,.5],[.412,.45,.47,-.045],[.5,.26,.32,-.07]],8,.69)
  const wedge=profile([[-.5,.334,.384],[.116,.5,.5],[.432,.451,.435],[.5,.3,.289]],8,.58,true)
@@ -24,9 +26,10 @@ function parts(parent){
  function add(geo,color,x,y,z,sx,sy,sz,roll=0,tilt=0,yaw=0){
   reusable.position.set(x,y,z);reusable.rotation.set(tilt,yaw,roll,"YXZ");reusable.scale.set(sx,sy,sz);reusable.updateMatrix()
   if(!buckets.has(geo))buckets.set(geo,[])
-  buckets.get(geo).push([reusable.matrix.clone(),new T.Color(color)])
+  buckets.get(geo).push([reusable.matrix.clone(),new T.Color(color),joint])
  }
  return {
+  rig, setJoint(m){joint=m},
   head:(...q)=>add(head,...q),chest:(...q)=>add(wedge,...q),block:(...q)=>add(cube,...q),
   limb:(...q)=>add(tube,...q),hair:(...q)=>add(cap,...q),melon:(...q)=>add(melon,...q),oval:(...q)=>add(oval,...q),
   finish(){
@@ -34,6 +37,7 @@ function parts(parent){
     const inst=new T.InstancedMesh(geo,mat(0xffffff,.71),items.length)
     for(const [i,[matrix,color]] of items.entries()){inst.setMatrixAt(i,matrix);inst.setColorAt(i,color)}
     inst.receiveShadow=true;inst.castShadow=true;inst.computeBoundingSphere();parent.add(inst)
+    if(rig){inst.instanceMatrix.setUsage(T.DynamicDrawUsage);inst.boundingSphere.radius+=.7;rig.sets.push([inst,items])}
    }
   }
  }
@@ -62,9 +66,11 @@ export function buildings(scene,interval,seedValue){
  kit.finish()
 }
 function detachment(group,x,z,scale,dir,kit){
+ const [trunk,skull,left,right,legL,legR]=kit.rig.add(x,z,scale,dir)
  // Turn from formation space into a street-facing coordinate system.
  const q=(key,color,u,y,v,a,b,c,roll=0,tilt=0,pan=0)=>{
   const [X,Z]=dir?[v,-u]:[u,v]
+  kit.setJoint(y>.91?skull:Math.abs(u)>.232?(u<0?left:right):y<.3?(u<0?legL:legR):trunk)
   kit[key](color,x+X*scale,y*scale-.103*dir,z+Z*scale,a*scale,b*scale,c*scale,roll,tilt,dir*pi/2+pan)
  }
  // Same head-to-body ratio and colouring as the close-up model.
@@ -98,9 +104,10 @@ export function invasion(room,cast){
   }
  }
  buildings(deck,skyline,580)
+ const march=ensemble()
  const columns=[group(cast),group(cast),group(cast)]
  columns.forEach((g,k)=>{
-  const kit=parts(g)
+  const kit=parts(g,march)
   for(let j=0;j<10;j++)for(let i=0;i<5;i++){
    if(k===1&&i===2&&j<2)continue
    detachment(g,-11.187-j*1.36-13.91*k,7.16+i*1.03+.073*r(),.89+.083*r(),1,kit)
@@ -121,6 +128,7 @@ export function invasion(room,cast){
   aura(fires,0xffdd54,x,y,z,3.5,5)
  }
  return t=>{
+  march.play(t)
   columns.forEach((g,k)=>{g.position.x=t*1.07;g.position.y=.018*S(9*t+k)})
   waves.position.z=.7*t;waves.position.x=1.42*t
   fires.scale.y=1+.024*S(19*t)
@@ -177,7 +185,7 @@ export function plaza(room,cast,view){
  const uniforms=[0x3b7392,0xbd483a,0x3f584d,0xf29748,0x9d657b,0x2c4765,0x6e3d40,0xceb387,0x577949,0x298c86,0xe8dac2,0x543650]
  const skin=[0x824526,0xd4996e,0xffbc84,0xffd4ab,0xe3a677,0x98553a],hair=[0x352123,0x171321,0x46282b,0x793823,0xbc8041,0x564441,0x221a1b]
  const pick=a=>a[Math.floor(r()*a.length)]
- const masses=group(cast),kit=parts(masses)
+ const ranks=ensemble(),masses=group(cast),kit=parts(masses,ranks)
  let count=0
  for(let row=0;row<42;row++)for(let col=-27;col<=27;col++){
   if(row===0&&Math.abs(col)<=3)continue
@@ -185,7 +193,11 @@ export function plaza(room,cast,view){
   const jacket=pick(uniforms),f=pick(skin),h=pick(hair),pants=pick([ink,0x26354d,0x473a30,0x545764]),s=.88+.182*r()
   count++
   const front=row<8&&Math.abs(x)<11
-  const part=(kind,color,dx,dy,dz,w,b,depth,roll=0,pitch=0)=>kit[kind](color,x+dx*s,dy*s,z+dz*s,w*s,b*s,depth*s,roll,pitch)
+  const [trunk,skull,left,right]=ranks.add(x,z,s)
+  const part=(kind,color,dx,dy,dz,w,b,depth,roll=0,pitch=0)=>{
+   kit.setJoint(dy<.39?null:Math.abs(dx)>.202?(dx<0?left:right):dy>.99?skull:trunk)
+   kit[kind](color,x+dx*s,dy*s,z+dz*s,w*s,b*s,depth*s,roll,pitch)
+  }
   const tilt=r()*.22+.083,bend=.06+.12*r(),fx=(r()-.5)*.066,fy=1.135+(.5-r())*.066
   const coat=new T.Color(jacket).multiplyScalar(.47)
   part('chest',jacket,0,.706,bend*.31,.448,.584,.269,0,tilt)
@@ -219,7 +231,7 @@ export function plaza(room,cast,view){
   }
  }
  kit.finish()
- const guards=group(cast),detail=parts(guards)
+ const watch=ensemble(),guards=group(cast),detail=parts(guards,watch)
  for(const d of [-1,1]){
   for(let j=0;j<38;j++)detachment(guards,d*30.85,-j*1.16,1,0,detail)
   for(let j=0;j<4;j++)detachment(guards,d*(5+j*1.4),1.53,.96,0,detail)
@@ -236,12 +248,14 @@ export function plaza(room,cast,view){
  return t=>{
   room.fog.density=.0101;cast.fog.density=.009
   room.fog.color.set(0xe6af87);cast.fog.color.set(0xf6b377)
+  ranks.play(t);watch.play(t)
   flotilla.position.x=1.53*(t-3)
   for(let j=0;j<lead.length;j++){
-   const x=(j-3)*1.031,y=1.064+.038*S(t*4+j),hands={}
-   for(const d of [-1,1])hands[d>0?'L':'R']={target:[d*(.346+.026*S(t*6+j)),y+.053*S(8*t+d+j),.257],rotation:[-.147,-d*.33,-d*.21],kind:'open'}
-   lead[j](t,x,.054*S(j),j===3?'yikes':'worry',{scale:1+.047*S(6.94*j),pose:'rest',lift:-.316,pitch:.214+.067*S(t*2+j),heading:-x*.04,turn:.19*S(2*t+j),nod:.107+.15*S(t*3+j)+.265*ease(5.12,5.84,t),hands,feet:{L:[.123,.108,-.241],R:[-.125,.108,-.199]}})
+   const k=4.296+.17*C(j*2.1),flinch=ease(k,k+.145,t)-ease(k+.34,k+.95,t)
+   const x=(j-3)*1.031,y=1.064+.048*S(t*4+j)+.077*flinch,hands={}
+   for(const d of [-1,1])hands[d>0?'L':'R']={target:[d*(.346+.026*S(t*6+j)),y+.068*S(8*t+d+j),.237+.064*flinch+.049*S(5*t+d+j)],rotation:[-.147,-d*.33,-d*.21],kind:'open'}
+   lead[j](t,x,.054*S(j),j===3?'yikes':'worry',{scale:1+.047*S(6.94*j),pose:'rest',speak:.21+.19*C(11*t+j)+.31*flinch,tilt:.07*S(4.1*t+j),lift:-.316,pitch:.197+.071*S(t*2+j)+.14*flinch,heading:-x*.04,turn:.19*S(2*t+j),nod:.073+.15*S(t*3+j)-.217*flinch+.265*ease(5.12,5.84,t),hands,feet:{L:[.123,.108,-.241],R:[-.125,.108,-.199]}})
   }
-  police.forEach((a,i)=>a.pose(t,(i?1:-1)*3.85,0,.865,{anger:1,turn:(i?-.6:.6),s:.944,walk:.03}))
+  police.forEach((a,i)=>a.pose(t,(i?1:-1)*3.85,0,.865,{anger:1,turn:(i?-.6:.6)+.205*S(t*2.78+i),phase:i*3,nod:.113*S(t*4+i),s:.944,walk:0}))
  }
 }
