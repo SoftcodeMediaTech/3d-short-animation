@@ -104,7 +104,7 @@ export function sprout(p,emperor=false){
   }
  }
  const mouth=smile(head)
- const belly=group(body,0,-.079,.222)
+ const belly=group(body.parent,0,.048,.222)
  const navel=sweep(belly,ink,Array.from({length:12},(_,i)=>{
   const a=.14+i*.45
   return [.034*C(a),.034*S(a),-.003+.013*S(a),.0015+.0043*S(pi*i/11)]

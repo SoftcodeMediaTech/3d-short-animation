@@ -87,7 +87,8 @@ function sharedMesh(){
   // negative space under a raised arm, including the inside of the elbow.
   const seam=.012+.091*ease(.57,.737,y)
   const arm=Math.max(ease(.281,.359,x),ease(-seam,seam,chest-Math.min(shoulder,sleeve)))*ease(.231,.286,y)
-  const thigh=(1-ease(.316,.464,y))*ease(.017,.102,x)
+  // Long linear transition keeps the abdomen from folding over a raised knee.
+  const thigh=sat((.438-y)/.274)*ease(.008,.085,x)
   const lower=ease(.534,.671,(.269-x)*.42+(y-.608)*.74+.608)
   const wrist=1-ease(.397,.547,y-(x-.354)*.85)
   const hip=ease(.164,.265,y),foot=1-ease(.079,.161,y),bend=ease(.39,.676,y)
@@ -131,7 +132,7 @@ export function anatomy(root,skin,line){
   const {phase=0,walk=0,wave=0,lean=0,tilt=0,sit=0,jump=0,rest=0,lift=0,beat}=o
   const angle=beat??(t*8.4+phase*1.71),stride=S(angle)*walk
   const slow=beat??(t*3.13+phase),breath=S(slow)*.006
-  const down=.29*(1-C(.758*stride))
+  const down=.29*(1-C(.628*stride))
   pelvis.position.set(.015*stride,.36+jump-down-.179*sit,0)
   pelvis.rotation.set(0,-.096*stride,0)
   body.position.y=.127+breath
@@ -142,8 +143,8 @@ export function anatomy(root,skin,line){
    arm.rotation.set(.771*swing-.078,.07*d,d*(-.152+.034*S(slow+.6)+.718*raised+.107*wave))
    elbow.rotation.set(-.17-.36*Math.max(0,-swing),.059*d,d*(.074+.658*raised))
    hand.rotation.set(.086+.037*S(slow),0,d*(.074+raised*(.383+.256*S(slow*2))))
-   thigh.rotation.x=-.758*swing-.828*air-1.41*sit-.97*lift
-   knee.rotation.x=1.39*air+1.38*sit+.42*lift
+   thigh.rotation.x=-.628*swing-.686*air-1.41*sit-.97*lift
+   knee.rotation.x=1.154*air+1.38*sit+.42*lift
    foot.rotation.x=-thigh.rotation.x-knee.rotation.x+.083*air
   }
   return {slow,angle,stride,breath}

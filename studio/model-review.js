@@ -31,7 +31,7 @@ export async function review(renderer){
    actions[0].setEffectiveWeight(1-k);actions[1].setEffectiveWeight(k)
    player.setTime(t)
    pivot.rotation.y=-.074+.88*u
-   pivot.position.set(-.472+Math.max(0,t-2)*.517,0,-.44+Math.max(0,t-2)*.497)
+   pivot.position.set(-.472+Math.max(0,t-2)*.445,0,-.44+Math.max(0,t-2)*.424)
    renderer.render(scene,camera)
    return renderer.domElement.toDataURL('image/jpeg',.96).split(',')[1]
   }
