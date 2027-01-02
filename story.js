@@ -42,6 +42,14 @@ export const cameraObstacles=[
  {name:'Taxi',location:'avenue',center:[-5.7,.689,12.65],size:[4.1,1.68,1.96],margin:.16},
  {name:'Street lamp',location:'avenue',center:[-4.54,2.45,4.03],size:[.24,5,.24],margin:.1}
 ]
+// Both scenes render into the same depth buffer. Catch the actors' directional
+// shadows on their real contact surfaces without copying set geometry.
+function catcher(cast,x,y,z,w,d,opacity){
+ const plane=new T.Mesh(new T.PlaneGeometry(w,d),new T.ShadowMaterial({color:0x181125,opacity,depthWrite:false}))
+ plane.name='contact receiver'
+ plane.position.set(x,y,z);plane.rotation.x=-Math.PI/2
+ plane.receiveShadow=true;cast.add(plane)
+}
 export function build(wide=true){
  const camera=new T.PerspectiveCamera(38,16/9,.028,260)
  const travel=operator(camera)
@@ -50,16 +58,31 @@ export function build(wide=true){
  function prepare(name){
   if(cache.has(name))return cache.get(name)
   const room=new T.Scene(),cast=new T.Scene()
+  room.userData.bay=name
   const ext=name==='avenue'
   if(!ext){lightSet(room,'room');lightSet(cast,'stage')}
   const play=({flat:home,avenue:street,bunker:headquarters,plaza})[name](room,cast,subjects)
-  if(!ext){
+  if(ext){
+   catcher(cast,-3,-.118,9.39,34,9.46,.36)
+  }else{
+   if(name==='bunker')catcher(cast,0,.002,0,8.1,7.88,.53)
+   if(name==='flat'){
+    catcher(cast,0,.001,1.39,6.72,5.43,.37)
+    catcher(cast,0,.029,1.5,4.248,2.617,.44)
+    catcher(cast,.058,.447,2.923,2.058,.695,.49)
+   }
+   if(name==='plaza')catcher(cast,0,-.001,-17,72,55,.42)
    look(room,cast);registerPass(room,cinema)
    for(const s of [room,cast]){
     const key=s.getObjectByName('Sunlight'),living=name==='flat'
-    key.target.position.set(0,.87,0);key.position.set(-4.5,living?4.25:6,living?1.8:2.7)
+    key.target.position.set(0,.87,0)
+    key.position.set(living?-2.81:-2.33,3.16,living?1.39:2.13)
+    const span=living?4.36:5.28
+    Object.assign(key.shadow.camera,{left:-span,right:span,top:span,bottom:-span,near:.045,far:16})
+    key.shadow.camera.updateProjectionMatrix()
     key.shadow.mapSize.setScalar(s===cast?1536:2048)
     key.shadow.normalBias=s===cast?.0025:.005
+    key.shadow.autoUpdate=s===cast||name==='bunker'||living
     key.shadow.needsUpdate=true
     s.fog=new T.FogExp2(living?0xffcca1:0x426c86,living?.031:.073)
     s.environmentIntensity=s===cast?.32:.23

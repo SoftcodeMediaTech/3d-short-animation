@@ -81,7 +81,30 @@ vec3 airLight(vec3 c,vec3 world,vec3 viewDir,float dist){
  float ember=street*(.19+.81*smoothstep(1.70,2.15,seconds))*exp(-.067*length(q.xz-vec2(-4.,10.)));
  mist+=vec3(1.14,.25,.043)*ember;
  // A low, dusty layer builds up beyond the foreground at the plaza.
- fog*=mix(1.,.83,plaza)*mix(1.,.77,street);
+ // Preserve the roofline above the ground fog and keep the street readable
+ // through the descent. Cool high air grades into the warm smoke at street level.
+ float altitude=smoothstep(5.,22.,world.y);
+ float fromAbove=smoothstep(8.,31.,eye.y)*street;
+ fog*=mix(1.,.78,plaza)*mix(1.,.77,street)*(1.-.48*fromAbove*altitude);
+ mist=mix(mist,vec3(.194,.273,.376),fromAbove*(.29+.43*altitude));
+ // A warm, soft-edged footprint from the open sash at 317. Project in world
+ // space to keep the light attached during the camera move and the eclipse.
+ float lounge=(1.-core)*(1.-exterior);
+ if(lounge>.001 && world.z>-.98 && world.z<4.18){
+  vec2 windowUV=vec2(world.x+1.67,world.y-1.743)+vec2(-.74,.635)*(world.z+1.17);
+  vec2 aperture=vec2(1.11,.922)-abs(windowUV);
+  float penumbra=.052+.062*(world.z+1.17);
+  float beam=smoothstep(-penumbra,penumbra,min(aperture.x,aperture.y));
+  float bars=smoothstep(.015,.064+penumbra,abs(abs(windowUV.x)-.386));
+  float topRail=smoothstep(.016,.078+penumbra,abs(windowUV.y+.314));
+  float sash=beam*(.36+.64*bars*topRail);
+  c+=lounge*sash*(c+vec3(.084,.045,.027))*mix(vec3(.029,.067,.143),vec3(.39,.27,.163),day);
+ }
+ // The downward spill from the bunker lights catches dust near the consoles.
+ if(core>.5){
+  float halo=exp(-1.68*abs(abs(q.x)-1.21)-1.36*abs(3.06-q.y));
+  mist+=vec3(.76,.58,.32)*halo;
+ }
  return mix(c,mist,fog)+mist*sun*.044*exterior;
 }
 float toneAt(vec2 uv){

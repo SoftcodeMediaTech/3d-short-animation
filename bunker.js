@@ -1,6 +1,68 @@
 import {T,group,box,disc,cyl,ball,bar,metal,mat,worn,lit,gold,dark,ink,blue,alloy,jade,sunny,hot,cream,shadow,batch,pi,S,C,on,Q,ease,lerp,mesh,aura,surface,seed,sign,scr,texture,text,ring,weave,tube,V} from './production.js'
 import {actor} from './people.js'
 import {imperial} from './legion.js'
+// Transparent sweep is rendered over the scope without regenerating its texture.
+function liveScopes(room){
+ const scope=group(room,-2.49-.074*1.83,2.176+.01*1.016,-2.075)
+ const dial=sign(scope,0,0,.004,.873,.873,(c,W,H)=>{
+  c.translate(.5*W,.5*H)
+  for(let j=0;j<49;j++){
+   c.fillStyle='rgba(64,255,188,'+(.012+j*.009)+')'
+   c.beginPath();c.moveTo(0,0);c.arc(0,0,W*.498,(j-49)*.019,(j-47.95)*.019);c.fill()
+  }
+  c.fillStyle='#b5ffed';c.fillRect(0,-2,W*.492,4)
+ },0,384)
+ dial.material.depthWrite=false;dial.renderOrder=2
+ const targets=[]
+ for(const [x,y] of [[-.201,.117],[.14,.267],[.26,-.056],[-.066,-.148]]){
+  const halo=aura(scope,0xff4726,x,y,.011,.21,.21)
+  disc(scope,hot,x,y,.013,.016,.005)
+  targets.push(halo)
+ }
+ const bars=[]
+ for(let j=0;j<26;j++){
+  const dot=box(room,j%4?blue:sunny,1.629+j*.069,2.45,-2.074,.046,.018,.008)
+  bars.push(dot)
+ }
+ return t=>{
+  dial.rotation.z=-2.67*t
+  targets.forEach((o,i)=>o.material.opacity=.31+.61*Math.pow(.5+.5*S(6*t+i*2),2))
+  bars.forEach((o,i)=>o.position.y=2.22+.178*S(i*6.76+t*3.8)+.094*C(t*4.6+i*1.71))
+ }
+}
+function rackTrim(a,d){
+ const frame=group(a,d*2.44,0,-1.374)
+ for(let j=-1;j<=1;j++){
+  const panel=group(frame,j*.643,.378,.436)
+  box(panel,dark,0,0,0,.598,.573,.031,.016)
+  box(panel,alloy,0,.187,.021,.52,.107,.026,.014)
+  for(let k=0;k<9;k++)box(panel,ink,0,-.199+.034*k,.026,.467,.018,.022)
+  for(let k=-2;k<=2;k++)disc(panel,k===2?hot:k?jade:sunny,k*.073,.186,.04,.014,.014)
+  for(const side of [-1,1])bar(panel,alloy,[side*.261,.107,.063],[side*.261,-.172,.063],.012)
+ }
+ for(let i=0;i<4;i++){
+  const k=d*(1.36+.045*i)
+  const route=[V(k,3.06,-2.089),V(k,2.752,-2.076),V(k-.072*d,2.62,-2.072),
+   V(k-.072*d,1.72,-2.072),V(k+d*.135,1.473,-1.965),V(k+d*.231,1.28,-1.534)]
+  mesh(a,new T.TubeGeometry(new T.CatmullRomCurve3(route),24,.016,6,false),i===2?0xa8481b:dark,0,0,0)
+ }
+ for(const y of [1.86,2.21,2.48])box(a,alloy,d*1.355,y,-2.041,.217,.042,.039)
+ box(a,dark,d*2.49,1.588,-2.084,1.88,.087,.109)
+ box(a,blue,d*2.49,1.595,-2.025,1.673,.018,.023)
+ for(let i=0;i<4;i++)box(a,ink,d*(1.755+.461*i),1.59,-2.008,.019,.067,.016)
+ for(const side of [-1,1]){
+  const x=d*2.49+side*.955
+  for(let i=0;i<7;i++)disc(a,alloy,x,1.735+i*.147,-2.038,.017,.024)
+ }
+ // Caged work lights on the sloping vault.
+ for(let i=0;i<4;i++){
+  const light=group(a,d*3.604,2.667,-1.82+i*1.36)
+  light.rotation.z=d*.769
+  box(light,ink,0,0,0,.132,.98,.248,.025)
+  box(light,sunny,0,0,.136,.086,.839,.036)
+  for(let j=0;j<8;j++)box(light,dark,0,-.38+j*.109,.157,.144,.018,.029)
+ }
+}
 function radar(p,x,y,z,w,h,chart=false){
  const g=group(p,x,y,z)
  box(g,ink,0,0,0,w+.09,h+.09,.086,.039)
@@ -20,7 +82,7 @@ function radar(p,x,y,z,w,h,chart=false){
     const a=r()*6.28,d=r()*W*.276
     c.fillStyle='#f67938';c.fillRect(W*.426+C(a)*d,H*.5+S(a)*d,7,7)
    }
-   c.fillStyle='#6fefaf44';c.beginPath();c.moveTo(W*.426,H*.49);c.arc(W*.426,H*.49,W*.257,-1,-.5);c.fill()
+   if(w<1){c.fillStyle='#6fefaf44';c.beginPath();c.moveTo(W*.426,H*.49);c.arc(W*.426,H*.49,W*.257,-1,-.5);c.fill()}
    for(let j=0;j<14;j++){c.fillStyle='#69a89d';c.fillRect(W*.767,H*(.14+j*.044),W*(.051+.134*r()),5)}
   }
   text(c,chart?'UPLINK    //    09':'SECTOR    07',.5*W,.916*H,.075*H,'#abf8da')
@@ -29,7 +91,20 @@ function radar(p,x,y,z,w,h,chart=false){
 }
 export function build(room,cast,view){
  const a=group(room),steel=worn(0x334657,'steel',4,1), concrete=surface('cement',0xadb0aa,3,1.67,.92), stripe=0xdf8b2e,pipe=metal(0x5c6e6b),r=seed(712)
- box(a,concrete,0,3.38,0,9.74,.2,10)
+ const scopes=liveScopes(room)
+ steel.metalness=.46;steel.roughness=.49;steel.name='MAT_brushedPlate'
+ box(a,concrete,0,3.38,0,9.74,.2,10).castShadow=false
+ for(let lane of [-1,1]){
+  rackTrim(a,lane)
+  for(let j=0;j<6;j++){
+   const cover=group(a,lane*1.253,.0025,j*1.07-1.605)
+   box(cover,dark,0,0,0,.154,.005,1.047)
+   for(let k=0;k<17;k++)box(cover,alloy,0,.004,k*.059-.476,.146,.005,.019)
+   for(const d of [-1,1])cyl(cover,alloy,d*.225,.002,.451,.016,.005,.016,6)
+  }
+  shadow(room,lane*2.44,-.948,2.96,1.23,.007,.79)
+  shadow(cast,lane*2.224,-.25,1.131,.862,.009,.84)
+ }
  for(let j=0;j<8;j++)for(let k=0;k<8;k++)box(a,steel,(j-3.5)*1.09,-.061,(k-3.5)*1.07,1.083,.122,1.058,.016)
  for(let d of [-1,1]){
   box(a,concrete,d*4.18,1.52,0,.18,3.52,8.57)
@@ -84,6 +159,21 @@ export function build(room,cast,view){
    for(let k of [-1,1])for(let s of [-1,1])disc(part,ink,k*.398,.422+.763*j+.284*s,.132,.018)
   }
   box(part,stripe,-d*.424,1.17,.139,.061,2.19,.019)
+  // All hardware is attached to the sliding leaf, behind its guide rail.
+  for(let j=0;j<3;j++){
+   const y=.422+.763*j
+   for(const s of [-1,1]){
+    bar(part,pipe,[d*.33,y+s*.216,.149],[-d*.28,y,.149],.028)
+    box(part,dark,d*.327,y+.202*s,.15,.096,.097,.029,.012)
+    disc(part,alloy,d*.327,y+.202*s,.172,.029,.019)
+   }
+   box(part,ink,-.225*d,y,.151,.279,.118,.019,.011)
+   box(part,alloy,-.252*d,y,.166,.191,.069,.019)
+   for(let i=0;i<5;i++)box(part,stripe,d*(.04+.043*i),y,.146,.023,.089,.014).rotation.z=-d*.45
+  }
+  box(part,dark,d*.408,1.201,.151,.073,2.217,.048)
+  for(let j=0;j<10;j++)disc(part,alloy,d*.408,.203+j*.223,.182,.018,.018)
+  batch(part)
   return part
  })
  box(a,ink,0,1.4,-4.035,2.51,3.15,.2)
@@ -96,6 +186,12 @@ export function build(room,cast,view){
  const glow=aura(warning,0xff3124,0,0,.076,2.4,1.42)
  const lights=[]
  for(const scene of [room,cast]){
+  for(let dir of [-1,1]){
+   const led=new T.PointLight(dir>0?0x55cdff:0x50ffcf,2.35,3.07,1.63)
+   led.position.set(dir*2.49,1.718,-1.18);scene.add(led)
+  }
+  const kicker=new T.PointLight(0xffc172,2.36,4.66,1.56)
+  kicker.position.set(.376,2.714,-1.133);scene.add(kicker)
   const warn=new T.PointLight(0xff4626,0,5.9,1.55);lights.push(warn);warn.position.set(0,2.22,-.947);scene.add(warn)
   const reflect=new T.PointLight(0x3cd7ce,.67,3.6,1.69);reflect.position.set(-.476,.79,1.312);scene.add(reflect)
  }
@@ -107,10 +203,11 @@ export function build(room,cast,view){
  const halo=aura(alarm,0xff3514,0,0,.03,2.31,.18)
  const shade=shadow(cast,0,.28,1.111,.724,.009,.77)
  return t=>{
+  scopes(t)
   const siren=ease(48.69,49.41,t),power=siren*(.5+.5*C(12*t))
   for(const [j,s] of [room,cast].entries()){
    let k=s.getObjectByName('Sunlight')
-   k.color.set(j?0xffd9b0:0x9edaff);k.intensity=j?2.11:1.31
+   k.color.set(j?0xffd9b0:0x9edaff);k.intensity=j?2.26:1.83
    s.getObjectByName('Warm rim').color.set(0x74ddff)
    s.getObjectByName('Warm rim').intensity=j?1.83:.43
    s.children.find(o=>o.isHemisphereLight).intensity=j?.613:.544

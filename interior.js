@@ -1,18 +1,7 @@
+import {place} from './environment/index.js'
 import {maple} from './environment/district.js'
 import {T,group,box,disc,cyl,ball,bar,metal,mat,worn,lit,gold,dark,ink,blue,alloy,jade,sunny,hot,cream,shadow,batch,pi,S,C,on,Q,ease,lerp,mesh,aura,surface,seed,sign,scr,texture,text,ring,weave,tube,V,tv} from './production.js'
-const white=0xffead1,oak=0x854a2e,deep=0x472632,bronze=metal(0xb96b36),leaf=mat(0x387753),clay=mat(0xcb5831)
-leaf.name='foliage'
-export function foliage(p,x,y,z,s=1){
- const a=group(p,x,y,z);a.scale.setScalar(s)
- cyl(a,clay,0,.12,0,.15,.24,.099,38);cyl(a,0xea864a,0,.22,0,.157,.056,.157,38);cyl(a,0x381e21,0,.249,0,.136,.01)
- for(let j=0;j<25;j++){
-  const b=group(a,0,.25,0);b.rotation.y=j*2.4
-  const k=.33+.12*S(j*4)
-  bar(b,0x295c31,[0,0,0],[.146,k-.06,0],.006)
-  const o=ball(b,j%4?leaf:0x749041,.136,k,0,.07,.169,.033)
-  o.rotation.z=-.6-.7*S(j*4);o.rotation.x=.3*S(j)
- }
-}
+const white=0xffead1,oak=0x854a2e,deep=0x472632,bronze=metal(0xb96b36)
 function picture(p,x,y,w,h,index){
  const a=group(p,x,y,-1.13)
  box(a,deep,0,0,0,w+.09,h+.09,.061,.01)
@@ -25,6 +14,44 @@ function picture(p,x,y,w,h,index){
   for(let j=0;j<7;j++){c.fillStyle='#102438';c.beginPath();const x=(j*.173+.03)*W;c.moveTo(x,H*.55+H*.151*S(j*20));c.lineTo(x-W*.087,H);c.lineTo(x+W*.087,H);c.fill()}
   if(index)text(c,'YOSEMITE',W*.5,H*.896,H*.084,'#ffe4af')
  })
+}
+// A record collection, with brass spacers and sleeves, fills the side wall
+// revealed by the pan to the TV. Keep it clear of the route to the window.
+function collection(p,wood){
+ const wall=group(p,-3.332,1.715,1.53);wall.rotation.y=pi/2
+ for(let j=-1;j<=1;j++){
+  const mount=group(wall,j*.948,j===0?.19:0,0)
+  box(mount,deep,0,0,0,.85,.85,.061,.014)
+  box(mount,white,0,0,.033,.792,.792,.016)
+  box(mount,[0x224551,0xba5e31,0x47657b][j+1],0,0,.045,.707,.707,.01)
+  disc(mount,ink,0,0,.056,.296,.012)
+  for(let k=0;k<6;k++)ring(mount,dark,0,0,.065,.147+.025*k,.0035)
+  disc(mount,[0xee8e39,0x48b7ba,0xffc55e][j+1],0,0,.069,.12,.009)
+  disc(mount,cream,0,0,.076,.015,.008)
+ }
+ box(wall,wood,0,-.582,.086,3.02,.06,.231,.012)
+ for(let i=0;i<7;i++){
+  const book=group(wall,.73+i*.065,-.555,.09)
+  if(i===6)book.rotation.z=-.27
+  const h=.21+.046*C(i*4)
+  box(book,[deep,oak,0x446366,0xdfa755][i%4],0,h/2,0,.057,h,.168,.006)
+  for(const y of [.031,.056,h-.026])box(book,cream,0,y,.085,.051,.006,.002)
+ }
+}
+function timepiece(p){
+ const dial=group(p,1.575,1.66,-1.135)
+ disc(dial,deep,0,0,0,.239,.061)
+ disc(dial,white,0,0,.034,.22,.016)
+ ring(dial,bronze,0,0,.043,.224,.011)
+ for(let j=0;j<12;j++){
+  const tick=group(dial);tick.rotation.z=j*pi/6
+  box(tick,deep,0,.185,.046,.012,j%3?.022:.042,.006)
+ }
+ for(const [angle,size,m] of [[1.08,.109,deep],[-1.44,.157,deep],[2.37,.17,0xb93421]]){
+  const hand=group(dial);hand.rotation.z=angle
+  box(hand,m,0,size*.417,.056,size>.16?.006:.017,size,.007)
+ }
+ disc(dial,bronze,0,0,.066,.018,.012)
 }
 export function lamp(p,x,y,z){
  const b=group(p,x,y,z)
@@ -97,6 +124,7 @@ export function interior(room,cast){
  }
  picture(stat,.508,2.107,1.03,1.389,1);picture(stat,1.569,2.33,.719,.633,0)
  // Built-in shelving and a collection of books, stoneware and records.
+ collection(stat,cedar);timepiece(stat)
  const shelf=group(stat,2.701,0,-.859)
  box(shelf,deep,0,1.41,-.244,1.27,2.808,.048)
  for(const d of [-1,1])box(shelf,walnut,d*.619,1.4,0,.084,2.81,.522)
@@ -104,7 +132,7 @@ export function interior(room,cast){
  for(let j=0;j<7;j++){
   const y=.112+j*.45
   box(shelf,pine,0,y,0,1.33,.046,.55,.008)
-  if(j===2||j===4||j===6){foliage(shelf,.23,y+.02,.01,j===6?.97:.57)
+  if(j===2||j===4||j===6){place(room,'hosta',{at:[2.952,y+.023,-.787],seed:3031+j,scale:j===6?.532:.369,yaw:j,variant:j/2})
    for(let n=0;n<4;n++)box(shelf,colors[(n+j)%6],-.271,y+.048+n*.057,.035,.389,.055,.273,.009).rotation.y=.107*S(n*2)
    continue}
   for(let n=0;n<13;n++){
@@ -141,13 +169,32 @@ export function interior(room,cast){
  const right=table(1.896,.01,.68,.662,.702)
  lamp(right,0,.036,-.057)
  const left=table(-1.993,-.033,.731,.605,.698)
- foliage(left,-.038,.038,-.095,1.06)
+ // The same wheel-thrown terracotta, leaf veins, soil and dew as the porch.
+ place(room,'hosta',{at:[-1.962,.637,-.107],scale:.852,seed:3298,yaw:.51})
+ const journal=group(left,-.093,.035,.227);journal.rotation.y=-.067
+ box(journal,0x294541,0,.014,0,.293,.027,.174,.007)
+ box(journal,cream,0,.015,.004,.285,.016,.174)
+ box(journal,bronze,-.091,.029,0,.011,.002,.17)
+ bar(journal,deep,[-.114,.04,.065],[.088,.04,-.011],.008)
+ // A low planter on the sill is on the fixed pane, away from the moving camera.
+ place(room,'hosta',{at:[-.874,.7755,-1.06],scale:.418,seed:1123,variant:1})
+ shadow(room,-1.97,-.045,.68,.517,.639,.46)
  const top=table(.058,2.923,2.09,.414,.719)
  for(let d of [-1,1]){
   let a=group(top,-.17,.061+(d+1)*.051,.023);a.rotation.y=d*.155
   box(a,0xd29760,0,0,0,.597,.084,.514,.012);box(a,0xffdaa1,0,.043,0,.605,.019,.524,.009)
   for(let i=0;i<9;i++)box(a,0xad392b,-.255+i*.064,0,.261,.034,.052,.005)
  }
+ // A hot foil pizza stamp and die-cut lid seam hold up in the remote close-up.
+ const stamp=group(top,-.17,.216,.023);stamp.rotation.y=.155
+ const mark=sign(stamp,0,0,0,.362,.362,(c,W,H)=>{
+  c.translate(W/2,H/2);c.strokeStyle='#972f1f';c.lineWidth=13
+  for(const n of [.445,.477]){c.beginPath();c.arc(0,0,W*n,0,2*pi);c.stroke()}
+  text(c,'PIZZA',0,.062*H,H*.218,'#972f1f',.776*W)
+  text(c,'HOT  •  FRESH',0,H*.221,H*.069,'#972f1f')
+  c.beginPath();c.moveTo(-W*.18,-H*.28);c.lineTo(W*.18,-H*.28);c.lineTo(0,-H*.081);c.closePath();c.stroke()
+ },0,384);mark.rotation.x=-pi/2
+ shadow(top,.469,-.036,.433,.574,.033,.43)
  const mug=group(top,-.757,.034,-.031);cyl(mug,cream,0,.108,0,.094,.211,.082,48);cyl(mug,deep,0,.213,0,.087,.004)
  ring(mug,cream,.102,.117,0,.059,.017)
  for(let j=0;j<4;j++){
@@ -166,7 +213,9 @@ export function interior(room,cast){
  }
  const screen=tv(room,.15,1.31,3.774,2.09,1.181);screen.a.rotation.y=pi
  for(let s of [room,cast]){
-  const bulb=new T.PointLight(0xff9239,1.12,3.3,1.74);bulb.position.set(1.87,1.16,.103);s.add(bulb)
+  const bounce=new T.PointLight(0xffe7ba,1.87,3.8,1.48)
+  bounce.position.set(-1.476,2.22,-.791);s.add(bounce)
+  const bulb=new T.PointLight(0xff9239,1.42,3.3,1.74);bulb.position.set(1.87,1.16,.103);s.add(bulb)
   const radiant=new T.PointLight(0x96d8ff,.76,3.8,1.75);radiant.position.set(.2,1.05,1.54);s.add(radiant)
  }
  batch(stat)

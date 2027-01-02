@@ -42,7 +42,13 @@ function dress(body,h,uniform,guard){
   box(badge,colors[(i+row)%4],0,0,0,.031,.04,.01)
   box(badge,cream,0,0,.006,.004,.036,.003)
   disc(badge,i%3?gold:buckle,0,-.029,.009,.016,.009)
-  disc(badge,gold,0,-.029,.015,.009,.006)
+  disc(badge,leather,0,-.029,.014,.012,.002)
+  const crest=Array.from({length:10},(_,k)=>{
+   const a=k*pi/5,r=k%2?.005:.011
+   return [S(a)*r,-.029+C(a)*r]
+  })
+  plate(badge,gold,crest,.016,.002,.0004)
+  for(let d of sides)box(badge,gold,d*.013,0,.006,.0017,.036,.002)
  }
 }
 function jacket(body,m,lining,trim,id,guard){

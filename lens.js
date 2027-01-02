@@ -5,14 +5,14 @@ export const duration=54
 // At each cut both scene and place change. Each scene has a single continuous dolly.
 const reel=[
 [0,'avenue','First contact','A fleet descends across the grid','Patrols overrun a burning intersection','Dive from the skyline into the invasion, staying on the same avenue',[
- [0,33.24,45.05,15.03,-7.44,1.04,8.17,55,.063],
- [.66,24.41,37.13,13.29,-6.428,2.72,8.797,51,.039],
- [1.22,12.415,18.9,11.07,-5.39,1.55,9.17,45,-.018],
+ [0,32.48,46.16,18.83,-8.37,4.69,8.93,54,.055],
+ [.66,23.53,36.17,14.76,-7.98,4.73,8.904,50,.037],
+ [1.22,12.415,18.9,11.42,-6.87,2.06,9.17,45,-.018],
  [1.671,6.06,5.19,10.13,-4.211,1.432,9.633,44,-.051],
  [2.14,4.32,2.09,10.82,-2.648,1.288,9.579,42,.015],
  [2.76,2.3,.922,10.67,-.613,1.204,9.705,45,.022]]],
 [83,'plaza','Mass surrender','Citizens are already on their knees','Guards seal off the capitol','Descend across the rows to eye level with a terrified family',[
- [2.77,-4.3,26.38,24.65,.23,1.33,-16.71,53,-.019],
+ [2.77,-5.37,27.68,25.19,.23,2.33,-17.62,53,-.019],
  [3.57,-2.77,20.17,18.428,0,1.22,-13.81,51,-.009],
  [4.18,-1.99,10.118,10.85,0,.94,-7.19,46,.026],
  [4.92,-.82,1.451,5.054,0,.724,-.211,32,.008],

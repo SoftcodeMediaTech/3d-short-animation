@@ -2,7 +2,7 @@ import * as T from 'three'
 import {pencil,washGLSL} from './etch.js'
 import {weather} from './lookdev.js'
 // The two layers share an HDR buffer and depth. AO and reflections are in linear light.
-// The single viewing camera stays fixed. The secondary camera only samples the wet street.
+// The single viewing camera stays fixed. The reflected camera uses each visible receiver's height.
 const vertexShader=`
 varying vec2 vUv;
 void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}`
@@ -12,6 +12,7 @@ uniform sampler2D image,depthTex,wetNoise,planar,porchMirror;
 uniform mat4 invProjection,invView,mirrorVP,porchVP;
 uniform vec2 px;
 uniform float focal,projScale,reflectionOn,porchOn;
+uniform float floorFinish,floorY,tableOn;
 float depthAt(vec2 p){return texture2D(depthTex,clamp(p,px,1.-px)).x;}
 vec3 viewAt(vec2 uv){
  vec4 view=invProjection*vec4(2.*uv-1.,2.*depthAt(uv)-1.,1.);
@@ -33,6 +34,26 @@ float occlusion(vec3 P,vec3 N){
  return clamp(1.-3.28*sum/14.,.48,1.);
 }
 ${washGLSL}
+// Reflect the moving set in the clear coat, then soften it at grazing
+// angles. Anisotropic noise breaks up lacquer and brushed steel differently.
+vec3 coated(vec3 rgb,vec3 W,vec3 V,vec3 normal,float y,float type,mat4 vp,sampler2D mirrorMap){
+ if(abs(W.y-y)>.0026||V.y<=0.||dot(mat3(invView)*normal,vec3(0.,1.,0.))<.8)return rgb;
+ float wood=1.-step(1.5,type);
+ float desk=step(.445,y);
+ vec4 q=vp*vec4(W.x,y,W.z,1.);
+ vec2 p=q.xy/q.w*.5+.5;
+ vec3 grain=texture2D(wetNoise,W.xz*mix(vec2(1.3,.67),vec2(.69,5.1),wood)).rgb;
+ float cloud=texture2D(wetNoise,W.xz*.43).r;
+ p+=(grain.rg-.5)*vec2(.005,.012);
+ float fall=smoothstep(.0,.042,min(min(p.x,p.y),min(1.-p.x,1.-p.y)));
+ float grazing=pow(1.-clamp(V.y,0.,1.),2.6);
+ vec2 dx=vec2(.0034,.008)*(.52+grain.r)*(1.+grazing);
+ vec3 shade=.28*texture2D(mirrorMap,p).rgb;
+ shade+=.18*(texture2D(mirrorMap,p+dx).rgb+texture2D(mirrorMap,p-dx).rgb+
+              texture2D(mirrorMap,p+vec2(-dx.x,dx.y)).rgb+texture2D(mirrorMap,p+vec2(dx.x,-dx.y)).rgb);
+ float wet=type>2.5?.038+.119*grazing:mix(.155+.245*grazing,.062+.171*grazing,wood)+desk*.041;
+ return mix(rgb,min(shade,vec3(1.72)),wet*fall*(.57+.61*cloud));
+}
 void main(){
  vec3 p=viewAt(vUv);
  vec3 W=(invView*vec4(p,1.)).xyz;
@@ -71,6 +92,9 @@ void main(){
   rgb=mix(rgb*(1.-.43*damp),texture2D(porchMirror,st).rgb,
        edge*(pool*.84+damp*.16)*f);
  }
+ if(floorFinish>.5)rgb=coated(rgb,W,V,n,floorY,floorFinish,mirrorVP,planar);
+ if(tableOn>.5&&abs(W.x-.058)<1.04&&abs(W.z-2.923)<.358)
+  rgb=coated(rgb,W,V,n,.446,1.,porchVP,porchMirror);
  // Small optical softness outside the focused depth. Keep outlines and phone lettering sharp.
  float coc=clamp((abs(-p.z-focal)-.5)/max(1.,-p.z),0.,1.);
  if(coc>.13&&-p.z>focal){
@@ -95,7 +119,16 @@ export function cinema(renderer,room,cast,camera,W,H,live=false){
  const porchVP=new T.Matrix4(),frustum=new T.Frustum(),pv=new T.Matrix4()
  const roadBounds=new T.Box3(new T.Vector3(-55,-.13,4.24),new T.Vector3(55,-.097,14.39))
  const wetSpots=[-1,1].map(s=>new T.Box3(new T.Vector3(s*1.126-.794,-.004,0),new T.Vector3(s*1.126+.794,.003,2.31)))
+ const bay=room.userData.bay
+ const finish=({flat:1,bunker:2,plaza:3})[bay]||0
+ const floorY=finish===1?-.0005:finish===3?-.003:0
+ const bounds=(x,z,w,d,y)=>new T.Box3().setFromCenterAndSize(new T.Vector3(x,y,z),new T.Vector3(w,.005,d))
+ const floors=finish===1?[bounds(-2.745,1.4,1.186,5.44,floorY),bounds(2.745,1.4,1.186,5.44,floorY),
+  bounds(0,-.52,4.27,1.4,floorY),bounds(0,3.474,4.26,1.31,floorY)]
+  :finish===2?[bounds(0,.9,8.05,5.81,0)]:[bounds(0,-19,67,49,floorY)]
+ const table=bounds(.058,2.923,2.09,.719,.446)
  const uniforms={
+  floorY:{value:floorY},floorFinish:{value:0},tableOn:{value:0},
   seconds:{value:0},strokes:{value:pencil()},
   porchMirror:{value:porchMirror.texture},porchVP:{value:porchVP},porchOn:{value:0},
   image:{value:main.texture},depthTex:{value:main.depthTexture},wetNoise:{value:weather()},planar:{value:mirror.texture},
@@ -115,7 +148,7 @@ export function cinema(renderer,room,cast,camera,W,H,live=false){
  function render(t=0){
   uniforms.seconds.value=t
   draw(main,camera)
-  sun.shadow.autoUpdate=false
+  if(!finish||finish===3)sun.shadow.autoUpdate=false
   uniforms.focal.value=camera.focus||10
   uniforms.projScale.value=H*.5*camera.projectionMatrix.elements[5]
   // A reflected frustum with a near clip at the water plane.
@@ -148,6 +181,12 @@ export function cinema(renderer,room,cast,camera,W,H,live=false){
     renderer.shadowMap.autoUpdate=prev
    }
   }
+  const seeFloor=finish>0&&camera.position.y>.048&&floors.some(b=>frustum.intersectsBox(b))
+  const seeTable=finish===1&&camera.position.y>.451&&frustum.intersectsBox(table)
+  uniforms.floorFinish.value=seeFloor?finish:0
+  uniforms.tableOn.value=seeTable?1:0
+  if(seeFloor)reflect(floorY,mirror,mirrorVP)
+  if(seeTable)reflect(.446,porchMirror,porchVP)
   if(hasRoad)reflect(-.112,mirror,mirrorVP)
   if(hasPorch)reflect(-.0005,porchMirror,porchVP)
   renderer.autoClear=true;renderer.setRenderTarget(null);renderer.render(fx,screen)
