@@ -64,11 +64,22 @@ function plaid(cast,view){
  return t=>{
   if(t>=33&&t<41){
    const handles=solver(t,p)
+   // Grip the back seam across the width of each paw, gathering the two stitches at its sides.
+   const closure=ease(36.355,36.56,t)
+   for(const [col,anchor] of [[35,handles[1]],[39,handles[2]]]){
+    for(const d of [-1,1]){
+     const k=H*(W+1)+col+d
+     const a=V().fromBufferAttribute(p,k).lerp(anchor.clone().add(V(d*.031,-.001,-.003)),closure)
+     p.setXYZ(k,a.x,a.y,a.z)
+     const edge=k-(W+1)
+     p.setY(edge,p.getY(edge)+closure*.008)
+    }
+   }
    view.anchors=handles
    p.needsUpdate=true;geo.computeVertexNormals()
    return handles[0]
   }
-  const slip=ease(30.72,31.56,t),drop=ease(31.01,32.12,t),pull=ease(35.04,36.35,t),tug=ease(36.64,37.58,t)
+  const slip=ease(30.72,31.56,t),drop=ease(31.01,32.12,t)
   const hide=ease(51.52,53.51,t),peek=0
   const corner=V()
   for(let j=0;j<p.count;j++){
@@ -82,12 +93,8 @@ function plaid(cast,view){
    let z=-.006+.786*v+.019*S(14*u)+shoeLift*.062*ease(.19,.72,v); x=lerp(x,-.63+1.43*u,drop)
    if(peek){x-=.606*u*peek;z-=.083*peek}
    y=lerp(y,.072+.72*fold+.038*S(v*pi),drop);z=lerp(z,.691+v*.736,slip)
-   if(pull>0){
-    const lift=pull*(1-ease(.01,.93,u))*(.34+.66*v)
-    x-=.392*lift;z-=.478*lift;y+=.759*lift
-    const bite=ease(.54,1,u)*tug
-    x+=.048*bite;z-=bite*(.174+.59*v);y=lerp(y,.068+fold*.37+.029*S(4*v),bite)
-   }
+   const rest=ease(32.085,32.945,t)
+   if(t<41)y=lerp(y,.033+.008*(1-rest)*(1+S(28*u+6*v)),rest)
    if(t>48){
     x=-.194+1.035*u-1.063*hood-.347*hide*S(pi*u)+.026*S(13*v)
     z=.012+.721*v+.021*S(11*u)+.095*hide*v
@@ -127,16 +134,25 @@ export function build(room,cast,view){
   const foot=group(p)
   ball(foot,0xd37432,0,.001,-.204,.048,.045,.213)
   for(let j=0;j<3;j++)ball(foot,0xa14722,0,.003,-.104-j*.059,.05,.044,.017)
-  ball(foot,0xffe4b7,0,.004,-.013,.051,.038,.049)
-  for(let i=-1;i<=1;i++){
-   ball(foot,0xfde6bb,i*.025,.002,.014,.025,.035,.044)
-   ball(foot,0xf2a08b,i*.024,-.008,.054,.009,.009,.006)
-  }
-  // Short hooked claws curl around the plaid hem.
+  ball(foot,0xffdfb1,0,.004,-.008,.054,.042,.066)
+  const clawMat=mat(0xd8bc92,.64)
   for(let j=-1;j<=1;j++){
-   const nail=group(foot,j*.025,-.018,.047)
-   bar(nail,0xfff1cd,[0,0,0],[0,-.011,.006],.005)
-   bar(nail,0xfff1cd,[0,-.011,.006],[0,-.02,-.004],.004)
+   const u=j*.029,v=Math.abs(j)*.006
+   const toe=group(foot,u,-.006+v*.39,.022-v)
+   toe.rotation.y=j*.118
+   ball(toe,0xffe8bf,0,0,0,.022,.032,.04)
+   ball(toe,0xe48c76,0,-.022,.022,.012,.009,.012)
+   const curve=new T.CubicBezierCurve3(V(0,-.009,.032),V(0,-.009,.048),V(0,-.03,.045),V(0,-.037,.02))
+   const geo=new T.TubeGeometry(curve,11,.0053,8,false)
+   const verts=geo.attributes.position
+   for(let k=0;k<verts.count;k++){
+    const t=Math.floor(k/9)/11
+    const center=curve.getPointAt(t)
+    const pos=V().fromBufferAttribute(verts,k).lerp(center,t*t*.99)
+    verts.setXYZ(k,pos.x,pos.y,pos.z)
+   }
+   geo.computeVertexNormals()
+   mesh(toe,geo,clawMat,0,0,0)
   }
   return foot
  })

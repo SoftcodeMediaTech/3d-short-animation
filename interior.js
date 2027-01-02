@@ -158,7 +158,7 @@ export function interior(room,cast){
   for(const y of [.017,.211])ring(a,alloy,0,y,0,.063,.006).rotation.x=pi/2
   box(a,cream,0,.126,.068,.085,.037,.005).rotation.z=.45
  }
- for(let i=0;i<21;i++)ball(stat,i%3?0xffebd0:0xd9954b,-1.59+r()*2.74,.045+r()*.015,.844+r()*.99,.02+r()*.025,.019+r()*.013,.028,true)
+ for(let i=0;i<21;i++)ball(stat,i%3?0xffebd0:0xd9954b,-1.59+r()*.786,.045+r()*.015,.844+r()*.99,.02+r()*.025,.019+r()*.013,.028,true)
  const credenza=table(.15,3.832,2.85,.53,.547)
  for(let d of [-1,1]){
   box(credenza,walnut,d*.69,-.26,0,1.351,.374,.48,.035)
