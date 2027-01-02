@@ -143,7 +143,7 @@ export function holdout(room,cast,v){
   goal.position.z-=.082*release
   goal.position.lerp(V(-1.209,1.009,3.906),ease(1.916,2.131,t))
   const wave=Q(t,.069,.605,2.132,2.511)
-  const avoid=Q(t,35.091,35.424,53.198,54.347)
+  const avoid=Q(t,35.091,35.424,53.198,54.347)+Q(f,.24,1.238,4.171,6.219)
   goal.position.lerp(V(-1.157+.043*pet,1.117+.347*rise,3.746+.191*pet),avoid)
   reach(E,0,goal,Math.max(wave,avoid))
   const arm=E.limbs[0]

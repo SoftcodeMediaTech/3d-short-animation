@@ -154,9 +154,13 @@ export function pantry(room,cast,v){
  cyl(outlet,ink,0,-.057,0,.078,.009)
  const rng=seed(497),bits=[]
  for(let j=0;j<58;j++){
-  const u=j/57,theta=2.39996*j,r=.171*Math.sqrt(1-u)
-  bits.push({piece:ball(stand,j%3===0?0xe99940:j%3===1?0x7c3419:0xb85728,0,0,0,.024,.018,.022,true),dx:r*S(theta),dz:r*C(theta),y:.303+.079*u,dt:rng()*.061+.323*u})
+  const level=j<34?0:j<52?1:2,limit=[34,18,6][level],q=j-[0,34,52][level]
+  const u=(j+.5)/58,theta=2.39996*j,r=[.18,.129,.067][level]*Math.sqrt((q+.5)/limit)
+  bits.push({piece:ball(stand,j%3===0?0xe99940:j%3===1?0x7c3419:0xb85728,0,0,0,.024,.018,.022,true),dx:r*S(theta),dz:r*C(theta),y:.303+.034*level,dt:rng()*.061+.323*u})
  }
+ const fur=k.chest.children[0].material
+ const nape=ball(k.cat,fur,0,0,0,.115,.162,.103)
+ const bib=ball(k.cat,cream,0,0,0,.082,.148,.087)
  const shade=shadow(cast,0,0,1.134,.664,.012,.531),hand=chef.arms.find(o=>o.side==='R').marker
  Object.assign(v,{chef,mouser:k,tray5:tray,pull,bowl,door,chefHand:hand,outlet})
  return t=>{
@@ -178,14 +182,23 @@ export function pantry(room,cast,v){
   chef.root.position.z+=delta.z*align
   shade.position.copy(chef.root.position);shade.position.y=.007
   v.handleGap=home.distanceTo(at(hand))
-  const pad=ease(34.077,36.284,t)
-  k.play(t,-1.972+3.012*(1-(1-pad)**1.977),.028,1.849-.603*pad,3.05*pad,0,1-pad,1.031*pad)
-  k.catHead.rotation.x+=.277*pad+.711*serve+.096*S(t*21)*serve
-  k.catHead.position.y+=.191*pad-.046*serve
-  k.catHead.position.x+=.109*serve
+  const pad=ease(33.516,35.776,t)
+  k.play(t,-1.477+2.593*(1-(1-pad)**1.977),.028,1.711-.542*pad,2.849*pad,0,1-pad,1.128*pad)
+  k.catHead.rotation.x+=.131*pad+.387*serve+.096*S(t*21)*serve
+  k.catHead.position.y+=.201*pad-.043*serve
+  k.catHead.position.x+=.039*pad+.077*serve
   k.chest.scale.y+=.42*pad
   k.chest.rotation.z=.226*pad
-  k.catHead.rotation.y-=.185*serve
+  k.catHead.rotation.y+=.196*serve
+  const below=V(.073,.164,.008),above=k.catHead.position
+  const axle=above.clone().sub(below)
+  for(const o of [nape,bib]){
+   o.position.copy(below).lerp(above,.48)
+   o.scale.y=axle.length()*.68
+   o.quaternion.setFromUnitVectors(V(0,1,0),axle.normalize())
+   axle.copy(above).sub(below)
+  }
+  bib.position.x+=.051;bib.position.y-=.034
   for(const {piece,dx,dz,y,dt} of bits){
    const f=Math.max(0,Math.min(1,(t-36.247-dt)/.234))
    piece.visible=f>0

@@ -18,11 +18,11 @@ export function cradle(p,x,y,z,r){
  return {b,dial}
 }
 function treaty(cast,v){
- const cost=group(cast,-1.593,.988,5.132)
+ const cost=group(cast,-1.593,.909,5.132)
  const {b,dial}=cradle(cost,0,0,0,.555),a=sofa(b)
  a.p.scale.setScalar(.311);a.knob.position.set(-.072,.316,.678);a.handle(a.lever.position.toArray(),a.knob.position.toArray())
  scr(b,0,-.092,.558,.837,.208,'2,000,000','#123646','#98ffd9')
- const bid=group(cast,-.46,.99,5.335),cat={}
+ const bid=group(cast,-.46,.911,5.335),cat={}
  const {dial:disc}=cradle(bid,0,0,0,.396),sleep=tabby(bid,cat,true)
  scr(bid,0,-.092,.398,.373,.202,'+ 1','#163749','#ffd574')
  const no=group(bid,0,.357,.343)
@@ -63,24 +63,32 @@ export function accord(room,cast,v){
   box(rail,alloy,0,0,0,1.73,.028,.076,.008)
   for(let j=0;j<23;j++)box(rail,blue,.071*j-.781,.017,0,.039,.006,.029)
  }
+ const trim=box(rest,weave(0x184551),0,0,-.064,1.119,.268,.036,.014)
+ for(const d of [-1,1]) {
+  box(rest,gold,.484*d,0,.061,.013,.212,.015,.007)
+  disc(rest,gold,.486*d,-.116,.061,.023,.031)
+ }
  const struts=[-.37,.37].map(x=>({x,rod:tube(p.p,alloy,[0,0,0],[0,1,0],.031),ram:tube(p.p,gold,[0,0,0],[0,1,0],.043)}))
  const foot=E.limbs[1].foot,neutral=foot.position.clone(),shin=E.limbs[1].knee,neutralShin=shin.position.clone()
  const model=E.root.getObjectByName('Lime'),pos=model.geometry.attributes.position,vertices=[]
- for(let i=0;i<pos.count;i++)if(pos.getX(i)>.164&&pos.getY(i)<.143&&pos.getZ(i)>.021)vertices.push(i)
+ for(let i=0;i<pos.count;i++)if(pos.getX(i)>.061&&pos.getY(i)<.17)vertices.push(i)
  function sole(){
   E.root.updateMatrixWorld(true)
   let min=Infinity,low=V()
   for(const i of vertices){
    const pt=model.getVertexPosition(i,V()).applyMatrix4(model.matrixWorld)
    const radius=Math.hypot(pt.x-root.position.x,pt.z-root.position.z)
-   if(radius>.17)continue
+   if(radius>.146)continue
    const high=button.position.y+.022+.039*Math.sqrt(Math.max(0,1-(radius/.146)**2))
    if(pt.y-high<min){min=pt.y-high;low.copy(pt)}
   }
   return min
  }
  return t=>{
-  foot.position.copy(neutral);shin.position.copy(neutralShin)
+  E.limbs.forEach(({foot,knee,d})=>{
+   foot.position.copy(neutral).setX(d*.014);knee.position.copy(neutralShin).setX(d*.017)
+   foot.rotation.set(0,0,0);knee.rotation.set(0,0,0)
+  })
   play(t+55.2)
   const grab=Q(t,1.139,1.852,2.957,3.492),yank=ease(2.08,2.756,t)
   lever.position.set(-.18,.51,.595)
@@ -92,16 +100,17 @@ export function accord(room,cast,v){
   const land=Q(t,4.936,5.316,6.738,7.538)
   root.position.x=1.016-.89*roll;root.position.z=4.659+.369*roll
   button.position.y=.902-.045*press
-  clock.position.x=.631*roll;clock.visible=t<5.557
+  clock.position.x=.834*roll;clock.visible=t<5.557
   v.display(Math.max(0,Math.ceil(5.349-t)))
   v.gleam.material.opacity=.296+.127*S(11*t)+.244*press
-  b.visible=t>=5.557;b.position.x=.68
+  b.visible=t>=5.557;b.position.x=.514
   b.scale.setScalar(.21+.79*ease(5.55,5.95,t))
   wash.position.copy(at(button));wash.position.y+=.187
   wash.intensity=.115+Q(t,5.333,5.524,5.733,7.644)*2.74
   flash.material.opacity=Q(t,5.332,5.503,5.517,5.918)*.69
   waves.forEach((a,i)=>{const u=(t-5.393-.139*i)/.829;a.visible=u>0&&u<1;a.scale.setScalar(.14+Math.max(u,0)*.61)})
-  rest.position.set(.616+.04*next,.326+.217*up,.547+.271*up+.431*next)
+  rest.position.set(.616+.191*next,.326+.126*up-.099*S(up*pi),.547+.477*up+.202*next)
+  rest.scale.set(1+.148*up,1+.287*up,1)
   rest.rotation.x=-pi/2*up
   for(const {x,rod,ram} of struts){
    const a=V(.617+x,.263,.52),b=rest.position.clone().add(V(x,-.063,0))
@@ -111,19 +120,27 @@ export function accord(room,cast,v){
    const a=i?next:up
    if(!i)foot.position.copy(neutral).setX(-.014)
    knee.position.copy(neutralShin).setX(i?.017:-.017)
-   if(up===0)return
-   const anchor=at(foot)
+   const anchor=at(foot).add(V(i?.064:.068,.019,i?.523:.487))
    const pivot=at(knee)
-   pivot.add(V(i?.221*a:0,i?.117*a:.043*a,.184*up))
+   pivot.add(V(i?.221*a+.046:.03,i?.09*a:.019*a,.298-.089*up))
    knee.position.copy(knee.parent.worldToLocal(pivot))
-   const dst=i?V(-.287+.207*next,.723+.489*next-.165*land,4.758+.133*next):V(-.886,.719,4.566+.277*next)
-   foot.position.copy(knee.worldToLocal(anchor.lerp(dst,up)))
+   const dst=i?V(-.276+.266*next,.773+.469*next-.162*land,4.774+.152*next):V(-.884,.756,4.721+.104*next)
+   const target=anchor.lerp(dst,up);target.z+=.101*S(pi*up)
+   // Rotate the shin along its new axis before transforming the ankle into knee space.
+   const axis=target.clone().sub(pivot).normalize()
+   const old=knee.getWorldQuaternion(new T.Quaternion()),parent=knee.parent.getWorldQuaternion(new T.Quaternion())
+   const align=new T.Quaternion().setFromUnitVectors(V(0,-1,0).applyQuaternion(old),axis)
+   const shinWorld=align.multiply(old)
+   knee.quaternion.copy(parent.invert().multiply(shinWorld))
+   foot.position.copy(knee.worldToLocal(target))
+   const solePitch=i?-.343*up-.199*next+.266*land:-.291*up
+   foot.quaternion.copy(shinWorld.invert().multiply(new T.Quaternion().setFromEuler(new T.Euler(solePitch,.127*up-.081,0,'YXZ'))))
   })
   v.gap=Infinity
   if(t>4.912&&t<7.54){
    const g=sole()
    if(Number.isFinite(g)){
-    const w=at(foot);w.y+=(.003-g)*land
+    const w=at(foot);w.y+=(.003-g)*(g<.003?1:land)
     foot.position.copy(shin.worldToLocal(w))
     v.gap=sole()
    }

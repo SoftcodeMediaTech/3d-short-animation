@@ -1,8 +1,35 @@
+import {V} from './production.js'
 import {at} from './takeout.js'
 export function inspect(s,camera,t,report,loc){
  const dist=(a,b)=>at(a).distanceTo(at(b))
  const face=(a,label,r)=>report('lens',label,dist(camera,a.head)-r)
  if(loc==='court'){
+   const mesh=s.E.root.getObjectByName('Lime')
+   s.E.root.updateMatrixWorld(true)
+   const pos=mesh.geometry.attributes.position,point=V(),p=V()
+   const head=at(s.catHead),cap=at(s.button),lever=at(s.knob)
+   const pad=s.rig.rest
+   pad.updateWorldMatrix(true,false);s.cat.updateWorldMatrix(true,false)
+   const toPad=pad.matrixWorld.clone().invert(),toCat=s.cat.matrixWorld.clone().invert()
+   let body=Infinity,faceCat=Infinity,footrest=Infinity,button=Infinity,control=Infinity
+   for(let i=0;i<pos.count;i++){
+    if(pos.getY(i)>.79)continue
+    mesh.getVertexPosition(i,point).applyMatrix4(mesh.matrixWorld)
+    faceCat=Math.min(faceCat,point.distanceToSquared(head))
+    control=Math.min(control,point.distanceToSquared(lever))
+    p.copy(point).applyMatrix4(toCat)
+    body=Math.min(body,((p.x+.04)/.2)**2+((p.y-.112)/.107)**2+(p.z/.157)**2)
+    if(pos.getY(i)>.284)continue
+    p.copy(point).applyMatrix4(toPad)
+    footrest=Math.min(footrest,Math.max(Math.abs(p.x)-.574,Math.abs(p.y)-.151,Math.abs(p.z)-.051))
+    const rr=(point.x-cap.x)**2+(point.z-cap.z)**2
+    if(rr<.146**2)button=Math.min(button,point.y-cap.y-.022-.039*Math.sqrt(1-rr/.146**2))
+   }
+   report('Emperor skin','cat face',Math.sqrt(faceCat)-.134)
+   report('Emperor skin','cat body',(Math.sqrt(body)-1)*.107)
+   report('Emperor skin','recliner knob',Math.sqrt(control)-.061)
+   report('Emperor skin','footrest',footrest)
+   if(Number.isFinite(button))report('Emperor skin','dome surface',button)
    face(s.E,'Emperor',.836);face(s.nate,'Nate',.342)
    for(const {a,j,d} of s.army)face(a,'guard '+d+' '+j,.39)
    face(s.carter,'Carter',.207)
