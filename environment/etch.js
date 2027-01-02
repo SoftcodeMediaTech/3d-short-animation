@@ -52,11 +52,11 @@ float printLuma(vec3 c){return dot(c,vec3(.253,.655,.092));}
 // Street-level air catches the firelight. Indoors it is confined to the far wall.
 vec3 airLight(vec3 c,vec3 world,vec3 viewDir,float dist){
  vec3 eye=invView[3].xyz;
- float plaza=step(2.7666,seconds)*(1.-step(5.8666,seconds));
- float street=1.-step(2.7666,seconds);
- float core=step(40.2666,seconds)*(1.-step(51.3333,seconds));
- float exterior=clamp(street+plaza+(1.-smoothstep(-2.66,-1.16,eye.z))*smoothstep(19.22,20.33,seconds)*(1.-smoothstep(23.1,23.8,seconds)),0.,1.);
- float night=smoothstep(20.05,21.22,seconds);
+ float plaza=0.;
+ float core=step(37.9,seconds);
+ float street=1.-step(9.1,seconds)+step(30.,seconds)-core;
+ float exterior=street;
+ float night=.81+.19*core;
  float day=1.-night;
  float height=1.42+street*3.4+plaza*1.83;
  float len=min(125.,dist);
@@ -71,7 +71,7 @@ vec3 airLight(vec3 c,vec3 world,vec3 viewDir,float dist){
  float stratum=.51+.64*banks+.33*wisps;
  float nearPlane=mix(2.25,1.33,exterior);
  float d=max(0.,len-nearPlane);
- float strength=mix(.032,.023,exterior)+.035*core;
+ float strength=mix(.032,.023,exterior)+.014*core;
  float tau=(density*stratum*strength+.0029+.0019*exterior)*d;
  float fog=(1.-exp(-tau))*(.30+.31*exterior+.086*core);
  vec3 mist=mix(vec3(.41,.292,.219),vec3(.112,.196,.308),night);
@@ -143,10 +143,10 @@ vec3 paperFinish(vec3 c,float z){
  float faint=abs(mid-dot(sides,vec4(.25)));
  // Smoke and additive blast sprites don't write depth. Fade a hidden edge
  // according to its visible contrast instead of inking through the smoke.
- float streetInk=1.-step(2.7666,seconds);
+ float streetInk=1.-step(9.1,seconds)+step(30.,seconds)-step(37.9,seconds);
  occl*=mix(1.,.08+.92*smoothstep(.015,.094,grad+faint),streetInk);
  // Taper fine interior strokes and give the silhouette a true black core.
- float lettering=(1.-smoothstep(.39,.66,z))*smoothstep(13.04,13.74,seconds)*(1.-smoothstep(15.05,15.62,seconds));
+ float lettering=(1.-smoothstep(.39,.66,z))*smoothstep(4.42,5.29,seconds)*(1.-smoothstep(8.18,8.94,seconds));
  float mass=1.-.37*smoothstep(8.,31.,z);
  float crease=smoothstep(.116,.37,grad+.39*faint);
  float key=max(crease*(.87-.44*lettering),occl)*mass;

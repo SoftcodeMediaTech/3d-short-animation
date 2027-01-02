@@ -69,6 +69,25 @@ export function interior(room,cast){
   box(stat,i%3?walnut:pine,j*2.19+(i%3)*.52,-.053,-1.14+.209*i,2.185,.105,.208,.004)
  }
  for(let d of [-1,1]){
+  if(d===1){
+   // A short tiled entrance hall opens to the right of the bookcase.
+   for(const [z,depth] of [[-.371,2.28],[3.244,1.899]]){
+    box(stat,sand,3.45,1.7,z,.14,3.42,depth).castShadow=false
+    box(stat,oak,3.354,.103,z,.086,.21,depth)
+    box(stat,cedar,3.31,.789,z,.12,.1,depth)
+   }
+   box(stat,sand,3.45,2.94,1.532,.14,.951,1.542).castShadow=false
+   for(const j of [-1,1]){
+    box(stat,pine,3.342,1.232,1.532+j*.793,.23,2.489,.12,.017)
+    box(stat,sand,5.38,1.384,1.532+j*.989,3.834,2.8,.164)
+   }
+   box(stat,pine,3.342,2.461,1.532,.238,.143,1.771,.012)
+   box(stat,0x4a6075,7.14,1.41,1.533,.088,2.84,2.49)
+   box(stat,cedar,5.246,-.058,1.533,3.804,.105,1.943)
+   box(stat,0x882c23,3.11,1.179,.721,1.424,2.351,.084,.023)
+   ball(stat,bronze,2.558,1.015,.795,.052)
+   continue
+  }
   box(stat,sand,d*3.45,1.7,1.34,.14,3.42,5.7).castShadow=false
   box(stat,0x6b4233,d*3.35,.104,1.34,.087,.21,5.59)
   for(let i=0;i<14;i++)box(stat,oak,d*3.34,.468,-1.16+i*.43,.081,.65,.035)

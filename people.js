@@ -154,11 +154,14 @@ export function actor(p,id,{guard=false}={}){
   for(const {d,arm,sleeve,thigh,leg,shoe,hand} of limbs){
    const key=d>0?'L':'R'
    const hip=[d*.089,pelvis,-.056*kneel],ankle=[d*.123,.08+.037*kneel,-.262*kneel]
+   const step=(o.walk??0),swing=(o.phase??t*11)+d*pi/2
+   ankle[1]+=.099*step*Math.max(0,C(swing))
+   ankle[2]+=.311*step*S(swing)
    const knee=hinge(hip,ankle,[d*.109,0,1],.434,.423)
    const planted=[d*.136,.089,.181]
    for(let j=0;j<3;j++)knee[j]=lerp(knee[j],planted[j],ease(.46,1,kneel))
    span(thigh,hip,knee);span(leg,knee,ankle)
-   shoe.position.fromArray(ankle);shoe.rotation.set(-1.314*kneel,.14*d,0)
+   shoe.position.fromArray(ankle);shoe.rotation.set(-1.314*kneel-.24*step*C(swing),.14*d,0)
    const goal=o.hands?.[key]??{},world=goal.target??[.279*d,pelvis-.088,.121]
    const wrist=new T.Vector3(...world).sub(body.position).applyQuaternion(body.quaternion.clone().invert()).toArray()
    const raised=world[1]>pelvis+.315

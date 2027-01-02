@@ -77,7 +77,7 @@ function binding(cast,cloth){
   pos.needsUpdate=nrm.needsUpdate=true
  }
 }
-function plaid(cast,view){
+export function plaid(cast,view,adjust){
  const map=texture(512,512,(c,w,h)=>{
   const r=seed(311);c.fillStyle='#f5b052';c.fillRect(0,0,w,h)
   for(let i=0;i<2;i++){
@@ -98,6 +98,7 @@ function plaid(cast,view){
  view.fabric=p
  return t=>{
   const handles=solver(t,p)
+  if(adjust)adjust(p)
   view.anchors=handles
   p.needsUpdate=true
   geo.computeVertexNormals()

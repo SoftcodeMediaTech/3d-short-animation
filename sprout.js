@@ -40,20 +40,25 @@ function patch(p,key,m,project,n=40,r=10){
  }
  return mesh(p,surfaces.get(key),m,0,0,0)
 }
-function eyes(head,d){
- const pivot=group(head,d*.218,-.037,.34)
+function eyes(head,d,tier=0){
+ const center=tier?d*.162:d*.218,level=tier>0?.177:tier<0?-.071:-.037
+ const z=zFace(center,level)+.004,scale=tier?.65:1
+ const pivot=group(head,center,level,z)
  const point=(u,v,extra=0)=>{
-  const a=.602*d
-  const x=d*.218+.123*u*C(a)+.183*v*S(a),y=-.037+.183*v*C(a)-.123*u*S(a)
-  const z=zFace(x,y)+.006+.044*(1-u*u-v*v)+extra
-  return [x-d*.218,y+.037,z-.34]
+  const a=(tier?.414:.602)*d
+  const x=center+(.123*u*C(a)+.183*v*S(a))*scale,y=level+(.183*v*C(a)-.123*u*S(a))*scale
+  return [x-center,y-level,zFace(x,y)+.006+.044*(1-u*u-v*v)+extra-z]
  }
- const eye=patch(pivot,'eye'+d,iris,(x,y)=>point(x,y),52,16)
- const gleam=patch(pivot,'arc'+d,white,(x,y)=>point(-d*(.45-.153*y*y)+.12*x*(1+.19*y),.103+.706*y,.004),32,9)
+ const key=d+'/'+tier
+ const eye=patch(pivot,'eye'+key,iris,(x,y)=>point(x,y),52,16)
+ const gleam=patch(pivot,'arc'+key,white,(x,y)=>point(-d*(.45-.153*y*y)+.12*x*(1+.19*y),.103+.706*y,.004),32,9)
  gleam.castShadow=false
- // Blink towards a tangent plane, so the eyes never pull off the face.
- const close=group(head,d*.218,-.037,.353);close.rotation.y=d*.436
+ const close=group(head,center,level,z+.016);close.rotation.y=d*.436;close.scale.setScalar(scale)
  const lid=sweep(close,ink,[[-.111,-.012,-.016,.002],[0,-.04,.018,.011],[.111,-.012,-.016,.002]],9)
+ if(tier<0)sweep(head,ink,[-.092,-.056,.013,.072,.096].map(k=>{
+  const y=-.202+2.37*k*k,x=center+k
+  return [x,y,zFace(x,y)+.011,.006]
+ }),8)
  return {pivot,lid,gleam,eye}
 }
 function smile(head){
@@ -95,14 +100,7 @@ export function sprout(p,emperor=false){
   return [x,y,zFace(x,y)+.003]
  },32,9).castShadow=false
  const antennas=[feeler(head,-1),feeler(head,1)]
- const gaze=[eyes(head,-1),eyes(head,1)]
- if(emperor){
-  // Keep the four eyes of the later story beat without adding a costume.
-  for(const d of [-1,1]){
-   const upper=group(head,0,.152,.103);upper.scale.set(.666,.666,.666)
-   gaze.push(eyes(upper,d))
-  }
- }
+ const gaze=[-1,1].flatMap(d=>emperor?[eyes(head,d,-1),eyes(head,d,1)]:[eyes(head,d)])
  const mouth=smile(head)
  const belly=group(body.parent,0,.048,.222)
  const navel=sweep(belly,ink,Array.from({length:12},(_,i)=>{
@@ -123,7 +121,7 @@ export function sprout(p,emperor=false){
    const d=i?1:-1
    a.rotation.set(-.093+.057*S(slow+.57*i)-.134*stride,.04*d*C(slow),d*(.042*S(slow+i)+.085*(o.walk??0)*S(angle*2-.64))-.063*wave)
   })
-  const blink=Math.max(rest,ease(.992,.9997,C(slow*.627+1.04)))
+  const blink=Math.max(o.sleepy??0,rest,ease(.992,.9997,C(slow*.627+1.04)))
   for(const {pivot,lid} of gaze){
    pivot.scale.y=Math.max(.006,1-blink);lid.visible=blink>.805
    pivot.visible=!lid.visible
@@ -132,5 +130,5 @@ export function sprout(p,emperor=false){
   mouth.scale.z=mouth.scale.y
   floor.material.opacity=.59*(1-jump)
  }
- return {root,body,head,pose,limbs}
+ return {root,body,head,pose,limbs,gaze,mouth}
 }

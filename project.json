@@ -1,14 +1,7 @@
 {
-  "visualStandard": "rickclips-1.15",
-  "mode": "story",
-  "formats": [
-    "wide"
-  ],
-  "audio": null,
-  "offset": 0,
-  "music": false,
-  "sfx": true,
-  "sfxGain": 1.73,
-  "requireContacts": true,
-  "partition": [0, 136, 325, 548, 682, 860, 1065, 1319, 1620]
+  "visualStandard":"rickclips-1.15",
+  "mode":"story","formats":["wide"],"audio":null,"offset":0,
+  "music":false,"sfx":true,"sfxGain":1.54,
+  "requireContacts":true,
+  "partition":[0,248,465,678,881,1069,1258,1436,1598]
 }
