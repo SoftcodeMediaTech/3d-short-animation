@@ -31,6 +31,16 @@ export function couch(u,v,t,a,j,advance=0){
  let x=-.082+.939*u+.021*S(8*v+1.3*u)+.032*loose*(u-.5)+.063*(1-u)*Q(t,12.63,13.32,15.6,16.4)
  let y=section(q,0)+rise+wrinkle*(1-edge-back*1.54)+breathing-.091*side*bump(s-.439,9)+.05*S(5*u+.13)*loose
  let z=section(q,1)+wrinkle*(edge-back)+.047*toes*edge+.012*S(11*u+v*3)
+ // The left edge turns back under the wrist. Gather more material at the
+ // knee when the phone reaches toward the distant table.
+ if(t<22){
+  const reach=Q(t,15.847,16.681,17.345,18.143)
+  const clear=(1-ease(20.01,21.86,t))*(1-Q(t,12.636,13.08,15.57,16.019))
+  const fold=clear*ease(.252,.498,v)*(1-ease(.73,1.19,v))*(1-u)**1.29
+  x+=fold*(.218+.148*reach)
+  y+=fold*(.027+.013*reach)*C(22*u-2*v)
+  z+=fold*(.031+.019*reach)*S(21*u-3*v)*ease(.36,.68,v)
+ }
  if(advance){
   x+=slip*((u-1)*.157-.026+.013*C(6*u+7*v))
   z+=slip*(.074*edge+.012*C(6*u))
@@ -45,7 +55,11 @@ export function couch(u,v,t,a,j,advance=0){
   z+=covered*(.089*v+lower*(lengthwise+.067*head))
   y+=covered*((.438*head+.132*chest)*ease(0,.18,v)*(1-ease(.518,.888,v))
       +.035*S(11*u+.36)+.055*S(5*u)*lower-.138*bump(x+1.236,59)*ease(.12,.28,v))
-  y+=.042*tuck*lower*C(8.3*u+1.74*v)
+  const gathers=covered*ease(.285,.71,v)
+  const bias=x+.056*S(7*v+x*3)
+  z+=gathers*(.048*S(15*bias+1.3)+.018*C(23*bias+v*3))
+  y+=.042*tuck*lower*C(8.3*u+1.74*v)+gathers*(.025*S(13*bias)+.075*head-.094*chest)
+  x+=gathers*(.03*S(12*bias+v)+.043*S(v*7))
  }
  a[j]=x;a[j+1]=y;a[j+2]=z
 }
