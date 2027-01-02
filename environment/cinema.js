@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {pencil,washGLSL} from './etch.js'
 import {weather} from './lookdev.js'
 // The two layers share an HDR buffer and depth. AO and reflections are in linear light.
 // The single viewing camera stays fixed. The secondary camera only samples the wet street.
@@ -31,6 +32,7 @@ float occlusion(vec3 P,vec3 N){
  }
  return clamp(1.-3.28*sum/14.,.48,1.);
 }
+${washGLSL}
 void main(){
  vec3 p=viewAt(vUv);
  vec3 W=(invView*vec4(p,1.)).xyz;
@@ -77,9 +79,11 @@ void main(){
    texture2D(image,vUv+vec2(-d.x,d.y)).rgb+texture2D(image,vUv+vec2(d.x,-d.y)).rgb;
   rgb=mix(rgb,nearby*.25,.61*coc);
  }
+ rgb=airLight(rgb,W,V,length(p));
  gl_FragColor=vec4(rgb,1.);
  #include <tonemapping_fragment>
  #include <colorspace_fragment>
+ gl_FragColor.rgb=paperFinish(gl_FragColor.rgb,-p.z);
 }`
 export function cinema(renderer,room,cast,camera,W,H,live=false){
  renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=.994
@@ -92,6 +96,7 @@ export function cinema(renderer,room,cast,camera,W,H,live=false){
  const roadBounds=new T.Box3(new T.Vector3(-55,-.13,4.24),new T.Vector3(55,-.097,14.39))
  const wetSpots=[-1,1].map(s=>new T.Box3(new T.Vector3(s*1.126-.794,-.004,0),new T.Vector3(s*1.126+.794,.003,2.31)))
  const uniforms={
+  seconds:{value:0},strokes:{value:pencil()},
   porchMirror:{value:porchMirror.texture},porchVP:{value:porchVP},porchOn:{value:0},
   image:{value:main.texture},depthTex:{value:main.depthTexture},wetNoise:{value:weather()},planar:{value:mirror.texture},
   invProjection:{value:camera.projectionMatrixInverse},invView:{value:camera.matrixWorld},mirrorVP:{value:mirrorVP},
@@ -107,7 +112,8 @@ export function cinema(renderer,room,cast,camera,W,H,live=false){
   renderer.render(room,cam)
   renderer.autoClear=false;renderer.render(cast,cam)
  }
- function render(){
+ function render(t=0){
+  uniforms.seconds.value=t
   draw(main,camera)
   sun.shadow.autoUpdate=false
   uniforms.focal.value=camera.focus||10
