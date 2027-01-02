@@ -1,5 +1,5 @@
 import {launchBrowser} from './browser.mjs'
-import {spawn} from 'node:child_process'
+import {spawn,execFileSync} from 'node:child_process'
 import {once} from 'node:events'
 import {existsSync,mkdirSync,writeFileSync,readFileSync,realpathSync} from 'node:fs'
 import {createServer} from 'node:http'
@@ -10,8 +10,10 @@ if(!preview&&cmd!=='chunk'&&cmd!=='render')throw Error('preview detik,detik | ch
 const parts=cmd==='render'?Array.from({length:8},(_,i)=>i+1):preview?[]:[Number(arg)]
 for(const part of parts)bounds(part)
 // Motion proof covers only [32.4, 40.2667) at the original 30 fps.
-const models=preview&&arg==='models'
-const samples=models?Array.from({length:24},(_,i)=>i):preview&&arg==='tug'?Array.from({length:1208-972},(_,i)=>972+i):preview?[...new Set((arg?arg.split(',').map(Number):story.reviewTimes??starts).map(t=>Math.round(t*fps)))]:[]
+const motion=preview&&arg==='sprout'
+const models=preview&&(arg==='models'||motion)
+if(motion)execFileSync(process.execPath,['studio/export-cast.mjs','renders/demo','Sprout'])
+const samples=motion?Array.from({length:120},(_,i)=>i):models?Array.from({length:24},(_,i)=>i):preview&&arg==='tug'?Array.from({length:1208-972},(_,i)=>972+i):preview?[...new Set((arg?arg.split(',').map(Number):story.reviewTimes??starts).map(t=>Math.round(t*fps)))]:[]
 if(preview&&!arg){
  for(const f of directionFrames)if(!samples.includes(f))samples.push(f)
  samples.sort((a,b)=>a-b)
@@ -41,7 +43,7 @@ try{
   const page=await browser.newPage()
   let pageError
   page.on('pageerror',e=>{pageError=e;console.error(e)})
-  await page.goto('http://127.0.0.1:'+server.address().port+(potato?'/king':'')+'/index.html'+(models?'?wide&models':tag==='wide'?'?wide':''),{timeout:90000})
+  await page.goto('http://127.0.0.1:'+server.address().port+(potato?'/king':'')+'/index.html'+(motion?'?wide&models&sprout':models?'?wide&models':tag==='wide'?'?wide':''),{timeout:90000})
   await page.waitForFunction(()=>window.paint!==undefined,null,{timeout:90000})
   await page.evaluate(()=>document.fonts.ready)
   const dir=preview?'renders/check/'+tag:'out/'+tag

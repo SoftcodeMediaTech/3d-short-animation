@@ -2,7 +2,7 @@
 import {T,group,box,mat,pi,shadow} from '../production.js'
 import {actor} from '../people.js'
 import {imperial} from '../legion.js'
-export function review(renderer){
+export async function review(renderer){
  const scene=new T.Scene(),camera=new T.OrthographicCamera(-2,2,1.125,-1.125,.1,40)
  scene.background=new T.Color(0xe8e2d9)
  scene.add(new T.HemisphereLight(0xe5f3ff,0xffd6be,1.5))
@@ -16,9 +16,28 @@ export function review(renderer){
   }
  }
  box(scene,mat(0xdce6ef),0,-.056,0,120,.1,120)
+ renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=.988
+ if(new URLSearchParams(location.search).has('sprout')){
+  const {GLTFLoader}=await import('three/addons/loaders/GLTFLoader.js')
+  const asset=await new GLTFLoader().loadAsync('/renders/demo/Sprout.glb')
+  const player=new T.AnimationMixer(asset.scene)
+  const actions=['Wave','Advance'].map(name=>player.clipAction(T.AnimationClip.findByName(asset.animations,name)).play())
+  const pivot=group(scene);pivot.add(asset.scene)
+  shadow(pivot,0,.028,.95,.49,.007,.57)
+  camera.position.set(0,1.64,12);camera.lookAt(0,.964,0)
+  camera.zoom=.994;camera.updateProjectionMatrix()
+  return f=>{
+   const t=f/30,k=T.MathUtils.smoothstep(t,1.8,2.22),u=T.MathUtils.smoothstep(t,1.56,2.59)
+   actions[0].setEffectiveWeight(1-k);actions[1].setEffectiveWeight(k)
+   player.setTime(t)
+   pivot.rotation.y=-.074+.88*u
+   pivot.position.set(-.472+Math.max(0,t-2)*.517,0,-.44+Math.max(0,t-2)*.497)
+   renderer.render(scene,camera)
+   return renderer.domElement.toDataURL('image/jpeg',.96).split(',')[1]
+  }
+ }
  const aliens=imperial(scene),cast=[0,1,2,3,4,5,6,4].map((id,i)=>actor(scene,id,{guard:i===7}))
  const shadows=cast.map(()=>shadow(scene,0,0,.89,.48,.003,.73))
- renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=.988
  return f=>{
   const close=f>=16&&f<20,ensemble=f>=20,greeting=f>=12&&f<16
   const angle=f<12?f*pi/6:ensemble?(f-20)*pi/2:([0,.48,-.52,1.57][f%4])
