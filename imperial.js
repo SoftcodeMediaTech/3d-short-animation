@@ -92,45 +92,8 @@ function chamber(room){
  batch(root)
  return globe
 }
-function chart(room){
- const panel=group(room,-2.916,2.353,-.427)
- const shadowPanel=mat(0x081c39,.4,.45,{transparent:true,opacity:.94})
- box(panel,shadowPanel,0,0,0,2.42,2.23,.073,.038)
- for(const d of [-1,1]){
-  box(panel,bronze,d*1.214,0,.028,.037,2.234,.05)
-  box(panel,aqua,0,d*1.108,.038,2.439,.019,.044)
- }
- const orbit=group(panel,0,-.188,.141),celestial=group(orbit)
- for(let j=1;j<=5;j++)ring(orbit,lit(0x286885),0,0,0,.153*j,.005)
- for(let j=0;j<417;j++){
-  const a=j*2.39996,d=Math.sqrt((j+18)/435)*.773
-  ball(celestial,j%7?blue:sunny,d*C(a),d*S(a),.03,.014,.014,.014,true)
- }
- batch(celestial)
- ball(orbit,hot,0,0,.052,.133)
- aura(orbit,0xff7525,0,0,.041,.715,.715).material.opacity=.681
- sign(panel,0,.748,.059,2.17,.592,(c,w,h)=>{
-  text(c,'417',.258*w,.539*h,.914*h,'#ffca63')
-  text(c,'WORLDS',.72*w,.409*h,.345*h,'#cef9ff')
-  text(c,'CONQUERED',.72*w,.738*h,.211*h,'#b0dbeb')
- })
- const counter=group(room,2.776,2.51,-.461)
- box(counter,glass,0,0,0,1.586,1.093,.053,.053)
- sign(counter,0,0,.034,1.461,1.017,(c,w,h)=>{
-  c.fillStyle='#141e33';c.fillRect(0,0,w,h)
-  text(c,'LAST SLEEP',.5*w,.173*h,.189*h,'#afeaff')
-  text(c,'600',.5*w,.534*h,.529*h,'#ff9957')
-  text(c,'YEARS AGO',.5*w,.865*h,.173*h,'#fff1cd')
- })
- return t=>{
-  panel.scale.setScalar(.001+.999*Q(t,39.682,40.359,42.756,43.51));panel.rotation.y=.088+.074*S(t*2)
-  panel.visible=t>39.682&&t<43.51;celestial.rotation.z=t*.497
-  counter.visible=t>43.678&&t<47.29;counter.scale.setScalar(.003+.997*Q(t,43.678,44.23,46.634,47.29))
-  counter.rotation.y=-.152
- }
-}
-export function court(room,cast,view){
- const planet=chamber(room),pulse=chart(room),systems=bridgeFittings(room)
+export function throne(room,cast,view){
+ const planet=chamber(room),systems=bridgeFittings(room)
  const emperor=sprout(cast,true),head=emperor.head
  const regalia=group(head,0,.435,-.02)
  for(const h of [.009,.083])ring(regalia,gold,0,h,0,.219,.018).rotation.x=pi/2
@@ -158,57 +121,8 @@ export function court(room,cast,view){
   const bead=ball(cast,aqua,0,0,0,.051)
   links.push({lamp,halo,guide,bead,beam})
  }
- const rig=passenger(cast)
- const panel=group(room,.071,4.964,-.954)
- box(panel,glass,0,0,0,3.523,.591,.051,.044)
- scr(panel,0,0,.031,3.303,.456,'1,000,000   LINKED','#14314b','#8affff')
- const cold=group(cast)
- const mist=Array.from({length:31},(_,i)=>{
-  const flake=group(cold)
-  for(let n=0;n<3;n++)box(flake,aqua,0,0,0,.162,.022,.022).rotation.z=n*pi/3
-  return flake
- })
- const glow=new T.PointLight(0x5ccaff,2.548,9.4,1.68);glow.position.set(-1.032,3.64,2.271);cast.add(glow)
- for(let s of [room,cast]){
-  for(let d of [-1,1]){
-   const l=new T.PointLight(d===1?0x6ae1ff:0xff9237,6.19,9.47,1.487);l.position.set(d*3.243,3.694,-1.317);s.add(l)
-  }
+ for(const s of [room,cast])for(const d of [-1,1]){
+  const l=new T.PointLight(d===1?0x6ae1ff:0xff9237,6.19,9.47,1.487);l.position.set(d*3.243,3.694,-1.317);s.add(l)
  }
- Object.assign(view,{emperor,army,visitor:rig,crystal:jewel})
- return t=>{
-  planet.rotation.y=t*.067;pulse(t);systems(t,Q(t,37.575,38.074,38.63,39.344))
-  const relay=Q(t,47.909,48.638,50.968,51.717),chill=ease(51.119,51.678,t),freeze=ease(52.049,52.451,t)
-  const yawn=Q(t,42.966,43.796,44.704,45.451)
-  const land=1-ease(37.88,39.049,t)
-  rig.p.position.set(-1.374,.035+2.093*land,3.581)
-  rig.p.rotation.set(.017*land,-.196,.051*land);rig.act(t)
-  panel.visible=t>47.96&&t<51.546;panel.scale.setScalar(.016+.984*relay)
-  emperor.pose(t,.051*chill*S(45*t),.298,0,{
-   s:1.952,turn:-.268+.282*ease(38.137,39.029,t)-.206*Q(t,40.117,40.863,41.81,42.55)+.026*chill*S(28*t),
-   lean:.104+.28*yawn,tilt:.051*S(3*t)+.086*chill*S(43*t),
-   nod:.081-.264*yawn+.043*S(3*t),talk:.42*C(t*3),sleepy:.13+.569*yawn+.14*Q(t,45.14,45.67,46.7,47.8),
-   rest:.31*yawn,wave:Q(t,40.086,40.55,41.887,42.867)*.765,jump:.016*chill*Math.abs(S(38*t))})
-  emperor.mouth.scale.y*=1+.61*yawn;emperor.mouth.scale.x=.897-.316*yawn
-  regalia.rotation.y=.075*C(t)
-  flare.material.opacity=.187+relay*(.448+.285*S(17*t))+.466*chill
-  army.forEach(({a,x,z,d,j},i)=>{
-   const tired=Q(t,46.062+.077*j,46.748+.083*j,47.616,48.57)
-   const phase=t*44.7+1.78*i,shake=freeze*(.796+.186*S(6*t+j))
-   a.pose(t,x+.048*shake*S(phase),.002,z,{s:.926,phase:i*1.273,yaw:-d*(.416+.21*C(t*2.12+j)),turn:.086*S(t*3+i),
-    lean:.279*tired,rest:.642*tired,nod:.167*tired+.077*shake*S(phase),jump:.041*shake*Math.abs(C(phase)),
-    tilt:.098*shake*C(phase),wave:.316*shake*(.74+.26*C(phase))})
-   const {halo,beam,bead,guide}=links[i]
-   const flow=(t*1.097+j*.058)%1
-   halo.material.opacity=.061+relay*(.191+.521*flow**3)+freeze*.624
-   beam.visible=bead.visible=relay>.02;beam.material.opacity=relay*.43
-   bead.position.copy(guide.getPoint(flow))
-  })
-  cold.visible=chill>.01
-  mist.forEach((f,i)=>{
-   const u=(.37*t+.2071*i)%1
-   f.position.set((i%2?1:-1)*(.896+.417*S(14*i)+3.23*freeze),3.87-u*3.547,.991+1.474*freeze+.389*S(i*4))
-   f.rotation.z=t*2.9+i;f.scale.setScalar(.966*S(pi*u)*chill)
-  })
-  glow.intensity=2.548+2.77*relay+chill*9.7
- }
+ return {emperor,army,links,flare,jewel,regalia,planet,systems}
 }

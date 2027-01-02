@@ -196,44 +196,31 @@ export function build(room,cast,view){
   const reflect=new T.PointLight(0x3cd7ce,.67,3.6,1.69);reflect.position.set(-.476,.79,1.312);scene.add(reflect)
  }
  batch(a)
- const carter=actor(cast,6),guards=[actor(cast,3,{guard:true}),actor(cast,4,{guard:true})],troops=[imperial(cast),imperial(cast)]
- view.carter=carter;view.hatch=door[0]
- const alarm=group(room,0,2.16,-1.86)
- const scan=box(alarm,lit(0xff3724),0,0,0,1.941,.014,.022)
- const halo=aura(alarm,0xff3514,0,0,.03,2.31,.18)
- const shade=shadow(cast,0,.28,1.111,.724,.009,.77)
+
+ const carter=actor(cast,6),guards=[actor(cast,3,{guard:true}),actor(cast,4,{guard:true})]
+ Object.assign(view,{carter,watch:guards})
+ const shadowC=shadow(cast,0,0,1.419,.903,.006,.71)
+ guards.forEach((g,i)=>{
+   const d=i?1:-1
+   const chair=group(room,d*1.989,0,-.277)
+   box(chair,weave(0x376063),0,.34,0,.712,.18,.673,.086)
+   box(chair,weave(0x254957),d*.232,.639,-.23,.218,.684,.196,.065)
+   cyl(chair,alloy,0,.177,0,.054,.318)
+   cyl(chair,alloy,0,.035,0,.285,.064)
+ })
  return t=>{
   scopes(t)
-  const siren=ease(48.69,49.41,t),power=siren*(.5+.5*C(12*t))
-  for(const [j,s] of [room,cast].entries()){
-   let k=s.getObjectByName('Sunlight')
-   k.color.set(j?0xffd9b0:0x9edaff);k.intensity=j?2.26:1.83
-   s.getObjectByName('Warm rim').color.set(0x74ddff)
-   s.getObjectByName('Warm rim').intensity=j?1.83:.43
-   s.children.find(o=>o.isHemisphereLight).intensity=j?.613:.544
-   lights[j].intensity=power*6
+  const u=ease(41.016,44.154,t),z=-2.035+5.579*u,x=.337*S(u*6.293)
+  const look=Q(t,41.645,42.073,42.468,43.075)
+  for(const [i,q] of guards.entries()){
+   const d=i?1:-1
+   q(t,d*1.989,-.277,'sleep',{kneel:.83,pitch:.383,heading:-d*.678,tilt:d*(.153+.041*S(t*4)),nod:.41+.069*C(t*3+i),speak:.076+.134*C(t*3.43+i),
+    hands:{L:{target:[.199,.794,.164]},R:{target:[-.195,.788,.169]}}})
+   door[i].position.x=d*(.514+1.122*(1-ease(41.629,42.812,t)))
   }
-  glow.material.opacity=power;flash.material=siren>.05?hot:jade
-  const order=Q(t,41.16,41.79,43.27,43.81),wave=Q(t,43.51,43.85,45.18,45.62),open=ease(48.89,49.46,t),scare=ease(49.54,49.884,t)
-  alarm.visible=t>=47.27&&t<49.35
-  alarm.position.y=2.28-2.07*ease(47.27,48.989,t)
-  halo.material.opacity=.41+.18*C(t*15)
-  const count=Q(t,41.57,41.77,41.91,42.36)+.87*Q(t,42.51,42.65,42.72,43.13)
-  const glance=Q(t,40.33,40.83,41.21,41.9)-Q(t,43.35,43.6,44.34,44.97)
-  const listen=Q(t,47.16,47.58,48.73,49.49)
-  const recoil=Q(t,49.42,49.68,49.91,50.47)
-  const x=-.16-.616*scare
-  carter(t,x,.23,scare>.38?'doubletake':order>.5?'angry':'focus',{pose:'rest',scale:1.026,heading:-.16+.46*order+scare*1.19,tilt:.042*S(t*3.33)+.072*recoil,turn:.239*glance-.277*listen+.13*S(t*3)+.741*scare,nod:-.059+.068*count-.138*listen-.107*recoil+.043*S(t*5)+.045*wave,speak:.39*recoil+order*(.42+.38*S(t*16)),pitch:.11*order+.032*count-.086*scare-.054*recoil+.029*S(3.22*t),
-   hands:{L:{target:[.298+.148*order+.021*S(4*t),.79+.557*order+.346*scare+.065*count+.144*recoil+.072*listen,.137+.216*order+.037*count+.035*C(t*4.1)],rotation:[2.67-1.17*order-1.28*scare,.21+.65*scare,-.66*order],kind:order>.3?'point':'grip'},R:{target:[-.3-.062*wave-.026*S(t*3.4),.811+.601*wave+.388*scare+.081*recoil+.041*wave*S(t*8),.096+.133*wave+.118*listen+.022*S(4.56*t)],rotation:[2.69-2.58*wave-1.31*scare,-.53*scare,.27*wave],kind:wave>.16?'open':'grip'}}})
-  shade.position.x=x
-  for(let j=0;j<2;j++){
-   let d=j?1:-1
-   const react=Q(t,48.79+.155*j,49.18+.19*j,49.76,50.4)
-   const consoleBeat=Q(t,40.31+j*.39,40.82+j*.35,43.5+j,45.44+j)
-   guards[j](t,d*2.224,-.259,'worry',{pose:'rest',scale:.964,heading:pi-d*(.146+scare*1.435),turn:.236*S(t*2+2*j)+.36*react*d,tilt:.048*C(3*t+j),nod:.051*S(t*3+j)-.205*react,pitch:.088+.046*S(4*t+j)-.13*react,hands:{R:{target:[-.233,.85+.054*S(5*t+j)+.254*react,.283+.064*consoleBeat]},L:{target:[.233,.878+.047*C(4*t+j)+.162*react,.317+.027*C(2*t+j)]}}})
-   door[j].position.x=d*(.514+1.122*open)
-   troops[j].root.visible=t>48.86
-   if(t>48.86)troops[j].pose(t,d*.478,-.001,-2.74+2.32*ease(49+j*.218,50.69+j*.43,t),{s:.914,walk:Q(t,49,49.21,50.39,50.93),phase:j,turn:-.219*d-.113+.13*S(4.43*t+j),nod:-.097+.079*S(t*6.05+j),talk:.37+.31*S(9*t),mirrorWave:true,wave:j*.86*ease(50.02,50.76,t)})
-  }
+  flash.material=jade;glow.material.opacity=.12+.051*C(t*6)
+  carter(t,x,z,t<42.41?'worry':'angry',{walk:.896,pitch:.311+.028*S(t*9),heading:.21*C(6.28*u),turn:.891*look-.211*C(t*3),nod:.166*look+.044*S(9*t),tilt:-.063*S(t*5),
+   hands:{L:{target:[.256,1.087+.082*C(11*t),.251+.136*S(t*11)]},R:{target:[-.254,1.139-.087*C(11*t),.292-.157*S(t*11)]}}})
+  shadowC.position.set(x,.008,z)
  }
 }

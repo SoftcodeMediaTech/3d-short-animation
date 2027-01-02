@@ -10,12 +10,12 @@ const refuse=gesture(15.215,{head:6,body:9,hand:9,hold:19,release:8})
 const legs=gesture(18.569,{head:10,body:11,hand:8,hold:29,release:11})
 const point=gesture(26.764,{head:6,body:8,hand:9,hold:23,release:11})
 export function passenger(parent){
- const {p,lever,knob,handle}=sofa(parent)
+ const {p,cushions,lever,knob,handle}=sofa(parent)
  lever.position.x=-.269;knob.position.set(-.288,.302,.662);handle(lever.position.toArray(),knob.position.toArray())
  const under=p.children[0].children.find(o=>o.material?.transparent)
  box(p,weave(0xd27e3d),-.895,.673,.187,.75,.173,.555,.083).rotation.z=-.12
  box(p,weave(0xfac26d),-.967,.777,.218,.593,.29,.585,.126).rotation.z=-.29
- box(p,weave(0xa74c35),1.019,.837,.031,.347,.479,.231,.097).rotation.z=-.36
+ const bol=box(p,weave(0xa74c35),1.019,.837,.031,.347,.479,.231,.097);bol.rotation.z=-.36
  shadow(p,-.147,.24,2.59,.84,.591,.56)
  let clock=0
  const hinge=group(p),nate=mountNateWalker(hinge,{worldScale:1})
@@ -30,8 +30,8 @@ export function passenger(parent){
    const u=(i%121)/120,v=Math.floor(i/121)/108
    const ridge=S(31*u+2.2*v+.24*S(clock*2.1))
    const hanging=ease(.44,.8,v)
-   const folded=.625+.51*u+.014*C(13*v+5*u)+.021*ridge
-   const across=y-.098*(1-hanging)+.061*ridge*(1-hanging)+ripple*v
+   const folded=.625+.51*u+(.61-.17*u)*ease(58.6,60.54,clock)+.014*C(13*v+5*u)+.021*ridge
+   const across=y+.158*ease(58.6,60.54,clock)-.098*(1-hanging)+.061*ridge*(1-hanging)+ripple*v
    const out=z+(.055*ridge+.015*C(11*v+6*u))*hanging
    pos.setXYZ(i,lerp(x,folded,uncover),lerp(y,across,uncover)+.112*S(uncover*pi),lerp(z,out,uncover))
   }
@@ -87,7 +87,7 @@ export function passenger(parent){
   tick.position.x=-.121+.242*((t%4)/4)
   if(under)under.visible=hoist<.02
  }
- return {p,nate,order,cell,act,left,right,front,seatGrip}
+ return {p,cushions,hinge,bol,under,drape,nate,order,cell,act,left,right,front,seatGrip}
 }
 // Drive the actual bound wrist bones. Blend out locomotion before the hand
 // makes contact. Rotation is solved in shoulder space, never in screen space.

@@ -38,7 +38,7 @@ export function pizza(parent){
  top.rotation.x=-pi/2
  box(lid,0xb74c25,0,-.013,.517,.088,.032,.009,.005)
  batch(pie)
- return {base,lid}
+ return {base,lid,pie}
 }
 export function mobile(parent,show=false){
  const p=group(parent)

@@ -12,6 +12,7 @@ uniform sampler2D image,depthTex,wetNoise,planar,porchMirror;
 uniform mat4 invProjection,invView,mirrorVP,porchVP;
 uniform vec2 px;
 uniform float focal,projScale,reflectionOn,porchOn;
+uniform float setId;
 uniform float floorFinish,floorY,tableOn;
 float depthAt(vec2 p){return texture2D(depthTex,clamp(p,px,1.-px)).x;}
 vec3 viewAt(vec2 uv){
@@ -51,7 +52,7 @@ vec3 coated(vec3 rgb,vec3 W,vec3 V,vec3 normal,float y,float type,mat4 vp,sample
  vec3 shade=.28*texture2D(mirrorMap,p).rgb;
  shade+=.18*(texture2D(mirrorMap,p+dx).rgb+texture2D(mirrorMap,p-dx).rgb+
               texture2D(mirrorMap,p+vec2(-dx.x,dx.y)).rgb+texture2D(mirrorMap,p+vec2(dx.x,-dx.y)).rgb);
- float wet=type>3.5?.265+.273*grazing:type>2.5?.038+.119*grazing:mix(.155+.245*grazing,.062+.171*grazing,wood)+desk*.041;
+ float wet=type>4.5?.162+.326*grazing:type>3.5?.265+.273*grazing:type>2.5?.038+.119*grazing:mix(.155+.245*grazing,.062+.171*grazing,wood)+desk*.041;
  return mix(rgb,min(shade,vec3(1.72)),wet*fall*(.57+.61*cloud));
 }
 void main(){
@@ -106,7 +107,7 @@ void main(){
  rgb=airLight(rgb,W,V,length(p));
  // Integrate the four pairs of cold overhead lamps along the view ray.
  // End the integral at the first visible solid so the shafts stay behind the actors.
- if(seconds>=37.9){
+ if(setId==4.){
   vec3 eye=invView[3].xyz;
   float L=min(16.,length(p));
   float offset=fract(dot(floor(gl_FragCoord.xy),vec2(.754877,.56984)));
@@ -139,14 +140,15 @@ export function cinema(renderer,room,cast,camera,W,H,live=false){
  const roadBounds=new T.Box3(new T.Vector3(-55,-.13,4.24),new T.Vector3(55,-.097,14.39))
  const wetSpots=[-1,1].map(s=>new T.Box3(new T.Vector3(s*1.126-.794,-.004,0),new T.Vector3(s*1.126+.794,.003,2.31)))
  const bay=room.userData.bay
- const finish=({flat:1,bunker:2,bridge:4,plaza:3})[bay]||0
- const floorY=finish===1?-.0005:finish===3?-.003:0
+ const finish=({showroom:1,bunker:2,bridge:4,westminster:3,shibuya:5,runway:6,basalt:7})[bay]||0
+ const floorY=0
  const bounds=(x,z,w,d,y)=>new T.Box3().setFromCenterAndSize(new T.Vector3(x,y,z),new T.Vector3(w,.005,d))
- const floors=finish===4?[bounds(0,.75,14.19,12.25,0)]:finish===1?[bounds(-2.745,1.4,1.186,5.44,floorY),bounds(2.745,1.4,1.186,5.44,floorY),
+ const floors=finish===1?[bounds(0,0,19,22,0)]:finish>=3&&finish!==4?[bounds(0,0,finish===6?84:26,15,0)]:finish===4?[bounds(0,.75,14.19,12.25,0)]:finish===1?[bounds(-2.745,1.4,1.186,5.44,floorY),bounds(2.745,1.4,1.186,5.44,floorY),
   bounds(0,-.52,4.27,1.4,floorY),bounds(0,3.474,4.26,1.31,floorY)]
   :finish===2?[bounds(0,.9,8.05,5.81,0)]:[bounds(0,-19,67,49,floorY)]
  const table=bounds(.058,2.923,2.09,.719,.446)
  const uniforms={
+  setId:{value:finish},
   floorY:{value:floorY},floorFinish:{value:0},tableOn:{value:0},
   seconds:{value:0},strokes:{value:pencil()},
   porchMirror:{value:porchMirror.texture},porchVP:{value:porchVP},porchOn:{value:0},
@@ -200,8 +202,8 @@ export function cinema(renderer,room,cast,camera,W,H,live=false){
     renderer.shadowMap.autoUpdate=prev
    }
   }
-  const seeFloor=finish>0&&camera.position.y>.048&&floors.some(b=>frustum.intersectsBox(b))
-  const seeTable=finish===1&&camera.position.y>.451&&frustum.intersectsBox(table)
+  const seeFloor=finish>0&&finish!==7&&camera.position.y>.048&&floors.some(b=>frustum.intersectsBox(b))
+  const seeTable=false
   uniforms.floorFinish.value=seeFloor?finish:0
   uniforms.tableOn.value=seeTable?1:0
   if(seeFloor)reflect(floorY,mirror,mirrorVP)

@@ -53,10 +53,10 @@ float printLuma(vec3 c){return dot(c,vec3(.253,.655,.092));}
 vec3 airLight(vec3 c,vec3 world,vec3 viewDir,float dist){
  vec3 eye=invView[3].xyz;
  float plaza=0.;
- float core=step(37.9,seconds);
- float street=1.-step(9.1,seconds)+step(30.,seconds)-core;
+ float core=(setId==4.||setId==2.)?1.:0.;
+ float street=(setId==3.||setId>=5.)?1.:0.;
  float exterior=street;
- float night=.81+.19*core;
+ float night=setId==7.?.38:setId==5.?.93:setId==3.?.292:setId==6.?.49:setId==1.?.16:1.;
  float day=1.-night;
  float height=1.42+street*3.4+plaza*1.83;
  float len=min(125.,dist);
@@ -78,7 +78,7 @@ vec3 airLight(vec3 c,vec3 world,vec3 viewDir,float dist){
  mist=mix(mist,vec3(.094,.193,.236),core);
  float sun=pow(max(0.,dot(-viewDir,normalize(vec3(-.73,.42,-.34)))),5.);
  mist+=day*sun*vec3(.34,.213,.082);
- float ember=street*(.19+.81*smoothstep(1.70,2.15,seconds))*exp(-.067*length(q.xz-vec2(-4.,10.)));
+ float ember=0.*(.19+.81*smoothstep(1.70,2.15,seconds))*exp(-.067*length(q.xz-vec2(-4.,10.)));
  mist+=vec3(1.14,.25,.043)*ember;
  // A low, dusty layer builds up beyond the foreground at the plaza.
  // Preserve the roofline above the ground fog and keep the street readable
@@ -89,7 +89,7 @@ vec3 airLight(vec3 c,vec3 world,vec3 viewDir,float dist){
  mist=mix(mist,vec3(.194,.273,.376),fromAbove*(.29+.43*altitude));
  // A warm, soft-edged footprint from the open sash at 317. Project in world
  // space to keep the light attached during the camera move and the eclipse.
- float lounge=(1.-core)*(1.-exterior);
+ float lounge=0.;
  if(lounge>.001 && world.z>-.98 && world.z<4.18){
   vec2 windowUV=vec2(world.x+1.67,world.y-1.743)+vec2(-.74,.635)*(world.z+1.17);
   vec2 aperture=vec2(1.11,.922)-abs(windowUV);
@@ -143,10 +143,10 @@ vec3 paperFinish(vec3 c,float z){
  float faint=abs(mid-dot(sides,vec4(.25)));
  // Smoke and additive blast sprites don't write depth. Fade a hidden edge
  // according to its visible contrast instead of inking through the smoke.
- float streetInk=1.-step(9.1,seconds)+step(30.,seconds)-step(37.9,seconds);
+ float streetInk=(setId==3.||setId>=5.)?1.:0.;
  occl*=mix(1.,.08+.92*smoothstep(.015,.094,grad+faint),streetInk);
  // Taper fine interior strokes and give the silhouette a true black core.
- float lettering=(1.-smoothstep(.39,.66,z))*smoothstep(4.42,5.29,seconds)*(1.-smoothstep(8.18,8.94,seconds));
+ float lettering=0.;
  float mass=1.-.37*smoothstep(8.,31.,z);
  float crease=smoothstep(.116,.37,grad+.39*faint);
  float key=max(crease*(.87-.44*lettering),occl)*mass;

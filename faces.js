@@ -84,7 +84,7 @@ export function portrait(h,skin,hair,id,guard){
   h.userData.expression=expression
   const fear=['worry','yikes','doubletake','surprise'].includes(expression)
   const shock=['doubletake','yikes','surprise'].includes(expression)
-  const close=ease(.985,1,S(t*(2.38+.114*(id%5))+id*5.1+.27*S(t*1.8)))
+  const close=expression==='sleep'?1:ease(.985,1,S(t*(2.38+.114*(id%5))+id*5.1+.27*S(t*1.8)))
   const tension=fear?-.285:expression==='angry'?.367:.14
   for(let {eye,brow,look,shut,d} of eyes){
    eye.scale.y=Math.max(.006,(1-close)*(shock?1.21:fear?.99:.77));shut.visible=close>.65
