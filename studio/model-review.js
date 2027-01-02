@@ -24,10 +24,10 @@ export function review(renderer){
   const angle=f<12?f*pi/6:extra?(f-12)*pi/2:f%4*pi/6
   const order=extra?[2,4,5,7]:f<16?[0,3,1,6]:f<20?[0,6]:[3,1,2]
   const invader=!extra&&f<20
-  const count=order.length+Number(invader),spacing=close?.77:.897,center=(count-1)*spacing/2
-  const offset=close?1.66:1.056
+  const count=order.length+Number(invader),spacing=close?.837:.905,center=(count-1)*spacing/2
+  const offset=close?1.656:1.064
   camera.position.set(0,offset+1.5,12);camera.lookAt(0,offset,0)
-  camera.zoom=close?1.784:.925;camera.updateProjectionMatrix()
+  camera.zoom=close?1.493:.816;camera.updateProjectionMatrix()
   aliens.root.visible=invader
   if(invader)aliens.pose(.52,-center,0,0,{yaw:angle,anger:.77})
   for(const [i,a] of cast.entries()){

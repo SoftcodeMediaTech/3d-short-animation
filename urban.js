@@ -1,4 +1,5 @@
 import {T,group,box,bar,ball,cyl,mat,lit,gold,dark,alloy,ink,cream,shadow,batch,pi,S,C,ease,lerp,aura,seed,V,surface,sign,text} from './production.js'
+import {profile} from './sculpt.js'
 import {actor} from './people.js'
 import {imperial} from './legion.js'
 import {saucer} from './ships.js'
@@ -8,15 +9,21 @@ import {maple} from './environment/district.js'
 // Component instancing keeps the crowd volumetric at every distance.
 // The same shirt, hair and skin selection is shared by all parts of a person.
 function parts(parent){
- const buckets=new Map(),sphere=new T.SphereGeometry(1,7,5),cube=new T.BoxGeometry(),oct=new T.IcosahedronGeometry(1,0)
+ const buckets=new Map(),cube=new T.BoxGeometry()
+ const head=profile([[-.5,.21,.21,.16],[-.28,.404,.443,.021],[.12,.5,.5],[.412,.45,.47,-.045],[.5,.26,.32,-.07]],8,.69)
+ const wedge=profile([[-.5,.334,.384],[.116,.5,.5],[.432,.451,.435],[.5,.3,.289]],8,.58,true)
+ const tube=profile([[-.5,.37,.37],[.28,.5,.5],[.5,.43,.43]],6,.61)
+ const cap=profile([[-.5,.489,.46],[.136,.5,.5],[.418,.425,.412,-.04],[.5,.28,.31,-.096]],8,.59)
+ const helm=profile([[-.5,.46,.455,.035],[-.21,.5,.5],[.31,.365,.449,-.09],[.5,.158,.176,-.32]],8,.61,true)
  const reusable=new T.Object3D()
- function add(geo,color,x,y,z,sx,sy,sz,roll=0,tilt=0){
-  reusable.position.set(x,y,z);reusable.rotation.set(tilt,0,roll);reusable.scale.set(sx,sy,sz);reusable.updateMatrix()
+ function add(geo,color,x,y,z,sx,sy,sz,roll=0,tilt=0,yaw=0){
+  reusable.position.set(x,y,z);reusable.rotation.set(tilt,yaw,roll,"YXZ");reusable.scale.set(sx,sy,sz);reusable.updateMatrix()
   if(!buckets.has(geo))buckets.set(geo,[])
   buckets.get(geo).push([reusable.matrix.clone(),new T.Color(color)])
  }
  return {
-  blob:(...q)=>add(sphere,...q),small:(...q)=>add(oct,...q),block:(...q)=>add(cube,...q),
+  head:(...q)=>add(head,...q),chest:(...q)=>add(wedge,...q),block:(...q)=>add(cube,...q),
+  limb:(...q)=>add(tube,...q),hair:(...q)=>add(cap,...q),helm:(...q)=>add(helm,...q),
   finish(){
    for(const [geo,items] of buckets){
     const inst=new T.InstancedMesh(geo,mat(0xffffff,.71),items.length)
@@ -51,23 +58,30 @@ export function buildings(scene,interval,seedValue){
 }
 function detachment(group,x,z,scale,dir,kit){
  // Turn from formation space into a street-facing coordinate system.
- const q=(key,color,u,y,v,a,b,c)=>{
-  if(dir===1)kit[key](color,x+v*scale,y*scale-.1,z-u*scale,c*scale,b*scale,a*scale)
-  else kit[key](color,x+u*scale,y*scale,z+v*scale,a*scale,b*scale,c*scale)
+ const q=(key,color,u,y,v,a,b,c,roll=0,tilt=0)=>{
+  const [X,Z]=dir?[v,-u]:[u,v]
+  kit[key](color,x+X*scale,y*scale-.103*dir,z+Z*scale,a*scale,b*scale,c*scale,roll,tilt,dir*pi/2)
  }
- q('blob',0x6adfbe,0,1.398,0,.408,.395,.372)
- q('blob',0xf0eee1,0,1.654,-.035,.45,.152,.402)
- q('blob',ink,0,.735,0,.295,.342,.196)
- q('blob',0xe5e9e2,0,.834,.016,.3,.222,.187)
- q('small',0x3be9fd,0,.81,.214,.061,.066,.041)
+ const bone=0xeee9dc,mint=0x5dd7b9,signal=0x54fff1
+ q('head',mint,0,1.817,.042,.354,.354,.363)
+ q('helm',bone,0,1.969,-.021,.42,.163,.501)
+ q('chest',ink,0,2.045,-.075,.065,.148,.512,0,-.37)
+ q('chest',ink,0,1.248,0,.46,.656,.31)
+ q('chest',bone,0,1.437,.049,.578,.364,.317)
+ q('block',ink,0,1.448,.215,.125,.136,.018,.785)
+ q('block',signal,0,1.448,.23,.061,.074,.017,.785)
+ const step=dir*.162*S(x*4+z)
  for(const d of [-1,1]){
-  q('blob',0x0d172b,.155*d,1.398,.321,.121,.135,.048)
-  q('small',0x76f5ed,.155*d,1.398,.368,.064,.078,.023)
-  q('small',0x283047,d*.411,1.377,0,.096,.106,.087)
-  q('block',0x20293d,d*.131,.331,d*.04,.192,.52,.182)
-  q('blob',0xeef1e7,d*.131,.104,.067+d*.04,.13,.111,.172)
-  q('blob',0xe1e3da,d*.324,.693,.047,.102,.202,.102)
-  q('small',ink,d*.337,.503,.12,.084,.113,.087)
+  q('block',ink,.08*d,1.841,.205,.144,.059,.038,.34*d)
+  q('block',signal,.079*d,1.841,.229,.086,.021,.009,.34*d)
+  q('chest',mint,d*.199,1.863,-.032,.081,.231,.082,-d*.622)
+  q('limb',ink,d*.127,.72,.048+step*d*.5,.209,.567,.223,0,-.156-step*d)
+  q('limb',bone,d*.156,.308,.029+step*d,.175,.458,.183,0,.07-step*d)
+  q('block',ink,d*.156,.084,.066+step*d,.161,.163,.295)
+  q('limb',ink,d*.337,1.32,-.025,.155,.459,.178,-.12*d,.168+step*d)
+  q('chest',bone,d*.335,1.57,.008,.311,.223,.364,-.12*d)
+  q('limb',bone,d*.367,1.06,.091-step*d,.158,.359,.162,.085*d,-.65)
+  q('chest',ink,d*.36,.923,.212-step*d,.126,.169,.132)
  }
 }
 export function invasion(room,cast){
@@ -169,19 +183,37 @@ export function plaza(room,cast,view){
   const jacket=pick(uniforms),f=pick(skin),h=pick(hair),pants=pick([ink,0x26354d,0x473a30,0x545764]),s=.88+.182*r()
   count++
   const front=row<8&&Math.abs(x)<11
-  const o=front?kit.blob:kit.small
-  kit.blob(f,x,.954*s,z+.113,.273*s,.279*s,.26*s)
-  kit.blob(h,x,1.083*s,z+.068,.296*s,.21*s,.282*s)
-  if(r()<.4)o(h,x+.141,1.218*s,z+.076,.119,.107,.127)
-  o(jacket,x,.543*s,z,.216*s,.304*s,.154*s,0,.241)
+  const part=(kind,color,dx,dy,dz,w,b,depth,roll=0,pitch=0)=>kit[kind](color,x+dx*s,dy*s,z+dz*s,w*s,b*s,depth*s,roll,pitch)
+  const tilt=r()*.22+.083,bend=.06+.12*r(),fx=(r()-.5)*.066,fy=1.135+(.5-r())*.066
+  const coat=new T.Color(jacket).multiplyScalar(.47)
+  part('chest',jacket,0,.706,bend*.31,.448,.584,.269,0,tilt)
+  part('limb',f,0,.981,bend,.144,.178,.156)
+  part('head',f,fx,fy,bend+.043,.245,.304,.263,0,tilt)
+  part('hair',h,fx,fy+.111,bend+.025,.266,.142+r()*.058,.282,fx*3,tilt)
+  const long=r()<.33
+  part('hair',h,fx,fy+(long?-.05:.047),bend-.052,.264,long?.396:.201,.148,0,tilt)
+  if(front){
+   part('block',coat,0,.714,bend*.31+.13,.028,.523,.016,0,tilt)
+   part('block',0x512422,fx,fy-.102,bend+.144,.069,.015,.012)
+  }
   for(const d of [-1,1]){
-   if(front){o(ink,x+d*.103,.927*s,z+.351,.026,.036,.017);o(f,x+d*.271,.949*s,z+.14,.039,.068,.043)}
-   o(pants,x+.103*d,.168*s,z+.011,.102,.133,.29)
-   o(pants,x+.105*d,.31*s,z-.08,.106,.193,.108)
-   const height=(.76+r()*.143)*s
-   o(jacket,x+d*.251,.629*s,z+.106,.078,.206,.081,.615*d)
-   o(jacket,x+d*.345,height-.071,z+.147,.071,.146,.074,-.108*d)
-   o(f,x+d*.353,height+.087,z+.153,.074,.096,.069)
+   if(front){
+    part('block',ink,fx+d*.05,fy-.02,bend+.165,.044,.014,.013,d*.081)
+    part('block',h,fx+d*.05,fy+.018,bend+.174,.068,.012,.017,-d*.253)
+    part('limb',f,fx+d*.119,fy-.021,bend+.041,.038,.072,.047)
+    part('block',coat,d*.077,.864,bend*.57+.119,.048,.148,.039,-d*.52)
+   }
+   part('limb',pants,d*.121,.098,-.047,.183,.572,.191,.007,pi*.5)
+   part('limb',pants,d*.115,.294,.064,.211,.519,.215,d*.05,-.572)
+   part('block',ink,d*.123,.082,-.323,.156,.149,.219)
+   const up=.987+.16*r(),spread=.312+.046*r()
+   part('limb',jacket,d*.258,.746,bend*.39+.024,.153,.36,.161,-d*.437,-.13)
+   part('limb',jacket,d*.333,(.626+up)/2,bend+.065,.121,up-.565,.128,.098*d,.296)
+   part('chest',f,d*spread,up+.051,bend+.137,.091,.138,.059,-.167*d)
+   if(front){
+    for(let k=-1;k<3;k++)part('limb',f,d*(spread+k*.024),up+.139-.013*Math.abs(k),bend+.137,.021,.101,.024,-.176*d*k)
+    part('limb',f,d*(spread-.05),up+.064,bend+.143,.031,.074,.031,.81*d)
+   }
   }
  }
  kit.finish()
@@ -203,9 +235,9 @@ export function plaza(room,cast,view){
   room.fog.color.set(0xe6af87);cast.fog.color.set(0xf6b377)
   flotilla.position.x=1.53*(t-3)
   for(let j=0;j<lead.length;j++){
-   const x=(j-3)*1.031,y=.937+.025*S(t*4+j),hands={}
-   for(const d of [-1,1])hands[d>0?'L':'R']={target:[d*(.336+.036*S(t*6+j)),y+.053*S(8*t+d+j),.139],rotation:[-2.46,d*.63,-d*.21],kind:'open'}
-   lead[j](t,x,.054*S(j),j===3?'yikes':'worry',{scale:1+.047*S(6.94*j),pose:'rest',lift:-.316,pitch:.32,heading:-x*.04,turn:.19*S(2*t+j),nod:.067+.16*S(t*3+j),hands,feet:{L:[.123,.108,-.241],R:[-.125,.108,-.199]}})
+   const x=(j-3)*1.031,y=1.047+.044*S(t*4+j),hands={}
+   for(const d of [-1,1])hands[d>0?'L':'R']={target:[d*(.336+.036*S(t*6+j)),y+.053*S(8*t+d+j),.257],rotation:[-.147,-d*.33,-d*.21],kind:'open'}
+   lead[j](t,x,.054*S(j),j===3?'yikes':'worry',{scale:1+.047*S(6.94*j),pose:'rest',lift:-.316,pitch:.214+.067*S(t*2+j),heading:-x*.04,turn:.19*S(2*t+j),nod:.067+.16*S(t*3+j),hands,feet:{L:[.123,.108,-.241],R:[-.125,.108,-.199]}})
   }
   police.forEach((a,i)=>a.pose(t,(i?1:-1)*3.85,0,.865,{anger:1,turn:(i?-.6:.6),s:.944,walk:.03}))
  }
