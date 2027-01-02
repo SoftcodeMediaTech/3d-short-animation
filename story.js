@@ -94,22 +94,23 @@ export function build(){
   const gap=(a,b)=>at(a).distanceTo(at(b))
   if(loc==='porch'){
    report('lens','driver',gap(camera,s.driver.head)-.164)
-   if(t>3.81&&t<8.78)report('hand','screen grip',.004-s.note.localToWorld(V(.081,-.104,-.014)).distanceTo(at(s.driver.body.children.filter(o=>o.name==='hand')[1])))
+   if(t>3.81&&t<8.78)report('hand','screen grip',.004-s.note.localToWorld(V(.087,-.126,-.068)).distanceTo(at(s.driver.body.children.filter(o=>o.name==='hand')[1])))
    if(t<8.5)report('hand','carton',.112-gap(s.parcel,s.porchGrip))
    if(Math.abs(t-2.1)<.02||Math.abs(t-2.6)<.02)report('hand','bell',.052-gap(s.point,s.bell))
   }else if(loc==='flat'){
    report('lens','hair',gap(camera,s.nate.head)-.286)
    report('patrol','strength',s.crew.length+s.troop.length-12)
-   if(t>=12.92&&t<13.217)report('hand','pizza',.012-s.parcelIn.position.distanceTo(at(s.rig.left).add(V(.106,.043,.037))))
+   if(t>=12.92)report('hand','pizza',.008-s.parcelIn.localToWorld(V(-.106,-.033,-.051)).distanceTo(at(s.rig.left)))
    if(t>=12.99&&t<13.215)report('hand','coin',.068-gap(s.tip,s.rig.right))
    if(t>=13.789&&t<14.116)report('hand','cash received',.068-gap(s.tip,s.tipHand))
    s.crew.forEach((agent,j)=>{
-    if(t>=(j<2?24.54:25.72)&&t<27.221)report('soldier '+j,'intercept',.009-gap(agent.limbs[j%2].hand,[s.rig.right,s.rig.left,...s.rig.nate.feet][j]))
+    if(t>=(j<2?24.54:25.72)&&t<26.91)report('soldier '+j,'intercept',.009-gap(agent.limbs[j%2].hand,[s.rig.right,s.rig.left,...s.rig.nate.feet][j]))
     if(t>=28.66)for(const arm of agent.limbs)report('soldier '+j,'carry',.009-gap(arm.hand,s.rig.seatGrip[j]))
    })
   }else if(loc==='skyway'){
    report('lens','Nate',gap(camera,s.ride.nate.head)-.286)
-   if(t>32.1)report('hand','TV',.009-s.ride.cell.localToWorld(V(.064,-.107,-.028)).distanceTo(at(s.ride.right)))
+   report('hand','pizza on board',.008-s.ride.order.base.localToWorld(V(-.106,-.033,-.051)).distanceTo(at(s.ride.left)))
+   if(t>32.1)report('hand','TV',.009-s.ride.cell.localToWorld(V(.072,-.119,-.06)).distanceTo(at(s.ride.right)))
    for(const [j,agent] of s.haulers.entries())for(const arm of agent.limbs)report('soldier '+j,'outside',.009-gap(arm.hand,s.ride.seatGrip[j]))
   }else{
    report('lens','Emperor',gap(camera,s.emperor.head)-.94)

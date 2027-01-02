@@ -101,6 +101,13 @@ export function sprout(p,emperor=false){
  },32,9).castShadow=false
  const antennas=[feeler(head,-1),feeler(head,1)]
  const gaze=[-1,1].flatMap(d=>emperor?[eyes(head,d,-1),eyes(head,d,1)]:[eyes(head,d)])
+ const brow=[-1,1].map(d=>{
+  const stroke=sweep(head,ink,[.083,.13,.193,.249,.294].map(x=>{
+   const y=.058+.362*x
+   return [d*x,y,zFace(x,y)+.035,x>.28?.009:.021]
+  }),10)
+  return stroke
+ })
  const mouth=smile(head)
  const belly=group(body.parent,0,.048,.222)
  const navel=sweep(belly,ink,Array.from({length:12},(_,i)=>{
@@ -126,8 +133,12 @@ export function sprout(p,emperor=false){
    pivot.scale.y=Math.max(.006,1-blink);lid.visible=blink>.805
    pivot.visible=!lid.visible
   }
+  const stern=o.stern??0
+  for(const arc of brow)arc.visible=stern>.32
+  mouth.scale.x=1-.239*stern
   mouth.scale.y=1+.178*talk+.075*S(slow)+.029*alert*C(5.4*slow)
   mouth.scale.z=mouth.scale.y
+  mouth.scale.y*=1-1.87*stern
   floor.material.opacity=.59*(1-jump)
  }
  return {root,body,head,pose,limbs,gaze,mouth}

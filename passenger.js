@@ -22,13 +22,18 @@ export function passenger(parent){
  const drape=plaid(p,{},pos=>{
   const uncover=ease(18.81,20.27,clock)
   if(!uncover)return
-  // Fold the far edge back over Nate's ankles, riding with the cushion.
+  // Slide over the toes and bunch above the foot cushion. Keep adjacent
+  // cross sections ordered so the hem cannot double back through itself.
+  const ripple=.017*S(6.6*clock)+.021*Q(clock,28.58,29,29.3,29.87)
   for(let i=0;i<pos.count;i++){
    const x=pos.getX(i),y=pos.getY(i),z=pos.getZ(i)
-   const w=uncover*ease(.052,.379,x)
-   const lower=ease(.049,.711,z)
-   pos.setXYZ(i,x-.046*w*S(14*z),lerp(y,.812-.41*lower+.052*S(23*x+9*z)+.036*C(z*14),w)+.164*S(w*pi),
-    lerp(z,.545+.19*lower+.029*S(13*x-z*3),w))
+   const u=(i%121)/120,v=Math.floor(i/121)/108
+   const ridge=S(31*u+2.2*v+.24*S(clock*2.1))
+   const hanging=ease(.44,.8,v)
+   const folded=.625+.51*u+.014*C(13*v+5*u)+.021*ridge
+   const across=y-.098*(1-hanging)+.061*ridge*(1-hanging)+ripple*v
+   const out=z+(.055*ridge+.015*C(11*v+6*u))*hanging
+   pos.setXYZ(i,lerp(x,folded,uncover),lerp(y,across,uncover)+.112*S(uncover*pi),lerp(z,out,uncover))
   }
  })
  const order=pizza(p),{p:cell,tick}=mobile(p,true)
@@ -50,6 +55,7 @@ export function passenger(parent){
   hinge.rotation.set(0,1.132-.12*turn-.166*phone-.074*knee.body,1.259+.021*S(2.44*t)-.148*knee.body-.078*gift+.039*sway*S(12*t),'ZYX')
   let L=toward([.206,.825,.154],[.159,.856,.399],gift)
   L=toward(L,[.245,.728,.345],grip)
+  L[2]+=.059*ease(12.413,13.056,t)
   let R=toward([-.28,.859,.183],[-.354,.819,.387],wallet)
   R=toward(R,[-.345,.836,.297],grip)
   R=toward(R,[-.368,.754,.223],ask.hand)
@@ -61,7 +67,7 @@ export function passenger(parent){
    turn:-.839+.115*turn+.136*knee.head+.31*wobble+.17*phone+.057*S(t*2.23),
    look:.12+.575*see-.427*knee.eyes-.66*phone+.12*C(t*2.2),lookY:.22*knee.eyes+.38*ask.eyes+.093*C(t*3),
    blink:Math.max(eye(t),1-see),nod:.104+.037*breathe+.411*knee.head+.17*ask.head-.131*grip+.154*phone+.062*sway*S(17*t),tilt:-.204+.129*toss+.071*C(t*2.31)+.064*grip+.172*shake.head,
-   hands:{L:{target:L,kind:gift>.32?'open':'relax',pole:[1,-.61,.01],rotation:[-.22,.06,.6+.546*gift]},
+   hands:{L:{target:L,kind:t>12.05?'open':'relax',pole:[1,-.61,.01],rotation:[-.22,.06,.6+.546*gift]},
     R:{target:R,kind:phone>.06||wallet>.1?'grip':ask.hand>.1?'point':'relax',pole:[-1,-.51,.13],rotation:[-.46-1.192*ask.hand,-.29+.48*ask.hand,-.079]}},
    feet:{L:[.099,.184+.072*knee.body,.102+.212*knee.body+.032*S(3*t)],R:[-.113,.159+.084*knee.body,.181+.157*knee.body+.018*C(t*3.1)]}})
   nate.head.userData.expression=expression
@@ -71,13 +77,13 @@ export function passenger(parent){
   clock=t
   drape(54-open*2.57+.021*S(3*t))
   const handoff=ease(12.403,12.91,t),set=ease(13.237,14.536,t)
-  const onLap=V(.115-.19*ease(18.88,20.23,t),1.081+.008*breathe+.029*knee.body,.211)
-  order.base.position.copy(delivery??onLap).lerp(gripL.add(V(.106,.043,.037)),handoff).lerp(onLap,set)
   order.base.rotation.set(-.032-.047*knee.body,-.153+.077*S(2*t)*(1-set),-.026+.023*set*C(3*t))
+  const onHand=gripL.add(V(.106,.033,.051).applyQuaternion(order.base.quaternion))
+  order.base.position.copy(delivery??onHand).lerp(onHand,handoff)
   order.lid.rotation.x=-.137*Q(t,13,13.268,13.39,13.77)-.089*sway*(1+C(t*8))
   cell.visible=t>31.39
   cell.rotation.set(-.302+.124*S(t*3),-.282+.114*S(2*t),-1.447+.064*C(t*3.29))
-  cell.position.copy(gripR).sub(V(.064,-.107,-.028).applyQuaternion(cell.quaternion))
+  cell.position.copy(gripR).sub(V(.072,-.119,-.06).applyQuaternion(cell.quaternion))
   tick.position.x=-.121+.242*((t%4)/4)
   if(under)under.visible=hoist<.02
  }

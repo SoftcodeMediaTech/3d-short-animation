@@ -48,7 +48,7 @@ export function mobile(parent,show=false){
  disc(p,ink,-.056,.134,-.016,.022,.009)
  disc(p,alloy,-.056,.134,-.023,.014,.005)
  const screen=group(p,0,0,.019)
- if(show)screen.rotation.z=-pi/2
+ if(show)screen.rotation.z=pi/2
  sign(screen,0,0,0,show?.313:.165,show?.164:.306,(c,w,h)=>{
   if(show){
    const g=c.createLinearGradient(0,0,w,h)
@@ -90,9 +90,10 @@ export function courier(parent){
 const press=t=>Q(t,1.68,2.081,2.117,2.324)+Q(t,2.335,2.579,2.639,2.97)
 export function doorstep(room,cast,view){
  const {driver,r,l}=courier(cast),order=pizza(cast),{p:phone}=mobile(cast)
- const b=group(room,.733,1.365,.201)
+ const b=group(room,.754,1.365,.306)
  box(b,dark,0,0,0,.134,.232,.068,.019)
- const bell=disc(b,cream,0,0,.041,.045,.026)
+ disc(b,gold,0,0,.044,.062,.032)
+ const bell=disc(b,sunny,0,0,.069,.045,.028)
  const glow=aura(b,0xffbc51,0,0,.069,.356,.356)
  const wait=gesture(3.54,{head:9,body:12,hand:15,hold:124,release:13})
  const point=group(l,-.031,.166,.004)
@@ -104,7 +105,7 @@ export function doorstep(room,cast,view){
   const z=lerp(2.36,.817,stand)-.191*go+.16*check.body
   const x=.528+.047*stand-.335*check.body-.269*go
   const angle=1.622+1.097*(1-stand)-1.59*check.body-.101*S(3*t)*check.body+2.954*go
-  const left=toward([.311+.088*ring,1.25+.078*ring,.172],[.264,1.311,.342],check.hand)
+  const left=toward([.199+.067*ring,1.223+.105*ring,.199],[.264,1.311,.342],check.hand)
   const hold=ease(.63,1.65,t)-ease(3.04,3.62,t)
   const target=toward([.201,.894,.167],left,Math.max(hold,check.hand))
   driver(t,x,z,t<2.9?'focus':t<4.1?'worry':t<4.99?'focus':t<7.87?'surprise':'worry',{
@@ -112,15 +113,15 @@ export function doorstep(room,cast,view){
    pitch:.053+.069*ring+.076*check.body,nod:.07+.243*check.head+.046*S(5*t),
    turn:-.122+.417*hold+.554*check.head+.096*S(3.54*t),hands:{
     R:{target:[-.237,1.025+.025*S(3*t),.363],rotation:[pi/2,0,0],kind:'open'},
-    L:{target,rotation:[.072+.045*S(3*t),0,lerp(-1.55,-.053,check.hand)],kind:hold>.1?'point':'grip'}
+    L:{target,rotation:[lerp(.072,.547,check.hand)+.045*S(3*t),0,lerp(-1.55,-.34,check.hand)],kind:hold>.1?'point':'grip'}
    }})
   shoe.position.set(x,.023,z)
   order.base.position.copy(at(r)).add(V(.018,.042,.087).applyQuaternion(driver.root.quaternion))
   order.base.rotation.set(.021*S(t*4),angle+.1,.022*C(4*t))
   phone.visible=t>3.8&&t<8.869
   phone.rotation.set(-.161-.22*(1-check.hand)+.043*S(t*2.7),-.176+.069*C(t*2.23),.014+.077*S(t*1.92))
-  phone.position.copy(at(l)).sub(V(.081,-.104,-.014).applyQuaternion(phone.quaternion))
-  bell.position.z=.041-.014*ring;glow.material.opacity=.12+.746*ring
+  phone.position.copy(at(l)).sub(V(.087,-.126,-.068).applyQuaternion(phone.quaternion))
+  bell.position.z=.075-.014*ring;glow.material.opacity=.12+.746*ring
   const sun=room.getObjectByName('Sunlight')
   sun.intensity=1.56;sun.color.set(0xffc594)
   cast.getObjectByName('Sunlight').intensity=2.18

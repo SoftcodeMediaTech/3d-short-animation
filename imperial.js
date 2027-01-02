@@ -164,7 +164,7 @@ export function court(room,cast,view){
  const cold=group(cast)
  const mist=Array.from({length:31},(_,i)=>{
   const flake=group(cold)
-  for(let n=0;n<3;n++)box(flake,aqua,0,0,0,.096,.009,.009).rotation.z=n*pi/3
+  for(let n=0;n<3;n++)box(flake,aqua,0,0,0,.162,.022,.022).rotation.z=n*pi/3
   return flake
  })
  const glow=new T.PointLight(0x5ccaff,2.548,9.4,1.68);glow.position.set(-1.032,3.64,2.271);cast.add(glow)
@@ -184,10 +184,10 @@ export function court(room,cast,view){
   panel.visible=t>47.96&&t<51.546;panel.scale.setScalar(.016+.984*relay)
   emperor.pose(t,.051*chill*S(45*t),.298,0,{
    s:1.952,turn:-.268+.282*ease(38.137,39.029,t)-.206*Q(t,40.117,40.863,41.81,42.55)+.026*chill*S(28*t),
-   lean:.104+.674*yawn,tilt:.051*S(3*t)+.086*chill*S(43*t),
-   nod:.102+.259*yawn+.043*S(3*t),talk:.42*C(t*3),sleepy:.13+.409*yawn+.14*Q(t,45.14,45.67,46.7,47.8),
+   lean:.104+.28*yawn,tilt:.051*S(3*t)+.086*chill*S(43*t),
+   nod:.081-.264*yawn+.043*S(3*t),talk:.42*C(t*3),sleepy:.13+.569*yawn+.14*Q(t,45.14,45.67,46.7,47.8),
    rest:.31*yawn,wave:Q(t,40.086,40.55,41.887,42.867)*.765,jump:.016*chill*Math.abs(S(38*t))})
-  emperor.mouth.scale.y*=1+1.144*yawn;emperor.mouth.scale.x=.897-.316*yawn
+  emperor.mouth.scale.y*=1+.61*yawn;emperor.mouth.scale.x=.897-.316*yawn
   regalia.rotation.y=.075*C(t)
   flare.material.opacity=.187+relay*(.448+.285*S(17*t))+.466*chill
   army.forEach(({a,x,z,d,j},i)=>{
@@ -205,7 +205,7 @@ export function court(room,cast,view){
   cold.visible=chill>.01
   mist.forEach((f,i)=>{
    const u=(.37*t+.2071*i)%1
-   f.position.set(.73*S(14*i)+4.262*freeze*(i%2?1:-1),3.87-u*3.547,.991+1.474*freeze+.389*S(i*4))
+   f.position.set((i%2?1:-1)*(.896+.417*S(14*i)+3.23*freeze),3.87-u*3.547,.991+1.474*freeze+.389*S(i*4))
    f.rotation.z=t*2.9+i;f.scale.setScalar(.966*S(pi*u)*chill)
   })
   glow.intensity=2.548+2.77*relay+chill*9.7

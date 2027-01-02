@@ -5,7 +5,7 @@ import {sprout} from './sprout.js'
 import {interior} from './interior.js'
 import {saucer} from './ships.js'
 
-const bayPositions=[[-1.798,1.014],[-2.49,1.36],[1.006,.974],[1.743,1.23],
+const bayPositions=[[-1.798,1.014],[-2.49,1.36],[1.006,1.193],[1.743,1.23],
  [-2.91,2.17],[2.45,1.068],[2.406,1.94],[3.049,1.386],[3.64,1.128],[3.708,1.88],[4.41,1.199],[4.439,1.939]]
 const rank=[2,0,1,4,3,5,6,7,8,9,10,11]
 function gripDuty(team,rig,t,travel=false){
@@ -13,26 +13,26 @@ function gripDuty(team,rig,t,travel=false){
  const hold=ease(27.533,28.616,t)
  for(const [i,agent] of team.agents.entries()){
   const side=i<2?-1:1,first=i%2===0
-  const x=side*(1.676+.016*S(t*7+i)),z=first?.38:-.322
-  const stage=ease(27.313+.096*(i%2),28.545,t)
+  const x=side*(1.781+.016*S(t*7+i)),z=first?.38:-.322
+  const stage=ease(27.039+.089*(i%2),28.448,t)
   const arrive=ease(10.084+rank[i]*.233,12.3+rank[i]*.275,t)
-  const snatch=Q(t,i<2?23.82:25.014,i<2?24.48:25.664,27.23,28.015)
-  const dist=Q(t,i<2?23.33:24.65,i<2?24.13:25.458,27.24,28.552)
+  const snatch=Q(t,i<2?23.82:25.014,i<2?24.48:25.664,26.93,27.314)
+  const dist=Q(t,i<2?23.33:24.65,i<2?24.13:25.458,26.997,28.249)
   const [a,b]=bayPositions[i]
-  const approach=[[-.51,.86],[.045,.735],[.555,.846],[1.03,.872]][i]
+  const approach=[[-.55,.906],[-.001,.887],[.51,.901],[1.025,.879]][i]
   const px=lerp(lerp(lerp(5.1+rank[i]*.27,a,arrive),approach[0],dist),x,stage)
   const pz=lerp(lerp(lerp(1.559+(i%2-.5)*.57,b,arrive),approach[1],dist),z,stage)
-  const size=lerp(lerp(i===2?.811:.674,.568,dist),.692,stage)
+  const size=lerp(lerp(i===2?.811:.674,.532,dist),.702,stage)
   const walk=(1-arrive)+.82*(1-Math.abs(2*dist-1))+.684*crossing+.731*(1-Math.abs(2*stage-1))
   const command=i===2?Q(t,14.201,14.44,15.17,15.47)+Q(t,16.44,16.676,18.584,18.951):0
   const yaw=lerp(lerp(lerp(-1.46,-side*.953,arrive),-side*2.746,dist),-side*1.231,stage)
   const lift=ease(28.59,29.54,t)
-  team.step(t,i,px,travel?0:.028,pz,yaw,size,{
+  team.step(t,i,px,travel?0:.028+.074*snatch,pz,yaw,size,{
    walk,nod:.046+.133*S(t*3+i)+.264*snatch+.198*command,
    turn:travel?side*.737:-side*.061+.108*C(t*3.25+i)+side*.379*stage,
    lean:.464*snatch+.226*command+.252*(hold-lift),
    sit:.56*(hold-lift),tilt:.038*S(6*t+i)+.101*snatch,
-   talk:command*(.77+.74*S(19*t)),wave:command*.861,mirrorWave:false})
+   stern:command,talk:command*(.77+.74*S(19*t)),wave:command*.861,mirrorWave:false})
   const target=i===0?rig.right:i===1?rig.left:rig.nate.feet[i-2]
   // Use the near hand for the interception and both hands for the carry.
   const idx=i%2
