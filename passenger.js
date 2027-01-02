@@ -13,8 +13,9 @@ export function passenger(parent){
  const {p,cushions,lever,knob,handle}=sofa(parent)
  lever.position.x=-.269;knob.position.set(-.288,.302,.662);handle(lever.position.toArray(),knob.position.toArray())
  const under=p.children[0].children.find(o=>o.material?.transparent)
- box(p,weave(0xd27e3d),-.895,.673,.187,.75,.173,.555,.083).rotation.z=-.12
- box(p,weave(0xfac26d),-.967,.777,.218,.593,.29,.585,.126).rotation.z=-.29
+ const lumbar=box(p,weave(0xd27e3d),-.895,.673,.187,.75,.173,.555,.083)
+ const pillow=box(p,weave(0xfac26d),-.967,.777,.218,.593,.29,.585,.126)
+ lumbar.rotation.z=-.12;pillow.rotation.z=-.29
  const bol=box(p,weave(0xa74c35),1.019,.837,.031,.347,.479,.231,.097);bol.rotation.z=-.36
  shadow(p,-.147,.24,2.59,.84,.591,.56)
  let clock=0
@@ -87,7 +88,7 @@ export function passenger(parent){
   tick.position.x=-.121+.242*((t%4)/4)
   if(under)under.visible=hoist<.02
  }
- return {p,cushions,hinge,bol,under,drape,nate,order,cell,act,left,right,front,seatGrip}
+ return {p,cushions,hinge,lumbar,pillow,lever,knob,handle,bol,under,drape,nate,order,cell,act,left,right,front,seatGrip}
 }
 // Drive the actual bound wrist bones. Blend out locomotion before the hand
 // makes contact. Rotation is solved in shoulder space, never in screen space.

@@ -94,7 +94,7 @@ export function rescue(cast,v){
   }
   const {position:b}=a.root
   trail.position.set(b.x,.011,b.z);trail.material.opacity=.566-.324*fly-.193*fall
-  dust.visible=dt>-.023&&dt<.621;dust.material.opacity=.932*(1-ease(0,.512,dt))
+  dust.visible=dt>-.023&&dt<.621;dust.material.opacity=.481*(1-ease(0,.512,dt))
   sparks.forEach((p,j)=>{
    p.visible=dt>0&&dt<.49
    const a=j*2.4,d=dt*(1.344+.871*S(j))

@@ -23,6 +23,9 @@ function rod(cast,v){
   const give=ease(36.084,37.981,t),take=ease(38.372,39.411,t),strain=ease(39.406,40.291,t)
   const relax=ease(41.396,42.116,t),lower=ease(45.431,47.741,t)
   const dir=V(.843,-.016,-.538).lerp(V(.112,.98,-.096),flip).lerp(V(.924,.375,.056),give).lerp(V(.997,-.173,.056),take).lerp(V(1,0,0),strain).normalize()
+  // Roll the tip out of the space under the cushion before lifting.
+  dir.z+=.985*Q(t,34.836,35.29,35.719,36.153)
+  dir.normalize()
   const origin=V(-1.85,.037,4.265).lerp(palm.clone().addScaledVector(dir,-.024),lift)
   const forward=at(bull).add(V(-.7818,0,0))
   origin.lerp(V(-.562,1.069,4.634),ease(38.034,38.339,t)).lerp(V(-.248,1.029,4.692),take).lerp(forward,strain)
@@ -36,14 +39,19 @@ function rod(cast,v){
 export function holdout(room,cast,v){
  const original=support(room,cast,v),alarm=station(room,cast,v),kitten=tabby(cast,v),carter=rescue(cast,v)
  const {E,nate,rig:p,army,systems,links,tray,wedge,parcel}=v
- const {hinge,cushions,cell}=p
+ const {hinge,cushions,cell,pillow,lumbar,lever,knob,handle}=p
+ // Keep the support cushions in the corner. Reserve the armrest for the phone.
+ pillow.position.set(-1.006,.908,.035);pillow.scale.set(.65,1.33,.423);pillow.rotation.z=-.148
+ lumbar.position.set(-1.039,.659,.043);lumbar.scale.set(.48,.76,.46)
+ lever.position.x=-.072;knob.position.set(-.069,.306,.661)
+ handle(lever.position.toArray(),knob.position.toArray())
  const wand=rod(cast,v),goal=group(cast),other=group(cast)
  // Drive the surface of the alien's palm, rather than the wrist pivot.
- const pad=group(E.limbs[1].hand,.066,-.061,.078)
+ const pad=group(E.limbs[1].hand,.066,-.061,.094)
  const turnPalm=new T.Quaternion().setFromAxisAngle(V(0,0,1),-.81)
  const palmOffset=pad.position.clone().applyQuaternion(turnPalm).multiplyScalar(1.952)
  Object.assign(v,{pad})
- const melted=curd(nate.head),bite=group(nate.head,0,-.132,.233)
+ const melted=curd(nate.head),bite=group(nate.head,0,-.16,.246)
  const feel=group(p.p,-1.512,.816,.189)
  const spark=group(cast),lines=[]
  for(let k=0;k<7;k++){
@@ -56,6 +64,7 @@ export function holdout(room,cast,v){
   const prev=53.2+t
   reach(E,0,goal,0);reach(E,1,other,0)
   original(prev)
+  cell.position.set(-1.355,.929,.091);cell.rotation.set(-pi/2,0,.039)
   systems(prev+53.266,Q(t,21.718,22.173,22.841,23.738))
   const give=ease(.736,1.531,t),biteTime=ease(1.731,2.73,t)
   const wake=ease(.159,.776,t),offer=Q(t,.11,.627,1.386,2.359)
@@ -73,7 +82,7 @@ export function holdout(room,cast,v){
   E.pose(prev,-.705+.193*pull-.079*offer+.069*rise,pose,3.799+.178*offer+.215*pull+.241*rise,{
    s:1.952,yaw,sit:1-.751*rise,phase:2.763,rest:.48*sleep,sleepy:sleep,
    nod:-.204+.721*offer+.356*look+.142*wake+.219*watch+.221*pull+.134*hold+.46*pet-.142*surprise+.058*C(3.2*prev),
-   lean:-.562+.61*wake+.821*offer+.63*pull+.549*rise-.328*surprise+.254*pet,
+   lean:-.562+.61*wake+.821*offer+.63*pull+.549*rise-.328*surprise+.176*pet,
    turn:-.102-.458*look+.841*red+.44*watch+.271*worry-.312*pet-.367*hold+.108*C(2*prev),
    tilt:.042*S(3*prev)+.069*sleep+.196*worry*S(6*t)-.214*pull-.096*pet,
    wave:surprise+.262*recoil,stern:.84*Q(t,20.407,21.219,25.833,26.448)+.536*pull})
@@ -110,27 +119,37 @@ export function holdout(room,cast,v){
   tray.position.copy(trayHome).add(V(-2.92*stow,0,2.04*stow))
   parcel.position.set(-.151-2.92*stow,.639,1.118+2.04*stow)
   const crust=parcel.localToWorld(V(.018,.042,0))
-  const from=crust.clone().add(V(.031,.192,-.094))
+  const pinch=new T.Quaternion().setFromEuler(new T.Euler(-1.05,0,.434))
+  const fingertip=V(-.151,-.169,.016).applyQuaternion(pinch).multiplyScalar(1.952)
   const dest=at(p.left).add(V(.064,.069,.03))
   const slice=P(crust,dest,give)
   slice.y+=.218*S(give*pi)
-  slice.lerp(at(bite).add(V(.014,.01,.116*(1-ease(2.405,2.92,t)))),biteTime)
+  slice.lerp(at(bite).add(V(.014,-.012,.116*(1-ease(2.405,2.92,t)))),biteTime)
   wedge.position.copy(parcel.worldToLocal(slice.clone()))
   wedge.rotation.set(-.213*give+.29*biteTime,pi/2+1.182*give,-.198*give)
   wedge.scale.setScalar(1-.995*ease(2.432,2.992,t));wedge.visible=t<2.986
   melted.visible=t>2.429;melted.scale.setScalar(.002+.998*ease(2.429,2.874,t))
-  goal.position.copy(P(from,slice.clone().add(V(.32,.041,-.119)),give))
-  goal.position.y+=.11*S(give*pi)
-  const wave=Q(t,.069,.605,1.531,2.046)
-  const avoid=Q(t,37.291,37.981,53.198,54.347)
-  goal.position.lerp(V(-1.446+.218*pet,1.467+.303*rise,4.207-.079*rise),avoid)
+  goal.position.copy(wedge.localToWorld(V(0,.062,.11))).sub(fingertip)
+  goal.position.y+=.303*(1-Q(t,.284,.604,1.521,1.694))
+  const release=ease(1.531,1.864,t)
+  goal.position.x+=.446*release
+  goal.position.y-=.285*release
+  goal.position.z-=.082*release
+  goal.position.lerp(V(-1.209,1.009,3.906),ease(1.916,2.131,t))
+  const wave=Q(t,.069,.605,2.132,2.511)
+  const avoid=Q(t,35.091,35.424,53.198,54.347)
+  goal.position.lerp(V(-1.157+.043*pet,1.117+.347*rise,3.746+.191*pet),avoid)
   reach(E,0,goal,Math.max(wave,avoid))
   const arm=E.limbs[0]
-  arm.hand.quaternion.slerp(arm.elbow.getWorldQuaternion(new T.Quaternion()).invert().multiply(new T.Quaternion().setFromAxisAngle(V(0,0,1),-.472)),wave*give)
+  arm.hand.quaternion.slerp(arm.elbow.getWorldQuaternion(new T.Quaternion()).invert().multiply(pinch),Q(t,.096,.376,1.701,2.07))
+  const down=new T.Quaternion().setFromEuler(new T.Euler(-.219,0,.643))
+  arm.hand.quaternion.slerp(arm.elbow.getWorldQuaternion(new T.Quaternion()).invert().multiply(down),avoid)
   wand(t,other)
   const grabStaff=Q(t,37.303,37.978,55.38,56.8)
   const almost=Q(t,18.484,19.688,21.728,22.796)
-  other.position.sub(palmOffset).lerp(V(.218+.034*S(7*t),1.133,4.487),almost)
+  other.position.sub(palmOffset)
+  other.position.z-=.086*Q(t,37.244,37.711,37.87,38.032)
+  other.position.lerp(V(.218+.034*S(7*t),1.133,4.487),almost)
   reach(E,1,other,Math.max(grabStaff,almost))
   const gripArm=E.limbs[1]
   gripArm.hand.quaternion.slerp(gripArm.elbow.getWorldQuaternion(new T.Quaternion()).invert().multiply(turnPalm),grabStaff)
