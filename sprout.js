@@ -1,7 +1,7 @@
 import {T,V,mesh,ball,mat,lit,group,shadow,S,C,pi,ease} from './production.js'
 import {profile,sweep} from './sculpt.js'
 import {anatomy,contour} from './alien-body.js'
-export const lime=0xa4d933,indigo=0x211f52
+export const lime=0x97d634,indigo=0x211f52
 const ink=lit(0x1e1e49),white=lit(0xfffefc)
 const skin=mat(lime,.53,.01,{emissive:0x568c0d,emissiveIntensity:.206})
 skin.name='Skin'
@@ -89,6 +89,11 @@ export function sprout(p,emperor=false){
  const {limbs,body,move}=anatomy(root,skin,ink)
  const head=group(body,0,.817,.012);head.name='Head'
  const skull=mesh(head,cranium,skin,0,0,0);outline(head,skull,.011)
+ const soft=mat(0xe6ffcd,.3,.01,{emissive:0xa6cc81,emissiveIntensity:.18})
+ patch(head,'gloss',soft,(u,v)=>{
+  const x=.045+.076*u,y=.333+.038*v-.011*u
+  return [x,y,zFace(x,y)+.003]
+ },32,9).castShadow=false
  const antennas=[feeler(head,-1),feeler(head,1)]
  const gaze=[eyes(head,-1),eyes(head,1)]
  if(emperor){
@@ -99,10 +104,10 @@ export function sprout(p,emperor=false){
   }
  }
  const mouth=smile(head)
- const belly=group(body,0,-.079,.208)
+ const belly=group(body,0,-.079,.222)
  const navel=sweep(belly,ink,Array.from({length:12},(_,i)=>{
   const a=.14+i*.45
-  return [.034*C(a),.034*S(a),-.002+.014*S(a),.0015+.0043*S(pi*i/11)]
+  return [.034*C(a),.034*S(a),-.003+.013*S(a),.0015+.0043*S(pi*i/11)]
  }),8,.89)
  navel.castShadow=false
  const floor=shadow(root,0,.027,.957,.494,.007,.57)

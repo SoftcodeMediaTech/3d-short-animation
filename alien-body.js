@@ -79,7 +79,14 @@ function sharedMesh(){
  // Index 0 pelvis and 1 spine. Six secondary bones on either side.
  for(let i=0;i<p.count;i++){
   const x=Math.abs(p.getX(i)),y=p.getY(i),base=p.getX(i)<0?2:8
-  const arm=ease(.131,.234,x)*ease(.208,.292,x+.60*(y-.58)+.15*ease(.26,.36,x))
+  const z=p.getZ(i)
+  const chest=capsule(x,y,z,0,.49,.005,0,.711,0,.225,.176)
+  const shoulder=capsule(x,y,z,.151,.746,0,.269,.608,.022,.065,.06)
+  const sleeve=capsule(x,y,z,.269,.608,.022,.354,.486,.068,.06,.051)
+  // Only blend into the spine across the shoulder joint. Preserve the
+  // negative space under a raised arm, including the inside of the elbow.
+  const seam=.012+.091*ease(.57,.737,y)
+  const arm=Math.max(ease(.281,.359,x),ease(-seam,seam,chest-Math.min(shoulder,sleeve)))*ease(.231,.286,y)
   const thigh=(1-ease(.316,.464,y))*ease(.017,.102,x)
   const lower=ease(.534,.671,(.269-x)*.42+(y-.608)*.74+.608)
   const wrist=1-ease(.397,.547,y-(x-.354)*.85)
@@ -124,20 +131,20 @@ export function anatomy(root,skin,line){
   const {phase=0,walk=0,wave=0,lean=0,tilt=0,sit=0,jump=0,rest=0,lift=0,beat}=o
   const angle=beat??(t*8.4+phase*1.71),stride=S(angle)*walk
   const slow=beat??(t*3.13+phase),breath=S(slow)*.006
-  const down=.024*stride*stride
+  const down=.29*(1-C(.758*stride))
   pelvis.position.set(.015*stride,.36+jump-down-.179*sit,0)
   pelvis.rotation.set(0,-.096*stride,0)
   body.position.y=.127+breath
   body.rotation.set(lean*.4+.042*walk+.07*rest,.216*stride,tilt-.044*stride-.046*wave)
   for(const {arm,elbow,hand,thigh,knee,foot,d} of limbs){
-   const raised=d<0?wave:0
+   const raised=d===(o.mirrorWave?1:-1)?wave:0
    const swing=d*stride,air=Math.max(0,d*C(angle))*walk
-   arm.rotation.set(.771*swing-.078,.07*d,d*(-.152+.034*S(slow+.6)+.937*raised+.151*wave))
-   elbow.rotation.set(-.17-.36*Math.max(0,-swing),.059*d,d*(.074+.45*raised))
+   arm.rotation.set(.771*swing-.078,.07*d,d*(-.152+.034*S(slow+.6)+.718*raised+.107*wave))
+   elbow.rotation.set(-.17-.36*Math.max(0,-swing),.059*d,d*(.074+.658*raised))
    hand.rotation.set(.086+.037*S(slow),0,d*(.074+raised*(.383+.256*S(slow*2))))
-   thigh.rotation.x=-.567*swing-.43*air-1.41*sit-.97*lift
-   knee.rotation.x=.786*air+1.38*sit+.42*lift
-   foot.rotation.x=-thigh.rotation.x-knee.rotation.x+.32*air
+   thigh.rotation.x=-.758*swing-.828*air-1.41*sit-.97*lift
+   knee.rotation.x=1.39*air+1.38*sit+.42*lift
+   foot.rotation.x=-thigh.rotation.x-knee.rotation.x+.083*air
   }
   return {slow,angle,stride,breath}
  }

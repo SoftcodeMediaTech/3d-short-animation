@@ -15,7 +15,7 @@ export function review(renderer){
    key.shadow.camera.updateProjectionMatrix();key.shadow.mapSize.setScalar(2048)
   }
  }
- box(scene,mat(0xdeeaee),0,-.056,0,120,.1,120)
+ box(scene,mat(0xdce6ef),0,-.056,0,120,.1,120)
  const aliens=imperial(scene),cast=[0,1,2,3,4,5,6,4].map((id,i)=>actor(scene,id,{guard:i===7}))
  const shadows=cast.map(()=>shadow(scene,0,0,.89,.48,.003,.73))
  renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=.988

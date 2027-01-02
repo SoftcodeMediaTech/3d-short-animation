@@ -34,8 +34,9 @@ function exportClip(models,action,setup){
  }
  return new T.AnimationClip(action,2,tracks)
 }
-const files=['Vanguard','Carter','Operator','Carmine','Denim','Violet','Jade','Slate','Ochre']
+const files=['Sprout','Carter','Operator','Carmine','Denim','Violet','Jade','Slate','Ochre']
 for(const [j,file] of files.entries()){
+ if(process.argv[3]&&file!==process.argv[3])continue
  const stage=new T.Group(),id=j===1?6:j===2?4:j-3
  const a=j?actor(stage,id,{guard:j===2}):imperial(stage)
  const models=[],skip=[]
@@ -47,12 +48,16 @@ for(const [j,file] of files.entries()){
  let k=0
  for(const o of models)o.name=(o.name?.replaceAll(' ','_')||(o.isMesh?'Surface':'Joint'))+'_'+k++
  function rest(u){
-  if(!j)a.pose(.18+.19*Math.sin(u),0,0,0,{anger:.72,turn:.074*Math.sin(u)})
+  if(!j)a.pose(0,0,0,0,{beat:u,turn:.074*Math.sin(u)})
   else a(.12+.27*Math.sin(u),0,0,j===1?'angry':'focus',{turn:.13*Math.sin(u),nod:.042*Math.cos(u)})
  }
  const clips=[exportClip(models,'Idle',rest)]
  if(!j)clips.push(exportClip(models,'Advance',u=>{
-  a.pose(0,0,0,0,{phase:u*2/2.45,walk:.86,anger:.98,lean:.085,turn:-.11*Math.cos(u)})
+  a.pose(0,0,0,0,{beat:u*2,walk:.86,lean:.085,turn:-.11*Math.cos(u)})
+ }))
+ if(!j)clips.push(exportClip(models,'Wave',u=>{
+  const wave=Math.min(1,(1-Math.cos(u))*1.25)
+  a.pose(0,0,0,0,{beat:2*u,wave,turn:.082*Math.sin(u),tilt:-.055*wave})
  }))
  if(j===1||j===2)clips.push(exportClip(models,'Signal',u=>{
   const v=.5-.5*Math.cos(u)
@@ -69,7 +74,8 @@ for(const [j,file] of files.entries()){
  for(const o of models)o.updateMatrix()
  const blob=await new GLTFExporter().parseAsync(a.root,{binary:true,animations:clips,trs:true})
  const {scene,animations}=await new GLTFLoader().parseAsync(blob,'')
- assert.equal(animations.length,2)
+ assert.equal(animations.length,j?2:3)
+ if(!j){let n=0;scene.traverse(o=>{if(o.isSkinnedMesh){n++;assert.equal(o.skeleton.bones.length,14)}});assert.equal(n,2)}
  const mixer=new T.AnimationMixer(scene)
  for(const clip of animations){
   mixer.clipAction(clip).play()

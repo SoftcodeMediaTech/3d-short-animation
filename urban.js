@@ -2,6 +2,7 @@ import {T,group,box,bar,ball,cyl,mat,lit,gold,dark,alloy,ink,cream,shadow,batch,
 import {profile} from './sculpt.js'
 import {actor} from './people.js'
 import {imperial} from './legion.js'
+import {lime,indigo} from './sprout.js'
 import {saucer} from './ships.js'
 import {lamp} from './environment/street.js'
 import {maple} from './environment/district.js'
@@ -14,7 +15,11 @@ function parts(parent){
  const wedge=profile([[-.5,.334,.384],[.116,.5,.5],[.432,.451,.435],[.5,.3,.289]],8,.58,true)
  const tube=profile([[-.5,.37,.37],[.28,.5,.5],[.5,.43,.43]],6,.61)
  const cap=profile([[-.5,.489,.46],[.136,.5,.5],[.418,.425,.412,-.04],[.5,.28,.31,-.096]],8,.59)
- const helm=profile([[-.5,.46,.455,.035],[-.21,.5,.5],[.31,.365,.449,-.09],[.5,.158,.176,-.32]],8,.61,true)
+ const melon=profile(Array.from({length:11},(_,i)=>{
+  const v=S((i/10-.5)*(pi-.055)),k=.5*Math.sqrt(1-v*v)
+  return [v*.5,k*(1+.122*v),k*(1+.077*v)]
+ }),16,1)
+ const oval=new T.SphereGeometry(.5,10,7)
  const reusable=new T.Object3D()
  function add(geo,color,x,y,z,sx,sy,sz,roll=0,tilt=0,yaw=0){
   reusable.position.set(x,y,z);reusable.rotation.set(tilt,yaw,roll,"YXZ");reusable.scale.set(sx,sy,sz);reusable.updateMatrix()
@@ -23,7 +28,7 @@ function parts(parent){
  }
  return {
   head:(...q)=>add(head,...q),chest:(...q)=>add(wedge,...q),block:(...q)=>add(cube,...q),
-  limb:(...q)=>add(tube,...q),hair:(...q)=>add(cap,...q),helm:(...q)=>add(helm,...q),
+  limb:(...q)=>add(tube,...q),hair:(...q)=>add(cap,...q),melon:(...q)=>add(melon,...q),oval:(...q)=>add(oval,...q),
   finish(){
    for(const [geo,items] of buckets){
     const inst=new T.InstancedMesh(geo,mat(0xffffff,.71),items.length)
@@ -58,30 +63,27 @@ export function buildings(scene,interval,seedValue){
 }
 function detachment(group,x,z,scale,dir,kit){
  // Turn from formation space into a street-facing coordinate system.
- const q=(key,color,u,y,v,a,b,c,roll=0,tilt=0)=>{
+ const q=(key,color,u,y,v,a,b,c,roll=0,tilt=0,pan=0)=>{
   const [X,Z]=dir?[v,-u]:[u,v]
-  kit[key](color,x+X*scale,y*scale-.103*dir,z+Z*scale,a*scale,b*scale,c*scale,roll,tilt,dir*pi/2)
+  kit[key](color,x+X*scale,y*scale-.103*dir,z+Z*scale,a*scale,b*scale,c*scale,roll,tilt,dir*pi/2+pan)
  }
- const bone=0xeee9dc,mint=0x5dd7b9,signal=0x54fff1
- q('head',mint,0,1.817,.042,.354,.354,.363)
- q('helm',bone,0,1.969,-.021,.42,.163,.501)
- q('chest',ink,0,2.045,-.075,.065,.148,.512,0,-.37)
- q('chest',ink,0,1.248,0,.46,.656,.31)
- q('chest',bone,0,1.437,.049,.578,.364,.317)
- q('block',ink,0,1.448,.215,.125,.136,.018,.785)
- q('block',signal,0,1.448,.23,.061,.074,.017,.785)
- const step=dir*.162*S(x*4+z)
+ // Same head-to-body ratio and colouring as the close-up model.
+ q('melon',lime,0,1.304,.012,.898,.914,.798)
+ q('oval',lime,0,.583,0,.436,.672,.427)
+ q('oval',lime,0,.429,.006,.461,.304,.412)
+ q('oval',indigo,0,1.034,.329,.234,.108,.091,0,.648)
+ q('oval',0xff7492,0,1,.347,.138,.041,.028,0,.692)
+ const step=dir*.104*S(x*4+z)
  for(const d of [-1,1]){
-  q('block',ink,.08*d,1.841,.205,.144,.059,.038,.34*d)
-  q('block',signal,.079*d,1.841,.229,.086,.021,.009,.34*d)
-  q('chest',mint,d*.199,1.863,-.032,.081,.231,.082,-d*.622)
-  q('limb',ink,d*.127,.72,.048+step*d*.5,.209,.567,.223,0,-.156-step*d)
-  q('limb',bone,d*.156,.308,.029+step*d,.175,.458,.183,0,.07-step*d)
-  q('block',ink,d*.156,.084,.066+step*d,.161,.163,.295)
-  q('limb',ink,d*.337,1.32,-.025,.155,.459,.178,-.12*d,.168+step*d)
-  q('chest',bone,d*.335,1.57,.008,.311,.223,.364,-.12*d)
-  q('limb',bone,d*.367,1.06,.091-step*d,.158,.359,.162,.085*d,-.65)
-  q('chest',ink,d*.36,.923,.212-step*d,.126,.169,.132)
+  q('oval',indigo,.212*d,1.27,.352,.274,.362,.127,-.59*d,0,.46*d)
+  q('oval',0xfffafd,.155*d,1.317,.419,.029,.176,.018,-.43*d)
+  q('limb',lime,.313*d,1.737,.11,.059,.301,.058,-.61*d)
+  q('oval',lime,.385*d,1.842,.12,.139,.139,.139)
+  q('limb',lime,.153*d,.235,step*d*.5,.189,.398,.186,.09*d,-step*d*3)
+  q('oval',lime,.199*d,.068,.068+step*d,.234,.14,.29,0,0,.502*d)
+  q('oval',lime,.27*d,.605,.027-step*d*.61,.129,.469,.138,d*.571,step*d*3.29)
+  q('oval',lime,.371*d,.459,.069-step*d,.166,.181,.132,d*.71)
+  for(let i=0;i<3;i++)q('oval',lime,(.385+.037*i)*d,.389+.026*i,.084-step*d,.051,.148,.061,d*(.366+i*.379))
  }
 }
 export function invasion(room,cast){

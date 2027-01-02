@@ -130,7 +130,7 @@ export function build(room,cast,view){
    guards[j](t,d*2.224,-.259,'worry',{pose:'rest',scale:.964,heading:pi-d*(.146+scare*1.435),turn:.186*S(t*2),pitch:.09,hands:{R:{target:[-.233,.85,.283]},L:{target:[.233,.878,.317]}}})
    door[j].position.x=d*(.514+1.122*open)
    troops[j].root.visible=t>48.86
-   if(t>48.86)troops[j].pose(t,d*.478,-.001,-2.74+2.32*ease(49+j*.218,50.69+j*.43,t),{s:.974,walk:Q(t,49,49.21,50.39,50.93),anger:.95,phase:j,turn:-.317*d-.232,nod:.067, R:[.35,-.133,.375]})
+   if(t>48.86)troops[j].pose(t,d*.478,-.001,-2.74+2.32*ease(49+j*.218,50.69+j*.43,t),{s:.914,walk:Q(t,49,49.21,50.39,50.93),phase:j,turn:-.219*d-.113,nod:-.097,mirrorWave:true,wave:j*.86*ease(50.02,50.76,t)})
   }
  }
 }

@@ -30,8 +30,8 @@ export function build(room,cast,view){
  const sentries=Array.from({length:8},()=>imperial(cast))
  // The breach is centred on x=-3.74. Keep the forward rank ahead
  // of the flames and the reserves behind them for the street close-up.
- const flanks=[0,1.035,5.935,7.07]
- const column=[0,.291,1.039,5.761,6.967]
+ const flanks=[0,1.096,5.935,7.07]
+ const column=[0,.291,1.127,5.761,6.967]
  const mob=group(cast)
  const crowd=[[0,.07,2.48,1.04],[1,-1,2.21,.96],[2,1.13,2.34,1],[3,2.18,2.17,1.01],[4,-2.09,2.69,.9]].map(([i,x,z,s])=>{
   shadow(mob,x,z,.83,.54,.009,.72)
@@ -87,10 +87,10 @@ export function build(room,cast,view){
   lightbelt.forEach((q,j)=>{const u=(t*.67+j*.25)%1;q.position.y=-2-u*5.1;q.scale.setScalar(.729+u*.94);q.material.opacity=.38*S(pi*u)})
   for(const [j,a] of sentries.entries()){
    a.root.visible=t<6
-   if(t<6)a.pose(t,-3.6-flanks[j%4]+1.212*t,-.103,j<4?8.313:11.676,{yaw:pi*.477,anger:1,walk:.84,phase:j+1.3,s:.924,turn:.168*S(j*2+t*2),lean:.09,nod:.046,R:[.33,.025,.48],L:[-.35,-.24,.19]})
+   if(t<6)a.pose(t,-3.6-flanks[j%4]+1.212*t,-.103,j<4?8.313:11.676,{yaw:pi*.477,walk:.84,phase:j+1.3,s:.924,turn:.168*S(j*2+t*2),lean:.09,nod:.046})
   }
   if(squad.visible)troops.forEach((a,i)=>{
-   a.pose(t,-3.58-column[i]+1.22*t,-.103,9.44+(i%2?1.069:0)+.067*t,{yaw:pi*.474,anger:1,walk:.81,phase:i,turn:-.11,s:i?.915:1.03})
+   a.pose(t,-3.58-column[i]+1.22*t,-.103,9.44+(i%2?1.069:0)+.067*t,{yaw:pi*.474,walk:.81,phase:i,turn:-.11,s:i?.899:1.003})
   })
   if(mob.visible)for(const {person:a,x,z,s,i} of crowd){
    const c=panic?1-ease(20.97+i*.073,21.91+i*.085,t):ease(3.47+i*.137,4.29+i*.137,t),lift=-.316*c,raise=ease(2.81+i*.13,3.64+i*.13,t)
