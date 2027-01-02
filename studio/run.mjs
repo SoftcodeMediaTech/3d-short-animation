@@ -13,7 +13,7 @@ for(const part of parts)bounds(part)
 const motion=preview&&arg==='sprout'
 const models=preview&&(arg==='models'||motion)
 if(motion)execFileSync(process.execPath,['studio/export-cast.mjs','renders/demo','Sprout'])
-const samples=motion?Array.from({length:120},(_,i)=>i):models?Array.from({length:24},(_,i)=>i):preview&&arg==='cloth'?Array.from({length:1208-900},(_,i)=>900+i):preview&&arg==='tug'?Array.from({length:1208-972},(_,i)=>972+i):preview?[...new Set((arg?arg.split(',').map(Number):story.reviewTimes??starts).map(t=>Math.round(t*fps)))]:[]
+const samples=motion?Array.from({length:120},(_,i)=>i):models?Array.from({length:24},(_,i)=>i):preview&&arg==='cloth'?Array.from({length:1208-879},(_,i)=>879+i):preview&&arg==='tug'?Array.from({length:1208-972},(_,i)=>972+i):preview?[...new Set((arg?arg.split(',').map(Number):story.reviewTimes??starts).map(t=>Math.round(t*fps)))]:[]
 if(preview&&!arg){
  for(const f of directionFrames)if(!samples.includes(f))samples.push(f)
  samples.sort((a,b)=>a-b)

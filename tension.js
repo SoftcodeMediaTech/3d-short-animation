@@ -17,9 +17,9 @@ const nodes=[]
 export function posePins(t){
  const {cat,nate,load,draw}=effort(t)
  const bounce= Math.sin(draw*Math.PI)
- const hook=V(-.601-.153*draw+.068*load+.185*cat-.087*nate,
+ const hook=V(-.561-.193*draw+.068*load+.185*cat-.087*nate,
    .048+.606*draw+.102*bounce-.138*cat+.112*nate+.011*S(23*t)*load,
-   1.65-.541*draw+.094*load-.02*cat-.039*nate)
+   1.629-.52*draw+.094*load-.02*cat-.039*nate)
  const claws=[0,1].map(i=>{
   const touch=ease(36.14+.084*i,36.35+.084*i,t)
   return V(.574+.144*i-.143*nate+.041*cat+.009*S(22*t+i),
@@ -55,9 +55,10 @@ function buildLinks(){
 function guide(t,p,aim,w){
  for(let i=0;i<size;i++){
   const j=i*3,[u,v]=uv[i]
-  const elapsed=t-30.626-.139*u-.026*S(7*u)
-  const progress=ramp(elapsed/1.352)
-  const advance=.917*progress
+  const asym=.178*u+.078*S(5.84*u+.941*v)+.034*C(13*u-3*v)
+  const elapsed=t-30.596-asym
+  const progress=ramp(elapsed/1.276)
+  const advance=.954*progress
   const unroll=ramp((v+advance-.593)/.537)
   const free=ramp((v+advance-.522)/.48)*ramp(elapsed/.69)
   couch(u,v,t,aim,j,advance)
@@ -65,13 +66,13 @@ function guide(t,p,aim,w){
   const gather=S(u*17+v*4.6)+.47*C(29*v-u*6)
   const left=(1-u)**3
   const flap=v**4
-  const spread=travel*unroll
+  const spread=ramp((elapsed-.19)/1.04)*unroll
   // Short gust directed out of the window. The free corners lead the centre.
   const billow=Math.sin(pi*travel)*v
-  aim[j]=lerp(aim[j],-.561+1.322*u-.044*flap*left+.033*S(7*v+5*u),spread)
-  aim[j+2]=lerp(aim[j+2],.691+v*(1.035-.253*left)+.04*gather+.023*S(7*u),spread)+.204*billow
-  aim[j+1]+=billow*(.165+.044*S(11*u))+.044*spread*gather
-  const release=ramp((elapsed-.662-.423*(1-v))/.204)
+  aim[j]=lerp(aim[j],-.507+1.238*u-.044*flap*left+.033*S(7*v+5*u),spread)
+  aim[j+2]=lerp(aim[j+2],.691+v*(1.035-.253*left)+.04*gather+.023*S(7*u),spread)+.129*billow+.047*S(15*u+2*v)*unroll*(1-travel)
+  aim[j+1]+=billow*(.084+.069*S(11*u))+.033*spread*gather
+  const release=ramp((elapsed-.494-.441*(1-v))/.227)
   const stick=1-ramp((elapsed-.035)/.41)
   w[i]=(.98*stick+.225*(1-stick)*(1-free)+.024*free)*(1-release)
   if(elapsed<0)w[i]=1
@@ -79,8 +80,8 @@ function guide(t,p,aim,w){
   // once outside the cushion. Drag along the surface only until touch-down.
   const after=ramp((elapsed-.564)/.541)*(1-ramp((elapsed-1.275)/.331))
   if(after>0){
-   const bias=.063*after*(1-.69*(1-flap)*(1-(1-v)**3))
-   p[j]+=bias*(-.558+1.325*u+.029*S(5*v+4*u)-.063*flap*left-p[j])
+   const bias=.039*after*(1-.69*(1-flap)*(1-(1-v)**3))
+   p[j]+=bias*(-.531+1.246*u+.029*S(5*v+4*u)-.063*flap*left-p[j])
    p[j+2]+=bias*(.696+v*(1.037-.228*left)+.019*S(13*u-5*v)-p[j+2])
   }
  }
@@ -122,7 +123,7 @@ function simulate(){
   }
  }
  restShape(29.75,p);prev.set(p)
- const fit=(t,loop)=>{
+ const fit=t=>{
   for(let a=0;a<p.length;a+=3){
    if(!mass[a])continue
    const y=p[a+1],z=p[a+2],x=p[a]
@@ -200,16 +201,22 @@ function simulate(){
      p[b]-=x*bb;p[b+1]-=y*bb;p[b+2]-=z*bb
     }
     if(loop===6)separate(p,mass)
-    fit(t,loop)
+    fit(t)
    }
   }
   if(t>31.37){
    for(let a=0;a<p.length;a+=3){
     if(!mass[a]||p[a+1]>floor+.013)continue
     const x=p[a]-prev[a],z=p[a+2]-prev[a+2],l=Math.hypot(x,z)
-    const stick=(1-ramp((p[a+1]-floor)/.013))*Math.min(1,(t<34.96?.0031:.0016)/(1e-8+l))
+    const stick=(1-ramp((p[a+1]-floor)/.013))*Math.min(1,(t<34.96?.0023:.00139)/(1e-8+l))
     p[a]-=x*stick;p[a+2]-=z*stick
    }
+  }
+  // Static friction after the trailing hem has landed. Store the relaxed
+  // folds until the hook actually displaces the corner.
+  if(t>32.45&&t<34.96){
+   const still=ease(32.45,33.01,t)
+   for(let k=0;k<p.length;k++)p[k]=lerp(p[k],prev[k],still)
   }
   if(step>=0&&!(step%4))nodes.push(new Float32Array(p))
  }

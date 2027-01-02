@@ -28,18 +28,24 @@ export function couch(u,v,t,a,j,advance=0){
  const rise=ridge*(1-ease(.53,.947,s))+.049*toes*ease(.24,.59,s)*(1-ease(.71,.969,s))
  const edge=ease(.435,.706,s)
  const breathing=.012*S(2.2*t-1.38*u)*bump(v-.46,7)
- let x=-.178+1.027*u+.021*S(8*v+1.3*u)+.032*loose*(u-.5)+.063*(1-u)*Q(t,12.63,13.32,15.6,16.4)
+ let x=-.082+.939*u+.021*S(8*v+1.3*u)+.032*loose*(u-.5)+.063*(1-u)*Q(t,12.63,13.32,15.6,16.4)
  let y=section(q,0)+rise+wrinkle*(1-edge-back*1.54)+breathing-.091*side*bump(s-.439,9)+.05*S(5*u+.13)*loose
  let z=section(q,1)+wrinkle*(edge-back)+.047*toes*edge+.012*S(11*u+v*3)
  if(advance){
-  x+=slip*((u-1)*.223-.016+.013*C(6*u+7*v))
+  x+=slip*((u-1)*.157-.026+.013*C(6*u+7*v))
   z+=slip*(.074*edge+.012*C(6*u))
  }
  if(t>=51.3){
-  const tuck=ease(51.52,53.51,t),hood=tuck*(1-ease(.1,.39,u))
-  x-=1.026*hood+.332*tuck*S(pi*u)
-  z+=.085*tuck*v
-  y+=tuck*(.438*(1-ease(.12,.61,u))+.141*S(pi*u))*ease(0,.216,v)*(1-ease(.55,.927,v))
+  const tuck=ease(51.52,53.51,t)
+  x-=tuck*(1.145*(1-ease(.006,.646,u))+.126*S(pi*u))
+  const head=bump(x+.785,4.43),chest=bump(x+.346,6.7)
+  const covered=ease(.232,.825,tuck)
+  const lower=ease(.456,.91,v)
+  const lengthwise=.032*S(16*u+4.8*v)+.016*C(31*u-6*v)
+  z+=covered*(.089*v+lower*(lengthwise+.067*head))
+  y+=covered*((.438*head+.132*chest)*ease(0,.18,v)*(1-ease(.518,.888,v))
+      +.035*S(11*u+.36)+.055*S(5*u)*lower-.138*bump(x+1.236,59)*ease(.12,.28,v))
+  y+=.042*tuck*lower*C(8.3*u+1.74*v)
  }
  a[j]=x;a[j+1]=y;a[j+2]=z
 }
