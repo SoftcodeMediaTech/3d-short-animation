@@ -1,5 +1,5 @@
 import {sky} from './airspace.js'
-import {W,H,solver,posePins,effort} from './tension.js'
+import {columns as W,rows as H,solver,posePins,effort} from './tension.js'
 import {gesture} from './studio/direction.js'
 import {T,group,box,disc,cyl,ball,bar,metal,mat,worn,lit,gold,dark,ink,blue,alloy,jade,sunny,hot,cream,shadow,batch,pi,S,C,on,Q,ease,lerp,mesh,aura,surface,seed,sign,scr,texture,text,ring,weave,tube,V} from './production.js'
 import {interior} from './interior.js'
@@ -42,6 +42,41 @@ function brokenGlass(cast){
   }
  }
 }
+// A continuous rolled hem follows both faces and wraps all four corners.
+function binding(cast,cloth){
+ const order=[],D=W+1
+ for(let i=0;i<W;i++)order.push(i)
+ for(let i=0;i<H;i++)order.push(W+i*D)
+ for(let i=W;i>0;i--)order.push(i+H*D)
+ for(let j=H;j>0;j--)order.push(j*D)
+ const count=order.length,sides=8,hem=new T.BufferGeometry(),indices=[]
+ const pos=new T.BufferAttribute(new Float32Array(count*sides*3),3)
+ const nrm=new T.BufferAttribute(new Float32Array(count*sides*3),3)
+ for(let i=0;i<count;i++)for(let j=0;j<sides;j++){
+  const a=i*sides+j,b=i*sides+(j+1)%sides,c=(a+sides)%(count*sides),d=(b+sides)%(count*sides)
+  indices.push(a,b,c,c,b,d)
+ }
+ hem.setAttribute('position',pos);hem.setAttribute('normal',nrm);hem.setIndex(indices)
+ const edge=mesh(cast,hem,mat(0xba5431,.82,.013,{side:T.DoubleSide}),0,0,0)
+ edge.frustumCulled=false
+ const p=cloth.attributes.position,n=cloth.attributes.normal
+ const a=V(),b=V(),normal=V(),tangent=V(),right=V()
+ return ()=>{
+  for(let i=0;i<count;i++){
+   const k=order[i]
+   a.fromBufferAttribute(p,k);normal.fromBufferAttribute(n,k)
+   tangent.fromBufferAttribute(p,order[(i+1)%count]).sub(b.fromBufferAttribute(p,order[(i+count-1)%count])).normalize()
+   right.crossVectors(tangent,normal).normalize()
+   for(let j=0;j<sides;j++){
+    const l=i*sides+j,theta=j*pi*2/sides
+    b.copy(normal).multiplyScalar(C(theta)).addScaledVector(right,S(theta))
+    nrm.setXYZ(l,b.x,b.y,b.z);b.multiplyScalar(.0057).add(a)
+    pos.setXYZ(l,b.x,b.y,b.z)
+   }
+  }
+  pos.needsUpdate=nrm.needsUpdate=true
+ }
+}
 function plaid(cast,view){
  const map=texture(512,512,(c,w,h)=>{
   const r=seed(311);c.fillStyle='#f5b052';c.fillRect(0,0,w,h)
@@ -56,55 +91,18 @@ function plaid(cast,view){
   }
  })
  const geo=new T.PlaneGeometry(1,1,W,H),m=weave(0xffffff,4)
- m.side=T.DoubleSide;m.map=map
+ m.side=T.DoubleSide;m.map=map;map.anisotropy=8
  const blanket=mesh(cast,geo,m,0,0,0)
  blanket.frustumCulled=false
- const p=geo.attributes.position,uv=geo.attributes.uv
+ const p=geo.attributes.position,finish=binding(cast,geo)
  view.fabric=p
  return t=>{
-  if(t>=33&&t<41){
-   const handles=solver(t,p)
-   // Grip the back seam across the width of each paw, gathering the two stitches at its sides.
-   const closure=ease(36.355,36.56,t)
-   for(const [col,anchor] of [[35,handles[1]],[39,handles[2]]]){
-    for(const d of [-1,1]){
-     const k=H*(W+1)+col+d
-     const a=V().fromBufferAttribute(p,k).lerp(anchor.clone().add(V(d*.031,-.001,-.003)),closure)
-     p.setXYZ(k,a.x,a.y,a.z)
-     const edge=k-(W+1)
-     p.setY(edge,p.getY(edge)+closure*.008)
-    }
-   }
-   view.anchors=handles
-   p.needsUpdate=true;geo.computeVertexNormals()
-   return handles[0]
-  }
-  const slip=ease(30.72,31.56,t),drop=ease(31.01,32.12,t)
-  const hide=ease(51.52,53.51,t),peek=0
-  const corner=V()
-  for(let j=0;j<p.count;j++){
-   const u=uv.getX(j),v=uv.getY(j),fold=.025*S(u*36+v*4)+.013*C(v*37-u*10)+.004*S(u*84)
-   const breathe=.018*S(t*2.2-u*1.56)
-   const hood=hide*(1-ease(.1,.39,u))
-   let x=-.166+.923*u+.034*S(12*v)+.085*(1-u)*Q(t,12.63,13.32,15.6,16.4)-hood*.624
-   let y=.648+.374*S(.08+v*3.29)+fold+.083*ease(.48,.77,u)+breathe-.237*ease(.69,.91,v)-.103*ease(.82,1,u)+.34*hood
-   const shoeLift=ease(.335,.635,u)*(1-ease(.873,1,u))*(1-peek)
-   y+=shoeLift*(.114+.108*ease(.58,.79,v))+.041*ease(.58,.78,v)
-   let z=-.006+.786*v+.019*S(14*u)+shoeLift*.062*ease(.19,.72,v); x=lerp(x,-.63+1.43*u,drop)
-   if(peek){x-=.606*u*peek;z-=.083*peek}
-   y=lerp(y,.072+.72*fold+.038*S(v*pi),drop);z=lerp(z,.691+v*.736,slip)
-   const rest=ease(32.085,32.945,t)
-   if(t<41)y=lerp(y,.033+.008*(1-rest)*(1+S(28*u+6*v)),rest)
-   if(t>48){
-    x=-.194+1.035*u-1.063*hood-.347*hide*S(pi*u)+.026*S(13*v)
-    z=.012+.721*v+.021*S(11*u)+.095*hide*v
-    y=.655+.407*S(.22+v*2.98)+fold+.073*ease(.48,.77,u)+breathe-.221*ease(.69,.91,v)-.061*ease(.82,1,u)+hide*(.361*(1-ease(.12,.61,u))+.118*S(pi*u))-.24*hide*ease(.8,1,v)
-   }
-   if(j===0)corner.set(x,y,z)
-   p.setXYZ(j,x,y,z)
-  }
-  p.needsUpdate=true;geo.computeVertexNormals()
-  return corner
+  const handles=solver(t,p)
+  view.anchors=handles
+  p.needsUpdate=true
+  geo.computeVertexNormals()
+  finish()
+  return handles[0]
  }
 }
 export function build(room,cast,view){
@@ -213,7 +211,7 @@ export function build(room,cast,view){
   cards[0].visible=t<14.47;cards[1].visible=!cards[0].visible
   const corner=drape(t);hem.position.copy(corner);mark.position.copy(point).lerp(corner,.204)
   wand.visible=t>=33.967&&t<40.27
-  const end=V(-.621,.125,1.381).lerp(corner,ease(34.72,35.035,t))
+  const end=corner.clone().addScaledVector(V(-.013,.083,-.063),1-ease(34.72,34.98,t))
   const extend=ease(33.967,34.87,t)
   end.lerp(point.clone().add(V(.035,-.01,.047)),1-extend);end.z-=0
   end.y+=.154*Math.sin(extend*pi)

@@ -9,11 +9,11 @@ const [cmd,arg]=process.argv.slice(2),preview=cmd==='preview'
 if(!preview&&cmd!=='chunk'&&cmd!=='render')throw Error('preview detik,detik | chunk 1..8 | render')
 const parts=cmd==='render'?Array.from({length:8},(_,i)=>i+1):preview?[]:[Number(arg)]
 for(const part of parts)bounds(part)
-// Motion proof covers only [32.4, 40.2667) at the original 30 fps.
+// The extended cloth proof starts before the gust, including the fall and the tug.
 const motion=preview&&arg==='sprout'
 const models=preview&&(arg==='models'||motion)
 if(motion)execFileSync(process.execPath,['studio/export-cast.mjs','renders/demo','Sprout'])
-const samples=motion?Array.from({length:120},(_,i)=>i):models?Array.from({length:24},(_,i)=>i):preview&&arg==='tug'?Array.from({length:1208-972},(_,i)=>972+i):preview?[...new Set((arg?arg.split(',').map(Number):story.reviewTimes??starts).map(t=>Math.round(t*fps)))]:[]
+const samples=motion?Array.from({length:120},(_,i)=>i):models?Array.from({length:24},(_,i)=>i):preview&&arg==='cloth'?Array.from({length:1208-900},(_,i)=>900+i):preview&&arg==='tug'?Array.from({length:1208-972},(_,i)=>972+i):preview?[...new Set((arg?arg.split(',').map(Number):story.reviewTimes??starts).map(t=>Math.round(t*fps)))]:[]
 if(preview&&!arg){
  for(const f of directionFrames)if(!samples.includes(f))samples.push(f)
  samples.sort((a,b)=>a-b)
