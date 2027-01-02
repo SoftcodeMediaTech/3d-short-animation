@@ -4,6 +4,7 @@ import {look} from './environment/lookdev.js'
 import {cinema} from './environment/cinema.js'
 import {registerPass} from './environment/runtime.js'
 import './environment/index.js'
+import {clearances} from './clearance.js'
 import {holdout} from './holdout.js'
 import {orbit} from './orbit.js'
 import {at} from './takeout.js'
@@ -93,6 +94,7 @@ export function build(){
   const dist=(a,b)=>at(a).distanceTo(at(b))
   const face=(a,label,r)=>report('lens',label,dist(camera,a.head)-r)
   if(loc==='court'){
+   clearances(s,t,report)
    face(s.E,'Emperor',.836);face(s.nate,'Nate',.342)
    for(const {a,j,d} of s.army)face(a,'guard '+d+' '+j,.39)
    if(t>.599&&t<.917)report('hand','lift pizza',.011-dist(s.E.limbs[0].hand,s.goal))
@@ -106,7 +108,7 @@ export function build(){
     report('stick','deck',Math.min(at(s.start).y,at(s.end).y)-.028)
    }
    if(t>=35.292&&t<38.019)report('hand','handle',.006-dist(s.hand,s.rig.left))
-   if(t>=38.032)report('hand','emperor grip',.006-dist(s.E.limbs[1].hand,s.grip))
+   if(t>=38.032)report('hand','emperor grip',.006-dist(s.pad,s.grip))
    if(t>=40.292&&t<41.396)report('tip','two inches',.0005-Math.abs(dist(s.end,s.bull)-.0508))
    if(t>41.747&&t<44.056)s.hands.forEach((h,j)=>report('hand','push '+j,.006-dist(h,s.grips[j])))
    if(t>48.12)report('lens','kitten',dist(camera,s.catHead)-.171)

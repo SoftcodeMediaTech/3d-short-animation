@@ -46,12 +46,12 @@ export function tabby(cast,v){
  for(let j=-1;j<=1;j++)sweep(head,rust,[[.041*j,.125,.032,.004],[.033*j,.098,.089,.011],[.029*j,.069+.012*Math.abs(j),.111,.002]],9)
  const tail=Array.from({length:25},(_,i)=>ball(root,i===24?milk:i%6<2?rust:caramel,0,0,0,.043,.042,.045))
  const shade=shadow(root,0,0,.792,.421,.002,.661)
- v.cat=root;v.catHead=head
+ v.cat=root;v.catHead=head;v.tail=tail;v.paws=paws
  return (t,rise)=>{
   root.visible=t>47.995
   const n=ease(48.079,48.914,t),climb=ease(48.813,50.427,t),curl=ease(50.439,51.578,t),doze=ease(51.326,51.905,t)
   const walk=Math.max(0,n-.95*curl),hump=4*climb*(1-climb),purr=doze*(.003*C(95*t)+.007*S(5*t))
-  root.position.set(-1.421+.226*n+.544*climb-.038*curl,.55+.108*n+.113*climb+.276*hump+rise*.196+purr,3.642+.504*n+.127*climb-.043*curl)
+  root.position.set(-1.421+.226*n+.544*climb-.038*curl,.628+.103*n+.205*climb+.223*hump+rise*(.029+.257*climb)+purr,3.642+.733*n+.052*climb+.129*hump-.092*curl)
   root.rotation.set(.058*S(8*t)*walk,-1.072+.794*climb+.783*curl,.046*C(14*t)*walk+.326*hump*(1-2*climb))
   head.position.set(.111+.032*climb-.071*curl,.176+.047*climb-.084*curl+.014*S(16*t)*walk+purr,.081+.049*curl)
   head.rotation.set(-.25+.326*curl+.054*S(5*t),.821-.494*climb-.477*curl+.098*C(4*t)*(1-doze),.19*S(6*t)*(1-doze)-.244*curl)
@@ -61,7 +61,7 @@ export function tabby(cast,v){
   paws.forEach((p,i)=>{const beat=14*t+i*2.25;p.rotation.z=.644*C(beat)*walk;p.position.y=.086+Math.max(0,S(beat))*.039*walk})
   tail.forEach((p,j)=>{
    const u=j/24,a=pi-.812*pi*u
-   p.position.set(lerp(-.201-.473*u,.252*C(a)-.018,curl),lerp(.097+.271*u+.093*S(7*t+6*u)*u,.061+purr,curl),lerp(-.048+.091*S(6*t+3*u)*u,.191*S(a),curl))
+   p.position.set(lerp(-.201-.337*u,.252*C(a)-.018,curl),lerp(.097+.271*u+.093*S(7*t+6*u)*u,.061+purr,curl),lerp(-.048+.091*S(6*t+3*u)*u,.191*S(a),curl))
   })
   shade.material.opacity=.46+.189*curl
  }

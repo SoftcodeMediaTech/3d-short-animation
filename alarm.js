@@ -8,7 +8,7 @@ function timer(parent,x,y,z,s){
  panel.scale.setScalar(s)
  box(panel,alloy,0,0,0,1.22,.612,.14,.061)
  box(panel,ink,0,0,.065,1.134,.531,.031,.03)
- const digits=[-1,1].map(d=>Array.from({length:10},(_,i)=>scr(panel,d*.222,0,.087,.445,.507,String(i),'#2a0b16','#ffcc81')))
+ const digits=[-1,1].map(d=>Array.from({length:10},(_,i)=>scr(panel,d*.143,0,.087,.285,.507,String(i),'#2a0b16','#ffcc81')))
  for(const d of [-1,1])for(const k of [-1,1])disc(panel,gold,.55*d,.26*k,.078,.019,.01)
  return n=>digits.forEach((g,j)=>g.forEach((o,k)=>o.visible=k===(j?n%10:Math.floor(n/10))))
 }
@@ -25,6 +25,20 @@ export function curd(head){
 function scanner(room,cast,v){
  const frame=group(room,1.808,2.828,1.082),metalwork=group(frame)
  const portrait=group(cast),n=mountNateWalker(portrait,{worldScale:2.709})
+ // This is a relief portrait. Trim the cloth in the bind pose where
+ // it enters the bezel, so no animated limbs extend below the display.
+ for(const leg of n.legs)leg.a.visible=false
+ for(const arm of n.arms)arm.b.visible=false
+ n.hip.getObjectByName('Waist').visible=false
+ for(const m of n.root.children.filter(o=>o.isSkinnedMesh)){
+  if(m.name==='Trouser'){m.visible=false;continue}
+  const g=m.geometry,v=g.attributes.position,index=g.index?.array,keep=[]
+  for(let j=0;j<(index?.length??v.count);j+=3){
+   const face=[0,1,2].map(k=>index?index[j+k]:j+k)
+   if(face.some(k=>v.getY(k)>.87))keep.push(...face)
+  }
+  g.setIndex(keep)
+ }
  const cheese=curd(n.head)
  box(metalwork,shell,0,0,0,4.027,2.84,.216,.107)
  box(metalwork,dark,0,0,.129,3.821,2.637,.089,.057)
@@ -49,8 +63,8 @@ function scanner(room,cast,v){
  scr(metalwork,0,1.102,.568,2.687,.261,'LAST HOLDOUT','#9f1528','#fff0d4')
  const sweep=box(frame,blue,0,0,1.331,3.488,.026,.021)
  const barGlow=aura(frame,0x66eeff,0,0,1.336,4.189,.286)
- const warning=timer(frame,0,.06,1.42,2.021)
- const flag=scr(frame,0,-.988,1.391,3.482,.509,'ORBITAL STRIKE','#9f1528','#fff0d4')
+ const warning=timer(frame,0,.06,1.42,1.87)
+ const flag=scr(frame,0,-.96,1.391,3.313,.448,'ORBITAL STRIKE','#9f1528','#fff0d4')
  const grid=sign(frame,0,0,.232,3.472,1.993,(c,w,h)=>{
   c.strokeStyle='#60b8cd6f';c.lineWidth=2
   for(let i=0;i<w;i+=31)c.strokeRect(i,0,1,h)
@@ -96,7 +110,7 @@ export function station(room,cast,v){
  const gleam=aura(button,0x12ff43,0,.073,0,.845,.57)
  const clock=group(root,0,1.36,-.373)
  const display=timer(clock,0,0,0,.623)
- const label=scr(clock,0,.279,.076,.858,.155,'STRIKE   IN','#562231','#ffdeab')
+ const label=scr(clock,0,.279,.076,.858,.155,'STRIKE IN','#562231','#ffdeab')
  const panel=group(root,0,1.295,.086)
  box(panel,shell,0,0,0,1.643,.581,.12,.057)
  for(let d of [-1,1])box(panel,caution,d*.773,0,.074,.043,.407,.029)
@@ -153,8 +167,8 @@ export function station(room,cast,v){
   root.visible=t>=4.389;root.position.y=-1.572*(1-ease(5,6.249,t))
   const impact=Q(t,24.04,24.25,24.513,25.51),search=Q(t,26.09,26.324,27.091,27.435),denied=Q(t,27.26,27.621,29.077,29.56)
   reject.visible=impact>.001||search>.005
-  net.material.opacity=.69*impact+.293*search
-  field.opacity=.258*impact+.058*search
+  net.material.opacity=.33*impact+.293*search
+  field.opacity=.107*impact+.058*search
   for(const [j,q] of waves.entries()){
    const u=(t-24.174-.109*j)/.563
    q.visible=u>=0&&u<1;q.scale.setScalar(.046+.801*ease(0,1,u))
@@ -167,6 +181,9 @@ export function station(room,cast,v){
   const countdown=Math.ceil(t<36.79?60-30*ease(13.084,36.79,t):t<44.24?30-15*ease(36.79,44.24,t):15-8*ease(44.24,55.24,t))
   display(countdown)
   clock.visible=t>=17.56&&denied<.12
+  const shield=Q(t,21.929,22.319,25.9,26.211)
+  clock.scale.setScalar(1-.999*shield)
+  clock.visible&&=shield<.997
   clock.position.y=1.389+.041*S(4*t)
   clock.rotation.y=-.149
  }

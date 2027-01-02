@@ -32,7 +32,7 @@ function albedo(night){
   for(let k=0;k<44000;k++){
    const u=r()*w,v=r()*h
    c.fillStyle=night?'#24478732':v>h*.34&&v<h*.416?'#e8c98c62':v<h*.17?'#dcf2f977':'#0b485940'
-   c.fillRect(u,v,3+r()*27,1+r()*16)
+   c.beginPath();c.ellipse(u,v,3+r()*18,1+r()*8,.53*S(v*.031)+.27*C(u*.04),0,2*pi);c.fill()
   }
   if(night)for(let [l,a] of cities){
    const u=x(l),v=y(a)
@@ -48,10 +48,10 @@ function albedo(night){
 }
 export function orbit(room,cast,v){
  const r=seed(871),star=texture(3072,1536,(c,w,h)=>{
-  c.fillStyle='#040a21';c.fillRect(0,0,w,h)
+  c.fillStyle='#030813';c.fillRect(0,0,w,h)
   for(let j=0;j<41;j++){
    const x=r()*w,y=r()*480+510,rad=130+r()*355,g=c.createRadialGradient(x,y,0,x,y,rad)
-   g.addColorStop(0,j%2?'#2362b932':'#780e6835');g.addColorStop(1,'#10245100');c.fillStyle=g;c.fillRect(x-rad,y-rad,2*rad,2*rad)
+   g.addColorStop(0,j%2?'#2362b926':'#780e6825');g.addColorStop(1,'#10245100');c.fillStyle=g;c.fillRect(x-rad,y-rad,2*rad,2*rad)
   }
   for(let j=0;j<7400;j++){
    const h1=.4+2.16*r()**6;c.fillStyle=j%3?'#dceaff':'#ffc388';c.fillRect(w*r(),h*r(),h1,h1)
@@ -66,7 +66,7 @@ export function orbit(room,cast,v){
    for(let k=0;k<143;k++){
     const a=k*.044,d=k*.774
     c.save();c.translate(x+d*C(a)+r()*12,y+d*.49*S(a)+r()*13);c.rotate(.25*C(a))
-    c.fillStyle='#deeeff2b';c.beginPath();c.ellipse(0,0,1+r()*22,1+r()*3,0,0,2*pi);c.fill();c.restore()
+    c.fillStyle='#deeeff1a';c.beginPath();c.ellipse(0,0,1+r()*22,1+r()*3,0,0,2*pi);c.fill();c.restore()
    }
   }
  })
@@ -100,8 +100,8 @@ export function orbit(room,cast,v){
  v.fleet=fleet;v.earth=earth
  return t=>{
   const u=t-14.67
-  earth.rotation.set(-.23,-2.491+.194*u,-.127,'YXZ');cloud.rotation.y=.033*u
-  sun.material.opacity=.94+.035*S(5*t)
+  earth.rotation.set(-.23,-2.204+.11*u,-.127,'YXZ');cloud.rotation.y=.033*u
+  sun.material.opacity=.66+.035*S(5*t)
   beacons.forEach(({p,outer,a},j)=>{
    const f=ease(14.73+j*.068,15.28+j*.068,t);p.visible=f>.007
    p.scale.setScalar(.01+f);outer.scale.setScalar(.149*(1+.153*S(u*8+j)))
