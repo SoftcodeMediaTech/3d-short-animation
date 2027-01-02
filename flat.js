@@ -103,7 +103,14 @@ export function build(room,cast,view){
  const {curtains,glass,screen}=interior(room,cast)
  const {p,lever,knob,handle}=sofa(cast);handle.mesh=p.children.find(o=>o.isMesh&&o.geometry.type==='CylinderGeometry')
  lever.position.x=-.269;knob.position.set(-.288,.302,.662);handle(lever.position.toArray(),knob.position.toArray())
- box(p,weave(0xfac26d),-1.014,.748,.241,.52,.279,.58,.114).rotation.z=-.29
+ box(p,weave(0xd27e3d),-.895,.673,.187,.75,.173,.555,.083).rotation.z=-.12
+ box(p,weave(0xfac26d),-.967,.777,.218,.593,.29,.585,.126).rotation.z=-.29
+ const barb=group(p)
+ const hookMetal=metal(0xc0d8d4)
+ bar(barb,hookMetal,[0,0,0],[.032,.021,.006],.009)
+ bar(barb,hookMetal,[.032,.021,.006],[.064,.016,.009],.009)
+ bar(barb,hookMetal,[.064,.016,.009],[.068,-.004,.004],.009)
+ ball(barb,hookMetal,.068,-.004,.004,.01)
  box(p,weave(0xa74c35),1.019,.837,.031,.347,.479,.231,.097).rotation.z=-.36
  shadow(p,-.147,.24,2.59,.84,.591,.56)
  const cradle=group(p,-.075,.724,.209),hero=mountNateWalker(cradle,{worldScale:1})
@@ -113,21 +120,21 @@ export function build(room,cast,view){
  const drape=plaid(p,view),breakWindow=brokenGlass(cast)
  const wand=group(p)
  const sections=[[0x63301e,.024],[gold,.026],[0xb57132,.018],[gold,.02],[0xb5cdd2,.013]].map(([material,r])=>tube(wand,material,[0,0,0],[1,0,0],r))
- const tip=ball(wand,cream,0,0,0,.032),pommel=ball(wand,0x6e331e,0,0,0,.03)
+ const tip=ball(wand,gold,0,0,0,.019),pommel=ball(wand,0x6e331e,0,0,0,.03)
  const paws=[-1,1].map(d=>{
   const foot=group(p)
   ball(foot,0xd37432,0,.001,-.204,.048,.045,.213)
   for(let j=0;j<3;j++)ball(foot,0xa14722,0,.003,-.104-j*.059,.05,.044,.017)
   ball(foot,0xffe4b7,0,.004,-.013,.051,.038,.049)
   for(let i=-1;i<=1;i++){
-   ball(foot,0xfde6bb,i*.025,.008,.014,.025,.035,.044)
-   ball(foot,0xf2a08b,i*.024,-.002,.054,.009,.009,.006)
+   ball(foot,0xfde6bb,i*.025,.002,.014,.025,.035,.044)
+   ball(foot,0xf2a08b,i*.024,-.008,.054,.009,.009,.006)
   }
   // Short hooked claws curl around the plaid hem.
   for(let j=-1;j<=1;j++){
-   const nail=group(foot,j*.025,-.012,.047)
-   bar(nail,0xfff1cd,[0,0,0],[0,-.017,.006],.005)
-   bar(nail,0xfff1cd,[0,-.017,.006],[0,-.026,-.004],.004)
+   const nail=group(foot,j*.025,-.018,.047)
+   bar(nail,0xfff1cd,[0,0,0],[0,-.011,.006],.005)
+   bar(nail,0xfff1cd,[0,-.011,.006],[0,-.02,-.004],.004)
   }
   return foot
  })
@@ -167,10 +174,10 @@ export function build(room,cast,view){
   const blink=Q(t,7.76,7.84,7.88,7.97)+Q(t,12,12.07,12.18,12.4)+Q(t,17,17.12,17.22,17.36)+Q(t,23,23.72,24.17,24.49)+Q(t,30,30.08,30.26,30.57)+Q(t,33.21,33.31,33.47,33.58)+Q(t,52.7,52.82,54,55)
   const mood=[[0,'doze'],[7.47,'sleepy'],[8.8,'smug'],[10.43,'yawn'],[11.42,'sleepy'],[12.97,'focus'],[14.52,'happy'],[15.52,'bored'],[16.4,'doubt'],[17.55,'deadpan'],[20,'wink'],[25.61,'smug'],[27,'sleepy'],[29.81,'sideeye'],[31.28,'doubt'],[32.76,'angry'],[34.41,'focus'],[35.31,'angry'],[36.505,'doubletake'],[36.74,'grit'],[37.2,'angry'],[37.41,'grit'],[38.03,'angry'],[38.22,'grit'],[38.78,'angry'],[39.12,'grit'],[50,'smug']].filter(k=>k[0]<=t).at(-1)[1]
   const settle=.022*S(t*2.1)+.046*force
-  cradle.position.set(-.075-.058*force,.724-.009*cat+.029*nate,.209+.024*cat)
-  cradle.rotation.set(0,1.132-.387*hook.body-.138*active.body,1.259+settle+.054*jerk.body-.088*hook.body-.135*load+.035*cat,'ZYX')
+  cradle.position.set(-.075-.058*force,.724-.006*cat+.016*nate,.209+.024*cat)
+  cradle.rotation.set(0,1.132-.387*hook.body-.138*active.body,1.259+settle+.054*jerk.body-.062*hook.body-.055*load+.024*cat,'ZYX')
   const posL=[.201-.28*phone,.828+.173*phone,.155+.246*phone-.094*load],posR=[-.281-.194*fish+.035*reach+.047*force,.83+.203*phone-.176*reach+.049*fish+.093*force,.185+.203*phone-.024*fish+.112*lift*fish-.063*force+.128*reach]
-  hero(t,0,0,mood,{y:-.654,pose:'rest',pitch:-.044-.02*yawn+.074*active.body+.052*jerk.body+.055*cat-.054*nate,turn:-.79-.16*hook.head+.17*load+.48*active.head-.22*Q(t,8.44,8.94,10.16,10.41),look:.53*hook.eyes+.57*reach-.24*active.eyes-.68*jerk.eyes+.08*S(2*t),lookY:.35*fish+.24*reach,blink,nod:.082+.24*fish-.145*load-.092*force+.132*phone-.104*yawn,tilt:-.2+.203*load+.06*cat+.073*C(2.36*t),hands:{
+  hero(t,0,0,mood,{y:-.654,pose:'rest',pitch:-.044-.02*yawn+.074*active.body+.052*jerk.body+.055*cat-.054*nate,turn:-.79-.16*hook.head+.17*load+.48*active.head-.22*Q(t,8.44,8.94,10.16,10.41),look:.53*hook.eyes+.57*reach-.24*active.eyes-.68*jerk.eyes+.08*S(2*t),lookY:.35*fish+.24*reach,blink,nod:.082+.24*fish-.145*load-.092*force+.132*phone-.104*yawn,tilt:-.2+.249*load+.06*cat+.073*C(2.36*t),hands:{
    L:{target:posL,kind:phone?'point':'relax',pole:[1,-.61,.01],rotation:[-.4,0,.57]},
    R:{target:posR,kind:fish||phone?'grip':reach?'point':'relax',pole:[-1,-.51,.13],rotation:[-.42,-.29,-.079]}
   },feet:{L:[.089,.184,.102+.019*S(2*t)],R:[-.113,.124,.18+.172*hook.body+.015*S(t*2.1)]}})
@@ -194,6 +201,7 @@ export function build(room,cast,view){
   const dir=end.clone().sub(point).normalize(),reachOut=end.distanceTo(point)
   tip.position.copy(end);const butt=lerp(-.103,reachOut-.731,ease(35.53,35.73,t))
   pommel.position.copy(point).addScaledVector(dir,butt)
+  barb.visible=wand.visible;barb.position.copy(end)
   const a=Math.min(.171,reachOut*.39),b=a+(reachOut-a)*.51
   const knots=[butt,a-.014,a,b-.012,b,reachOut].map(d=>point.clone().addScaledVector(dir,d).toArray())
   sections.forEach((seg,i)=>seg(knots[i],knots[i+1]))

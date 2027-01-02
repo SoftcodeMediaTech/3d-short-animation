@@ -9,7 +9,8 @@ const [cmd,arg]=process.argv.slice(2),preview=cmd==='preview'
 if(!preview&&cmd!=='chunk'&&cmd!=='render')throw Error('preview detik,detik | chunk 1..8 | render')
 const parts=cmd==='render'?Array.from({length:8},(_,i)=>i+1):preview?[]:[Number(arg)]
 for(const part of parts)bounds(part)
-const samples=preview?[...new Set((arg?arg.split(',').map(Number):story.reviewTimes??starts).map(t=>Math.round(t*fps)))]:[]
+// Motion proof covers only [32.4, 40.2667) at the original 30 fps.
+const samples=preview&&arg==='tug'?Array.from({length:1208-972},(_,i)=>972+i):preview?[...new Set((arg?arg.split(',').map(Number):story.reviewTimes??starts).map(t=>Math.round(t*fps)))]:[]
 if(preview&&!arg){
  for(const f of directionFrames)if(!samples.includes(f))samples.push(f)
  samples.sort((a,b)=>a-b)

@@ -6,8 +6,8 @@ const first=33*30,last=1208,D=W+1,size=D*(H+1)
 const grips=[0,H*D+35,H*D+39]
 const yank=(t,at,w=.174)=>ease(at,at+w,t)-ease(at+w+.048,at+w+.284,t)
 export function effort(t){
- const cat=yank(t,36.46,.124)+yank(t,37.188,.13)+yank(t,37.956,.11)+yank(t,38.71,.14)+.56*yank(t,39.57,.102)
- const nate=yank(t,36.81,.164)+yank(t,37.56,.135)+yank(t,38.30,.142)+.64*yank(t,39.17,.146)
+ const cat=yank(t,36.46,.124)+yank(t,37.141,.147)+yank(t,38.02,.115)+yank(t,38.71,.14)+.56*yank(t,39.494,.119)
+ const nate=yank(t,36.81,.164)+yank(t,37.508,.179)+yank(t,38.326,.125)+.64*yank(t,39.17,.146)
  const load=ease(36.36,36.615,t)
  return {cat,nate,load,force:nate-cat,draw:ease(35.025,35.59,t)}
 }
