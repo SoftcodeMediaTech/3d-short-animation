@@ -151,6 +151,25 @@ function blaster(cast){
 export function london(room,cast,v){
  sky(room)
  const a=group(room);buildings(a,[0xd5a670,0x956651,0xffce89]);paving(a);ben(a)
+ // Keep the bridge, embankment and skyline continuous in the high wide.
+ box(a,surface('cement',0x978c81,22,9,.617),0,-.273,1.133,122,.208,47)
+ box(a,surface('road',0x737888,8,3),-26,-.12,2.5,23,.142,20)
+ for(let k=-5;k<=7;k++){
+  const x=-16.7+k*5.811,y=6.3+2.44*C(5.616*k)
+  box(a,surface('brick',k%2?0xb89e92:0x887573,3,4),x,y,-23,5.77,y*2,6.4)
+  for(let j=1;j<2*y;j+=1.37)box(a,glass,x,j,-19.75,5.29,.768,.161)
+ }
+ for(let i=-6;i<=1;i++){
+  const x=-17.7+i*4.25
+  box(a,0x255952,x,.353,-3.764,4.25,.71,.267)
+  box(a,brass,x,.72,-3.76,4.25,.094,.347)
+  if(x<-11){
+   box(a,cream,x,-.06,2.1,.15,.072,12.4)
+   box(a,cream,x,-.057,-4.84,4.26,.099,.281)
+   cyl(a,0x217271,x,1.907,-3.721,.067,3.833,.086)
+   ball(a,optic,x,3.853,-3.721,.194,.304,.194)
+  }
+ }
  for(let i=-12;i<=12;i++){
   const x=i*.802
   box(a,0x217271,x,.347,-3.761,.779,.672,.251)
@@ -352,8 +371,8 @@ export function emporium(room,cast,v){
  for(let j=0;j<7;j++){
   const x=(j-3)*2.705
   box(a,surface('cement',0xb5b2a6,2,1),x,-.08,8.54,2.692,.158,7.509)
-  if(j)bed(a,x,-2.998,Math.abs(j))
-  if(Math.abs(j)>1)bed(a,x,1.749,Math.abs(j)+1)
+  if(j!==3)bed(a,x,-2.998,Math.abs(j-3))
+  if(Math.abs(j-3)>1)bed(a,x,1.749,Math.abs(j-3)+1)
   const shelf=group(a,x,0,-4.122)
   box(shelf,wood,0,1.01,0,2.491,1.862,.452)
   for(let k=0;k<3;k++){
@@ -389,15 +408,16 @@ export function emporium(room,cast,v){
    const lane=i%3-1,row=Math.floor(i/3),lead=row===0
    const run=ease(34.883+.258*row,38.68+.338*row,t)
    const entry=lane*(.863+.458*(1-run)),spread=ease(36.91+.197*row,38.62+.269*row,t)
-   const x=lead?entry-.139*spread*lane:entry+((i%2?1:-1)*2.549-lane*.184)*spread
-   const z=lerp(6.112+1.014*row,lead?.261:1.571+(row-1)*.824,run)
+   const side=lane||((row%2)?1:-1)
+   const x=lead?entry-.097*spread*lane:lerp(entry,side*(lane?3.478:2.304),spread)
+   const z=lerp(6.112+1.014*row,lead?.261:1.155+(row-1)*.914,run)
    const leap=lead?ease(38.183+.091*i,38.771+.086*i,t):0
    const hop=lead?Math.max(0,S((t-38.524)*9.047+.404*i))*(1-ease(40.027,40.718,t))*.49:0
    const cushion=lead?leap*(.751-.107*compress):0
-   const turn=lead?ease(38.033,38.876,t):spread*.64
+   const turn=lead?ease(38.033,38.876,t):spread*.38*side
    const rest=lead?ease(40.343,40.848,t):0
    q.pose(t,x,cushion+.004,z,{yaw:pi*(1-turn),s:.804,phase:i*1.63,walk:(1-leap)*.915,rest,lean:.174-.567*rest,
-    jump:hop+.251*S(leap*pi),sit:rest,wave:.764*leap*(1-rest),nod:.092*S(t*4+i),tilt:.129*C(i+t*4)})
+    jump:hop+.251*S(leap*pi),sit:rest,wave:.764*leap*(1-rest),nod:.092*S(t*4+i),tilt:.078*C(i+t*4)})
    q.root.children.find(o=>o.material?.transparent).visible=leap<.24
   })
  }

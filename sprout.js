@@ -55,10 +55,6 @@ function eyes(head,d,tier=0){
  gleam.castShadow=false
  const close=group(head,center,level,z+.016);close.rotation.y=d*.436;close.scale.setScalar(scale)
  const lid=sweep(close,ink,[[-.111,-.012,-.016,.002],[0,-.04,.018,.011],[.111,-.012,-.016,.002]],9)
- if(tier<0)sweep(head,ink,[-.092,-.056,.013,.072,.096].map(k=>{
-  const y=-.202+2.37*k*k,x=center+k
-  return [x,y,zFace(x,y)+.011,.006]
- }),8)
  return {pivot,lid,gleam,eye}
 }
 function smile(head){

@@ -5,7 +5,7 @@ import {at,toward} from './takeout.js'
 import {sprout} from './sprout.js'
 const pat=t=>Q(t,9.829,10.135,10.184,10.456)+Q(t,10.476,10.772,10.852,11.151)+Q(t,11.176,11.412,11.53,11.941)
 function supper(p,order){
- const tray=group(p,-.16,.004,1.208)
+ const tray=group(p,-.16,.004,1.122)
  const steel=metal(0x445f80),cream=weave(0xffe8b2),cheese=mat(0xffb837,.41),crust=worn(0xda792f,'stone')
  for(let d of [-1,1]){
   box(tray,steel,d*.537,.268,0,.085,.561,.441,.025)
@@ -14,7 +14,7 @@ function supper(p,order){
  box(tray,dark,0,.546,0,1.339,.121,.794,.058)
  box(tray,gold,0,.574,0,1.344,.028,.799,.013)
  box(tray,steel,0,.608,0,1.307,.048,.758,.02)
- const cup=group(tray,.496,.631,-.147)
+ const cup=group(tray,-.481,.631,-.144)
  cyl(cup,0x9b2b25,0,.127,0,.081,.251,.059);cyl(cup,cream,0,.259,0,.086,.022)
  bar(cup,hot,[0,.269,0],[-.028,.459,0],.008)
  for(let k=0;k<3;k++)cyl(cup,cream,0,.109+k*.026,0,.073+.002*k,.012)
@@ -35,7 +35,7 @@ function passengerAct(p,view){
  const {nate,order,cell,hinge,left,right,cushions}=p
  const {tray,wedge}=supper(p.p,order)
  const spot=group(cushions[1],-.6,.115,.168)
- const crust=group(wedge,-.04,.025,-.173)
+ const crust=group(wedge,-.018,.025,-.163)
  Object.assign(view,{nate,parcel:order.base,seat:cushions[1],spot,crust,rig:p})
  return (t,sink)=>{
   p.act(53.26667+t)
@@ -49,14 +49,14 @@ function passengerAct(p,view){
   tray.visible=finish;order.pie.visible=!finish;wedge.visible=finish
   const seat=cushions[1]
   seat.scale.y=1-.79*sink-.148*touch;seat.position.y=.474-.067*sink-.017*touch
-  hinge.position.lerp(V(-.404-.239*ease(12.066,13.567,t),.671+.009*breath+.012*stretch,.213+.104*stretch),recline)
+  hinge.position.lerp(V(-.404-.239*ease(12.066,13.567,t),.671+.009*breath+.012*stretch,.213+.157*stretch),recline)
   hinge.rotation.set(0,lerp(.966,.092+.159*look+.065*stretch,recline),lerp(1.259+.019*breath,.258-.357*tap-.242*stretch,recline),'ZYX')
   const restL=[.206,.825,.213+.018*S(2*t)],restR=[-.287,1.047+.015*S(t*3.6),.392]
   let L=toward(restL,[.286,.928,.298],recline)
   L=toward(L,[-.027,.905,.352],offer)
   L=toward(L,[.405,.876-.258*touch,.081],tap)
   L=toward(L,[.246,.773,.271],ease(11.725,12.457,t))
-  L=toward(L,[.229,.743,.702],stretch)
+  L=toward(L,[.27,.633,.702],stretch)
   let R=toward(restR,[-.31,.708,.264],recline)
   const assist=Q(t,7.741,8.213,9.41,9.852)
   R=toward(R,toward([-.056,.901,.359],[-.56,.954,.128],ease(8.235,9.461,t)),assist)
@@ -75,7 +75,7 @@ function passengerAct(p,view){
   const placed=V(-1.165,.909,.205)
   order.base.position.copy(held).lerp(r.add(V(-.173,.047,.008)),ease(8.04,8.478,t)).lerp(placed,ease(9.068,9.474,t))
   if(finish){
-   order.base.position.set(-.115,.639,1.212);order.base.rotation.set(0,.08,0);order.lid.rotation.x=-1.931
+   order.base.position.set(-.151,.639,1.118);order.base.rotation.set(0,-1.571,0);order.lid.rotation.x=-2.139;wedge.rotation.y=1.571;wedge.position.set(.018,.042,0)
   }
  }
 }

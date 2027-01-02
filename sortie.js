@@ -46,6 +46,33 @@ function airframe(cast){
  }
  box(frame,ink,1.444,.497,0,1.917,.207,1.113,.092)
  box(frame,alloy,.886,.716,0,.274,.821,.825,.115)
+ // Recessed instrument binnacle, throttles, armoured seat rails and HUD.
+ const panel=group(frame,1.986,.667,0)
+ box(panel,alloy,0,.062,0,.37,.236,.894,.065)
+ box(panel,dark,-.053,.171,0,.317,.157,.723,.053)
+ const hud=mat(0x6cffe7,.149,.315,{transparent:true,opacity:.42,depthWrite:false})
+ box(panel,hud,-.085,.326,0,.013,.208,.31,.006).rotation.z=-.267
+ for(let d of [-1,1]){
+  box(frame,zinc,1.376,.634,d*.461,1.25,.123,.084,.034)
+  box(frame,dark,1.08,.748,d*.326,.147,.328,.081,.028)
+  box(frame,alloy,1.509,.689,d*.348,.571,.119,.125,.017)
+  bar(frame,ink,[1.393,.729,d*.301],[1.637,.78,d*.156],.029)
+  bar(frame,dark,[1.719,.599,d*.127],[1.734,.764,d*.122],.039)
+  ball(frame,hot,1.724,.764,d*.111,.038)
+  box(frame,ink,1.504,.582,d*.558,1.498,.079,.031,.014)
+  for(let j=-3;j<=3;j++){
+   box(frame,j===2?hot:j===-2?jade:rim,1.558+j*.057,.754,d*.346,.026,.014,.051,.003)
+   disc(frame,rim,1.545+j*.187,.579,d*.578,.014,.009)
+  }
+  for(let k=0;k<3;k++){
+   const y=.131+.013*C(k)
+   bar(panel,rim,[-.218,y,d*(.068+k*.113)],[-.23,y,d*(.068+k*.113)],.048)
+   bar(panel,k===1?blue:jade,[-.231,y,d*(.068+k*.113)],[-.235,y,d*(.068+k*.113)],.039)
+  }
+ }
+ box(frame,dark,.948,1.157,0,.149,.341,.439,.056)
+ box(frame,alloy,.885,1.174,0,.167,.373,.473,.051)
+ box(frame,lit(0xffaf48),.861,1.342,0,.068,.033,.311)
  const pilot=actor(body,6)
  const canopy=group(body,.53,.58,0)
  const bubble=mat(0x69c3fa,.092,.251,{transparent:true,opacity:.219,depthWrite:false})
@@ -112,8 +139,10 @@ export function sortie(room,cast,v){
  return t=>{
   const dt=Math.max(0,t-43.871),x=3.6*dt*dt,up=Math.max(0,dt-1.238)
   plane.run(t,ease(45.426,46.207,t))
-  plane.body.position.set(x,1.404+2.71*up*up,0)
-  plane.body.rotation.z=.382*ease(44.846,45.988,t)
+  const pitch=.382*ease(44.982,46.033,t)
+  const ground=1.401*C(pitch)+1.47*S(pitch)
+  plane.body.position.set(x,ground+.003+2.71*up*up,0)
+  plane.body.rotation.z=pitch
   plane.body.rotation.x=-.234*ease(45.638,46.781,t)
   shade.position.x=x;shade.material.opacity=.684*(1-ease(45.256,46.175,t))
   ship.rotation.y=.233*t
