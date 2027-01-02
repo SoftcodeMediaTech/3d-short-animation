@@ -101,7 +101,7 @@ export function invasion(room,cast){
   const kit=parts(g)
   for(let j=0;j<10;j++)for(let i=0;i<5;i++){
    if(k===1&&i===2&&j<2)continue
-   detachment(g,-8.44-j*1.36-13.91*k,7.16+i*1.03+.073*r(),.89+.083*r(),1,kit)
+   detachment(g,-11.187-j*1.36-13.91*k,7.16+i*1.03+.073*r(),.89+.083*r(),1,kit)
   }
   kit.finish()
  })
