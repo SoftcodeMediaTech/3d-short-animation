@@ -1,3 +1,4 @@
+import {W,H,solver,posePins,effort} from './tension.js'
 import {gesture} from './studio/direction.js'
 import {T,group,box,disc,cyl,ball,bar,metal,mat,worn,lit,gold,dark,ink,blue,alloy,jade,sunny,hot,cream,shadow,batch,pi,S,C,on,Q,ease,lerp,mesh,aura,surface,seed,sign,scr,texture,text,ring,weave,tube,V} from './production.js'
 import {interior} from './interior.js'
@@ -40,7 +41,7 @@ function brokenGlass(cast){
   }
  }
 }
-function plaid(cast){
+function plaid(cast,view){
  const map=texture(512,512,(c,w,h)=>{
   const r=seed(311);c.fillStyle='#f5b052';c.fillRect(0,0,w,h)
   for(let i=0;i<2;i++){
@@ -53,14 +54,21 @@ function plaid(cast){
    for(let j=0;j<512;j++){c.fillStyle='rgba(48,10,26,'+r()*.14+')';c.fillRect(j,0,1,h)}
   }
  })
- const geo=new T.PlaneGeometry(1,1,64,46),m=weave(0xffffff,4)
+ const geo=new T.PlaneGeometry(1,1,W,H),m=weave(0xffffff,4)
  m.side=T.DoubleSide;m.map=map
  const blanket=mesh(cast,geo,m,0,0,0)
  blanket.frustumCulled=false
  const p=geo.attributes.position,uv=geo.attributes.uv
+ view.fabric=p
  return t=>{
+  if(t>=33&&t<41){
+   const handles=solver(t,p)
+   view.anchors=handles
+   p.needsUpdate=true;geo.computeVertexNormals()
+   return handles[0]
+  }
   const slip=ease(30.72,31.56,t),drop=ease(31.01,32.12,t),pull=ease(35.04,36.35,t),tug=ease(36.64,37.58,t)
-  const hide=ease(51.52,53.51,t),peek=Q(t,16.36,17.57,19.38,21)
+  const hide=ease(51.52,53.51,t),peek=0
   const corner=V()
   for(let j=0;j<p.count;j++){
    const u=uv.getX(j),v=uv.getY(j),fold=.025*S(u*36+v*4)+.013*C(v*37-u*10)+.004*S(u*84)
@@ -100,9 +108,9 @@ export function build(room,cast,view){
  shadow(p,-.147,.24,2.59,.84,.591,.56)
  const cradle=group(p,-.075,.724,.209),hero=mountNateWalker(cradle,{worldScale:1})
  const {cell,cards}=handset(p)
- const first=remote(p);first.rotation.set(-1.46,.006,2.91);first.position.set(.318,.617,.413)
- const second=remote(p);second.position.set(-1.842,.667,.146);second.rotation.set(-1.48,0,.072)
- const drape=plaid(p),breakWindow=brokenGlass(cast)
+ const first=remote(p);first.rotation.set(-pi/2,0,.36);first.position.set(.521,.479,2.861);first.scale.setScalar(1.44)
+ 
+ const drape=plaid(p,view),breakWindow=brokenGlass(cast)
  const wand=group(p)
  const sections=[[0x63301e,.024],[gold,.026],[0xb57132,.018],[gold,.02],[0xb5cdd2,.013]].map(([material,r])=>tube(wand,material,[0,0,0],[1,0,0],r))
  const tip=ball(wand,cream,0,0,0,.032),pommel=ball(wand,0x6e331e,0,0,0,.03)
@@ -114,6 +122,12 @@ export function build(room,cast,view){
   for(let i=-1;i<=1;i++){
    ball(foot,0xfde6bb,i*.025,.008,.014,.025,.035,.044)
    ball(foot,0xf2a08b,i*.024,-.002,.054,.009,.009,.006)
+  }
+  // Short hooked claws curl around the plaid hem.
+  for(let j=-1;j<=1;j++){
+   const nail=group(foot,j*.025,-.012,.047)
+   bar(nail,0xfff1cd,[0,0,0],[0,-.017,.006],.005)
+   bar(nail,0xfff1cd,[0,-.017,.006],[0,-.026,-.004],.004)
   }
   return foot
  })
@@ -145,16 +159,18 @@ export function build(room,cast,view){
   screen.glare.material.opacity=Q(t,26.31,26.44,26.74,27.21)*.84
   particles.position.set(.083*S(t*.83)+.12*gust,.054*S(t*.71),.047*C(t)+.72*gust)
   particles.material.opacity=t>20?.18+.47*gust:.51
+  const {cat,nate,load,force,draw}=effort(t<41?t:0)
   const active=answer(t),jerk=shock(t),hook=snag(t)
   const phone=active.hand,tap=Q(t,14.1,14.45,14.52,14.88)
-  const reach=Q(t,15.953,16.81,17.17,17.93),fish=hook.hand,tug=Q(t,36.71,37.63,40,41),lift=ease(35.04,36.35,t)
+  const reach=Q(t,15.953,16.81,17.17,17.93),fish=hook.hand,tug=Q(t,36.71,37.63,40,41),lift=draw
   const yawn=Q(t,10.22,10.72,11.29,11.95)
   const blink=Q(t,7.76,7.84,7.88,7.97)+Q(t,12,12.07,12.18,12.4)+Q(t,17,17.12,17.22,17.36)+Q(t,23,23.72,24.17,24.49)+Q(t,30,30.08,30.26,30.57)+Q(t,33.21,33.31,33.47,33.58)+Q(t,52.7,52.82,54,55)
-  const mood=[[0,'doze'],[7.47,'sleepy'],[8.8,'smug'],[10.43,'yawn'],[11.42,'sleepy'],[12.97,'focus'],[14.52,'happy'],[15.52,'bored'],[16.4,'doubt'],[17.55,'deadpan'],[20,'wink'],[25.61,'smug'],[27,'sleepy'],[29.81,'sideeye'],[31.28,'doubt'],[32.76,'angry'],[34.41,'focus'],[35.728,'iknow'],[36.82,'doubletake'],[37.66,'doubt'],[38.91,'calm'],[50,'smug']].filter(k=>k[0]<=t).at(-1)[1]
-  const settle=.022*S(t*2.1)
-  cradle.rotation.set(0,1.132-.387*hook.body-.138*active.body,1.259+settle+.054*jerk.body-.088*hook.body,'ZYX')
-  const posL=[.201-.28*phone,.828+.173*phone,.155+.246*phone],posR=[-.281-.194*fish+.035*reach,.83+.203*phone-.176*reach+.049*fish,.185+.203*phone-.024*fish+.112*lift*fish+.128*reach]
-  hero(t,0,0,mood,{y:-.654,pose:'rest',pitch:-.044-.02*yawn+.074*active.body+.052*jerk.body,turn:-.79-.16*hook.head+.48*active.head-.22*Q(t,8.44,8.94,10.16,10.41),look:.53*hook.eyes+.57*reach-.24*active.eyes-.68*jerk.eyes+.08*S(2*t),lookY:.35*fish+.24*reach,blink,nod:.082+.24*fish+.132*phone-.104*yawn,tilt:-.2+.073*C(2.36*t),hands:{
+  const mood=[[0,'doze'],[7.47,'sleepy'],[8.8,'smug'],[10.43,'yawn'],[11.42,'sleepy'],[12.97,'focus'],[14.52,'happy'],[15.52,'bored'],[16.4,'doubt'],[17.55,'deadpan'],[20,'wink'],[25.61,'smug'],[27,'sleepy'],[29.81,'sideeye'],[31.28,'doubt'],[32.76,'angry'],[34.41,'focus'],[35.31,'angry'],[36.505,'doubletake'],[36.74,'grit'],[37.2,'angry'],[37.41,'grit'],[38.03,'angry'],[38.22,'grit'],[38.78,'angry'],[39.12,'grit'],[50,'smug']].filter(k=>k[0]<=t).at(-1)[1]
+  const settle=.022*S(t*2.1)+.046*force
+  cradle.position.set(-.075-.058*force,.724-.009*cat+.029*nate,.209+.024*cat)
+  cradle.rotation.set(0,1.132-.387*hook.body-.138*active.body,1.259+settle+.054*jerk.body-.088*hook.body-.135*load+.035*cat,'ZYX')
+  const posL=[.201-.28*phone,.828+.173*phone,.155+.246*phone-.094*load],posR=[-.281-.194*fish+.035*reach+.047*force,.83+.203*phone-.176*reach+.049*fish+.093*force,.185+.203*phone-.024*fish+.112*lift*fish-.063*force+.128*reach]
+  hero(t,0,0,mood,{y:-.654,pose:'rest',pitch:-.044-.02*yawn+.074*active.body+.052*jerk.body+.055*cat-.054*nate,turn:-.79-.16*hook.head+.17*load+.48*active.head-.22*Q(t,8.44,8.94,10.16,10.41),look:.53*hook.eyes+.57*reach-.24*active.eyes-.68*jerk.eyes+.08*S(2*t),lookY:.35*fish+.24*reach,blink,nod:.082+.24*fish-.145*load-.092*force+.132*phone-.104*yawn,tilt:-.2+.203*load+.06*cat+.073*C(2.36*t),hands:{
    L:{target:posL,kind:phone?'point':'relax',pole:[1,-.61,.01],rotation:[-.4,0,.57]},
    R:{target:posR,kind:fish||phone?'grip':reach?'point':'relax',pole:[-1,-.51,.13],rotation:[-.42,-.29,-.079]}
   },feet:{L:[.089,.184,.102+.019*S(2*t)],R:[-.113,.124,.18+.172*hook.body+.015*S(t*2.1)]}})
@@ -171,20 +187,23 @@ export function build(room,cast,view){
   cards[0].visible=t<14.47;cards[1].visible=!cards[0].visible
   const corner=drape(t);hem.position.copy(corner);mark.position.copy(point).lerp(corner,.204)
   wand.visible=t>=33.967&&t<40.27
-  const end=V(-.621,.125,1.381).lerp(corner,Math.max(lift,ease(34.74,35.05,t)))
+  const end=V(-.621,.125,1.381).lerp(corner,ease(34.72,35.035,t))
   const extend=ease(33.967,34.87,t)
-  end.lerp(point.clone().add(V(.035,-.01,.047)),1-extend);end.z-=.013*tug
+  end.lerp(point.clone().add(V(.035,-.01,.047)),1-extend);end.z-=0
   end.y+=.154*Math.sin(extend*pi)
   const dir=end.clone().sub(point).normalize(),reachOut=end.distanceTo(point)
-  tip.position.copy(end);pommel.position.copy(point).addScaledVector(dir,-.103)
+  tip.position.copy(end);const butt=lerp(-.103,reachOut-.731,ease(35.53,35.73,t))
+  pommel.position.copy(point).addScaledVector(dir,butt)
   const a=Math.min(.171,reachOut*.39),b=a+(reachOut-a)*.51
-  const knots=[-.103,a-.014,a,b-.012,b,reachOut].map(d=>point.clone().addScaledVector(dir,d).toArray())
+  const knots=[butt,a-.014,a,b-.012,b,reachOut].map(d=>point.clone().addScaledVector(dir,d).toArray())
   sections.forEach((seg,i)=>seg(knots[i],knots[i+1]))
   paws.forEach((foot,i)=>{
-   const k=ease(36.65+.39*i,37.13+.385*i,t)
-   foot.visible=t>=36.58&&t<41
-   foot.position.set(.713+.11*i+.011*S(t*14+i),.104+.003*k+.006*S(t*13+i),.424+.244*k+.027*S(t*13+i)*k)
-   foot.rotation.x=.019+.055*S(t*9+i)
+   foot.visible=t>=36.07&&t<40.27
+   if(!foot.visible)return
+   const touch=ease(36.18+.084*i,36.41+.084*i,t)
+   const grip=posePins(t)[i+1].lerp(view.anchors[i+1],touch)
+   foot.position.copy(grip).add(V(0,.038+.061*S(pi*touch),-.043))
+   foot.rotation.x=.094*(1-touch);foot.rotation.y=(i-.5)*.04
   })
   lever.visible=knob.visible=handle.mesh.visible=t<52.01
  }

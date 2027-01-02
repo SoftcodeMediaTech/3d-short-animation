@@ -136,16 +136,16 @@ export function interior(room,cast){
  lamp(right,0,.036,-.057)
  const left=table(-1.993,-.033,.731,.605,.698)
  foliage(left,-.038,.038,-.095,1.06)
- const top=table(-.48,2.244,1.84,.414,.719)
+ const top=table(.058,2.923,2.09,.414,.719)
  for(let d of [-1,1]){
   let a=group(top,-.17,.061+(d+1)*.051,.023);a.rotation.y=d*.155
   box(a,0xd29760,0,0,0,.597,.084,.514,.012);box(a,0xffdaa1,0,.043,0,.605,.019,.524,.009)
   for(let i=0;i<9;i++)box(a,0xad392b,-.255+i*.064,0,.261,.034,.052,.005)
  }
- const mug=group(top,.523,.034,-.031);cyl(mug,cream,0,.108,0,.094,.211,.082,48);cyl(mug,deep,0,.213,0,.087,.004)
+ const mug=group(top,-.757,.034,-.031);cyl(mug,cream,0,.108,0,.094,.211,.082,48);cyl(mug,deep,0,.213,0,.087,.004)
  ring(mug,cream,.102,.117,0,.059,.017)
  for(let j=0;j<4;j++){
-  const a=group(stat,j===0?1.263:j===1?-1.07:-1.52+r()*.56,j===1?.452:.034,j===0?1.24:j===1?2.267:1.45+r()*.36)
+  const a=group(stat,j===0?1.263:j===1?-.824:-1.52+r()*.56,j===1?.452:.034,j===0?1.24:j===1?2.772:1.45+r()*.36)
   if(j===2){a.rotation.z=pi/2;a.position.y=.11}
   cyl(a,j%2?0xb93421:0x3b8178,0,.117,0,.068,.212,.068,36)
   cyl(a,alloy,0,.224,0,.059,.009)

@@ -117,7 +117,8 @@ var expressions = {
   laugh: [0.02, 18, 0.08, 1, 1, 0.4],
   surprise: [1.1, 13, 0, 0, 0.9, 0],
   worry: [0.88, 10, -0.38, -0.45, 0.12, 0.2],
-  angry: [0.315, -4, 0.27, -0.45, 0, 0],
+  grit: [0.61, -16, 0.39, -0.68, 0, 0.29],
+  angry: [0.425, -4, 0.27, -0.45, 0, 0],
   doubt: [0.64, 5, 0.08, -0.1, 0, 2],
   talk: [0.84, 8, 0.05, 0.3, 0.34, 0.8],
   blink: [0, 0, 0, 0.49, 0, 0]
@@ -172,7 +173,12 @@ function skinMap(canvas, skin) {
     g.lineJoin = "round";
     halo(0, 20, 410, 380, "#ffedc186");
     halo(0, 316, 225, 135, "#df78553d");
-    const furious = state === "angry", wide = state === "surprise" || state === "doubletake", asleep = state === "doze" || state === "blink";
+    const furious = state === "angry" || state === "grit", wide = state === "surprise" || state === "doubletake", asleep = state === "doze" || state === "blink";
+    if (state === "grit") {
+      halo(0,27,350,228,"#f04a2247");
+      line("M-33 -70 Q-16 -66 -10 -54 M33 -70 Q16 -66 10 -54", "#c37656", 6);
+      line("M128 249 l13 12 M-135 245 l-11 12","#a05744", 6);
+    }
     for (const d of [-1, 1]) {
       halo(206 * d, 152, 109, 31, "#eb724583");
       round(207 * d, 151, 55, 10, "#e8735260");
@@ -240,8 +246,8 @@ function skinMap(canvas, skin) {
       } else {
         line(state === "focus" ? "M-76 3 L43 0 Q57 -1 64 1" : "M-87 10 Q-66 0 -44 0 Q29 2 73 8", ink2, 12);
       }
-    } else if (state === "smug" || state === "wink" || state === "yikes") {
-      const tense = state === "yikes";
+    } else if (state === "smug" || state === "wink" || state === "yikes" || state === "grit") {
+      const tense = state === "yikes" || state === "grit";
       const y = tense ? 62 : 65 + speak * 50;
       const path = tense ? "M-109 13 Q-106 -29 -12 -26 Q116 -24 118 31 Q115 54 82 44 Q4 22 -77 43 Q-113 51 -109 13Z" : "M-124 -10 Q-29 21 124 -19 Q107 " + (y - 4) + " 14 " + y + " Q-87 " + y + " -124 -10Z";
       const mouth = new Path2D(path);

@@ -26,7 +26,7 @@ export const visualPlan={
 export const reviewTimes=[0,.8,1.43,1.94,2.33,2.84,3.3,4.24,5.1,5.8,5.9,7.81,9.52,10.69,12.32,13.96,14.72,15.85,16.56,17.8,18.51,19.2,19.24,20.74,21.48,21.96,22.6,23.83,23.89,24.65,25.74,26.2,26.48,26.83,27.62,27.7,28.252,28.73,29.197,29.43,29.47,29.81,30.9,31.47,32.21,33.65,34.81,35.67,36.7,37.49,38.72,39.58,40.23,40.27,42.52,44.5,45.9,46.56,47.42,48.56,49.46,50.83,51.3,51.35,52.47,53.94]
 export const cameraObstacles=[
  {name:'TV',location:'flat',center:[.15,1.31,3.77],size:[2.21,1.31,.139],margin:.04},
- {name:'Table',location:'flat',center:[-.48,.26,2.244],size:[1.842,.39,.72],margin:.052,targetWindows:[[6.1,12],[31,32]]},
+ {name:'Table',location:'flat',center:[.058,.26,2.923],size:[2.09,.39,.72],margin:.052,targetWindows:[[6.1,12],[31,32]]},
  {name:'Seat',location:'flat',center:[0,.351,.014],size:[3.01,.454,1.11],margin:.04},
  {name:'Wall',location:'flat',center:[0,1.65,-1.272],size:[6.9,3.38,.162],margin:.04},
  {name:'Radar console',location:'bunker',center:[-2.44,.746,-1.374],size:[2.25,1.48,1.01],margin:.065},
@@ -85,9 +85,12 @@ export function build(wide=true){
    if(staff.parent.visible){
     const shaft=new T.Line3(pos(tip),pos(subjects.pommel))
     report('hand','shaft grip',.036-shaft.closestPointToPoint(grip,true,V()).distanceTo(grip))
-    if(t>=35.08&&t<40.17)report('tip','hem',.05-pos(hem).distanceTo(pos(tip)))
+    if(t>=35.08&&t<40.17)report('tip','hem',.005-pos(hem).distanceTo(pos(tip)))
    }
-   if(t>37.56&&t<40.2)report('paws','floor',pos(subjects.paw).y-.059)
+   if(t>=36.51&&t<40.26)for(const [k,paw] of subjects.paws.entries()){
+    report('paw '+k,'carpet',pos(paw).y-.065)
+    report('claw '+k,'hem',.006-paw.localToWorld(V(0,-.038,.043)).distanceTo(subjects.anchors[k+1]))
+   }
   }else if(bay==='avenue'){
    if(t<5.84)report('lens','lead patrol',camera.position.distanceTo(pos(soldier.head))-.496)
   }else{
