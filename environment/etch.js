@@ -99,22 +99,35 @@ vec3 paperFinish(vec3 c,float z){
  vec2 shift=vec2(fine.r-.49,fine.g-.52)*1.72+vec2(broad.g-.5,broad.r-.5)*1.63;
  vec4 tools=texture2D(strokes,(xy+3.*shift+vec2(28.,71.))/1024.);
  vec4 tooth=texture2D(strokes,xy/1024.);
- vec2 spot=vUv+px*(.88*shift+.21*(tooth.ba-.5));
- float closeUp=1.-smoothstep(4.,22.,z);
- float w=.97+.37*closeUp+.48*broad.r+.45*tools.b;
+ // Lay the nib down on a slightly bowed path. Its drift has two long
+ // wavelengths, a shorter tremor and the grain of this sheet. No per-frame
+ // random numbers. The shadow plate stays registered with each silhouette.
+ float closeUp=1.-smoothstep(4.,20.,z);
+ vec2 hand=sin(xy.yx*vec2(.057,.043)+1.14*sin(.028*xy));
+ hand+=.54*sin(.121*xy.yx+.042*xy+3.42*broad.rg);
+ hand+=.23*sin(.291*xy.yx+.073*xy+5.16*fine.gr);
+ vec2 drift=(1.24*hand+.89*shift+.19*(tooth.ba-.5))*(.55+.45*closeUp);
+ vec2 spot=vUv+px*drift;
+ float pressure=clamp(.43+.59*broad.g+.38*fine.r+.16*hand.y+.11*hand.x,.52,1.43);
+ float w=(1.22+1.29*closeUp)*pressure+.28;
  vec2 a=vec2(w*px.x,0.),b=vec2(0.,w*px.y);
+ float nibDepth=max(.01,-viewAt(spot).z);
  float mid=toneAt(spot);
  vec4 sides=vec4(toneAt(spot-a),toneAt(spot+a),toneAt(spot-b),toneAt(spot+b));
  vec2 slope=vec2(sides.x-sides.y,sides.z-sides.w);
  float grad=length(slope);
- float occl=max(max(jumpAt(spot-a,z),jumpAt(spot+a,z)),max(jumpAt(spot-b,z),jumpAt(spot+b,z)));
+ float occl=max(max(jumpAt(spot-a,nibDepth),jumpAt(spot+a,nibDepth)),max(jumpAt(spot-b,nibDepth),jumpAt(spot+b,nibDepth)));
  float faint=abs(mid-dot(sides,vec4(.25)));
  // Smoke and additive blast sprites don't write depth. Fade a hidden edge
  // according to its visible contrast instead of inking through the smoke.
  float streetInk=1.-step(2.7666,seconds);
  occl*=mix(1.,.08+.92*smoothstep(.015,.094,grad+faint),streetInk);
- float key=max(smoothstep(.119,.394,grad+.43*faint),occl*.93);
- float echo=abs(toneAt(spot+vec2(-2.34,2.13)*px+shift*px)-mid);
+ // Taper fine interior strokes and give the silhouette a true black core.
+ float lettering=(1.-smoothstep(.39,.66,z))*smoothstep(13.04,13.74,seconds)*(1.-smoothstep(15.05,15.62,seconds));
+ float mass=1.-.37*smoothstep(8.,31.,z);
+ float crease=smoothstep(.116,.37,grad+.39*faint);
+ float key=max(crease*(.87-.44*lettering),occl)*mass;
+ float echo=abs(toneAt(spot+vec2(-3.34,3.1)*px+1.57*shift*px)-mid);
  float y=clamp(printLuma(c),0.,1.);
  // A cool graphite key line has an uneven edge and a pale counterstroke.
  float dry=tooth.b-.5;
@@ -133,11 +146,16 @@ vec3 paperFinish(vec3 c,float z){
  c+=wash*(.63+.37*y);
  c=mix(c,paper,(.145*ivory+.052*tools.g)*(.45+broad.g));
  c=mix(c,ink,clamp(.42*hatch+.089*tools.r,0.,.53));
- float mark=key*(.66+.15*closeUp)*bias;
- float fringe=smoothstep(.14,.43,echo)*(.12+.16*fine.r);
- c=mix(c,ink,min(.87,mark+fringe*(1.-key)));
+ // The thin returning stroke occasionally strays outside the loaded nib.
+ vec3 carbon=vec3(.008,.006,.012);
+ float taper=clamp(.91+.14*bias+.065*dry,.865,1.);
+ float fringe=smoothstep(.146,.42,echo)*(.136+.157*fine.r)*mass;
+ float mark=key*taper;
+ float ghost=abs(toneAt(vUv+px*(drift*.47+vec2(4.1,-3.72)+shift*1.8))-toneAt(vUv+px*(drift*.47+vec2(5.45,-5.07)+shift*1.8)));
+ float trace=smoothstep(.12,.368,ghost)*smoothstep(.31,.635,fine.r)*.57*mass;
+ c=mix(c,carbon,min(.995,mark+(fringe+trace)*(1.-key)));
  float shine=smoothstep(.056,.31,mid-dot(sides,vec4(.25)));
- c=mix(c,paper,shine*.28*bias);
+ c=mix(c,paper,shine*.18*bias*(1.-mark));
  return clamp(c,0.,1.);
 }
 `
