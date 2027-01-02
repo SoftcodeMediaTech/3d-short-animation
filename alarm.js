@@ -147,10 +147,10 @@ export function station(room,cast,v){
  }
  batch(frame)
  const pad=shadow(root,0,0,1.632,1.63,.006,.691)
- Object.assign(v,{button,field:reject,panel,clock,root})
+ Object.assign(v,{button,display,gleam,field:reject,panel,clock,root})
  return t=>{
   scan(t)
-  const alarm=ease(4.359,4.617,t)
+  const alarm=ease(4.359,4.617,t)*(1-ease(60.59,61.36,t))
   const intensity=(.529+.471*C((t-4.614)*5.924))*alarm
   const hold=Q(t,4.45,4.558,6.159,7.42)
   for(const {glass,q} of alarms){

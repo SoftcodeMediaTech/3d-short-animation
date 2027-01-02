@@ -10,7 +10,7 @@ const refuse=gesture(15.215,{head:6,body:9,hand:9,hold:19,release:8})
 const legs=gesture(18.569,{head:10,body:11,hand:8,hold:29,release:11})
 const point=gesture(26.764,{head:6,body:8,hand:9,hold:23,release:11})
 export function passenger(parent){
- const {p,cushions,lever,knob,handle}=sofa(parent)
+ const {p,cushions,rest,lever,knob,handle}=sofa(parent)
  lever.position.x=-.269;knob.position.set(-.288,.302,.662);handle(lever.position.toArray(),knob.position.toArray())
  const under=p.children[0].children.find(o=>o.material?.transparent)
  const lumbar=box(p,weave(0xd27e3d),-.895,.673,.187,.75,.173,.555,.083)
@@ -88,7 +88,7 @@ export function passenger(parent){
   tick.position.x=-.121+.242*((t%4)/4)
   if(under)under.visible=hoist<.02
  }
- return {p,cushions,hinge,lumbar,pillow,lever,knob,handle,bol,under,drape,nate,order,cell,act,left,right,front,seatGrip}
+ return {p,cushions,rest,hinge,lumbar,pillow,lever,knob,handle,bol,under,drape,nate,order,cell,act,left,right,front,seatGrip}
 }
 // Drive the actual bound wrist bones. Blend out locomotion before the hand
 // makes contact. Rotation is solved in shoulder space, never in screen space.

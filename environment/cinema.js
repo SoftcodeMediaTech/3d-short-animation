@@ -140,7 +140,7 @@ export function cinema(renderer,room,cast,camera,W,H,live=false){
  const roadBounds=new T.Box3(new T.Vector3(-55,-.13,4.24),new T.Vector3(55,-.097,14.39))
  const wetSpots=[-1,1].map(s=>new T.Box3(new T.Vector3(s*1.126-.794,-.004,0),new T.Vector3(s*1.126+.794,.003,2.31)))
  const bay=room.userData.bay
- const finish=({showroom:1,bunker:2,bridge:4,westminster:3,shibuya:5,runway:6,basalt:7})[bay]||0
+ const finish=({flat:1,kitchen:2,showroom:1,bunker:2,bridge:4,westminster:3,shibuya:5,runway:6,basalt:7})[bay]||0
  const floorY=0
  const bounds=(x,z,w,d,y)=>new T.Box3().setFromCenterAndSize(new T.Vector3(x,y,z),new T.Vector3(w,.005,d))
  const floors=finish===1?[bounds(0,0,19,22,0)]:finish>=3&&finish!==4?[bounds(0,0,finish===6?84:26,15,0)]:finish===4?[bounds(0,.75,14.19,12.25,0)]:finish===1?[bounds(-2.745,1.4,1.186,5.44,floorY),bounds(2.745,1.4,1.186,5.44,floorY),
@@ -203,7 +203,7 @@ export function cinema(renderer,room,cast,camera,W,H,live=false){
    }
   }
   const seeFloor=finish>0&&finish!==7&&camera.position.y>.048&&floors.some(b=>frustum.intersectsBox(b))
-  const seeTable=false
+  const seeTable=bay==='flat'&&camera.position.y>.471&&frustum.intersectsBox(table)
   uniforms.floorFinish.value=seeFloor?finish:0
   uniforms.tableOn.value=seeTable?1:0
   if(seeFloor)reflect(floorY,mirror,mirrorVP)

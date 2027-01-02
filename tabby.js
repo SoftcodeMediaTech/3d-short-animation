@@ -51,8 +51,8 @@ function kneeThrow(cast,v){
   return level
  }
 }
-export function tabby(cast,v){
- const cover=kneeThrow(cast,v)
+export function tabby(cast,v,free=false){
+ const cover=free?()=>.935:kneeThrow(cast,v)
  const root=group(cast),chest=group(root),head=group(root,.086,.175,.057)
  const caramel=worn(0xe38a36,'rock',2,2),milk=mat(0xffe3ab),rust=mat(0x9d4122),line=lit(0x231833),pink=mat(0xea8475)
  caramel.name='MAT_fur';caramel.roughness=.946
@@ -98,7 +98,7 @@ export function tabby(cast,v){
  for(let j=-1;j<=1;j++)sweep(head,rust,[[.041*j,.125,.032,.004],[.033*j,.098,.089,.011],[.029*j,.069+.012*Math.abs(j),.111,.002]],9)
  const tail=Array.from({length:25},(_,i)=>ball(root,i===24?milk:i%6<2?rust:caramel,0,0,0,.043,.042,.045))
  const shade=shadow(root,0,0,.792,.421,.002,.661)
- v.cat=root;v.catHead=head;v.tail=tail;v.paws=paws
+ v.gaze=gaze;v.ears=ears;v.chest=chest;v.shade=shade;v.cat=root;v.catHead=head;v.tail=tail;v.paws=paws
  return (t,rise)=>{
   root.visible=t>47.995
   const n=ease(48.079,48.914,t),climb=ease(48.813,50.427,t),curl=ease(50.439,51.578,t),doze=ease(51.326,51.905,t)

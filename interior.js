@@ -63,7 +63,7 @@ export function lamp(p,x,y,z){
  for(let v of [0,1])ring(b,bronze,0,.286+v*.317,0,v?.174:.257,.006).rotation.x=pi/2
  aura(b,0xff9941,0,.395,0,.99,.86).material.opacity=.35
 }
-export function interior(room,cast){
+export function interior(room,cast,morning=false){
  const stat=group(room),r=seed(5381),walnut=surface('timber',0xca8d6d,1,.23,.59),pine=surface('timber',0xffe8cb,1,.26,.54),cedar=surface('timber',0xb68564,.8,.12,.63),sand=surface('stucco',0xffd9ac,2,1.6,.83,.32)
  for(let i=0;i<27;i++)for(let j=-2;j<=2;j++){
   box(stat,i%3?walnut:pine,j*2.19+(i%3)*.52,-.053,-1.14+.209*i,2.185,.105,.208,.004)
@@ -217,6 +217,7 @@ export function interior(room,cast){
  const mug=group(top,-.757,.034,-.031);cyl(mug,cream,0,.108,0,.094,.211,.082,48);cyl(mug,deep,0,.213,0,.087,.004)
  ring(mug,cream,.102,.117,0,.059,.017)
  for(let j=0;j<4;j++){
+  if(morning&&j!==1)continue
   const a=group(stat,j===0?1.263:j===1?-.824:-1.52+r()*.56,j===1?.452:.034,j===0?1.24:j===1?2.772:1.45+r()*.36)
   if(j===2){a.rotation.z=pi/2;a.position.y=.11}
   cyl(a,j%2?0xb93421:0x3b8178,0,.117,0,.068,.212,.068,36)
@@ -224,7 +225,7 @@ export function interior(room,cast){
   for(const y of [.017,.211])ring(a,alloy,0,y,0,.063,.006).rotation.x=pi/2
   box(a,cream,0,.126,.068,.085,.037,.005).rotation.z=.45
  }
- for(let i=0;i<21;i++)ball(stat,i%3?0xffebd0:0xd9954b,-1.59+r()*.786,.045+r()*.015,.844+r()*.99,.02+r()*.025,.019+r()*.013,.028,true)
+ if(!morning)for(let i=0;i<21;i++)ball(stat,i%3?0xffebd0:0xd9954b,-1.59+r()*.786,.045+r()*.015,.844+r()*.99,.02+r()*.025,.019+r()*.013,.028,true)
  const credenza=table(.15,3.832,2.85,.53,.547)
  for(let d of [-1,1]){
   box(credenza,walnut,d*.69,-.26,0,1.351,.374,.48,.035)

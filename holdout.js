@@ -31,6 +31,8 @@ function rod(cast,v){
   origin.lerp(V(-.562,1.069,4.634),ease(38.034,38.339,t)).lerp(V(-.248,1.029,4.692),take).lerp(forward,strain)
   origin.lerp(V(-.238,1.004,4.627),relax).lerp(V(.074,1.341,4.696),lower)
   dir.lerp(V(.93,-.111,.231),relax).lerp(V(.644,.73,.214),lower).normalize()
+  origin.lerp(V(.29,1.236,4.002),ease(.25,2.8,t-55.2))
+  dir.lerp(V(.941,.324,-.072),ease(.25,2.8,t-55.2)).normalize()
   p.position.copy(origin);p.quaternion.setFromUnitVectors(V(0,1,0),dir)
   p.visible=t>=33.229
   mark.position.copy(at(grip))
@@ -61,7 +63,9 @@ export function holdout(room,cast,v){
  const trayHome=tray.position.clone(),seat=cushions[1]
  Object.assign(v,{bite,goal,other,feel})
  return t=>{
-  const prev=53.2+t
+  const prev=53.2+t,f=t-55.2,deal=Q(f,12.19,13.28,20.46,21.32),nod=Q(f,19.15,19.68,20.34,20.72)
+  const refuse=Q(f,17.918,18.52,19.12,19.74),pullUp=Q(f,1.122,1.977,2.824,3.486),yank=ease(2.067,2.776,f),brake=Q(f,2.521,3.365,6.27,7.72)
+  const lookDown=Q(f,.72,1.592,2.23,3.142)
   reach(E,0,goal,0);reach(E,1,other,0)
   original(prev)
   cell.position.set(-1.355,.929,.091);cell.rotation.set(-pi/2,0,.039)
@@ -81,11 +85,11 @@ export function holdout(room,cast,v){
   const pose=.371+.192*rise
   E.pose(prev,-.705+.193*pull-.079*offer+.069*rise,pose,3.799+.178*offer+.215*pull+.241*rise,{
    s:1.952,yaw,sit:1-.751*rise,phase:2.763,rest:.48*sleep,sleepy:sleep,
-   nod:-.204+.721*offer+.356*look+.142*wake+.219*watch+.221*pull+.134*hold+.46*pet-.142*surprise+.058*C(3.2*prev),
+   nod:-.204+.721*offer+.356*look+.142*wake+.219*watch+.221*pull+.134*hold+.46*pet-.142*surprise+.058*C(3.2*prev)+.18*brake-.29*deal+.186*nod*S(12*f),
    lean:-.562+.61*wake+.821*offer+.63*pull+.549*rise-.328*surprise+.176*pet,
-   turn:-.102-.458*look+.841*red+.44*watch+.271*worry-.312*pet-.367*hold+.108*C(2*prev),
+   turn:-.102-.458*look+.841*red+.44*watch+.271*worry-.312*pet-.367*hold+.108*C(2*prev)+.687*brake+.283*deal-.477*nod,
    tilt:.042*S(3*prev)+.069*sleep+.196*worry*S(6*t)-.214*pull-.096*pet,
-   wave:surprise+.262*recoil,stern:.84*Q(t,20.407,21.219,25.833,26.448)+.536*pull})
+   talk:deal*(.33+.19*C(19*t)),wave:surprise+.262*recoil,stern:.84*Q(t,20.407,21.219,25.833,26.448)+.536*pull})
   E.body.position.y-=.058*sleep
   E.mouth.scale.y*=.4+.601*wake+.435*surprise+.341*recoil-.319*pet
   E.mouth.scale.x*=1-.597*sleep-.59*worry-.38*surprise
@@ -96,22 +100,24 @@ export function holdout(room,cast,v){
   const attention=Q(t,4.34,4.789,32.981,33.921)
   cushions[0].scale.y=1-.795*grab
   cushions[0].position.y=.474-.127*grab
-  const shift=-.643+.113*up+.27*pass+.092*hold+.101*grab
+  const shift=-.643+.091*pullUp+.053*refuse+.113*up+.27*pass+.092*hold+.101*grab
   hinge.position.set(shift,.671+.009*breathe-.233*grab,.213+.319*grab+.227*pass)
-  hinge.rotation.set(0,.092+.147*attention+.123*up,.258-.311*up-.401*pass-.331*grab,'ZYX')
+  hinge.rotation.set(0,.092+.147*attention+.123*up,.258-.359*pullUp-.239*refuse-.311*up-.401*pass-.331*grab,'ZYX')
   const reachFood=Q(t,.594,1.531,2.996,3.737)
   let L=toward([.246,.773,.271],[.247,1.022,.403],reachFood)
   L=toward(L,[.128,1.277,.283],Q(t,1.726,2.622,2.782,3.148))
   L=toward(L,[.252,.166,.233],grab)
   L=toward(L,[.327,.999,.329],hold)
   L=toward(L,[.517,.965,.549],pass)
+  L=toward(L,[.363-.093*yank,.642+.344*yank,.26+.073*yank],pullUp)
+  L=toward(L,[.404+.06*S(15*f),1.127,.346],refuse)
   const strain=Q(t,33.448,34.319,35.476,36.287)
-  const expression=t<.52?'bored':t<1.609?'doubt':t<2.808?'happy':t<4.506?'smug':t<5.318?'doubletake':t<12.857?'bored':t<24.221?'sideeye':t<25.236?'doubt':t<33.63?'deadpan':t<35.612?'angry':t<37.619?'smug':t<40.878?'happy':t<45.942?'doubt':'smug'
+  const expression=refuse>.21?'angry':brake>.006?'happy':lookDown>.22?'sideeye':brake>.1?'happy':t<.52?'bored':t<1.609?'doubt':t<2.808?'happy':t<4.506?'smug':t<5.318?'doubletake':t<12.857?'bored':t<24.221?'sideeye':t<25.236?'doubt':t<33.63?'deadpan':t<35.612?'angry':t<37.619?'smug':t<40.878?'happy':t<45.942?'doubt':'smug'
   nate(prev,0,0,expression,{y:-.654,pose:'rest',breath:breathe,lean:.025*S(3*prev)-.194*pass,
-   pitch:-.143+.178*up+2.038*grab+.249*pass,turn:-.025+.071*S(1.87*prev)+.486*up+.532*attention+.417*hold+.327*pet,
+   pitch:-.143+.235*lookDown+.19*refuse+.178*up+2.038*grab+.249*pass,turn:-.025+.071*S(1.87*prev)+.486*up+.532*attention+.417*hold+.327*pet+.289*brake+.365*deal+.345*refuse*S(f*13),
    look:.256+.098*C(3*prev)+.466*attention+.394*up+.46*hold+.217*pet,lookY:.486-.87*up-.829*attention+.335*grab,
-   nod:.16+.041*C(prev*2.5)-.449*up-.313*attention-.884*grab-.114*pass,tilt:.087*S(prev*2.1)+.15*up,
-   speak:up*.55*Math.abs(C(t*16)),hands:{L:{target:L,kind:reachFood>.25||t>=34.789&&t<38.49?'grip':'relax',rotation:[-.123+.127*grab-.466*hold,.123,.599-.698*grab]},
+   nod:.16+.38*lookDown-.354*deal+.041*C(prev*2.5)-.449*up-.313*attention-.884*grab-.114*pass,tilt:.087*S(prev*2.1)+.15*up,
+   speak:up*.55*Math.abs(C(t*16)),hands:{L:{target:L,kind:refuse>.15?'point':pullUp>.32||reachFood>.25||t>=34.789&&t<38.49?'grip':'relax',rotation:[-.123-1.269*pullUp-2.1*refuse+.127*grab-.466*hold,.123,.599-.698*grab]},
    R:{target:[-.31,.708+.124*grab,.264+.09*grab],kind:'grip',rotation:[-.464,-.294,-.086]}},
    feet:{L:[.159-.197*grab,.421-.073*grab,.449-.21*grab],R:[-.138-.167*grab,.399-.064*grab,.408-.165*grab]}})
   nate.head.userData.expression=expression
@@ -145,7 +151,7 @@ export function holdout(room,cast,v){
   const down=new T.Quaternion().setFromEuler(new T.Euler(-.219,0,.643))
   arm.hand.quaternion.slerp(arm.elbow.getWorldQuaternion(new T.Quaternion()).invert().multiply(down),avoid)
   wand(t,other)
-  const grabStaff=Q(t,37.303,37.978,55.38,56.8)
+  const grabStaff=ease(37.303,37.978,t)
   const almost=Q(t,18.484,19.688,21.728,22.796)
   other.position.sub(palmOffset)
   other.position.z-=.086*Q(t,37.244,37.711,37.87,38.032)
@@ -158,9 +164,9 @@ export function holdout(room,cast,v){
   spark.scale.setScalar(.41+.46*Math.abs(S(t*13)))
   carter(t);kitten(t,rise);alarm(t)
   army.forEach(({a,x,z,d,j},i)=>{
-   const pause=ease(53.071+j*.027,53.372+j*.027,t)
+   const pause=ease(53.071+j*.027,53.372+j*.027,t)*(1-ease(55.5+j*.04,56.46+j*.04,t))
    const now=lerp(t,53.317+.019*j,pause)
-   const salute=Q(now,4.393+j*.051,4.877+j*.089,5.37,6.491)+.581*Q(now,22.3,22.933,24.615,25.492)
+   const salute=Q(f,6.2,6.6,7.3,8)+Q(f,19.51,19.99,20.6,21.5)+Q(now,4.393+j*.051,4.877+j*.089,5.37,6.491)+.581*Q(now,22.3,22.933,24.615,25.492)
    const nudge=Q(now,51.123+j*.046,53.385,53.699,54.542)
    const shift=d===1?Q(now,20.314,21.851,35.418,36.393):ease(34.387,36.034,now)
    a.pose(now+53.2,x+d*(.136*salute+(j%2?.497:.709)*shift),.004,z-.332*shift,{s:.926,phase:i*1.273,

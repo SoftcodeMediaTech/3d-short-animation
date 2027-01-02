@@ -6,7 +6,7 @@ const civilian=[
  [0xffcfa4,0x226594,0xe8d8bb,0x203951,0xa55526],
  [0xec9b77,0x735481,0xf6cc6c,0x493741,0x342333],
  [0xffcaa4,0x268576,0x234254,0x55383d,0xcd6234],
- [0xda997a,0x485771,0xf7d3a4,0x384661,0x412428],
+ [0xda997a,0x1c3358,0xf7f0d9,0x1c2943,0x97847b],
  [0x935f49,0xbf6632,0xe8d6bd,0x18343c,0x231c2b],
  [0xefaf83,0x435844,0xf3ebd3,0x353e3a,0x686364]
 ]
@@ -64,7 +64,8 @@ function jacket(body,m,lining,trim,id,guard){
   const insert=plate(lapel,lining,[[-.074,.193],[.074,.193],[.036,.042],[.022,-.224],[.025,-.319],[-.024,-.319],[-.022,-.224],[-.036,.042]],-.011,.026,.001)
   insert.rotation.x=-.024
  }
- if(service)plate(lapel,ink,[[-.027,.191],[.027,.191],[.011,.163],[.023,.065],[0,.031],[-.023,.065],[-.011,.163]],.002)
+ if(id===4)disc(lapel,gold,.107,.134,.031,.017,.013)
+ if(service||id===4)plate(lapel,id===4?0xa1212c:ink,[[-.027,.191],[.027,.191],[.011,.163],[.023,.065],[0,.031],[-.023,.065],[-.011,.163]],.002)
  for(const d of sides){
   const flap=group(lapel);flap.scale.x=d
   if(id===0||id===3||id===5){

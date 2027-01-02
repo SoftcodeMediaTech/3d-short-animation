@@ -97,7 +97,7 @@ export function orbit(room,cast,v){
  }
  const sun=aura(room,0xffcb69,-7.31,2.19,-7,11,11)
  ball(room,lit(0xfffbe7),-7.31,2.19,-7,.713)
- v.fleet=fleet;v.earth=earth
+ v.beacons=beacons;v.fleet=fleet;v.earth=earth
  return t=>{
   const u=t-14.67
   earth.rotation.set(-.23,-2.204+.11*u,-.127,'YXZ');cloud.rotation.y=.033*u
