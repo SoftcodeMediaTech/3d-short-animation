@@ -1,3 +1,4 @@
+import {sky} from './airspace.js'
 import {W,H,solver,posePins,effort} from './tension.js'
 import {gesture} from './studio/direction.js'
 import {T,group,box,disc,cyl,ball,bar,metal,mat,worn,lit,gold,dark,ink,blue,alloy,jade,sunny,hot,cream,shadow,batch,pi,S,C,on,Q,ease,lerp,mesh,aura,surface,seed,sign,scr,texture,text,ring,weave,tube,V} from './production.js'
@@ -101,6 +102,7 @@ function plaid(cast,view){
 }
 export function build(room,cast,view){
  const {curtains,glass,screen}=interior(room,cast)
+ const flight=sky(room,cast)
  const {p,lever,knob,handle}=sofa(cast);handle.mesh=p.children.find(o=>o.isMesh&&o.geometry.type==='CylinderGeometry')
  lever.position.x=-.269;knob.position.set(-.288,.302,.662);handle(lever.position.toArray(),knob.position.toArray())
  box(p,weave(0xd27e3d),-.895,.673,.187,.75,.173,.555,.083).rotation.z=-.12
@@ -153,8 +155,9 @@ export function build(room,cast,view){
  Object.assign(view,{pommel,nate:hero,phone:cell,remote:first,staff:mark,hem,tip,paws,sofa:p,window:glass,screen:screen.a})
  const sceneLights=[room,cast].map(scene=>[scene.getObjectByName('Sunlight'),scene.getObjectByName('Warm rim'),scene.children.find(o=>o.isHemisphereLight)])
  return t=>{
+  flight(t)
   for(const [i,[sun,rim,fill]] of sceneLights.entries()){
-   const dim=t>20
+   const dim=t>20.84
    sun.intensity=i?(dim?1.64:2.58):dim?1.04:2.41
    sun.color.set(dim?0xb0ccff:0xffe1b2);rim.intensity=i?(dim?1.52:1.09):.36
    fill.intensity=i?(dim?.67:.93):dim?.49:.69
@@ -163,7 +166,7 @@ export function build(room,cast,view){
   glint.material.opacity=.55*Q(t,29.46,29.57,29.58,29.78);const gust=Q(t,29.5,29.84,30,31.84)
   curtains.forEach((o,i)=>o.rotation.set(-gust*(.34+.087*S(21*t)),.034*S(t*1.6+i),gust*.117*S(t*17+i)))
   glass.visible=t<29.55;breakWindow(t)
-  screen.glare.material.opacity=Q(t,26.31,26.44,26.74,27.21)*.84
+  screen.glare.material.opacity=Q(t,25.9,26.14,26.41,27.01)*.84
   particles.position.set(.083*S(t*.83)+.12*gust,.054*S(t*.71),.047*C(t)+.72*gust)
   particles.material.opacity=t>20?.18+.47*gust:.51
   const {cat,nate,load,force,draw}=effort(t<41?t:0)
@@ -171,7 +174,7 @@ export function build(room,cast,view){
   const phone=active.hand,tap=Q(t,14.1,14.45,14.52,14.88)
   const reach=Q(t,15.953,16.81,17.17,17.93),fish=hook.hand,tug=Q(t,36.71,37.63,40,41),lift=draw
   const yawn=Q(t,10.22,10.72,11.29,11.95)
-  const blink=Q(t,7.76,7.84,7.88,7.97)+Q(t,12,12.07,12.18,12.4)+Q(t,17,17.12,17.22,17.36)+Q(t,23,23.72,24.17,24.49)+Q(t,30,30.08,30.26,30.57)+Q(t,33.21,33.31,33.47,33.58)+Q(t,52.7,52.82,54,55)
+  const blink=Q(t,7.76,7.84,7.88,7.97)+Q(t,12,12.07,12.18,12.4)+Q(t,17,17.12,17.22,17.36)+Q(t,21.2,22.2,24.125,24.49)+Q(t,30,30.08,30.26,30.57)+Q(t,33.21,33.31,33.47,33.58)+Q(t,52.7,52.82,54,55)
   const mood=[[0,'doze'],[7.47,'sleepy'],[8.8,'smug'],[10.43,'yawn'],[11.42,'sleepy'],[12.97,'focus'],[14.52,'happy'],[15.52,'bored'],[16.4,'doubt'],[17.55,'deadpan'],[20,'wink'],[25.61,'smug'],[27,'sleepy'],[29.81,'sideeye'],[31.28,'doubt'],[32.76,'angry'],[34.41,'focus'],[35.31,'angry'],[36.505,'doubletake'],[36.74,'grit'],[37.2,'angry'],[37.41,'grit'],[38.03,'angry'],[38.22,'grit'],[38.78,'angry'],[39.12,'grit'],[50,'smug']].filter(k=>k[0]<=t).at(-1)[1]
   const settle=.022*S(t*2.1)+.046*force
   cradle.position.set(-.075-.058*force,.724-.006*cat+.016*nate,.209+.024*cat)
@@ -185,7 +188,7 @@ export function build(room,cast,view){
   const point=hero.arms[0].marker.getWorldPosition(V())
   // Fold up out of the hoodie at the wrist. Keep the grip fixed through the turn.
   const show=Q(t,12.44,13.28,15.45,16.24)
-  cell.visible=t<19.24
+  cell.visible=t<20.1
   cell.rotation.set(lerp(1.52,-.31,show),-.302,lerp(-1.58,-.073,show)-.105*tap)
   cell.position.copy(point).sub(V(.04,-.087,-.012).applyQuaternion(cell.quaternion))
   // Keep the cuff behind the display as the screen turns towards the viewer.

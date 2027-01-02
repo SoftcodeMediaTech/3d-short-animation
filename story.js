@@ -26,11 +26,18 @@ export const visualPlan={
  analogy:{from:34.26,to:36.584,actors:['nate'],objects:['staff','hem'],activity:'A household stick extends an arm without leaving the cushion',fixed:'Nate keeps his hips planted',changed:'The hook reaches the hem',outcome:'The plaid lifts off the rug',contacts:['shaft grip'],returnAt:39.36,returnTo:'paw',consequence:'Two small paws tug from beneath the sofa'}
 }
 export const reviewTimes=[0,.8,1.43,1.94,2.33,2.84,3.3,4.24,5.1,5.8,5.9,7.81,9.52,10.69,12.32,13.96,14.72,15.85,16.56,17.8,18.51,19.2,19.24,20.74,21.48,21.96,22.6,23.83,23.89,24.65,25.74,26.2,26.48,26.83,27.62,27.7,28.252,28.73,29.197,29.43,29.47,29.81,30.9,31.47,32.21,33.65,34.81,35.67,36.7,37.49,38.72,39.58,40.23,40.27,42.52,44.5,45.9,46.56,47.42,48.56,49.46,50.83,51.3,51.35,52.47,53.94]
+export const crossings=[
+ ['317 • outbound',19.13,20.61,[-1.67,2.035,-1.23],[.352,.578,.182],-1],
+ ['317 • inbound',22.94,24,[-1.67,2.035,-1.23],[.352,.578,.182],1]
+]
 export const cameraObstacles=[
  {name:'TV',location:'flat',center:[.15,1.31,3.77],size:[2.21,1.31,.139],margin:.04},
  {name:'Table',location:'flat',center:[.058,.26,2.923],size:[2.09,.39,.72],margin:.052,targetWindows:[[6.1,12],[31,32]]},
  {name:'Seat',location:'flat',center:[0,.351,.014],size:[3.01,.454,1.11],margin:.04},
- {name:'Wall',location:'flat',center:[0,1.65,-1.272],size:[6.9,3.38,.162],margin:.04},
+ {name:'West wall',location:'flat',center:[-3.146,1.7,-1.273],size:[.616,3.4,.163],margin:.04},
+ {name:'East wall',location:'flat',center:[1.47,1.7,-1.273],size:[3.94,3.4,.163],margin:.04},
+ {name:'Open sash left',location:'flat',center:[-2.056,1.743,-1.17],size:[.047,1.89,.056],margin:.062},
+ {name:'Open sash right',location:'flat',center:[-1.284,1.743,-1.17],size:[.047,1.89,.056],margin:.062},
  {name:'Radar console',location:'bunker',center:[-2.44,.746,-1.374],size:[2.25,1.48,1.01],margin:.065},
  {name:'Taxi',location:'avenue',center:[-5.7,.689,12.65],size:[4.1,1.68,1.96],margin:.16},
  {name:'Street lamp',location:'avenue',center:[-4.54,2.45,4.03],size:[.24,5,.24],margin:.1}

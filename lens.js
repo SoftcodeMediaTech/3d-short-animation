@@ -1,3 +1,4 @@
+import {travelPath} from './studio/travel.js'
 import {pi,V} from './production.js'
 import {cameraPath} from './studio/direction.js'
 export const duration=54
@@ -17,7 +18,7 @@ const reel=[
  [4.92,-.82,1.451,5.054,0,.724,-.211,35,.008],
  [5.42,-.37,.593,4.105,.02,.718,.02,33,-.014],
  [5.86,.13,.719,3.54,.061,.742,.035,36,0]]],
-[176,'flat','Day three','Nate yawns, reaches for his phone and orders another remote','The remote waits at the end of the table, in line with his shoes','Glide past the table, pivot down on the hoodie and follow his hand',[
+[176,'flat','Day three','Nate orders a remote, then jets cross the eclipse as the lens exits and returns through the open sash','Nate opens one eye and fights a hidden cat for the plaid','Track the remote and fly through the open sash both ways, descend to the rug',[
  [5.87,.572,1.151,3.341,-.07,.941,.048,38,.014],
  [7.09,-.392,1.54,2.328,-.231,.854,.179,36,-.013],
  [7.85,-.538,2.521,1.543,-.318,.85,.238,37,-.115],
@@ -29,32 +30,35 @@ const reel=[
  [13.86,-.412,1.342,1.467,-.451,1.078,.656,36,-.073],
  [14.86,-.578,1.318,1.382,-.414,1.084,.674,36,-.08],
  [15.42,-.641,1.316,1.408,-.49,1.09,.441,34,-.043],
- [16.54,.289,1.298,1.798,-.229,.877,.288,36,.04],
- [17.45,.609,1.27,1.537,.001,.817,.317,33,.03],
- [18.19,.618,.938,1.087,.327,.657,.419,29,.034],
- [19.233,.455,.816,.946,.321,.656,.402,29,.044]]],
-[577,'avenue','Artificial eclipse','A carrier drifts across the sun','Cold light washes over the crowd','Look up through the rigging then follow the shadow back to the street',[
- [19.233,2.18,1.021,6.73,-9.03,7.46,9.63,57,.041],
- [20.54,1.136,1.254,6.82,-7.675,8.543,9.51,58,.011],
- [21.323,.92,1.446,6.67,-6.39,9.43,9.54,61,-.049],
- [21.82,.858,1.598,5.911,-3.77,4.45,4.289,58,-.063],
- [22.413,.468,1.546,4.78,-.233,1.329,2.41,42,.018],
- [23.024,.132,1.756,4.002,.001,1.394,2.4,33,.034],
- [23.867,-.197,1.749,3.716,.04,1.425,2.369,33,-.021]]],
-[716,'flat','No glare','One eyelid rises','The glare disappears from the television','Read his eye, follow his gaze around the end of the sofa',[
- [23.866,-.744,1.204,1.102,-.791,.981,.242,35,-.153],
- [24.66,-.717,1.177,1.187,-.791,.98,.241,33,-.127],
- [25.48,-.479,1.32,1.542,-.716,1.004,.278,34,-.059],
- [25.997,-.05,1.519,1.159,-.698,.999,.392,43,0],
- [26.45,-.619,1.438,.922,-1.212,1.105,1.828,49,.043],
- [26.96,-.941,1.176,1.165,.043,1.274,3.76,38,.019],
- [27.666,-.664,1.104,1.618,.112,1.278,3.748,37,0]]],
-[830,'avenue','Sonic boom','Fighters race beneath the fleet','Condensation follows the pressure front','Whip along the formation across the lamp posts',[
- [27.666,-.74,1.74,3.07,-10.97,6.61,9.39,54,-.094],
- [28.21,-.347,1.86,3.49,-6.72,6.57,8.821,55,-.07],
- [28.687,.236,2.234,4.14,1.633,6.467,8.54,57,.049],
- [29.46,.799,2.409,4.23,12.621,6.52,8.18,61,.148]]],
-[884,'flat','Lost blanket','Glass shatters and the tartan blanket slips off the sofa','Nate reels it in, two paws pull back','Track the fall then drop to the height of the cat',[
+ [16.34,.805,1.468,2.276,-.126,.824,.344,40,.013],
+ [17.275,1.635,1.641,3.623,.16,.586,1.619,47,.008],
+ [18.091,.849,.933,3.557,.51,.491,2.864,34,-.027],
+ [18.47,.841,.89,3.539,.507,.483,2.855,34,-.009],
+ [19.118,-.344,1.431,2.656,-1.412,1.726,-.73,48,.012],
+ [19.63,-1.504,1.968,.164,-1.67,2.046,-1.154,50,.002],
+ [19.95,-1.67,2.038,-1.207,-1.674,2.591,-4.117,56,.008],
+ [20.34,-1.733,2.416,-2.776,-3.63,8.262,-9.543,58,.022],
+ [20.981,-1.93,2.815,-3.232,-4.42,10.858,-12.042,59,.024],
+ [21.5,-1.667,2.997,-3.67,-5.1,9.219,-11.36,60,.003],
+ [21.93,-1.472,3.269,-3.865,-4.321,7.18,-8.909,58,-.065],
+ [22.167,-1.391,3.38,-3.821,-.983,6.843,-8.194,56,-.077],
+ [22.42,-1.529,3.277,-3.909,2.591,7.065,-8.882,54,-.046],
+ [22.788,-1.838,2.785,-4.246,3.751,5.36,-4.02,57,.026],
+ [23.086,-1.909,2.327,-3.613,-.16,2.229,-.78,57,.031],
+ [23.36,-1.681,2.05,-2.374,-1.61,2.008,-.595,51,.003],
+ [23.488,-1.667,2.042,-1.234,-1.129,1.454,.215,54,0],
+ [23.826,-1.551,1.93,.067,-.749,1.016,.19,53,-.061],
+ [24.147,-.995,1.47,1.104,-.756,.991,.214,39,-.121],
+ [24.777,-.72,1.177,1.187,-.791,.98,.241,33,-.127],
+ [25.174,-.41,1.348,1.481,-.716,1.004,.278,34,-.059],
+ [25.621,-.165,1.416,1.249,-.68,1.046,.687,44,-.025],
+ [26.051,-.603,1.412,1.163,-1.521,1.127,1.945,54,.043],
+ [26.479,-.821,1.206,1.289,.053,1.276,3.752,44,.017],
+ [27.237,-.649,1.128,1.678,.112,1.278,3.748,37,.003],
+ [27.79,-.431,1.428,1.805,-1.664,1.637,1.976,55,.057],
+ [28.268,-.689,1.662,1.509,-1.732,2.139,-1.473,48,-.021],
+ [28.61,-.89,1.665,1.282,-1.731,2.276,-1.463,44,.014],
+ [29.04,-.501,1.55,1.677,-1.437,1.947,-1.293,45,.027],
  [29.466,.142,1.468,2.19,-1.036,1.51,-.481,43,.015],
  [30.3,.267,1.386,2.473,-.919,1.087,-.178,42,-.019],
  [30.87,.41,1.314,2.534,-.288,.857,.312,39,0],
@@ -100,11 +104,35 @@ export const shots=reel.map(([frame,location,scene,action,reaction,camera,keys],
 export const indexAt=t=>shots.findLastIndex(s=>s.at<=t)
 export function operator(camera){
  const rail=cameraPath(shots,true)
+ const cart=shots.map(s=>travelPath(s.keys.map(k=>[...k.slice(0,7),k[8]])))
+ const heads=shots.map(s=>s.keys.map(([t,x,y,z,a,b,c,f,roll])=>{
+  const m=camera.clone();m.position.set(x,y,z);m.lookAt(a,b,c);m.rotateZ(roll)
+  return m.quaternion.clone()
+ }))
  return (t,i)=>{
-  rail(camera,t,i)
+  // Use Cartesian paths for the drone, the two sash crossings and the reverse pan.
+  if(t<5.8666||t>=15.42&&t<29.466)cart[i](camera,t)
+  else rail(camera,t,i)
   const {keys}=shots[i]
   const n=Math.min(keys.length-2,Math.max(0,keys.findLastIndex(k=>k[0]<=t)))
   const a=keys[n],b=keys[n+1],u=Math.max(0,Math.min(1,(t-a[0])/(b[0]-a[0]))),q=u*u*(3-2*u)
+  if(t>=23.086&&t<=29.466){
+   const yaw=heads[i]
+   // Spherical interpolation makes the turn back to Nate travel at a controlled angular speed.
+   const orient=time=>{
+    const k=Math.max(0,Math.min(keys.length-2,keys.findLastIndex(a=>a[0]<=time)))
+    const alpha=Math.max(0,Math.min(1,(time-keys[k][0])/(keys[k+1][0]-keys[k][0])))
+    return yaw[k].clone().slerp(yaw[k+1],alpha)
+   }
+   const ramp=Math.min(1,(t-23.086)/.17,(29.466-t)/.17)
+   const rotation=orient(t)
+   for(let j=1;j<=5;j++){
+    const d=.023*j
+    const mid=orient(t-d).slerp(orient(t+d),.5)
+    rotation.slerp(mid,1/(j+1))
+   }
+   camera.quaternion.slerp(rotation,ramp)
+  }
   const lens=k=>Math.hypot(k[1]-k[4],k[2]-k[5],k[3]-k[6])
   camera.focus=lens(a)+(lens(b)-lens(a))*q
   camera.fov=a[7]+(b[7]-a[7])*q

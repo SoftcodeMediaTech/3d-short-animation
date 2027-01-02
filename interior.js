@@ -60,9 +60,15 @@ export function interior(room,cast){
   box(windowFrame,white,0,d*.966,0,2.38,.098,.19,.012)
   box(windowFrame,white,d*.386,0,.022,.047,1.89,.056)
  }
- for(let i of [-1,1])box(windowFrame,white,0,i*.314,.012,2.341,.041,.058)
+ for(let i of [-1,1]){
+  for(const d of [-1,1])box(windowFrame,white,d*.77,i*.314,.012,.779,.041,.058)
+ }
+ box(windowFrame,white,0,-.314,.012,.788,.041,.058)
  box(windowFrame,pine,0,-1.01,.067,2.7,.085,.363,.018)
- const glass=box(room,mat(0xbee8fc,.063,.3,{opacity:.17,transparent:true,depthWrite:false}),-1.67,1.74,-1.207,2.31,1.89,.009)
+ const glass=group(room,-1.67,1.74,-1.207)
+ const pane=mat(0xbee8fc,.063,.3,{opacity:.17,transparent:true,depthWrite:false})
+ for(let i of [-1,1])box(glass,pane,i*.765,0,0,.734,1.89,.009)
+ box(glass,pane,0,-.637,0,.73,.581,.009)
  for(let j=0;j<4;j++){
   const x=-8.64+j*4.56,z=-8-.42*r()
   box(stat,j%2?surface('brick',0xffdac4,1.8,2):surface('stucco',0xffb776,2,2),x,2.77,z,4.51,5.56,3.16)
